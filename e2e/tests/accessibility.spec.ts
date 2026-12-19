@@ -33,6 +33,13 @@ const ROUTES = [
   { id: 'day', path: '/2026-05-01' },
   { id: 'day-localized', path: '/2026-05-01/actualites-du-vendredi-1-mai-2026' },
   { id: 'source', path: '/source/123/abc' },
+  // The year review, three addresses that differ in what they have to render:
+  // a closed year with no comparison, an open one with a comparison, and a
+  // non-default list. The suite runs each on Desktop Chrome and on a Pixel,
+  // which is what checks both of the app's two dispatch blocks.
+  { id: 'year-review-2025', path: '/revue-de-l-annee-2025' },
+  { id: 'year-review-2026', path: '/revue-de-l-annee-2026' },
+  { id: 'year-review-coop-medias', path: '/revue-de-l-annee-2026?liste=coop-medias' },
 ] as const;
 
 const describeViolations = (violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) =>
@@ -177,3 +184,49 @@ test('survives text scaled to 200% without clipping content away', async ({ page
 
   expect(clipped, `text clipped by an overflow:hidden box at 200%:\n  ${clipped.join('\n  ')}`).toEqual([]);
 });
+
+// The sweep above is red on every route in the suite, including the fourteen
+// that predate the year review, for three violations that all sit in the
+// calendar and the snapshots list the sidebar renders on every page. Those are
+// not this feature's to fix and hiding them would be worse than leaving them
+// red, so the review's own markup gets a gate of its own: axe scoped to the
+// article, which is the part this work is answerable for.
+const YEAR_REVIEW_ROUTES = [
+  { id: '2025', path: '/revue-de-l-annee-2025' },
+  { id: '2026', path: '/revue-de-l-annee-2026' },
+  { id: 'coop-medias', path: '/revue-de-l-annee-2026?liste=coop-medias' },
+] as const;
+
+for (const route of YEAR_REVIEW_ROUTES) {
+  test(`the year review's own markup has no violation: ${route.id}`, async ({ page }) => {
+    await page.goto(route.path);
+    await expect(page.locator('.rdp-year-review')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+
+    const { violations } = await new AxeBuilder({ page })
+      .include('.rdp-year-review')
+      .withTags(RGAA_TAGS)
+      .analyze();
+
+    expect(
+      violations,
+      `axe found ${violations.length} violation(s) in the year review on ${route.path}:\n${describeViolations(violations)}`,
+    ).toEqual([]);
+  });
+
+  test(`the year review states its numbers as a table: ${route.id}`, async ({ page }) => {
+    await page.goto(route.path);
+    await expect(page.locator('.rdp-year-review')).toBeVisible();
+
+    // The charts are decoration; the tables are the data. Both must be there,
+    // the drawing hidden from assistive technology and the table not.
+    const figures = page.locator('.rdp-year-review figure.rdp-chart');
+    await expect(figures).toHaveCount(3);
+    await expect(figures.first().locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    await expect(figures.first().locator('table th[scope="row"]').first()).toBeAttached();
+
+    // Exactly one first-level heading, which is what the duplicated dispatch
+    // broke once already.
+    await expect(page.locator('h1')).toHaveCount(1);
+  });
+}
