@@ -64,6 +64,9 @@
           :showNewsletter="showNewsletter"
           :pageLinks="pageLinks"
         ></Sidebar>
+            :yearReviewHref="yearReviewHref"
+            :yearReviewLabel="yearReviewLabel"
+              :yearReviews="sitemapYearReviews"
           <template v-if="currentView === 'year-review' && !!yearReview">
             <YearReviewPage
               :year="yearReview?.year ?? 0"
@@ -206,6 +209,7 @@
             :recentDays="recentDays"
             :lists="sitemapLists"
             :links="pageLinks"
+            :yearReviews="sitemapYearReviews"
           ></SitemapPage>
         </template>
 
@@ -239,6 +243,8 @@
           :onSupportClick="(event) => goTo('support')"
           :onSourcesClick="(event) => goTo('sources')"
           :onAccessibilityClick="(event) => goTo('accessibility')"
+          :yearReviewHref="yearReviewHref"
+          :yearReviewLabel="yearReviewLabel"
           :onSitemapClick="(event) => goTo('sitemap')"
           :onNewsletterClick="
             (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
@@ -378,8 +384,11 @@ type AppProps = {
   // YearReviewPage's own props, and repeating it would be a second copy to
   // keep in step.
   yearReview?: YearReviewPageProps;
+  yearReviewHref?: string;
+  yearReviewLabel?: string;
   recentDays?: SitemapDay[];
   sitemapLists?: SitemapList[];
+  sitemapYearReviews?: SitemapList[];
   layout?: "mobile" | "desktop";
   // Give each post a view-transition name so a change of ranking animates
   // from the old order to the new one instead of cutting to it.

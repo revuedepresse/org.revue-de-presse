@@ -53,6 +53,8 @@
       :accessibilityHref="pageLinks?.accessibility"
       :sitemapHref="pageLinks?.sitemap"
       :newsletterHref="pageLinks?.newsletter ?? undefined"
+      :yearReviewHref="yearReviewHref"
+      :yearReviewLabel="yearReviewLabel"
     ></BannerAbout
     >
   </aside>
@@ -111,6 +113,8 @@ type SidebarProps = {
     accessibility?: string;
     sitemap?: string;
   };
+  yearReviewHref?: string;
+  yearReviewLabel?: string;
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and
   // the visitor do not share a timezone, so a visitor far enough west saw the
