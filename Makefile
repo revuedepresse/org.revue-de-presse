@@ -48,6 +48,9 @@ nuxt-verify-build: ## Assert the last Nuxt build emitted every page (not just th
 nuxt-prod: ## Preview the Nuxt production build locally
 	@$(MAKE) -C $(NUXT_DIR) preview
 
+nuxt-year-review: ## Rebuild the year-review aggregates (SNAPSHOTS=<dir>)
+	@$(MAKE) -C nuxt year-review
+
 nuxt-test: ## Run Nuxt unit tests (Vitest)
 	@cd $(NUXT_DIR) && pnpm test:run
 
