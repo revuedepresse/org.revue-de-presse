@@ -26,6 +26,15 @@ describe('App year-review view', () => {
     expect(vue().match(/currentView === 'year-review'[\s\S]*?<YearReviewPage/g)).toHaveLength(2);
   });
 
+  it('offers the footer link and the site-map entries on both layouts', () => {
+    // Same hazard as the dispatch: the sidebar carries the banner on desktop
+    // and the app renders it directly on mobile, and the site map is passed
+    // its years in each block. A pass-through added to one block only leaves
+    // the review unreachable for half the site's readers.
+    expect(vue().match(/:yearReviewHref="yearReviewHref"/g)).toHaveLength(2);
+    expect(vue().match(/:yearReviews="sitemapYearReviews"/g)).toHaveLength(2);
+  });
+
   it('renders the review only when the app was given one', () => {
     // Without the guard the page would render its headings over empty arrays:
     // a review of nothing, rather than the site's own not-found.

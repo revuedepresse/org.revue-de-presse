@@ -45,6 +45,24 @@
     </ul>
     <h2 id="map-about">{{ t("sitemap.about.heading") }}</h2>
     <ul aria-labelledby="map-about">
+      <template v-if="(yearReviews ?? []).length > 0">
+        <li>
+          <a :href="(yearReviews ?? [])[0]?.href">Revue de l'année</a> — le
+          palmarès annuel de chaque liste, les mesures de couverture et la
+          comparaison avec l'année précédente.
+          <ul>
+            <template
+              :key="review.href"
+              v-for="(review, index) in yearReviews ?? []"
+            >
+              <li>
+                <a :href="review.href">{{ review.label }}</a>
+              </li>
+            </template>
+          </ul>
+        </li>
+      </template>
+
       <li>
         <a :href="links?.sources ?? '/sources'">{{ t("sitemap.about.sources.label") }}</a>
         — {{ t("sitemap.about.sources.text") }}
@@ -145,6 +163,7 @@ export interface SitemapPageProps {
   recentDays?: SitemapDay[];
   lists?: SitemapList[];
   links?: SitemapLinks;
+  yearReviews?: SitemapList[];
 }
 
 const props = defineProps<SitemapPageProps>();
