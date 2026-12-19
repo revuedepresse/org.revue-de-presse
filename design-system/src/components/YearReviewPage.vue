@@ -1,0 +1,172 @@
+<template>
+  <article class="rdp-document rdp-year-review">
+    <h1 class="rdp-year-review__title">{{ year }} — {{ listLabel }}</h1>
+    <p class="rdp-year-review__intro">{{ intro }}</p>
+    <section
+      class="rdp-year-review__coverage"
+      aria-labelledby="year-review-coverage"
+    >
+      <h2 class="rdp-year-review__heading" id="year-review-coverage">
+        Couverture
+      </h2>
+      <dl class="rdp-year-review__facts">
+        <template :key="index" v-for="(fact, index) in coverage">
+          <div class="rdp-year-review__fact">
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        </template>
+      </dl>
+    </section>
+    <section
+      class="rdp-year-review__charts"
+      aria-labelledby="year-review-charts"
+    >
+      <h2 class="rdp-year-review__heading" id="year-review-charts">Palmarès</h2>
+      <template :key="index" v-for="(chart, index) in charts">
+        <ChartFigure
+          :figureId="chart.figureId"
+          :caption="chart.caption"
+          :rowHeading="chart.rowHeading"
+          :valueHeading="chart.valueHeading"
+          :rows="chart.rows"
+          :width="chart.width"
+          :height="chart.height"
+          :bars="chart.bars"
+          :series="chart.series"
+          :ticks="chart.ticks"
+        ></ChartFigure>
+      </template>
+    </section>
+    <template v-if="!!comparison">
+      <section
+        class="rdp-year-review__comparison"
+        aria-labelledby="year-review-comparison"
+      >
+        <h2 class="rdp-year-review__heading" id="year-review-comparison">
+          {{ comparison?.heading }}
+        </h2>
+        <p class="rdp-year-review__note">{{ comparison?.note }}</p>
+        <table class="rdp-year-review__table">
+          <caption>
+            {{
+              comparison?.heading
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Média</th>
+              <th scope="col">Rang</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template
+              :key="index"
+              v-for="(row, index) in comparison?.rows ?? []"
+            >
+              <tr>
+                <th scope="row">{{ row.label }}</th>
+                <td>{{ row.value }}</td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </section>
+    </template>
+
+    
+  </article>
+</template>
+
+<script setup lang="ts">
+import ChartFigure from "./ChartFigure.vue";
+
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
+type Bar = {
+  label: string;
+  value: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
+type Series = {
+  label: string;
+  path: string;
+};
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
+type AxisTick = {
+  label: string;
+  position: number;
+};
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
+type Row = {
+  label: string;
+  value: string;
+};
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
+type ChartSpec = {
+  figureId: string;
+  caption: string;
+  rowHeading: string;
+  valueHeading: string;
+  rows: Row[];
+  width: number;
+  height: number;
+  bars?: Bar[];
+  series?: Series[];
+  ticks?: AxisTick[];
+};
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
+export type YearReviewPageProps = {
+  year: number;
+  listLabel: string;
+  intro: string;
+  coverage: Row[];
+  charts: ChartSpec[];
+  comparison?: {
+    heading: string;
+    note: string;
+    rows: Row[];
+  };
+};
+
+const props = defineProps<YearReviewPageProps>();
+</script>

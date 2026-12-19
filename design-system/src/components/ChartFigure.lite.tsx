@@ -141,7 +141,7 @@ export default function ChartFigure(props: ChartFigureProps) {
 
       <style>{`
         .rdp-chart {
-          margin: 0 0 var(--rdp-space-6, 1.5rem);
+          margin: 0 0 var(--separation-3);
           /* The figure is sized by its container, not by a breakpoint: the
              same component sits in one column on a phone and in two on a
              desktop, and asks nothing about the viewport to do it. */
@@ -149,31 +149,28 @@ export default function ChartFigure(props: ChartFigureProps) {
         }
         .rdp-chart__caption {
           font-weight: 600;
-          margin-bottom: var(--rdp-space-2, 0.5rem);
+          margin-bottom: var(--separation-1);
         }
         .rdp-chart__plot {
           display: block;
           width: 100%;
           height: auto;
         }
-        .rdp-chart__bar {
-          fill: var(--rdp-chart-bar, currentColor);
-        }
+        .rdp-chart__bar,
         .rdp-chart__hatch-ground {
-          fill: var(--rdp-chart-bar, currentColor);
+          fill: var(--color-brand);
         }
         .rdp-chart__hatch-line {
-          stroke: var(--rdp-chart-bar-hatch, Canvas);
+          stroke: var(--color-white);
           stroke-width: 2;
         }
         .rdp-chart__gridline {
-          stroke: var(--rdp-chart-grid, currentColor);
+          stroke: var(--color-border);
           stroke-width: 0.25;
-          opacity: 0.4;
         }
         .rdp-chart__line {
           fill: none;
-          stroke: var(--rdp-chart-bar, currentColor);
+          stroke: var(--color-brand);
           stroke-width: 1;
           stroke-linejoin: round;
         }
@@ -202,8 +199,8 @@ export default function ChartFigure(props: ChartFigureProps) {
         .rdp-chart__table th,
         .rdp-chart__table td {
           text-align: left;
-          padding: var(--rdp-space-1, 0.25rem) var(--rdp-space-2, 0.5rem);
-          border-bottom: 1px solid var(--rdp-color-border, currentColor);
+          padding: var(--separation-1) var(--separation-2);
+          border-bottom: 1px solid var(--color-border);
         }
         .rdp-chart__table td {
           text-align: right;

@@ -16,6 +16,23 @@ describe('App newsletter views', () => {
   });
 });
 
+describe('App year-review view', () => {
+  const vue = () => readFileSync(join(root, 'output/vue/src/components/App.vue'), 'utf8');
+
+  it('dispatches the year review once per layout', () => {
+    // The dispatch is written twice, once for desktop and once for mobile. A
+    // branch added to one block and not the other renders a blank page for
+    // half the site's readers, and only a count catches that.
+    expect(vue().match(/currentView === 'year-review'[\s\S]*?<YearReviewPage/g)).toHaveLength(2);
+  });
+
+  it('renders the review only when the app was given one', () => {
+    // Without the guard the page would render its headings over empty arrays:
+    // a review of nothing, rather than the site's own not-found.
+    expect(vue().match(/currentView === 'year-review' && !!yearReview/g)).toHaveLength(2);
+  });
+});
+
 describe('App newsletter invitation', () => {
   it('passes showNewsletter to the footer of both layouts', () => {
     const app = readFileSync(join(root, 'src/components/App.vue'), 'utf8');

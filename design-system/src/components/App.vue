@@ -64,6 +64,28 @@
           :showNewsletter="showNewsletter"
           :pageLinks="pageLinks"
         ></Sidebar>
+          <template v-if="currentView === 'year-review' && !!yearReview">
+            <YearReviewPage
+              :year="yearReview?.year ?? 0"
+              :listLabel="yearReview?.listLabel ?? ''"
+              :intro="yearReview?.intro ?? ''"
+              :coverage="yearReview?.coverage ?? []"
+              :charts="yearReview?.charts ?? []"
+              :comparison="yearReview?.comparison"
+            ></YearReviewPage>
+          <template v-if="currentView === 'year-review' && !!yearReview">
+            <YearReviewPage
+              :year="yearReview?.year ?? 0"
+              :listLabel="yearReview?.listLabel ?? ''"
+              :intro="yearReview?.intro ?? ''"
+              :coverage="yearReview?.coverage ?? []"
+              :charts="yearReview?.charts ?? []"
+              :comparison="yearReview?.comparison"
+            ></YearReviewPage>
+
+          </template>
+
+          </template>
       </div>
       <main
         id="contenu-principal"
@@ -318,7 +340,9 @@ import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
 import AccessibilityPage from "./AccessibilityPage.vue";
 import SitemapPage from "./SitemapPage.vue";
+import YearReviewPage from "./YearReviewPage.vue";
 import type { SitemapDay, SitemapList } from "./SitemapPage.vue";
+import type { YearReviewPageProps } from "./YearReviewPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -344,9 +368,16 @@ type ViewKey =
   | "newsletter"
   | "newsletter-coop-medias"
   | "newsletter-us";
+  | "newsletter-coop-medias"
+  | "year-review";
 type AppProps = {
   // Passed through to the site map, which lists them as plain links: the
   // calendar it used to point at needs a script on the mobile layout.
+  // The year review, already shaped: headings, prose, chart geometry and
+  // table rows. Typed loosely here on purpose — the shape is pinned by
+  // YearReviewPage's own props, and repeating it would be a second copy to
+  // keep in step.
+  yearReview?: YearReviewPageProps;
   recentDays?: SitemapDay[];
   sitemapLists?: SitemapList[];
   layout?: "mobile" | "desktop";
