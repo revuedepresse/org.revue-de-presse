@@ -38,6 +38,7 @@ import { dayLeads, headlineOf } from '~/utils/day-excerpt';
 import { readableDate } from '~/utils/markdown-digest';
 import { titleWithHeadline, yearReviewTitleFor } from '~/utils/page-meta-text';
 import { yearReviewFromParam, LATEST_YEAR_REVIEW, isYearReviewAvailable } from '~/utils/year-reviews';
+import { viewFollowsList, viewHasRanking, viewKeepsItsPath } from '~/utils/view-addresses';
 import { yearReviewViewModel, yearReviewSitemapEntries } from '~/utils/year-review-view-model';
 import { snapshotFilename } from '~/utils/year-review-bundle';
 import type { YearReviewBundle } from '~/utils/year-review-bundle';
@@ -237,6 +238,12 @@ const yearReviewHref = computed(
 );
 const yearReviewLabel = computed(() => `Revue de l'année ${LATEST_YEAR_REVIEW}`);
 const sitemapYearReviews = yearReviewSitemapEntries();
+
+// An empty list, not the two choices: the sidebar hides a picker with fewer
+// than two entries, so this is how a one-ranking view declines to offer one.
+const rankingChoices = computed(() =>
+  viewHasRanking(props.initialView ?? 'main') ? RANKING_CHOICES : [],
+);
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 // The calendar blanks this day and every later one: it is the first day
@@ -546,6 +553,7 @@ function urlForView(view: ViewKey): string {
     case 'newsletter': return '/fr-FR/lettre-quotidienne';
     case 'newsletter-us': return '/en-US/daily-newsletter';
     case 'newsletter-coop-medias': return '/fr-FR/lettre-quotidienne-coop-medias';
+    case 'year-review': return `/revue-de-l-annee-${LATEST_YEAR_REVIEW}`;
     case 'main':
     default:
       return urlForDate(pickedDate.value);
@@ -611,6 +619,14 @@ function onViewChange(view: ViewKey) {
   if (import.meta.client && route.path !== target) {
     if (view === 'main') router.push(datedUrlFor(pickedDate.value));
     else router.push(target);
+    if (!viewFollowsList(view)) {
+      router.push(target);
+      return;
+    }
+    const query = viewHasRanking(view)
+      ? listQuery.value
+      : { ...(selectedListId.value === 'fr' ? {} : { liste: selectedListId.value }) };
+    router.push({ path: target, query });
   }
 }
 
@@ -630,6 +646,14 @@ function hrefForList(id: string): string {
 
   const day = withinList(pickedDate.value, listId);
   return `${urlForDate(day, listId)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
+  const view = props.initialView ?? 'main';
+  const query = {
+    ...(listId === 'fr' ? {} : { liste: listId }),
+    ...(viewHasRanking(view) ? rankingQuery.value : {}),
+  };
+  const path = viewKeepsItsPath(view)
+    ? route.path
+    : urlForDate(withinList(pickedDate.value, listId));
 }
 
 function onListSelect(id: string) {
