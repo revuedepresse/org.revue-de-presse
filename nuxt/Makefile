@@ -93,7 +93,7 @@ year-review: ## Rebuild the year-review aggregates (SNAPSHOTS=<dir> holding the 
 	fi; \
 	printf '\nBuilding the year-review aggregates...\n\n'; \
 	pnpm exec tsx scripts/build-year-review.ts --snapshots "$$SNAPSHOTS"; \
-	printf '\n✓ Wrote public/revue-de-l-annee/\n\n'
+	printf '\n✓ Wrote server/assets/revue-de-l-annee/\n\n'
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'

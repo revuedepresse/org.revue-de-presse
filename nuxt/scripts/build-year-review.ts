@@ -1,4 +1,4 @@
-// Writes public/revue-de-l-annee/<year>-<list>.json and index.json from a
+// Writes server/assets/revue-de-l-annee/<year>-<list>.json and index.json from a
 // directory of daily snapshots.
 //
 // I/O only: every decision lives in utils/year-review*.ts, which is why this

@@ -169,6 +169,25 @@ export default defineNuxtConfig({
   // (≈276 KiB of savings on the home route).
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
+    prerender: {
+      // Only the canonical year-review addresses. The other four differ from
+      // these by ?liste= alone, and the prerenderer writes its output by path:
+      // adding them would render three lists into one file and serve whichever
+      // finished last under every address. They are served by SSR, which reads
+      // the query.
+      routes: ['/revue-de-l-annee-2025', '/revue-de-l-annee-2026'],
+      crawlLinks: false,
+      failOnError: false,
+    },
+  },
+
+  routeRules: {
+    // A closed year cannot change and an open one changes once a day, so the
+    // HTML is cacheable at the edge either way. The Markdown variant sets its
+    // own, longer, header in the middleware.
+    '/revue-de-l-annee-**': {
+      headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400' },
+    },
   },
 
   // netlify.toml's [[headers]] reach only what the CDN serves directly; a

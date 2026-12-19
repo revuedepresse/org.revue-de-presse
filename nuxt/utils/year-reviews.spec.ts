@@ -39,7 +39,7 @@ describe('the registry against the generated files', () => {
   it('carries exactly the pairs the generator wrote', () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const index = JSON.parse(
-      readFileSync(join(here, '..', 'public', 'revue-de-l-annee', 'index.json'), 'utf-8'),
+      readFileSync(join(here, '..', 'server', 'assets', 'revue-de-l-annee', 'index.json'), 'utf-8'),
     ) as { years: { year: number; lists: string[] }[] };
     const fromIndex = index.years
       .flatMap((y) => y.lists.map((l) => `${y.year}-${l}`))
