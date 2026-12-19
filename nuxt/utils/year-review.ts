@@ -100,17 +100,17 @@ const dayNumber = (day: string): number | undefined => {
 const quantile = (sorted: number[], p: number): number => {
   if (sorted.length === 0) return 0;
   const rank = Math.ceil(p * sorted.length);
-  return sorted[Math.min(Math.max(rank, 1), sorted.length) - 1];
+  return sorted[Math.min(Math.max(rank, 1), sorted.length) - 1] ?? 0;
 };
 
 const distributionOf = (values: number[]): Distribution => {
   const sorted = [...values].sort((a, b) => a - b);
   return {
-    min: sorted.length > 0 ? sorted[0] : 0,
+    min: sorted[0] ?? 0,
     q1: quantile(sorted, 0.25),
     median: quantile(sorted, 0.5),
     q3: quantile(sorted, 0.75),
-    max: sorted.length > 0 ? sorted[sorted.length - 1] : 0,
+    max: sorted[sorted.length - 1] ?? 0,
   };
 };
 
@@ -120,7 +120,9 @@ const longestRun = (dayNumbers: number[]): number => {
   let best = 1;
   let run = 1;
   for (let i = 1; i < sorted.length; i += 1) {
-    run = sorted[i] === sorted[i - 1] + 1 ? run + 1 : 1;
+    const current = sorted[i] ?? 0;
+    const previous = sorted[i - 1] ?? 0;
+    run = current === previous + 1 ? run + 1 : 1;
     if (run > best) best = run;
   }
   return best;
@@ -185,11 +187,11 @@ export const aggregateYear = (opts: {
       // at the one hour nobody publishes in.
       const stamp = readTimestamp(record.date);
       if (stamp) {
-        byHour[stamp.hour] += 1;
+        byHour[stamp.hour] = (byHour[stamp.hour] ?? 0) + 1;
         const weekday = new Date(
           Date.UTC(stamp.year, stamp.month - 1, stamp.day),
         ).getUTCDay();
-        byWeekday[weekday] += 1;
+        byWeekday[weekday] = (byWeekday[weekday] ?? 0) + 1;
       }
     }
   }

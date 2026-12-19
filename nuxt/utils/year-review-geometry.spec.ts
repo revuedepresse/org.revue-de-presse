@@ -12,8 +12,8 @@ describe('barChartGeometry', () => {
       height: 50,
     });
     expect(g.bars).toHaveLength(2);
-    expect(g.bars[0].height).toBe(50);
-    expect(g.bars[1].height).toBe(25);
+    expect(g.bars[0]!.height).toBe(50);
+    expect(g.bars[1]!.height).toBe(25);
     g.bars.forEach((b) => {
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(100);
@@ -32,7 +32,7 @@ describe('barChartGeometry', () => {
 
   it('survives an all-zero series without dividing by zero', () => {
     const g = barChartGeometry({ points: [{ label: 'a', value: 0 }], width: 100, height: 50 });
-    expect(g.bars[0].height).toBe(0);
+    expect(g.bars[0]!.height).toBe(0);
     expect(JSON.stringify(g)).not.toMatch(/NaN|Infinity/);
   });
 
@@ -66,7 +66,7 @@ describe('lineChartGeometry', () => {
       height: 30,
     });
     expect(g.series).toHaveLength(1);
-    expect(g.series[0].path).toMatch(/^M/);
+    expect(g.series[0]!.path).toMatch(/^M/);
     expect(JSON.stringify(g)).not.toMatch(/NaN|Infinity/);
   });
 

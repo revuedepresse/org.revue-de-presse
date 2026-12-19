@@ -14,10 +14,16 @@ import { defineEventHandler, setResponseHeader, setResponseStatus } from 'h3';
 import {
   MARKDOWN_CONTENT_TYPE,
   canonicalForMarkdown,
+  canonicalForYearReview,
   datedPathIsWellFormed,
   parseDatedPath,
+  parseYearReviewPath,
   type DayVariant,
+  type YearReviewVariant,
 } from '../../utils/addresses';
+import { isYearReviewAvailable } from '../../utils/year-reviews';
+import { renderYearReviewMarkdown } from '../../utils/year-review-markdown';
+import { readYearReviewBundle } from '../utils/year-review-bundle';
 import { renderMarkdownDigest } from '../../utils/markdown-digest';
 import { fetchDigestPosts } from '../utils/highlights';
 import { CLOSED_DAY_MAX_AGE, OPEN_DAY_MAX_AGE, dayIsClosed as isClosed } from '../utils/freshness';
@@ -40,10 +46,59 @@ export const variantForMarkdownPath = (pathname: string): DayVariant | undefined
 
 export { dayIsClosed } from '../utils/freshness';
 
+// A year that has ended cannot change; one still collecting can, until it
+// closes. The same two windows the dated digests use, for the same reason:
+// there is no purge hook here, so "forever" would outlive a correction.
+const serveYearReview = async (event: Parameters<typeof getQuery>[0], year: number) => {
+  const query = getQuery(event);
+  const list = publisherListFromQuery(query.liste);
+  const variant: YearReviewVariant = { year, list };
+
+  const notFound = () => {
+    setResponseStatus(event, 404);
+    setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8');
+    setResponseHeader(event, 'cache-control', 'no-store');
+    return `No year review at ${year} for ${list}\n`;
+  };
+
+  if (!isYearReviewAvailable(year, list)) return notFound();
+
+  const bundle = await readYearReviewBundle(variant);
+  if (!bundle) {
+    log.warn({ year, list }, 'year-review bundle missing from the public assets');
+    return notFound();
+  }
+
+  // ?classement= is deliberately not read: the review is computed on the
+  // end-of-day ranking alone, so the parameter names a dimension this
+  // representation does not have. Ignoring it is not the same as rejecting
+  // the address, which is why this is not a 404.
+  const closed = year < new Date().getUTCFullYear();
+  const maxAge = closed ? CLOSED_DAY_MAX_AGE : OPEN_DAY_MAX_AGE;
+
+  setResponseHeader(event, 'content-type', MARKDOWN_CONTENT_TYPE);
+  setResponseHeader(event, 'link', `<${canonicalForYearReview(variant)}>; rel="canonical"`);
+  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  setResponseHeader(
+    event,
+    'netlify-cdn-cache-control',
+    `public, s-maxage=${maxAge}, durable`,
+  );
+
+  return renderYearReviewMarkdown({ variant, bundle });
+};
+
 export default defineEventHandler(async (event) => {
   const path = event.path ?? '';
   const [pathname] = path.split('?');
   if (!pathname.endsWith('.md')) return;
+
+  // The year review comes first: its paths are not dated addresses, so
+  // parseDatedPath would hand them to Nuxt and the `.md` would 404.
+  const year = parseYearReviewPath(pathname);
+  if (year) {
+    return await serveYearReview(event, year.year);
+  }
 
   const parsed = parseDatedPath(pathname);
   // A `.md` that is not a dated address is not ours; let Nuxt answer it.
