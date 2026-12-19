@@ -57,9 +57,9 @@ describe('aggregateYear', () => {
         day('2026-01-04', [['x', 1, 0]]),
       ],
     });
-    expect(a.standings[0].longestStreak).toBe(2);
-    expect(a.standings[0].firstDay).toBe('2026-01-01');
-    expect(a.standings[0].lastDay).toBe('2026-01-04');
+    expect(a.standings[0]!.longestStreak).toBe(2);
+    expect(a.standings[0]!.firstDay).toBe('2026-01-01');
+    expect(a.standings[0]!.lastDay).toBe('2026-01-04');
   });
 
   it('buckets the clock from each record timestamp, skipping unparsable ones', () => {

@@ -23,7 +23,7 @@ export const YEAR_REVIEW_YEARS: number[] = YEAR_REVIEWS.map((entry) => entry.yea
 
 export const LATEST_YEAR_REVIEW: number = YEAR_REVIEW_YEARS.reduce(
   (latest, year) => (year > latest ? year : latest),
-  YEAR_REVIEW_YEARS[0],
+  0,
 );
 
 export const isYearReviewAvailable = (year: number, list: PublisherListId): boolean =>
