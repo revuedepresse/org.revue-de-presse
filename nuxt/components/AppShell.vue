@@ -36,11 +36,10 @@ import {
 import type { ViewKey } from '~/types/page-meta';
 import { dayLeads, headlineOf } from '~/utils/day-excerpt';
 import { readableDate } from '~/utils/markdown-digest';
-import { titleWithHeadline, yearReviewTitleFor } from '~/utils/page-meta-text';
+import { titleWithHeadline } from '~/utils/page-meta-text';
 import { yearReviewFromParam, LATEST_YEAR_REVIEW, isYearReviewAvailable } from '~/utils/year-reviews';
 import { viewFollowsList, viewHasRanking, viewKeepsItsPath } from '~/utils/view-addresses';
 import { yearReviewViewModel, yearReviewSitemapEntries } from '~/utils/year-review-view-model';
-import { snapshotFilename } from '~/utils/year-review-bundle';
 import type { YearReviewBundle } from '~/utils/year-review-bundle';
 
 const props = defineProps<{

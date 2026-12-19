@@ -250,3 +250,40 @@ for (const route of UNKNOWN_YEAR_ROUTES) {
     await expect(page).toHaveTitle(/introuvable/i);
   });
 }
+
+// Six addresses the sitemap advertises as distinct. Without their own title
+// and canonical they share the site-wide ones, so a tab, a bookmark, a shared
+// link and a search result never name the year or the list — which is the
+// failure the per-variant title text was written to prevent.
+// The French media are what the site shows without ?liste=, so their title
+// names no list — the same rule the dated addresses follow. Only a
+// non-default list has a label to state.
+const YEAR_REVIEW_HEADS = [
+  { path: '/revue-de-l-annee-2026', year: '2026', list: undefined, canonical: 'revue-de-l-annee-2026' },
+  {
+    path: '/revue-de-l-annee-2026?liste=coop-medias',
+    year: '2026',
+    list: 'Coop-médias',
+    canonical: 'revue-de-l-annee-2026\\?liste=coop-medias',
+  },
+  { path: '/revue-de-l-annee-2025', year: '2025', list: undefined, canonical: 'revue-de-l-annee-2025' },
+];
+
+for (const entry of YEAR_REVIEW_HEADS) {
+  test(`the year review names itself in its head: ${entry.path}`, async ({ page }) => {
+    await page.goto(entry.path);
+    await expect(page).toHaveTitle(new RegExp(entry.year));
+    if (entry.list) await expect(page).toHaveTitle(new RegExp(entry.list));
+
+    // The canonical carries the list, so the three lists are not three
+    // addresses claiming to be one.
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    await expect(canonical).toHaveAttribute('href', new RegExp(entry.canonical));
+
+    // The Markdown variant is advertised, as it is on every dated page.
+    await expect(
+      page.locator('link[rel="alternate"][type="text/markdown"]'),
+    ).toHaveAttribute('href', /revue-de-l-annee-\d{4}\.md/);
+  });
+}
