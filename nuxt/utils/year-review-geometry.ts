@@ -1,0 +1,127 @@
+// Chart geometry, computed once when the aggregates are written.
+//
+// The routes are prerendered and the aggregates are static, so nothing about a
+// chart changes at runtime: by the time the JSON exists, every coordinate is
+// already determined. Emitting them here is what lets the design-system
+// component be markup over numbers that are already coordinates — it imports
+// no library, keeps the design system's zero-dependency property literally
+// true, and sends no chart code to the browser at all.
+//
+// d3-scale and d3-shape are devDependencies for exactly this reason: they run
+// at build time and ship nothing. Only the maths modules are used; d3-selection
+// and d3-transition are D3's DOM layer and have no business here.
+
+import { scaleBand, scaleLinear } from 'd3-scale';
+import { line } from 'd3-shape';
+
+export type AxisTick = { value: number; position: number; label: string };
+
+export type Bar = {
+  label: string;
+  value: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type BarChartGeometry = {
+  width: number;
+  height: number;
+  bars: Bar[];
+  ticks: AxisTick[];
+};
+
+export type LineSeries = { label: string; path: string };
+
+export type LineChartGeometry = {
+  width: number;
+  height: number;
+  series: LineSeries[];
+  ticks: AxisTick[];
+};
+
+// Two decimals is plenty for a coordinate and keeps the committed JSON stable:
+// a regenerated aggregate then diffs where the data moved, not where a float
+// wobbled in its fifteenth place.
+const round = (n: number): number =>
+  Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+
+// A zero or absent maximum has to be caught before it reaches a scale: a
+// domain of [0, 0] maps everything to NaN, which reaches the page as an SVG
+// attribute no browser can draw and no test would notice.
+const safeMax = (values: number[]): number => {
+  const max = values.reduce((m, n) => (Number.isFinite(n) && n > m ? n : m), 0);
+  return max > 0 ? max : 0;
+};
+
+const ticksFor = (max: number, height: number, count = 4): AxisTick[] => {
+  if (max <= 0) return [{ value: 0, position: round(height), label: '0' }];
+  const scale = scaleLinear().domain([0, max]).range([height, 0]);
+  return scale.ticks(count).map((value) => ({
+    value,
+    position: round(scale(value)),
+    label: String(value),
+  }));
+};
+
+export const barChartGeometry = (opts: {
+  points: { label: string; value: number }[];
+  width: number;
+  height: number;
+}): BarChartGeometry => {
+  const { points, width, height } = opts;
+  if (points.length === 0) {
+    return { width, height, bars: [], ticks: ticksFor(0, height) };
+  }
+
+  const max = safeMax(points.map((p) => p.value));
+  const x = scaleBand<string>()
+    .domain(points.map((_, i) => String(i)))
+    .range([0, width])
+    .padding(0.2);
+  const bandwidth = x.bandwidth();
+
+  const bars: Bar[] = points.map((point, i) => {
+    const value = Number.isFinite(point.value) ? point.value : 0;
+    const barHeight = max > 0 ? (value / max) * height : 0;
+    return {
+      label: point.label,
+      value,
+      x: round(x(String(i)) ?? 0),
+      y: round(height - barHeight),
+      width: round(bandwidth),
+      height: round(barHeight),
+    };
+  });
+
+  return { width, height, bars, ticks: ticksFor(max, height) };
+};
+
+export const lineChartGeometry = (opts: {
+  series: { label: string; values: number[] }[];
+  width: number;
+  height: number;
+}): LineChartGeometry => {
+  const { series, width, height } = opts;
+  if (series.length === 0) {
+    return { width, height, series: [], ticks: ticksFor(0, height) };
+  }
+
+  const max = safeMax(series.flatMap((s) => s.values));
+  const longest = series.reduce((n, s) => Math.max(n, s.values.length), 0);
+  // A single point has no span to divide by; put it at the left edge rather
+  // than at NaN.
+  const stepCount = Math.max(longest - 1, 1);
+
+  const toPath = line<number>()
+    .x((_, i) => round((i / stepCount) * width))
+    .y((value) => round(max > 0 ? height - (value / max) * height : height));
+
+  return {
+    width,
+    height,
+    series: series.map((s) => ({ label: s.label, path: toPath(s.values) ?? '' })),
+    ticks: ticksFor(max, height),
+  };
+};
