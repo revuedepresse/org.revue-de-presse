@@ -888,7 +888,7 @@
 
 /* ChartFigure */
 .rdp-chart {
-          margin: 0 0 var(--rdp-space-6, 1.5rem);
+          margin: 0 0 var(--separation-3);
           /* The figure is sized by its container, not by a breakpoint: the
              same component sits in one column on a phone and in two on a
              desktop, and asks nothing about the viewport to do it. */
@@ -896,31 +896,28 @@
         }
         .rdp-chart__caption {
           font-weight: 600;
-          margin-bottom: var(--rdp-space-2, 0.5rem);
+          margin-bottom: var(--separation-1);
         }
         .rdp-chart__plot {
           display: block;
           width: 100%;
           height: auto;
         }
-        .rdp-chart__bar {
-          fill: var(--rdp-chart-bar, currentColor);
-        }
+        .rdp-chart__bar,
         .rdp-chart__hatch-ground {
-          fill: var(--rdp-chart-bar, currentColor);
+          fill: var(--color-brand);
         }
         .rdp-chart__hatch-line {
-          stroke: var(--rdp-chart-bar-hatch, Canvas);
+          stroke: var(--color-white);
           stroke-width: 2;
         }
         .rdp-chart__gridline {
-          stroke: var(--rdp-chart-grid, currentColor);
+          stroke: var(--color-border);
           stroke-width: 0.25;
-          opacity: 0.4;
         }
         .rdp-chart__line {
           fill: none;
-          stroke: var(--rdp-chart-bar, currentColor);
+          stroke: var(--color-brand);
           stroke-width: 1;
           stroke-linejoin: round;
         }
@@ -949,8 +946,8 @@
         .rdp-chart__table th,
         .rdp-chart__table td {
           text-align: left;
-          padding: var(--rdp-space-1, 0.25rem) var(--rdp-space-2, 0.5rem);
-          border-bottom: 1px solid var(--rdp-color-border, currentColor);
+          padding: var(--separation-1) var(--separation-2);
+          border-bottom: 1px solid var(--color-border);
         }
         .rdp-chart__table td {
           text-align: right;
@@ -1912,4 +1909,56 @@
           overflow: hidden;
           clip-path: inset(50%);
           white-space: nowrap;
+        }
+||||||| base
+
+/* YearReviewPage */
+/* .rdp-document owns the card: background, radius, padding and the
+           heading scale. Only what is this page's own lives here. */
+        .rdp-year-review {
+          max-width: 70ch;
+          margin-inline: auto;
+        }
+        .rdp-year-review__intro {
+          margin: 0 0 var(--separation-3);
+        }
+        .rdp-year-review__facts {
+          display: grid;
+          /* Container queries, not viewport breakpoints: the page is the same
+             component inside a phone column and a desktop main area. */
+          grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+          gap: var(--separation-2);
+          margin: 0;
+        }
+        .rdp-year-review__fact dd {
+          margin: 0;
+          font-size: 1.5rem;
+          font-variant-numeric: tabular-nums;
+        }
+        .rdp-year-review__note {
+          margin: 0 0 var(--separation-2);
+        }
+        .rdp-year-review__table {
+          width: 100%;
+          border-collapse: collapse;
+          font-variant-numeric: tabular-nums;
+          content-visibility: auto;
+          contain-intrinsic-size: auto 24rem;
+        }
+        .rdp-year-review__table caption {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .rdp-year-review__table th,
+        .rdp-year-review__table td {
+          text-align: left;
+          padding: var(--separation-1) var(--separation-2);
+          border-bottom: 1px solid var(--color-border);
+        }
+        .rdp-year-review__table td {
+          text-align: right;
         }

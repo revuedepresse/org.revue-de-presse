@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+import { TARGETS } from './_targets';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const root = join(__dirname, '../..');
+
+describe('YearReviewPage (post-Mitosis emit)', () => {
+  for (const { name, ext } of TARGETS) {
+    it(`emits a ${name} component`, () => {
+      expect(
+        existsSync(join(root, `output/${name}/src/components/YearReviewPage.${ext}`)),
+      ).toBe(true);
+    });
+  }
+});
+
+const props = {
+  year: 2026,
+  listLabel: 'Médias français',
+  intro: 'Les médias les plus relayés sur Bluesky en 2026.',
+  coverage: [
+    { label: 'Journées de collecte', value: '352' },
+    { label: 'Journées incomplètes', value: '0' },
+  ],
+  charts: [
+    {
+      figureId: 'top-outlets',
+      caption: 'Présences par média',
+      rowHeading: 'Média',
+      valueHeading: 'Présences',
+      width: 100,
+      height: 50,
+      bars: [{ label: 'mediapart.fr', value: '352', x: 0, y: 0, width: 10, height: 50 }],
+      ticks: [{ label: '0', position: 50 }],
+      rows: [{ label: 'mediapart.fr', value: '352' }],
+    },
+  ],
+  comparison: {
+    heading: 'Comparaison 2025 – 2026',
+    note: 'Période commune : 290 journées de part et d’autre.',
+    rows: [{ label: 'mediapart.fr', value: '1 → 1' }],
+  },
+};
+
+async function renderPage(overrides: Record<string, unknown> = {}): Promise<string> {
+  const { createSSRApp, h } = await import('vue');
+  const { renderToString } = await import('vue/server-renderer');
+  const component = (
+    await import(/* @vite-ignore */ join(root, 'output/vue/src/components/YearReviewPage.vue'))
+  ).default;
+  return renderToString(createSSRApp({ render: () => h(component, { ...props, ...overrides }) }));
+}
+
+describe('YearReviewPage', () => {
+  it('names the year and the list it reviews, as the page heading', async () => {
+    const html = await renderPage();
+    expect(html).toMatch(/<h1[^>]*>[^<]*2026/);
+    expect(html).toContain('Médias français');
+  });
+
+  it('states the collected-day count where the reader meets the numbers', async () => {
+    // A year of 352 collected days is not a year of 365. Reporting the count
+    // beside the totals is what keeps "most present outlet" honest.
+    expect(await renderPage()).toContain('352');
+  });
+
+  it('renders each chart as a figure with its own table', async () => {
+    const html = await renderPage();
+    expect(html).toContain('<figure');
+    expect(html).toContain('<table');
+    expect(html).toContain('Présences par média');
+  });
+
+  it('renders the comparison when there is one', async () => {
+    const html = await renderPage();
+    expect(html).toContain('Comparaison 2025');
+    expect(html).toContain('1 → 1');
+  });
+
+  it('omits the comparison section entirely when there is none', async () => {
+    const html = await renderPage({ comparison: undefined });
+    expect(html).not.toContain('Comparaison');
+    // Not merely hidden: an empty section left in the tree is still read out.
+    expect(html).not.toContain('rdp-year-review__comparison');
+  });
+
+  it('puts no NaN or undefined in the markup', async () => {
+    expect(await renderPage()).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  it('nests its headings without skipping a level', async () => {
+    const html = await renderPage();
+    const levels = [...html.matchAll(/<h([1-6])/g)].map((m) => Number(m[1]));
+    expect(levels[0]).toBe(1);
+    levels.forEach((level, i) => {
+      if (i > 0) expect(level - Math.min(...levels.slice(0, i))).toBeLessThanOrEqual(1);
+    });
+  });
+});
