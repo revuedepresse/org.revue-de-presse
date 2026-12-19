@@ -213,6 +213,17 @@
           ></SitemapPage>
         </template>
 
+        <template v-if="currentView === 'year-review' && !!yearReview">
+          <YearReviewPage
+            :year="yearReview?.year ?? 0"
+            :listLabel="yearReview?.listLabel ?? ''"
+            :intro="yearReview?.intro ?? ''"
+            :coverage="yearReview?.coverage ?? []"
+            :charts="yearReview?.charts ?? []"
+            :comparison="yearReview?.comparison"
+          ></YearReviewPage>
+        </template>
+
         <template v-if="currentView === 'newsletter'">
           <NewsletterPage
             edition="both"

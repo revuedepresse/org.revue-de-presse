@@ -36,7 +36,11 @@ import {
 import type { ViewKey } from '~/types/page-meta';
 import { dayLeads, headlineOf } from '~/utils/day-excerpt';
 import { readableDate } from '~/utils/markdown-digest';
-import { titleWithHeadline } from '~/utils/page-meta-text';
+import { titleWithHeadline, yearReviewTitleFor } from '~/utils/page-meta-text';
+import { yearReviewFromParam, LATEST_YEAR_REVIEW, isYearReviewAvailable } from '~/utils/year-reviews';
+import { yearReviewViewModel, yearReviewSitemapEntries } from '~/utils/year-review-view-model';
+import { snapshotFilename } from '~/utils/year-review-bundle';
+import type { YearReviewBundle } from '~/utils/year-review-bundle';
 
 const props = defineProps<{
   initialView?: ViewKey;
@@ -194,6 +198,45 @@ const yearRange = computed(() => ({
   min: minDate.value.getFullYear(),
   max: new Date().getFullYear(),
 }));
+
+// The year review, when this is one of its pages. The bundle comes from a
+// server route rather than an import: importing it would put every year's
+// aggregates into the JavaScript of every page on the site.
+const yearReviewVariant = computed(() => {
+  if ((props.initialView ?? 'main') !== 'year-review') return undefined;
+  const year = yearReviewFromParam(route.params.year);
+  if (year === undefined) return undefined;
+  const list = selectedListId.value;
+  return isYearReviewAvailable(year, list) ? { year, list } : undefined;
+});
+
+const { data: yearReviewBundle } = await useAsyncData<YearReviewBundle | null>(
+  () => `year-review-${yearReviewVariant.value?.year ?? 'none'}-${yearReviewVariant.value?.list ?? 'none'}`,
+  () => {
+    const variant = yearReviewVariant.value;
+    if (!variant) return Promise.resolve(null);
+    return $fetch<YearReviewBundle>(
+      `/api/revue-de-l-annee/${variant.year}/${variant.list}`,
+    ).catch(() => null);
+  },
+  { watch: [yearReviewVariant] },
+);
+
+const yearReview = computed(() => {
+  const variant = yearReviewVariant.value;
+  const bundle = yearReviewBundle.value;
+  if (!variant || !bundle) return undefined;
+  return yearReviewViewModel(variant, bundle);
+});
+
+// The footer link points at the most recent year the registry carries, on the
+// list the reader is already on, so it never names a year that does not exist.
+const yearReviewHref = computed(
+  () => `/revue-de-l-annee-${LATEST_YEAR_REVIEW}` +
+    (selectedListId.value === PUBLISHER_LISTS[0]?.id ? '' : `?liste=${selectedListId.value}`),
+);
+const yearReviewLabel = computed(() => `Revue de l'année ${LATEST_YEAR_REVIEW}`);
+const sitemapYearReviews = yearReviewSitemapEntries();
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 // The calendar blanks this day and every later one: it is the first day
@@ -675,6 +718,10 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :sitemap-lists="sitemapLists"
     :animate-reorder="props.live === true"
     :rankings-disabled="props.live === true"
+    :sitemap-year-reviews="sitemapYearReviews"
+    :year-review="yearReview"
+    :year-review-href="yearReviewHref"
+    :year-review-label="yearReviewLabel"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="emptyStateKey"
     :empty-retry-key="emptyRetryKey"

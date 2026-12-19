@@ -9,7 +9,8 @@ export type ViewKey =
   | 'newsletter-coop-medias'
   | 'newsletter-us'
   | 'accessibility'
-  | 'sitemap';
+  | 'sitemap'
+  | 'year-review';
 
 declare module '#app' {
   interface PageMeta {
