@@ -23,7 +23,11 @@ import {
   localizeDate,
   sourcesPath,
   variantPath,
+  yearReviewHtmlPathFor,
+  yearReviewMarkdownPathFor,
+  type YearReviewVariant,
 } from '../utils/addresses';
+import { YEAR_REVIEWS } from '../utils/year-reviews';
 
 // Re-exported so that this module's callers keep addressing day arithmetic and
 // day addresses through the module they already import.
@@ -109,6 +113,23 @@ const PAGE_LASTMODS: [EditionPage, string][] = [
   ['sitemap', '2026-12-19'],
 ];
 
+// Every year-review address that is an address of its own: a year times a
+// list. Derived from the registry rather than from a literal list of years, so
+// adding a year to the registry advertises it here without a second edit.
+// There is no ranking dimension: the review has one ranking.
+export const YEAR_REVIEW_VARIANTS: YearReviewVariant[] = YEAR_REVIEWS.flatMap((entry) =>
+  entry.lists.map((list) => ({ year: entry.year, list })),
+);
+
+// A year that has ended last changed at its close. One still collecting
+// changed with its most recent day, which is the day the rest of the site
+// reports as current — the two must not disagree.
+const yearReviewLastmod = (year: number): string => {
+  const current = now().getFullYear();
+  if (year < current) return new Date(Date.UTC(year, 11, 31, 23)).toISOString();
+  return yesterday().toISOString();
+};
+
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
   const yestStr = formatYmd(yest);
@@ -164,4 +185,17 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const dynamic: SitemapUrl[] = DAY_VARIANTS.flatMap((variant) => dated(variant));
 
   return [...fixed, ...dynamic];
+  // The year review, in both representations. Unlike the dated pages, the HTML
+  // is advertised for every list: there are six addresses in all, not
+  // thousands, so there is no crawl budget to protect by hiding them, and each
+  // is a genuinely different reading rather than a near-duplicate.
+  const yearReviews: SitemapUrl[] = YEAR_REVIEW_VARIANTS.flatMap((variant) => {
+    const lastmod = yearReviewLastmod(variant.year);
+    return [
+      { loc: yearReviewHtmlPathFor(variant), lastmod, changefreq: 'yearly' as const },
+      { loc: yearReviewMarkdownPathFor(variant), lastmod, changefreq: 'yearly' as const },
+    ];
+  });
+
+  return [...fixed, ...yearReviews, ...dynamic, ...markdown];
 };

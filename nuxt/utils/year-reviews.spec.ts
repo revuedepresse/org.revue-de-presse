@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import {
   LATEST_YEAR_REVIEW,
   YEAR_REVIEWS,
@@ -29,5 +32,19 @@ describe('the years the review carries', () => {
     // The lists start 2025-03-04 (publisher-lists.ts); a 2024 review could
     // only ever be empty.
     expect(YEAR_REVIEWS.every((entry) => entry.year >= 2025)).toBe(true);
+  });
+});
+
+describe('the registry against the generated files', () => {
+  it('carries exactly the pairs the generator wrote', () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const index = JSON.parse(
+      readFileSync(join(here, '..', 'public', 'revue-de-l-annee', 'index.json'), 'utf-8'),
+    ) as { years: { year: number; lists: string[] }[] };
+    const fromIndex = index.years
+      .flatMap((y) => y.lists.map((l) => `${y.year}-${l}`))
+      .sort();
+    const fromRegistry = YEAR_REVIEWS.flatMap((y) => y.lists.map((l) => `${y.year}-${l}`)).sort();
+    expect(fromIndex).toEqual(fromRegistry);
   });
 });
