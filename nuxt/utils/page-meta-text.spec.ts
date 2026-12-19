@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { descriptionFor, staticPageMeta, titleFor, titleWithHeadline } from './page-meta-text';
+import {
+  descriptionFor,
+  staticPageMeta,
+  titleFor,
+  titleWithHeadline,
+  yearReviewDescriptionFor,
+  yearReviewTitleFor,
+} from './page-meta-text';
 import type { DayVariant } from './addresses';
 
 const day = (over: Partial<DayVariant> = {}): DayVariant => ({
@@ -226,5 +233,33 @@ describe('staticPageMeta reads in the edition it is asked for', () => {
         staticPageMeta(view, 'presse-francaise', 'fr-FR')!.title,
       );
     }
+  });
+});
+
+describe('the year review', () => {
+  it('names the year, and the list only when it is not the default', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'fr' })).toBe(
+      'Revue de presse — l’année 2026',
+    );
+    expect(yearReviewTitleFor({ year: 2026, list: 'coop-medias' })).toBe(
+      'Revue de presse — l’année 2026 — Coop-médias',
+    );
+  });
+
+  it('gives each year and list a description of its own', () => {
+    const a = yearReviewDescriptionFor({ year: 2025, list: 'fr' });
+    const b = yearReviewDescriptionFor({ year: 2026, list: 'fr' });
+    const c = yearReviewDescriptionFor({ year: 2026, list: 'coop-medias' });
+    expect(new Set([a, b, c]).size).toBe(3);
+    expect(a).toContain('2025');
+  });
+
+  it('promises no count, as the dated descriptions do not', () => {
+    expect(yearReviewDescriptionFor({ year: 2026, list: 'fr' })).not.toMatch(/\b10\b/);
+  });
+
+  it('never mentions a ranking, because the review has only one', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'fr' })).not.toMatch(/journée|mesure/i);
+    expect(yearReviewDescriptionFor({ year: 2026, list: 'fr' })).not.toMatch(/première mesure/i);
   });
 });

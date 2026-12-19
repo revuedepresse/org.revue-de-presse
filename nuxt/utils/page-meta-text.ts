@@ -15,7 +15,7 @@
 // and stored, not recomputed per request; these are what the address alone
 // can promise.
 
-import type { DayVariant } from './addresses';
+import type { DayVariant, YearReviewVariant } from './addresses';
 import { readableDate } from './markdown-digest';
 import { localeForList, type Locale } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
@@ -256,3 +256,21 @@ export const staticPageMeta = (
 
   return STATIC_PAGE_META[view];
 };
+
+// The year review. Its address names a year and a list and nothing else — no
+// ranking, because the review has only one — so these say exactly that much
+// and, like everything above, are a pure function of the address.
+const yearReviewListLabel = (variant: YearReviewVariant): string =>
+  PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
+
+export const yearReviewTitleFor = (variant: YearReviewVariant): string => {
+  const base = `Revue de presse — l’année ${variant.year}`;
+  // The French media are what the site shows without ?liste=, so an address
+  // that does not name a list is not describing one.
+  return variant.list === DEFAULT_LIST ? base : `${base} — ${yearReviewListLabel(variant)}`;
+};
+
+export const yearReviewDescriptionFor = (variant: YearReviewVariant): string =>
+  `Les médias de ${yearReviewListLabel(variant)} les plus relayés sur Bluesky en ` +
+  `${variant.year} : présences dans le palmarès quotidien, engagement et ` +
+  `comparaison avec l’année précédente.`;
