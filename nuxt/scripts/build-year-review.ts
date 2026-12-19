@@ -17,7 +17,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { YEAR_REVIEWS } from '../utils/year-reviews';
 import type { PublisherListId } from '../utils/publisher-lists';
+import { aggregateYear } from '../utils/year-review';
 import type { SnapshotRecord, YearReviewAggregate } from '../utils/year-review';
+import { withinSharedWindow } from '../utils/year-review-comparison';
 import {
   buildBundle,
   snapshotFilename,
@@ -25,7 +27,7 @@ import {
 } from '../utils/year-review-bundle';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outputDir = join(here, '..', 'public', 'revue-de-l-annee');
+const outputDir = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
 
 const fail = (message: string): never => {
   process.stderr.write(`build-year-review: ${message}\n`);
@@ -98,19 +100,29 @@ const main = (): void => {
         continue;
       }
 
+      // Read each day once: the whole-year aggregate and the windowed one for
+      // the next year's comparison are both built from this.
+      const readDays = days
+        .map((day) => ({ day, records: readDay(dir, day, list) }))
+        .filter(
+          (d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined,
+        );
+
       const bundle = buildBundle({
         year,
         list,
-        days: days
-          .map((day) => ({ day, records: readDay(dir, day, list) }))
-          .filter(
-            (d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined,
-          ),
-        previous: previousByList.get(list),
+        days: readDays,
+        previousWindowed: previousByList.get(list),
       });
 
       writeFileSync(join(outputDir, `${year}-${list}.json`), JSON.stringify(bundle));
-      previousByList.set(list, bundle.aggregate);
+
+      // The next year compares against this one over the shared window, so
+      // what is carried forward is the windowed aggregate, not the whole year.
+      previousByList.set(
+        list,
+        aggregateYear({ year, list, days: withinSharedWindow(readDays) }),
+      );
       written.push(list);
 
       process.stdout.write(

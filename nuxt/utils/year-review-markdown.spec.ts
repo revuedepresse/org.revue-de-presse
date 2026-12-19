@@ -4,8 +4,9 @@ import { buildBundle } from './year-review-bundle';
 import { aggregateYear, type SnapshotRecord } from './year-review';
 
 const daysOf = (year: number, count: number, handles: string[]) =>
+  // From 4 March, so the days fall inside the window the comparison uses.
   Array.from({ length: count }, (_, i) => {
-    const day = new Date(Date.UTC(year, 0, 1 + i)).toISOString().slice(0, 10);
+    const day = new Date(Date.UTC(year, 2, 4 + i)).toISOString().slice(0, 10);
     return {
       day,
       records: handles.map(
@@ -29,7 +30,7 @@ const bundle = buildBundle({
   year: 2026,
   list: 'fr',
   days: daysOf(2026, 352, ['afp.com', 'lemonde.fr', 'mediapart.fr']),
-  previous,
+  previousWindowed: previous,
 });
 
 describe('renderYearReviewMarkdown', () => {

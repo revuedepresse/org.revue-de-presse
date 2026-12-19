@@ -36,7 +36,7 @@ describe('buildBundle', () => {
   it('carries a comparison only when a previous year was given', () => {
     expect(buildBundle({ year: 2025, list: 'fr', days: oneDay }).comparison).toBeUndefined();
     expect(
-      buildBundle({ year: 2026, list: 'fr', days: oneDay, previous: agg2025 }).comparison,
+      buildBundle({ year: 2026, list: 'fr', days: oneDay, previousWindowed: agg2025 }).comparison,
     ).toBeDefined();
   });
 

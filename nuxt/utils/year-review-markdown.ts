@@ -98,10 +98,19 @@ export const renderYearReviewMarkdown = (opts: {
       '',
       `## Comparaison ${before} – ${after}`,
       '',
-      `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
-        `du 4 mars au 18 décembre, soit ${comparison.sharedWindow.days} journées ` +
-        `de collecte de part et d'autre : des durées identiques, donc aucune ` +
-        `pondération.`,
+      comparison.sharedWindow.equalLength
+        ? `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
+          `du 4 mars au 18 décembre : ${comparison.sharedWindow.daysBefore} journées de ` +
+          `collecte en ${before} comme en ${after}. Des durées identiques, donc aucune ` +
+          `pondération. Les rangs et les taux ci-dessous portent sur cette période, ` +
+          `non sur les années entières décrites plus haut.`
+        : `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
+          `du 4 mars au 18 décembre : ${comparison.sharedWindow.daysBefore} journées de ` +
+          `collecte en ${before} contre ${comparison.sharedWindow.daysAfter} en ${after}. ` +
+          `Les durées diffèrent : l'engagement par présence n'en dépend pas, et les rangs ` +
+          `sont ceux de cette période, non des années entières décrites plus haut.`,
+      '',
+      `Période retenue : ${comparison.sharedWindow.from} – ${comparison.sharedWindow.to}.`,
       '',
       `- Engagement moyen par présence : ${integer(comparison.perAppearance.before)} → ` +
         `${integer(comparison.perAppearance.after)}`,

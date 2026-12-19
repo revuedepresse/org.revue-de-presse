@@ -3,10 +3,19 @@
 // The honest comparison is the one both years can support. Collection began on
 // 4 March 2025, so 2025 carries 303 days to 2026's 352, and a raw yearly total
 // would report that difference as a change in the press. The window below is
-// the part both years hold — and it holds exactly 290 collected days in each,
-// with no gaps, so the comparison needs no weighting at all. That it is equal
-// rather than merely overlapping is a fact about the collected data, checked
-// against it, not an assumption.
+// the part both years hold.
+//
+// compareYears takes aggregates that have ALREADY been restricted to that
+// window: withinSharedWindow does the restricting, and the caller applies it to
+// both years. It used to take whole-year aggregates while the page told the
+// reader the window had been applied — so the 2026 ranking, January and
+// February included, was being read against a 2025 ranking that began in March.
+//
+// The day counts are read back out of the windowed aggregates, per year, so
+// the page states what was actually compared. A calendar span cannot tell us
+// that: 4 March to 18 December is 290 days in every year, leap or not, and a
+// year missing collection days inside the window would still have been
+// reported as 290.
 //
 // Pure, like the aggregate it reads.
 
@@ -23,7 +32,17 @@ export type OutletMovement = {
   status: 'held' | 'entered' | 'left';
 };
 
-export type SharedWindow = { from: string; to: string; days: number };
+export type SharedWindow = {
+  from: string;
+  to: string;
+  // Counted from each windowed aggregate, not from the calendar.
+  daysBefore: number;
+  daysAfter: number;
+  // Equal lengths mean the totals can be read against each other directly.
+  // Unequal lengths do not invalidate the per-appearance rates, which are
+  // coverage-independent, but the page must say which it is.
+  equalLength: boolean;
+};
 
 export type YearComparison = {
   list: PublisherListId;
@@ -49,11 +68,20 @@ const dayNumber = (day: string): number =>
     Number(day.slice(8, 10)),
   ) / 86_400_000;
 
-export const sharedWindowFor = (year: number): SharedWindow => {
-  const from = `${year}-${SHARED_WINDOW_MONTH_DAY.from}`;
-  const to = `${year}-${SHARED_WINDOW_MONTH_DAY.to}`;
-  return { from, to, days: dayNumber(to) - dayNumber(from) + 1 };
-};
+// The window's calendar bounds for a year. Bounds only: it makes no claim
+// about how many days were collected inside them.
+export const sharedWindowFor = (year: number): { from: string; to: string } => ({
+  from: `${year}-${SHARED_WINDOW_MONTH_DAY.from}`,
+  to: `${year}-${SHARED_WINDOW_MONTH_DAY.to}`,
+});
+
+// Restricts a year's days to the window both years hold. Compared by month-day
+// so one function serves every year.
+export const withinSharedWindow = <T extends { day: string }>(days: T[]): T[] =>
+  days.filter((entry) => {
+    const monthDay = entry.day.slice(5, 10);
+    return monthDay >= SHARED_WINDOW_MONTH_DAY.from && monthDay <= SHARED_WINDOW_MONTH_DAY.to;
+  });
 
 const perAppearanceEngagement = (aggregate: YearReviewAggregate): number => {
   const { appearances } = aggregate.coverage;
@@ -65,6 +93,9 @@ const perAppearanceEngagement = (aggregate: YearReviewAggregate): number => {
 const ranksOf = (aggregate: YearReviewAggregate): Map<string, number> =>
   new Map(aggregate.standings.map((outlet, index) => [outlet.handle, index + 1]));
 
+// Both aggregates must already be restricted to the shared window; see
+// withinSharedWindow. Passing whole years here is the defect this signature
+// exists to make visible.
 export const compareYears = (
   before: YearReviewAggregate,
   after: YearReviewAggregate,
@@ -101,7 +132,12 @@ export const compareYears = (
   return {
     list: after.list,
     years: [before.year, after.year],
-    sharedWindow: sharedWindowFor(after.year),
+    sharedWindow: {
+      ...sharedWindowFor(after.year),
+      daysBefore: before.coverage.collectedDays,
+      daysAfter: after.coverage.collectedDays,
+      equalLength: before.coverage.collectedDays === after.coverage.collectedDays,
+    },
     perAppearance: { before: beforePer, after: afterPer, delta: afterPer - beforePer },
     concentration: {
       before: before.concentration.top3Share,
