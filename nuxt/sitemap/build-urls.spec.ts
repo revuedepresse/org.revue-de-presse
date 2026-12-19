@@ -16,8 +16,11 @@ import {
 import { titleFor } from '../utils/page-meta-text';
 import { SITE_ORIGIN, canonicalForHtml, parseSourcesPath } from '../utils/addresses';
 
+import { parseYearReviewPath, datedPathIsWellFormed } from '../utils/addresses';
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
+import { YEAR_REVIEW_YEARS } from '../utils/year-reviews';
+
 const isMarkdown = (loc: string): boolean => /\.md(\?|$)/.test(loc);
 
 describe('formatYmd', () => {
@@ -218,6 +221,7 @@ describe('buildLegacySitemapUrls', () => {
     const urls = await buildLegacySitemapUrls();
     const locs = urls.map((u) => u.loc);
     const day = '/fr-FR/2025-03-04/actualites-du-mardi-4-mars-2025';
+    const md = urls.filter((u) => isMarkdown(u.loc) && u.loc.includes('/actualites-du-'));
 
     expect(DAY_VARIANT_SEGMENTS).toEqual([
       '',
@@ -271,6 +275,15 @@ describe('buildLegacySitemapUrls', () => {
     expect(lastmods.size).toBe(1);
   });
 
+    // Two Markdown families are served: a dated page, whose French suffix must
+    // name the day the path names, and a year review, whose year must be one
+    // the registry carries. Every loc the builder emits has to clear whichever
+    // check is its own, or the sitemap publishes a 404.
+      const year = parseYearReviewPath(pathname);
+      const servable = year
+        ? YEAR_REVIEW_YEARS.includes(year.year)
+        : datedPathIsWellFormed(pathname);
+      expect(servable, `${url.loc} would 404`).toBe(true);
   it('never lists the same address twice', async () => {
     const urls = await buildLegacySitemapUrls();
     expect(new Set(urls.map((u) => u.loc)).size).toBe(urls.length);
@@ -322,5 +335,30 @@ describe('a list that started later', () => {
 
       for (const day of datedForList) expect(day >= first).toBe(true);
     }
+  });
+});
+
+describe('the year review in the sitemap', () => {
+  const locs = () => buildLegacySitemapUrls().map((u) => u.loc);
+
+  it('advertises every year and list, in HTML and in Markdown', () => {
+    expect(locs()).toContain('/revue-de-l-annee-2026');
+    expect(locs()).toContain('/revue-de-l-annee-2026?liste=coop-medias');
+    expect(locs()).toContain('/revue-de-l-annee-2026.md?liste=coop-medias');
+    expect(locs()).toContain('/revue-de-l-annee-2025');
+  });
+
+  it('advertises no year the registry does not carry', () => {
+    expect(locs().join('\n')).not.toContain('revue-de-l-annee-2027');
+  });
+
+  it('emits six HTML and six Markdown year-review addresses', () => {
+    expect(locs().filter((l) => l.includes('revue-de-l-annee'))).toHaveLength(12);
+  });
+
+  it('never puts a ranking on a year-review address', () => {
+    locs()
+      .filter((l) => l.includes('revue-de-l-annee'))
+      .forEach((l) => expect(l).not.toContain('classement'));
   });
 });

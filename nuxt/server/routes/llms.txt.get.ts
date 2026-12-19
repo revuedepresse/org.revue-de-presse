@@ -24,6 +24,8 @@ import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../util
 const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
 import { publishedFeedSources } from '../../utils/feeds';
+import { YEAR_REVIEWS } from '../../utils/year-reviews';
+import { yearReviewMarkdownPathFor } from '../../utils/addresses';
 
 export const renderLlmsTxt = (day: string): string => {
   // Only what the site publishes: an edition still behind its flag answers at
@@ -61,6 +63,22 @@ export const renderLlmsTxt = (day: string): string => {
     if (feed) lines.push(`- [Flux RSS — ${list.label}](${feed.path}): ${feed.description}`);
     lines.push('');
   }
+
+  lines.push('## Revue de l’année', '');
+  for (const { year, lists } of YEAR_REVIEWS) {
+    for (const list of lists) {
+      const label = PUBLISHER_LISTS.find((l) => l.id === list)?.label ?? list;
+      lines.push(
+        `- [L’année ${year} — ${label}](${yearReviewMarkdownPathFor({ year, list })}): ` +
+          `palmarès annuel, couverture et comparaison avec l’année précédente, en Markdown.`,
+      );
+    }
+  }
+  lines.push(
+    '',
+    'Agrégats seulement : ni texte ni identifiant de publication. Une seule mesure, `end-of-day`.',
+    '',
+  );
 
   lines.push(
     '## Archives',
