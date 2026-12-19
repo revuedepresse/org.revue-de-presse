@@ -230,3 +230,23 @@ for (const route of YEAR_REVIEW_ROUTES) {
     await expect(page.locator('h1')).toHaveCount(1);
   });
 }
+
+// A year the collection never covered is not an address with nothing in it —
+// it is not an address. Serving 200 with an empty panel tells a reader the
+// page is broken and tells a crawler to index an empty document under it.
+const UNKNOWN_YEAR_ROUTES = [
+  { id: 'year-not-collected', path: '/revue-de-l-annee-2027' },
+  { id: 'year-not-a-number', path: '/revue-de-l-annee-abcd' },
+];
+
+for (const route of UNKNOWN_YEAR_ROUTES) {
+  test(`an unknown year is not found rather than blank: ${route.id}`, async ({ page }) => {
+    const response = await page.goto(route.path);
+    expect(response?.status(), `${route.path} must not answer 200`).toBe(404);
+
+    // The site's own shell, not Nuxt's error screen, and no empty review.
+    await expect(appShell(page)).toBeVisible();
+    await expect(page.locator('.rdp-year-review')).toHaveCount(0);
+    await expect(page).toHaveTitle(/introuvable/i);
+  });
+}

@@ -211,6 +211,19 @@ const yearReviewVariant = computed(() => {
   return isYearReviewAvailable(year, list) ? { year, list } : undefined;
 });
 
+// A year the collection never covered is not an address with nothing in it;
+// it is not an address. Without this the page answered 200 with an empty
+// panel, which tells a reader the site is broken and tells a crawler to index
+// an empty document under the address it asked for. error.vue renders the
+// site's own shell for it, keeps the 404, and refuses indexing.
+if ((props.initialView ?? 'main') === 'year-review' && !yearReviewVariant.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'No year review at this address',
+    fatal: true,
+  });
+}
+
 const { data: yearReviewBundle } = await useAsyncData<YearReviewBundle | null>(
   () => `year-review-${yearReviewVariant.value?.year ?? 'none'}-${yearReviewVariant.value?.list ?? 'none'}`,
   () => {
