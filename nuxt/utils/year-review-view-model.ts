@@ -181,10 +181,16 @@ export const yearReviewViewModel = (
     const [before, after] = comparison.years;
     model.comparison = {
       heading: `Comparaison ${before} – ${after}`,
-      note:
-        `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
-        `du 4 mars au 18 décembre, soit ${number(comparison.sharedWindow.days)} journées ` +
-        `de collecte de part et d'autre : des durées identiques, donc aucune pondération.`,
+      note: comparison.sharedWindow.equalLength
+        ? `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
+          `du 4 mars au 18 décembre : ${number(comparison.sharedWindow.daysBefore)} journées ` +
+          `de collecte en ${before} comme en ${after}. Des durées identiques, donc aucune ` +
+          `pondération — et les totaux annuels, plus hauts, ne sont pas ce qui est comparé ici.`
+        : `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
+          `du 4 mars au 18 décembre : ${number(comparison.sharedWindow.daysBefore)} journées ` +
+          `de collecte en ${before} contre ${number(comparison.sharedWindow.daysAfter)} en ` +
+          `${after}. Les durées diffèrent : l'engagement par présence ne dépend pas de la ` +
+          `durée, les rangs sont ceux de cette période et non de l'année entière.`,
       rows: comparison.movements.map((movement) => ({
         label: movement.handle,
         value:

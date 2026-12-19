@@ -11,7 +11,7 @@ import {
   type SnapshotRecord,
   type YearReviewAggregate,
 } from './year-review';
-import { compareYears, type YearComparison } from './year-review-comparison';
+import { compareYears, withinSharedWindow, type YearComparison } from './year-review-comparison';
 import {
   barChartGeometry,
   lineChartGeometry,
@@ -52,12 +52,23 @@ export const buildBundle = (opts: {
   year: number;
   list: PublisherListId;
   days: { day: string; records: SnapshotRecord[] }[];
-  previous?: YearReviewAggregate;
+  // The previous year restricted to the shared window — not its whole year.
+  // The generator holds each year's days and windows them on the way in.
+  previousWindowed?: YearReviewAggregate;
 }): YearReviewBundle => {
   const aggregate = aggregateYear({
     year: opts.year,
     list: opts.list,
     days: opts.days,
+  });
+
+  // The comparison is computed on the window both years hold, so this year is
+  // aggregated a second time over that window alone. The page's standings and
+  // coverage stay whole-year; only the year-against-year reading is windowed.
+  const windowed = aggregateYear({
+    year: opts.year,
+    list: opts.list,
+    days: withinSharedWindow(opts.days),
   });
 
   const top = aggregate.standings.slice(0, TOP_OUTLETS);
@@ -72,7 +83,9 @@ export const buildBundle = (opts: {
 
   return {
     aggregate,
-    ...(opts.previous ? { comparison: compareYears(opts.previous, aggregate) } : {}),
+    ...(opts.previousWindowed
+      ? { comparison: compareYears(opts.previousWindowed, windowed) }
+      : {}),
     charts: {
       topOutlets: barChartGeometry({
         points: top.map((outlet) => ({ label: outlet.handle, value: outlet.appearances })),
