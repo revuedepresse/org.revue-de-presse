@@ -161,16 +161,12 @@ export default defineNuxtConfig({
   // (≈276 KiB of savings on the home route).
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
-    prerender: {
-      // Only the canonical year-review addresses. The other four differ from
-      // these by ?liste= alone, and the prerenderer writes its output by path:
-      // adding them would render three lists into one file and serve whichever
-      // finished last under every address. They are served by SSR, which reads
-      // the query.
-      routes: ['/revue-de-l-annee-2025', '/revue-de-l-annee-2026'],
-      crawlLinks: false,
-      failOnError: false,
-    },
+    // The year review is deliberately NOT prerendered. Its path serves
+    // different content per ?liste=, and a prerendered file shadows the
+    // server route for every query string: /revue-de-l-annee-2026
+    // ?liste=coop-medias was served the French media's page, outlets and
+    // title and canonical included. A path whose content depends on a query
+    // cannot be a static file.
   },
 
   routeRules: {

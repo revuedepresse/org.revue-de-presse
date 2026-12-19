@@ -273,3 +273,14 @@ describe('the year review', () => {
     expect(yearReviewDescriptionFor({ year: 2026, list: 'fr' })).not.toMatch(/première mesure/i);
   });
 });
+
+describe('the year review head text', () => {
+  it('names the year and the list, so six addresses do not compete on one title', () => {
+    const fr = yearReviewTitleFor({ year: 2026, list: 'fr' });
+    const coop = yearReviewTitleFor({ year: 2026, list: 'coop-medias' });
+    const prev = yearReviewTitleFor({ year: 2025, list: 'fr' });
+    expect(new Set([fr, coop, prev]).size).toBe(3);
+    expect(fr).toContain('2026');
+    expect(coop).toContain('Coop-médias');
+  });
+});
