@@ -1,0 +1,390 @@
+{
+  "Antisémitisme / Discrimination": {
+    "keywords": [
+      "antisémites",
+      "antisémitisme",
+      "discrimination",
+      "haine",
+      "intolérance",
+      "racisme",
+      "xénophobie"
+    ]
+  },
+  "Catholique / Église / Saint": {
+    "keywords": [
+      "anciens",
+      "catholique",
+      "enseignement",
+      "françois",
+      "institution",
+      "moral",
+      "rome",
+      "saint",
+      "église",
+      "élèves"
+    ]
+  },
+  "Condamnations / Peines / Justice": {
+    "keywords": [
+      "Jair Bolsonaro",
+      "condamnation",
+      "condamnation Nicolas",
+      "condamné",
+      "condamnée",
+      "détention",
+      "incarcéré",
+      "peines",
+      "prison",
+      "prison sursis"
+    ]
+  },
+  "Conflit Gaza / Proche-Orient": {
+    "keywords": [
+      "Netanyahu",
+      "armée israélienne",
+      "blocus",
+      "bombardements israéliens",
+      "cisjordanie",
+      "gaza",
+      "genocide",
+      "génocide",
+      "hamas",
+      "israel",
+      "israël",
+      "palestine",
+      "palestinien",
+      "palestinienne",
+      "palestiniennes",
+      "palestiniens",
+      "palestiniens tués",
+      "rafah",
+      "territoire palestinien",
+      "tsahal",
+      "état palestinien"
+    ]
+  },
+  "Dessin / Art / Portrait": {
+    "keywords": [
+      "art",
+      "artiste",
+      "artistes",
+      "dessin",
+      "gisèle",
+      "portrait",
+      "rêve",
+      "salle",
+      "scène",
+      "siècle"
+    ]
+  },
+  "Donald Trump / Administration Trump / Trump": {
+    "keywords": [
+      "Donald Trump",
+      "Elon Musk",
+      "Musk",
+      "Trump",
+      "administration Trump",
+      "americain",
+      "américain",
+      "américains",
+      "etats-unis",
+      "guerre commerciale",
+      "maison blanche",
+      "président",
+      "président américain",
+      "présidentiel",
+      "republicans",
+      "républicains",
+      "suprême américaine",
+      "usa",
+      "washington",
+      "états-unis"
+    ]
+  },
+  "Droits des femmes / Féminisme": {
+    "keywords": [
+      "8 mars",
+      "droits des femmes",
+      "feminisme",
+      "fiertes",
+      "féminisme",
+      "féministe",
+      "journée des femmes",
+      "lgbt",
+      "lgbtq",
+      "marche des fiertés",
+      "égalité femmes"
+    ]
+  },
+  "Décès / Disparitions": {
+    "keywords": [
+      "acteur",
+      "acteur décédé",
+      "actrice",
+      "actrice décédée",
+      "artiste décédé",
+      "célèbre",
+      "disparition",
+      "décès",
+      "décédé",
+      "décédée",
+      "hommage",
+      "icône",
+      "légende",
+      "nobel",
+      "nobel littérature",
+      "nous quitte",
+      "prix nobel",
+      "s'est eteint",
+      "s'est éteint",
+      "écrivain",
+      "écrivain décédé"
+    ]
+  },
+  "Europe / Union européenne": {
+    "keywords": [
+      "bruxelles",
+      "commission européenne",
+      "europe",
+      "europeen",
+      "européen",
+      "parlement europeen",
+      "parlement européen",
+      "ue",
+      "union europeenne",
+      "union européenne"
+    ]
+  },
+  "Extrême droite / Rassemblement": {
+    "keywords": [
+      "Bardella",
+      "Jordan Bardella",
+      "Le Pen",
+      "Marine Le Pen",
+      "Orban",
+      "Viktor Orban",
+      "extreme droite",
+      "extrême droite",
+      "fascisme",
+      "fasciste",
+      "rassemblement national"
+    ]
+  },
+  "Fiscal / Fiscale / Fiscales": {
+    "keywords": [
+      "budget",
+      "fiscal",
+      "fiscale",
+      "fiscales",
+      "fraude",
+      "impôt",
+      "impôts",
+      "milliardaires",
+      "optimisation",
+      "paradis fiscal",
+      "payer",
+      "riches",
+      "subventions",
+      "taxe",
+      "économiste",
+      "évasion fiscale"
+    ]
+  },
+  "Guerre Ukraine / Est-Europe": {
+    "keywords": [
+      "Poutine",
+      "Zelensky",
+      "front",
+      "guerre ukraine",
+      "invasion",
+      "kiev",
+      "kremlin",
+      "moscou",
+      "offensive",
+      "russe",
+      "russie",
+      "ukraine",
+      "ukrainien",
+      "ukrainienne"
+    ]
+  },
+  "Justice / Enquêtes / Affaires": {
+    "keywords": [
+      "affaire",
+      "avocat",
+      "commission enquete",
+      "cour",
+      "enquete",
+      "enquête",
+      "garde à vue",
+      "juge",
+      "justice",
+      "mise en examen",
+      "perquisition",
+      "plainte",
+      "proces",
+      "procès",
+      "scandale",
+      "tribunal"
+    ]
+  },
+  "Macron / Gouvernement": {
+    "keywords": [
+      "Emmanuel Macron",
+      "Macron",
+      "conseil des ministres",
+      "elysee",
+      "gouvernement",
+      "matignon",
+      "ministre",
+      "ministère",
+      "premier ministre",
+      "élysée"
+    ]
+  },
+  "Médecins / Ordre médecins / Médicales": {
+    "keywords": [
+      "assurance maladie",
+      "maladies",
+      "médecin",
+      "médecins",
+      "médicales",
+      "ordre médecins",
+      "patients",
+      "santé",
+      "soins",
+      "épidémie"
+    ]
+  },
+  "Politique / Débat / Actualité": {
+    "keywords": [
+      "censure",
+      "débat",
+      "greve",
+      "groupe facebook",
+      "grève",
+      "guerre ukraine",
+      "lors",
+      "manifestation",
+      "mobilisation",
+      "politique",
+      "protestation",
+      "rassemblement",
+      "syndicat"
+    ]
+  },
+  "Pompiers / Incendie / Feu": {
+    "keywords": [
+      "bois",
+      "feu",
+      "forêt",
+      "incendie",
+      "police",
+      "pompiers",
+      "ravagé",
+      "situation irrégulière",
+      "tués",
+      "violents"
+    ]
+  },
+  "Rentrée scolaire / Scolaire / Écoles": {
+    "keywords": [
+      "enseignants",
+      "enseignement",
+      "infantile",
+      "lycée",
+      "rentrée scolaire",
+      "scolaire",
+      "école",
+      "écoles",
+      "éducation",
+      "élèves"
+    ]
+  },
+  "Réchauffement climatique / Climatique / Climat": {
+    "keywords": [
+      "2024",
+      "biodiversité",
+      "canicule",
+      "carbone",
+      "catastrophique",
+      "climat",
+      "climatique",
+      "cop29",
+      "cop30",
+      "dangereux",
+      "emissions",
+      "famine gaza",
+      "inondations",
+      "météo",
+      "réchauffement",
+      "réchauffement climatique",
+      "sécheresse",
+      "écologique",
+      "émissions"
+    ]
+  },
+  "Réseau social / Cyberattaque / Réseaux sociaux": {
+    "keywords": [
+      "Bolloré",
+      "bluesky",
+      "bolloré",
+      "cnews",
+      "cyberattaque",
+      "facebook",
+      "instagram",
+      "intelligence artificielle",
+      "internet",
+      "journalistes",
+      "medias",
+      "meta",
+      "médias",
+      "plateformes",
+      "réseau social",
+      "réseaux",
+      "réseaux sociaux",
+      "sociaux",
+      "surveillance",
+      "tiktok",
+      "twitter",
+      "utilisateurs"
+    ]
+  },
+  "Violences de genre / Harcèlement": {
+    "keywords": [
+      "agression sexuelle",
+      "agressions sexuelles",
+      "coupable",
+      "feminicide",
+      "féminicide",
+      "harcelement",
+      "harcèlement",
+      "inceste",
+      "metoo",
+      "pédocriminalité",
+      "reconnu coupable",
+      "sexistes",
+      "sexistes sexuelles",
+      "victime",
+      "victimes",
+      "viol",
+      "violences sexistes",
+      "violences sexuelles"
+    ]
+  },
+  "Économie / Budget / Finances": {
+    "keywords": [
+      "budget",
+      "cour des comptes",
+      "dette",
+      "déficit",
+      "economie",
+      "finances publiques",
+      "inflation",
+      "milliards euros",
+      "millions euros",
+      "économie",
+      "épargne"
+    ]
+  }
+}
