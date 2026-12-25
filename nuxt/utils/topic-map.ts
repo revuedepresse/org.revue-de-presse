@@ -9,6 +9,7 @@
 // them.
 
 import { datedPath } from './addresses';
+import type { PublisherListId } from './publisher-lists';
 import { canonicalise } from './entity-canon';
 import { entitiesOf, entityIndex } from './entities';
 import { cleanQuote } from './quotes';
@@ -18,7 +19,8 @@ export type MapArticle = {
   handle: string;
   day: string;
   engagement: number;
-  list: string;
+  // Every list whose daily top ten ranked this post.
+  lists: PublisherListId[];
 };
 
 export type MapHeadline = { quote: string; handle: string; day: string; href: string };
@@ -79,6 +81,16 @@ const unit = (values: number[]): number[] => {
 // Entities carried by at least two articles of a region: one mention is that
 // article's subject, two is the region's.
 const ENTITY_FLOOR = 2;
+
+// Two regions are linked only when they share more than one subject. One shared
+// name is usually a country every region mentions, and taking it as a link made
+// 471 of 595 edges in the French list — a mesh no reader can follow.
+const SHARED_FLOOR = 2;
+
+// And a region shows only its strongest links, for the same reason: the whole
+// truth about a region's neighbours is a hairball, its three strongest are a
+// map.
+const LINKS_PER_REGION = 3;
 
 export const buildTopicMap = (input: TopicMapInput): TopicMap => {
   const count = input.terms.length;
@@ -179,16 +191,31 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     };
   });
 
-  const edges: TopicEdge[] = [];
+  const candidates: TopicEdge[] = [];
   for (let a = 0; a < regions.length; a += 1) {
     for (let b = a + 1; b < regions.length; b += 1) {
       const here = new Set(regions[a]?.entities ?? []);
       const shared = (regions[b]?.entities ?? []).filter((name) => here.has(name));
-      if (shared.length > 0) {
-        edges.push({ from: a, to: b, shared, weight: shared.length });
+      if (shared.length >= SHARED_FLOOR) {
+        candidates.push({ from: a, to: b, shared, weight: shared.length });
       }
     }
   }
+
+  // Strongest first, and an edge is kept only while both of its ends still have
+  // room. A region's strongest link is therefore never dropped for a weaker one.
+  const room = new Map<number, number>();
+  const edges = [...candidates]
+    .sort((x, y) => y.weight - x.weight || x.from - y.from || x.to - y.to)
+    .filter((edge) => {
+      const from = room.get(edge.from) ?? 0;
+      const to = room.get(edge.to) ?? 0;
+      if (from >= LINKS_PER_REGION || to >= LINKS_PER_REGION) return false;
+      room.set(edge.from, from + 1);
+      room.set(edge.to, to + 1);
+      return true;
+    })
+    .sort((x, y) => x.from - y.from || x.to - y.to);
 
   return { articles: input.articles.length, regions, edges };
 };

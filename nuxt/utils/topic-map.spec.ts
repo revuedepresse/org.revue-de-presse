@@ -6,7 +6,7 @@ const article = (
   handle: string,
   day: string,
   engagement: number,
-): MapArticle => ({ text, handle, day, engagement, list: 'fr' });
+): MapArticle => ({ text, handle, day, engagement, lists: ['fr'] });
 
 const input = {
   articles: [
@@ -76,8 +76,21 @@ describe('buildTopicMap', () => {
     expect(Math.max(...xs)).toBeLessThanOrEqual(1);
   });
 
-  it('links two regions that share an entity', () => {
+  it('links two regions that share more than one subject', () => {
     const shared = buildTopicMap({
+      ...input,
+      articles: [
+        article('Gaza bombardée, Israël poursuit', 'a.fr', '2026-03-02', 10),
+        article('Gaza encore, Israël aussi', 'b.fr', '2026-03-03', 10),
+        article('Gaza et la grève des dockers, Israël en toile de fond', 'c.fr', '2026-05-04', 10),
+        article('Les dockers en grève, Gaza et Israël au loin', 'd.fr', '2026-05-05', 10),
+      ],
+    });
+    expect(shared.edges.some((e) => e.from === 0 && e.to === 1)).toBe(true);
+  });
+
+  it('ignores a pair that shares a single subject, which is usually a country', () => {
+    const thin = buildTopicMap({
       ...input,
       articles: [
         article('Gaza bombardée', 'a.fr', '2026-03-02', 10),
@@ -86,7 +99,27 @@ describe('buildTopicMap', () => {
         article('Les dockers en grève, Gaza en toile de fond', 'd.fr', '2026-05-05', 10),
       ],
     });
-    expect(shared.edges.some((e) => e.from === 0 && e.to === 1)).toBe(true);
+    expect(thin.edges).toEqual([]);
+  });
+
+  it('keeps a region to its strongest links, so the map does not become a mesh', () => {
+    const subject = (n: number) =>
+      `Gaza, Israël, Cisjordanie, Liban et le sujet ${n} selon l'ONU`;
+    const many = buildTopicMap({
+      articles: Array.from({ length: 12 }, (_, i) =>
+        article(subject(i % 6), `o${i}.fr`, '2026-03-02', 10),
+      ),
+      assignment: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
+      terms: Array.from({ length: 6 }, (_, i) => [`t${i}`]),
+      positions: Array.from({ length: 12 }, (_, i) => [i, i] as [number, number]),
+    });
+    const degree = new Map<number, number>();
+    for (const edge of many.edges) {
+      degree.set(edge.from, (degree.get(edge.from) ?? 0) + 1);
+      degree.set(edge.to, (degree.get(edge.to) ?? 0) + 1);
+    }
+    expect(many.edges.length).toBeGreaterThan(0);
+    expect(Math.max(...degree.values())).toBeLessThanOrEqual(3);
   });
 
   it('leaves unconnected regions unconnected', () => {
