@@ -19,6 +19,8 @@ export type Placed = { handle: string; x: number; y: number };
 
 type Node = SimulationNodeDatum & { handle: string };
 
+type Link = SimulationLinkDatum<Node> & { weight: number };
+
 const TICKS = 400;
 
 const NODE_RADIUS = 26;
@@ -61,16 +63,16 @@ export const anchoredLayout = ({
 
   const known = new Set(handles);
   const nodes = handles.map((handle, index) => seedFrom(handle, index, width, height));
-  const links: SimulationLinkDatum<Node>[] = edges
+  const links: Link[] = edges
     .filter((edge) => known.has(edge.a) && known.has(edge.b))
     .map((edge) => ({ source: edge.a, target: edge.b, ...edge }));
 
   const simulation = forceSimulation(nodes)
     .force(
       'link',
-      forceLink<Node, SimulationLinkDatum<Node>>(links)
+      forceLink<Node, Link>(links)
         .id((node) => node.handle)
-        .distance((link) => 140 - 60 * ((link as ConstellationEdge).weight ?? 0.8))
+        .distance((link) => 140 - 60 * link.weight)
         .strength(0.6),
     )
     .force('charge', forceManyBody<Node>().strength(-280))

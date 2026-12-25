@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SnapshotRecord } from './year-review';
+import type { TopicProfile } from './year-review-constellation';
 import {
   MIN_CLASSIFIED_POSTS,
   SIMILARITY_THRESHOLD,
@@ -13,6 +14,7 @@ const post = (screen_name: string, text: string): SnapshotRecord => ({
   reposts: 0,
   likes: 0,
   text,
+  date: `${screen_name}-0`,
 });
 
 // 'gaza' and 'proces' are both real keywords in the shipped config.
@@ -52,7 +54,12 @@ describe('profilesFor', () => {
   });
 
   it('ignores a record with no text at all', () => {
-    const records = Array.from({ length: 20 }, () => ({ screen_name: 'a', likes: 0, reposts: 0 }));
+    const records: SnapshotRecord[] = Array.from({ length: 20 }, (_, i) => ({
+      screen_name: 'a',
+      likes: 0,
+      reposts: 0,
+      date: `d${i}`,
+    }));
     expect(profilesFor([dayOf('2026-06-15', records)]).size).toBe(0);
   });
 
@@ -78,7 +85,7 @@ describe('cosine', () => {
 });
 
 describe('edgesOf', () => {
-  const profiles = new Map([
+  const profiles = new Map<string, TopicProfile>([
     ['a', { x: 1 }],
     ['b', { x: 1 }],
     ['c', { y: 1 }],
@@ -90,7 +97,7 @@ describe('edgesOf', () => {
   });
 
   it('includes a pair exactly at the threshold', () => {
-    const pair = new Map([
+    const pair = new Map<string, TopicProfile>([
       ['a', { x: 1 }],
       ['b', { x: 1 }],
     ]);
