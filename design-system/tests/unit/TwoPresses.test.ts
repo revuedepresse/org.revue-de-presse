@@ -16,6 +16,9 @@ const weeks = [
   {
     week: 45,
     label: 'semaine du 2 novembre 2026',
+    height: 100,
+    leader: 0 as const,
+    title: 'semaine du 2 novembre 2026 — 18\u202f616 relais',
     sides: [
       side('Presse établie', 'humanite.fr', 'Cnews expulsée'),
       side('Presse indépendante', 'bonpote.com', 'La pétition', 74),
@@ -32,6 +35,9 @@ const weeks = [
   {
     week: 46,
     label: 'semaine du 9 novembre 2026',
+    height: 40,
+    leader: 1 as const,
+    title: 'semaine du 9 novembre 2026 — 7\u202f400 relais',
     sides: [
       side('Presse établie', 'lemonde.fr', 'Autre semaine'),
       side('Presse indépendante', 'basta.media', 'Autre enquête', 50),
@@ -134,6 +140,46 @@ describe('TwoPresses', () => {
   it('tells the reader where they are in the year', () => {
     const page = mount(TwoPresses, { props });
     expect(page.text()).toContain('1 / 2');
+  });
+
+  it('draws one mark per week, so the whole span is visible at once', () => {
+    const page = mount(TwoPresses, { props });
+    expect(page.findAll('[data-test="spark"]')).toHaveLength(2);
+  });
+
+  it('scales each week mark by what that week drew', () => {
+    const page = mount(TwoPresses, { props });
+    const marks = page.findAll('[data-test="spark"]');
+    // Week 45 drew 10685 + 7931, week 46 drew less, so the first is the taller.
+    expect(marks[0]?.attributes('style')).toContain('100%');
+  });
+
+  it('colours each week mark by the press that led it', () => {
+    const page = mount(TwoPresses, { props });
+    const marks = page.findAll('[data-test="spark"]');
+    expect(marks[0]?.classes().join(' ')).toContain('rdp-presses__spark--0');
+  });
+
+  it('jumps to a week when its mark is chosen', async () => {
+    const page = mount(TwoPresses, { props });
+    await page.findAll('[data-test="spark"]')[1]!.trigger('click');
+    expect(page.text()).toContain('semaine du 9 novembre 2026');
+  });
+
+  it('offers one slider for the whole span, not 95 tab stops', async () => {
+    const page = mount(TwoPresses, { props });
+    const slider = page.find('input[type="range"]');
+    expect(slider.attributes('max')).toBe('1');
+    expect(slider.attributes('aria-label')).toContain('Semaine');
+    await slider.setValue('1');
+    expect(page.text()).toContain('semaine du 9 novembre 2026');
+  });
+
+  it('marks the week being read, for anyone scanning the strip', () => {
+    const page = mount(TwoPresses, { props });
+    const marks = page.findAll('[data-test="spark"]');
+    expect(marks[0]?.attributes('aria-current')).toBe('true');
+    expect(marks[1]?.attributes('aria-current')).toBeUndefined();
   });
 
   it('gives each bar a width so the two share one scale', () => {

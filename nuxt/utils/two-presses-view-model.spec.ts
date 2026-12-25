@@ -100,4 +100,19 @@ describe('twoPressesViewModel', () => {
   it('gives the earliest year no echo, there being nothing behind it', () => {
     expect(model.weeks[1]?.echo).toBeUndefined();
   });
+
+  it('scales each week against the loudest in the span, for the strip', () => {
+    // 2026 w45 drew 10685 + 7931 = 18616; 2025 w45 drew 5000.
+    expect(model.weeks[0]?.height).toBe(100);
+    expect(model.weeks[1]?.height).toBe(27);
+  });
+
+  it('says which press led each week, so the strip can be read at a glance', () => {
+    expect(model.weeks[0]?.leader).toBe(0);
+    expect(model.weeks[1]?.leader).toBe(0);
+  });
+
+  it('titles each week mark with the week and what it drew', () => {
+    expect(model.weeks[0]?.title).toBe('semaine du 2 novembre 2026 — 18\u202f616 relais');
+  });
 });

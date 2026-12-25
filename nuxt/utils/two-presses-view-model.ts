@@ -21,6 +21,11 @@ export type PressSideView = {
 export type PressWeekView = {
   week: number;
   label: string;
+  // Percentage of the loudest week in the span, for the year strip.
+  height: number;
+  // Which press was relayed more that week, or undefined when neither was.
+  leader?: 0 | 1;
+  title: string;
   sides: [PressSideView, PressSideView];
   verdict: string;
   echo?: { label: string; sides: [PressSideView, PressSideView] };
@@ -107,6 +112,10 @@ export const twoPressesViewModel = (artifact: TwoPressesArtifact): TwoPressesVie
 
   const byKey = new Map(artifact.weeks.map((week) => [`${week.year}-${week.week}`, week]));
 
+  const totalOf = (week: { sides: readonly [PressSide, PressSide] } | PressWeek): number =>
+    week.sides[0].engagement + week.sides[1].engagement;
+  const loudest = Math.max(1, ...artifact.weeks.map(totalOf));
+
   return {
     heading: 'Deux presses, semaine par semaine',
     note:
@@ -117,6 +126,11 @@ export const twoPressesViewModel = (artifact: TwoPressesArtifact): TwoPressesVie
       return {
         week: week.week,
         label: `semaine du ${inWords(week.monday)}`,
+        height: Math.round((totalOf(week) / loudest) * 100),
+        ...(week.sides[0].engagement === week.sides[1].engagement
+          ? {}
+          : { leader: (week.sides[0].engagement > week.sides[1].engagement ? 0 : 1) as 0 | 1 }),
+        title: `semaine du ${inWords(week.monday)} — ${number(totalOf(week))} relais`,
         sides: sidesOf(week, labels),
         verdict: verdictOf(week, labels),
         ...(echo

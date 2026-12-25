@@ -66,6 +66,20 @@ describe('cleanQuote', () => {
     expect(cleanQuote('Court.')).toBe('Court.');
   });
 
+  it('drops the arrow left pointing at a link that is gone', () => {
+    expect(cleanQuote('Les dictateurs façonnent les esprits. ➡ https://x.fr/a')).toBe(
+      'Les dictateurs façonnent les esprits.',
+    );
+  });
+
+  it('drops a trailing pointing hand too', () => {
+    expect(cleanQuote('À lire 👉 www.liberation.fr/a')).toBe('À lire');
+  });
+
+  it('keeps an arrow that sits inside the sentence', () => {
+    expect(cleanQuote('Paris ➡ Marseille en train')).toBe('Paris ➡ Marseille en train');
+  });
+
   it('is empty when nothing readable survives', () => {
     expect(cleanQuote('"https://example.com/x"')).toBe('');
     expect(cleanQuote('   ')).toBe('');
