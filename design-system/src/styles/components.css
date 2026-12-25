@@ -2372,3 +2372,118 @@
         .rdp-year-review__table td {
           text-align: right;
         }
+
+.rdp-constellation {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rdp-constellation__caption {
+  font-weight: 600;
+}
+
+.rdp-constellation__note,
+.rdp-constellation__absent {
+  margin: 0;
+  color: var(--color-taupe-grey);
+  font-size: 0.9rem;
+  max-width: 60ch;
+}
+
+.rdp-constellation__years {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.rdp-constellation__years-legend {
+  padding: 0;
+  margin-inline-end: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-taupe-grey);
+}
+
+.rdp-constellation__year {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.rdp-constellation__year:has(.rdp-constellation__year-input:checked) {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-white);
+}
+
+.rdp-constellation__year:has(.rdp-constellation__year-input:focus-visible) {
+  outline: 2px solid var(--color-content-font);
+  outline-offset: 2px;
+}
+
+.rdp-constellation__plot {
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.rdp-constellation__link {
+  stroke: var(--chart-slope-flat);
+  stroke-width: 1;
+  opacity: 0.25;
+}
+
+.rdp-constellation__link[data-present='false'] {
+  opacity: 0.06;
+}
+
+.rdp-constellation__node {
+  fill: var(--color-brand);
+  stroke: var(--color-content-background);
+  stroke-width: 2;
+}
+
+/* A medium absent from the year on show keeps its seat, hollow, so the frame
+   reads as the same frame rather than as a different set of media. */
+.rdp-constellation__node[data-present='false'] {
+  fill: none;
+  stroke: var(--chart-slope-flat);
+  stroke-width: 1.5;
+}
+
+.rdp-constellation__table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: 0.85rem;
+}
+
+.rdp-constellation__table-caption {
+  text-align: start;
+  padding-block-end: 0.4rem;
+  color: var(--color-taupe-grey);
+}
+
+.rdp-constellation__table th,
+.rdp-constellation__table td {
+  border-block-end: 1px solid var(--color-border);
+  padding: 0.3rem 0.5rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.rdp-constellation__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
