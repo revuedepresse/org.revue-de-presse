@@ -8,7 +8,7 @@ const getItem = vi.fn(async (key: string) => store.get(key) ?? null);
 
 vi.stubGlobal('useStorage', () => ({ getItem }));
 
-const { readYearReviewBundle } = await import('./year-review-bundle');
+const { readYearReviewBundle, readComparisonGrid } = await import('./year-review-bundle');
 
 describe('readYearReviewBundle', () => {
   beforeEach(() => {
@@ -38,5 +38,33 @@ describe('readYearReviewBundle', () => {
   it('returns undefined rather than throwing when the asset is not valid JSON', async () => {
     store.set('revue-de-l-annee/2025-fr.json', '{ not json');
     await expect(readYearReviewBundle({ year: 2025, list: 'fr' })).resolves.toBeUndefined();
+  });
+});
+
+describe('readComparisonGrid', () => {
+  beforeEach(() => {
+    store.clear();
+    getItem.mockClear();
+  });
+
+  it('reads the one grid the pair of years shares', async () => {
+    // One asset, not one per page: every year-review page shows the same
+    // grid and marks its own cell in it.
+    store.set('revue-de-l-annee/comparison-grid.json', { years: [2025, 2026], cells: [] });
+    const grid = await readComparisonGrid();
+    expect(getItem).toHaveBeenCalledWith('revue-de-l-annee/comparison-grid.json');
+    expect(grid).toEqual({ years: [2025, 2026], cells: [] });
+  });
+
+  it('returns undefined when the generator has not written it yet', async () => {
+    await expect(readComparisonGrid()).resolves.toBeUndefined();
+  });
+
+  it('parses a grid stored as a string, which is how a built asset arrives', async () => {
+    store.set(
+      'revue-de-l-annee/comparison-grid.json',
+      JSON.stringify({ years: [2025, 2026], cells: [] }),
+    );
+    await expect(readComparisonGrid()).resolves.toEqual({ years: [2025, 2026], cells: [] });
   });
 });

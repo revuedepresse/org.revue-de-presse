@@ -23,8 +23,12 @@ describe('yearReviewViewModel', () => {
   });
 
   it('leads the coverage with the collected-day count', () => {
+    // Against the bundle's own figure rather than a literal: the count grows
+    // with every regeneration, and a test that pinned it asserted the date of
+    // the last `make year-review` instead of the thing it meant.
     const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
-    expect(vm.coverage[0]?.value).toBe('352');
+    expect(vm.coverage[0]?.label).toMatch(/journées de collecte/i);
+    expect(vm.coverage[0]?.value).toBe(String(fr2026.aggregate.coverage.collectedDays));
   });
 
   it('reports incomplete days, which the French list has none of', () => {
@@ -63,20 +67,14 @@ describe('yearReviewViewModel', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('carries the comparison when the bundle has one', () => {
+  it('leaves the comparison to the grid rather than tabling it a second time', () => {
+    // The page used to carry its own two-year table. Its rows are now the
+    // page's own cell of the comparison grid, which is built from one asset
+    // for every page; keeping both printed the same ranks twice and let the
+    // two drift apart.
     const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
-    expect(vm.comparison?.heading).toContain('2025');
-    expect(vm.comparison?.rows.length).toBeGreaterThan(0);
-  });
-
-  it('omits the comparison for the first year, which has nothing to compare', () => {
-    const vm = yearReviewViewModel({ year: 2025, list: 'fr' }, fr2025);
-    expect(vm.comparison).toBeUndefined();
-  });
-
-  it('states the shared window in the comparison note, not just the counts', () => {
-    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
-    expect(vm.comparison?.note).toContain('290');
+    expect(vm).not.toHaveProperty('comparison');
+    expect(JSON.stringify(vm)).not.toContain('Comparaison');
   });
 
   it('puts no NaN in anything it produces', () => {

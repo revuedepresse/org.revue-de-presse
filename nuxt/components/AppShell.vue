@@ -40,6 +40,8 @@ import { titleWithHeadline } from '~/utils/page-meta-text';
 import { yearReviewFromParam, LATEST_YEAR_REVIEW, isYearReviewAvailable } from '~/utils/year-reviews';
 import { viewFollowsList, viewHasRanking, viewKeepsItsPath } from '~/utils/view-addresses';
 import { yearReviewViewModel, yearReviewSitemapEntries } from '~/utils/year-review-view-model';
+import { yearReviewGridViewModel } from '~/utils/year-review-grid-view-model';
+import type { ComparisonGrid } from '~/utils/year-review-grid';
 import type { YearReviewBundle } from '~/utils/year-review-bundle';
 
 const props = defineProps<{
@@ -235,11 +237,29 @@ const { data: yearReviewBundle } = await useAsyncData<YearReviewBundle | null>(
   { watch: [yearReviewVariant] },
 );
 
+// One asset for every year-review page, so the key carries no variant: the
+// grid is the same figure wherever it is shown, and only the cell it marks as
+// the reader's own differs.
+const { data: comparisonGrid } = await useAsyncData<ComparisonGrid | null>(
+  'year-review-comparison-grid',
+  () => {
+    if (!yearReviewVariant.value) return Promise.resolve(null);
+    return $fetch<ComparisonGrid>('/api/revue-de-l-annee/comparaison').catch(() => null);
+  },
+  { watch: [yearReviewVariant] },
+);
+
 const yearReview = computed(() => {
   const variant = yearReviewVariant.value;
   const bundle = yearReviewBundle.value;
   if (!variant || !bundle) return undefined;
-  return yearReviewViewModel(variant, bundle);
+  const model = yearReviewViewModel(variant, bundle);
+  const grid = comparisonGrid.value;
+  // A missing grid leaves the page without its comparison rather than without
+  // its review: the aggregates it is about are in the bundle, and the grid is
+  // a separate asset that a half-finished generator run can lack.
+  if (!grid) return model;
+  return { ...model, grid: yearReviewGridViewModel(grid, variant) };
 });
 
 // The footer link points at the most recent year the registry carries, on the

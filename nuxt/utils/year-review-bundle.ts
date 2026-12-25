@@ -6,6 +6,7 @@
 // only exists on a machine with the snapshots synced.
 
 import type { PublisherListId } from './publisher-lists';
+import { DEFAULT_RANKING, type Ranking } from './rankings';
 import {
   aggregateYear,
   type SnapshotRecord,
@@ -33,11 +34,16 @@ export type YearReviewIndex = {
   years: { year: number; lists: PublisherListId[] }[];
 };
 
-// How the collection names a day's file. The ranking is always end-of-day: it
-// is the only one the French media list has, so it is the only basis on which
-// the lists can be compared with each other.
-export const snapshotFilename = (day: string, list: PublisherListId): string =>
-  `${day}.${list}.end-of-day.json`;
+// How the collection names a day's file: one per (day, list, ranking).
+//
+// A page defaults to end-of-day, the only ranking the French media list is
+// collected on and so the only basis on which all three lists can be compared
+// with each other. The comparison grid asks for the other one by name.
+export const snapshotFilename = (
+  day: string,
+  list: PublisherListId,
+  ranking: Ranking = DEFAULT_RANKING,
+): string => `${day}.${list}.${ranking}.json`;
 
 // How many outlets the headline charts show. Twelve is about what fits a chart
 // that must also survive a 320px viewport.

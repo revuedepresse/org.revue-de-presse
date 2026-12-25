@@ -10,6 +10,7 @@
 // apart. Anything phrased as a share of the ranking divides by appearances.
 
 import type { PublisherListId } from './publisher-lists';
+import { DEFAULT_RANKING, type Ranking } from './rankings';
 
 export type SnapshotRecord = {
   screen_name: string;
@@ -55,7 +56,7 @@ export type MonthlyAppearances = {
 export type YearReviewAggregate = {
   year: number;
   list: PublisherListId;
-  ranking: 'end-of-day';
+  ranking: Ranking;
   coverage: { collectedDays: number; appearances: number; daysShortOfTen: number };
   standings: OutletStanding[];
   monthly: MonthlyAppearances[];
@@ -140,6 +141,10 @@ type Accumulator = {
 export const aggregateYear = (opts: {
   year: number;
   list: PublisherListId;
+  // Which ranking the days were collected on. Carried through rather than
+  // assumed, so a cell of the comparison grid can say which of the two
+  // rankings it drew — the aggregates are otherwise shaped identically.
+  ranking?: Ranking;
   days: { day: string; records: SnapshotRecord[] }[];
 }): YearReviewAggregate => {
   const byHandle = new Map<string, Accumulator>();
@@ -238,7 +243,7 @@ export const aggregateYear = (opts: {
   return {
     year: opts.year,
     list: opts.list,
-    ranking: 'end-of-day',
+    ranking: opts.ranking ?? DEFAULT_RANKING,
     coverage: { collectedDays: opts.days.length, appearances, daysShortOfTen },
     standings,
     monthly: [...monthly.entries()]

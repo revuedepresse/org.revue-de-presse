@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { barChartGeometry, lineChartGeometry } from './year-review-geometry';
+import { barChartGeometry, lineChartGeometry, slopegraphGeometry } from './year-review-geometry';
+import type { OutletMovement } from './year-review-comparison';
 
 describe('barChartGeometry', () => {
   it('maps the largest value to the full height and keeps bars inside the box', () => {
@@ -78,5 +79,78 @@ describe('lineChartGeometry', () => {
     });
     expect(JSON.stringify(zero)).not.toMatch(/NaN|Infinity/);
     expect(lineChartGeometry({ series: [], width: 90, height: 30 }).series).toEqual([]);
+  });
+});
+
+describe('slopegraph geometry', () => {
+  // Ranks 1..4 across the two years, one of each kind of movement.
+  const movements: OutletMovement[] = [
+    { handle: 'a', rankBefore: 1, rankAfter: 3, movement: -2, status: 'held' },
+    { handle: 'b', rankBefore: 4, rankAfter: 1, movement: 3, status: 'held' },
+    { handle: 'c', rankBefore: 2, rankAfter: 2, movement: 0, status: 'held' },
+    { handle: 'd', rankAfter: 4, status: 'entered' },
+    { handle: 'e', rankBefore: 3, status: 'left' },
+  ];
+
+  it('puts rank 1 at the top and the last rank at the bottom', () => {
+    const { lines, maxRank } = slopegraphGeometry({ movements, width: 100, height: 50 });
+
+    expect(maxRank).toBe(4);
+    const a = lines.find((line) => line.label === 'a');
+    expect(a?.before).toEqual({ rank: 1, x: 0, y: 0 });
+    expect(a?.after).toEqual({ rank: 3, x: 100, y: 33.33 });
+    const b = lines.find((line) => line.label === 'b');
+    expect(b?.before).toEqual({ rank: 4, x: 0, y: 50 });
+    expect(b?.after).toEqual({ rank: 1, x: 100, y: 0 });
+  });
+
+  it('scales both years against one rank axis', () => {
+    // 'c' held rank 2 in both years, so its line is flat — which is only true
+    // if the two spines share a scale.
+    const { lines } = slopegraphGeometry({ movements, width: 100, height: 50 });
+    const c = lines.find((line) => line.label === 'c');
+
+    expect(c?.before?.y).toBe(c?.after?.y);
+    expect(c?.direction).toBe('flat');
+  });
+
+  it('names the direction a held outlet moved in', () => {
+    const { lines } = slopegraphGeometry({ movements, width: 100, height: 50 });
+
+    expect(lines.find((line) => line.label === 'a')?.direction).toBe('fell');
+    expect(lines.find((line) => line.label === 'b')?.direction).toBe('climbed');
+  });
+
+  it('gives an outlet that entered or left a single endpoint', () => {
+    // A line drawn to a rank the outlet never held would invent a movement.
+    const { lines } = slopegraphGeometry({ movements, width: 100, height: 50 });
+
+    const entered = lines.find((line) => line.label === 'd');
+    expect(entered?.before).toBeUndefined();
+    expect(entered?.after).toEqual({ rank: 4, x: 100, y: 50 });
+    expect(entered?.direction).toBeUndefined();
+
+    const left = lines.find((line) => line.label === 'e');
+    expect(left?.after).toBeUndefined();
+    expect(left?.before).toEqual({ rank: 3, x: 0, y: 33.33 });
+  });
+
+  it('draws a single shared rank without dividing by zero', () => {
+    const { lines, maxRank } = slopegraphGeometry({
+      movements: [{ handle: 'only', rankBefore: 1, rankAfter: 1, movement: 0, status: 'held' }],
+      width: 100,
+      height: 50,
+    });
+
+    expect(maxRank).toBe(1);
+    expect(lines[0]?.before?.y).toBe(0);
+    expect(lines[0]?.after?.y).toBe(0);
+  });
+
+  it('has no lines and no rank axis when nothing was collected', () => {
+    const empty = slopegraphGeometry({ movements: [], width: 100, height: 50 });
+
+    expect(empty.lines).toEqual([]);
+    expect(empty.maxRank).toBe(0);
   });
 });

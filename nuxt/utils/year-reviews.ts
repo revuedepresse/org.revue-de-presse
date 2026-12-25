@@ -9,6 +9,7 @@
 // It answers for years what publisher-lists.ts answers for days.
 
 import { PUBLISHER_LIST_IDS, type PublisherListId } from './publisher-lists';
+import { RANKINGS, type Ranking } from './rankings';
 
 export type YearReviewAvailability = { year: number; lists: PublisherListId[] };
 
@@ -37,3 +38,40 @@ export const yearReviewFromParam = (value: unknown): number | undefined => {
   const year = Number(value);
   return YEAR_REVIEW_YEARS.includes(year) ? year : undefined;
 };
+
+// Which rankings a list can be reviewed on.
+//
+// A second registry beside YEAR_REVIEWS, and a constant for the same reason:
+// what the grid declares is a decision. The French media list carries the
+// end-of-day ranking alone — collection never ran first-sighting for it — and
+// that absence is published rather than hidden, so a reader of the grid can
+// tell "no answer" from "no question".
+const RANKINGS_BY_LIST: Record<PublisherListId, Ranking[]> = {
+  fr: ['end-of-day'],
+  'coop-medias': ['end-of-day', 'first-sighting'],
+  'fr-coop-medias': ['end-of-day', 'first-sighting'],
+};
+
+export const yearReviewRankingsFor = (list: PublisherListId): Ranking[] =>
+  RANKINGS_BY_LIST[list] ?? [];
+
+export const isYearReviewCellCollected = (
+  list: PublisherListId,
+  ranking: Ranking,
+): boolean => yearReviewRankingsFor(list).includes(ranking);
+
+export type YearReviewCell = {
+  list: PublisherListId;
+  ranking: Ranking;
+  collected: boolean;
+};
+
+// Every (list, ranking) pair the grid lays out, in reading order and including
+// the ones nothing was collected for. The cartesian product rather than the
+// collected pairs: the grid's shape is the same every year, so a cell that
+// gains collection fills in where it already sat.
+export const YEAR_REVIEW_CELLS: YearReviewCell[] = PUBLISHER_LIST_IDS.flatMap((list) =>
+  [...RANKINGS]
+    .sort((a, b) => (a === b ? 0 : a === 'end-of-day' ? -1 : 1))
+    .map((ranking) => ({ list, ranking, collected: isYearReviewCellCollected(list, ranking) })),
+);

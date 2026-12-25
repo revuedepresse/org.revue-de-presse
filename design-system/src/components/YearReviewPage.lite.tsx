@@ -1,4 +1,5 @@
 import ChartFigure from './ChartFigure.lite';
+import SlopegraphGrid from './SlopegraphGrid.lite';
 
 // The year review, as a page.
 //
@@ -22,6 +23,28 @@ type AxisTick = { label: string; position: number };
 
 type Row = { label: string; value: string };
 
+type GridCell = {
+  figureId: string;
+  title: string;
+  collected: boolean;
+  current: boolean;
+  note?: string;
+  churn?: string;
+  width: number;
+  height: number;
+  slopes: {
+    label: string;
+    direction: 'climbed' | 'fell' | 'flat';
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  }[];
+  marks: { label: string; status: 'entered' | 'left'; x: number; y: number }[];
+  movers: { label: string; movement: string; direction: 'climbed' | 'fell' }[];
+  rows: Row[];
+};
+
 type ChartSpec = {
   figureId: string;
   caption: string;
@@ -41,10 +64,17 @@ export type YearReviewPageProps = {
   intro: string;
   coverage: Row[];
   charts: ChartSpec[];
-  comparison?: {
+  // The cross-cut: both years read across every list and every ranking. It
+  // replaces the single comparison table this page used to carry, whose rows
+  // are now the page's own cell of the grid — printing both would print the
+  // same ranks twice.
+  grid?: {
     heading: string;
     note: string;
-    rows: Row[];
+    spines: { label: string }[];
+    rowHeading: string;
+    valueHeading: string;
+    cells: GridCell[];
   };
 };
 
@@ -98,35 +128,15 @@ export default function YearReviewPage(props: YearReviewPageProps) {
         </For>
       </section>
 
-      <Show when={!!props.comparison}>
-        <section
-          class="rdp-year-review__comparison"
-          aria-labelledby="year-review-comparison"
-        >
-          <h2 class="rdp-year-review__heading" id="year-review-comparison">
-            {props.comparison?.heading}
-          </h2>
-          <p class="rdp-year-review__note">{props.comparison?.note}</p>
-          <table class="rdp-year-review__table">
-            <caption>{props.comparison?.heading}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Média</th>
-                <th scope="col">Rang</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={props.comparison?.rows ?? []}>
-                {(row: Row) => (
-                  <tr>
-                    <th scope="row">{row.label}</th>
-                    <td>{row.value}</td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </section>
+      <Show when={!!props.grid}>
+        <SlopegraphGrid
+          heading={props.grid?.heading ?? ''}
+          note={props.grid?.note ?? ''}
+          spines={props.grid?.spines ?? []}
+          rowHeading={props.grid?.rowHeading ?? ''}
+          valueHeading={props.grid?.valueHeading ?? ''}
+          cells={props.grid?.cells ?? []}
+        />
       </Show>
 
       <style>{`
