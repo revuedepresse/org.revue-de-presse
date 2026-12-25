@@ -81,7 +81,7 @@
             <button
               type="button"
               class="rdp-constellation__row-focus"
-              :aria-pressed="String(held === row.label)"
+              :aria-pressed="held === row.label"
               @click="toggleHold(row.label)"
             >
               {{ row.label }}
