@@ -80,3 +80,71 @@ describe('weekAggregatesOf', () => {
     expect(weekAggregatesOf([day('2026-06-15', [])]).size).toBe(0);
   });
 });
+
+describe('weekAggregatesOf — what the week was about', () => {
+  // 'gaza' and 'proces' are both real keywords in the shipped config.
+  const withText = (handle: string, text: string): SnapshotRecord => ({
+    screen_name: handle,
+    likes: 0,
+    reposts: 0,
+    date: `${handle}-d`,
+    text,
+  });
+
+  it('counts the topics the week covered', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-15', [withText('a', 'la situation à Gaza'), withText('b', 'encore Gaza')]),
+      day('2026-06-16', [withText('a', 'le procès en appel')]),
+    ]);
+    const topics = weeks.get('2026-W25')?.topics ?? [];
+    const gaza = topics.find((t) => t.topic.toLowerCase().includes('gaza'));
+    expect(gaza?.posts).toBe(2);
+    expect(gaza?.handles).toEqual(['a', 'b']);
+  });
+
+  it('orders topics by how much of the week they took', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-15', [
+        withText('a', 'Gaza'),
+        withText('b', 'Gaza'),
+        withText('c', 'le procès'),
+      ]),
+    ]);
+    const topics = weeks.get('2026-W25')?.topics ?? [];
+    expect(topics[0]?.posts).toBeGreaterThanOrEqual(topics[1]?.posts ?? 0);
+  });
+
+  it('names a handle once per topic however often it posted on it', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-15', [withText('a', 'Gaza'), withText('a', 'Gaza encore')]),
+    ]);
+    const gaza = (weeks.get('2026-W25')?.topics ?? []).find((t) =>
+      t.topic.toLowerCase().includes('gaza'),
+    );
+    expect(gaza?.posts).toBe(2);
+    expect(gaza?.handles).toEqual(['a']);
+  });
+
+  it('names the days each medium appeared on, so a medium can be opened', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-16', [withText('a', 'Gaza')]),
+      day('2026-06-15', [withText('a', 'Gaza'), withText('b', 'Gaza')]),
+    ]);
+    const entries = weeks.get('2026-W25')?.entries ?? [];
+    expect(entries.find((e) => e.handle === 'a')?.days).toEqual(['2026-06-15', '2026-06-16']);
+    expect(entries.find((e) => e.handle === 'b')?.days).toEqual(['2026-06-15']);
+  });
+
+  it('lists the days it covers, so the week can be opened', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-16', [withText('a', 'Gaza')]),
+      day('2026-06-15', [withText('a', 'Gaza')]),
+    ]);
+    expect(weeks.get('2026-W25')?.dayList).toEqual(['2026-06-15', '2026-06-16']);
+  });
+
+  it('carries no topics for a week whose posts match none', () => {
+    const weeks = weekAggregatesOf([day('2026-06-15', [withText('a', 'zzz qqq')])]);
+    expect(weeks.get('2026-W25')?.topics).toEqual([]);
+  });
+});

@@ -7,6 +7,7 @@
 //
 // Pure: the generator reads the files and hands days in.
 
+import { classifyPost } from './topics';
 import { isoWeekIdOfYmd, isoWeekOf, mondayOf } from './weeks';
 import { type SnapshotRecord, engagementOf } from './year-review';
 
@@ -17,7 +18,17 @@ export type WeekEntry = {
   rank: number;
   appearances: number;
   daysPresent: number;
+  // The dates themselves, so a medium can be opened at the day it was in.
+  days: string[];
   engagement: number;
+};
+
+// What a week was about, not only who was in it. Counted from the post text,
+// which never leaves the generator: only the label and the counts travel.
+export type WeekTopic = {
+  topic: string;
+  posts: number;
+  handles: string[];
 };
 
 export type WeekAggregate = {
@@ -26,8 +37,11 @@ export type WeekAggregate = {
   week: number;
   monday: string;
   days: number;
+  // The days themselves, so a week can be opened at the pages behind it.
+  dayList: string[];
   appearances: number;
   entries: WeekEntry[];
+  topics: WeekTopic[];
 };
 
 const ymd = (date: Date): string =>
@@ -44,6 +58,7 @@ type Accumulator = {
   days: Set<string>;
   appearances: number;
   byHandle: Map<string, { appearances: number; days: Set<string>; engagement: number }>;
+  byTopic: Map<string, { posts: number; handles: Set<string> }>;
 };
 
 export const weekAggregatesOf = (
@@ -61,6 +76,7 @@ export const weekAggregatesOf = (
       days: new Set<string>(),
       appearances: 0,
       byHandle: new Map(),
+      byTopic: new Map(),
     };
     accumulator.days.add(day);
     accumulator.appearances += records.length;
@@ -74,6 +90,13 @@ export const weekAggregatesOf = (
       entry.days.add(day);
       entry.engagement += engagementOf(record);
       accumulator.byHandle.set(record.screen_name, entry);
+
+      for (const topic of classifyPost(record.text ?? '')) {
+        const counted = accumulator.byTopic.get(topic) ?? { posts: 0, handles: new Set<string>() };
+        counted.posts += 1;
+        counted.handles.add(record.screen_name);
+        accumulator.byTopic.set(topic, counted);
+      }
     }
     accumulators.set(weekId, accumulator);
   }
@@ -89,6 +112,7 @@ export const weekAggregatesOf = (
       week,
       monday: ymd(monday),
       days: accumulator.days.size,
+      dayList: [...accumulator.days].sort(),
       appearances: accumulator.appearances,
       entries: [...accumulator.byHandle.entries()]
         .map(([handle, value]) => ({
@@ -96,6 +120,7 @@ export const weekAggregatesOf = (
           rank: 0,
           appearances: value.appearances,
           daysPresent: value.days.size,
+          days: [...value.days].sort(),
           engagement: value.engagement,
         }))
         // The standings' own order, so a week and a year cannot disagree about
@@ -108,6 +133,13 @@ export const weekAggregatesOf = (
         )
         .slice(0, WEEK_TOP_N)
         .map((entry, index) => ({ ...entry, rank: index + 1 })),
+      topics: [...accumulator.byTopic.entries()]
+        .map(([topic, counted]) => ({
+          topic,
+          posts: counted.posts,
+          handles: [...counted.handles].sort(),
+        }))
+        .sort((a, b) => b.posts - a.posts || a.topic.localeCompare(b.topic)),
     });
   }
 

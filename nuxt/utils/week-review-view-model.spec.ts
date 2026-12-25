@@ -9,13 +9,24 @@ const aggregate = (year: number, week: number, handles: string[]) => ({
   monday: `${year}-06-15`,
   days: 7,
   appearances: handles.length * 7,
+  dayList: [`${year}-06-15`, `${year}-06-16`],
   entries: handles.map((handle, index) => ({
     handle,
     rank: index + 1,
     appearances: 7 - index,
     daysPresent: 7 - index,
+    days: [`${year}-06-15`],
     engagement: 100 - index * 10,
   })),
+  topics: [
+    // 2025 covers Gaza four times as much as 2026; Justice is level.
+    {
+      topic: 'Conflit Gaza / Proche-Orient',
+      posts: year === 2025 ? 40 : 10,
+      handles: handles.slice(0, 1),
+    },
+    { topic: 'Justice / Enquêtes / Affaires', posts: 10, handles },
+  ],
 });
 
 const review = (): WeekReview => ({
@@ -106,5 +117,95 @@ describe('weekReviewViewModel', () => {
     const row = vm()?.panels.find((p) => p.week === 25)?.columns[0]?.rows[0];
     expect(typeof row?.rank).toBe('string');
     expect(typeof row?.value).toBe('string');
+  });
+});
+
+describe('weekReviewViewModel — the topical view', () => {
+  it('gives each year of the week its topics, as bars', () => {
+    const panel = vm()?.panels.find((p) => p.week === 25);
+    const topics = panel?.columns[0]?.topics ?? [];
+    expect(topics[0]?.label).toBe('Conflit Gaza / Proche-Orient');
+    expect(topics[0]?.count).toBe('40');
+    // The widest bar fills the track; the rest are relative to it.
+    expect(topics[0]?.width).toBe(100);
+    expect(topics[1]?.width).toBeLessThan(100);
+  });
+
+  it('scales the bars against both years at once, so the columns compare', () => {
+    const panel = vm()?.panels.find((p) => p.week === 25);
+    const left = panel?.columns[0]?.topics ?? [];
+    const right = panel?.columns[1]?.topics ?? [];
+    // Same topic, same count in both years here, so the bars must match.
+    const a = left.find((t) => t.label.includes('Justice'))?.width;
+    const b = right.find((t) => t.label.includes('Justice'))?.width;
+    expect(a).toBe(b);
+  });
+
+  it('says which media covered a topic, so it can be opened', () => {
+    const topic = vm()?.panels.find((p) => p.week === 25)?.columns[0]?.topics[1];
+    expect(topic?.handles).toEqual(['a', 'b']);
+  });
+
+  it('says what the other year made of the same topic, not merely that it had it', () => {
+    const justice = vm()
+      ?.panels.find((p) => p.week === 25)
+      ?.columns[0]?.topics.find((t) => t.label.includes('Justice'));
+    expect(justice?.otherCount).toBe('10');
+    expect(justice?.comparison).toBe('autant en 2026');
+  });
+
+  it('puts a number on a gap rather than calling both years alike', () => {
+    const panel = vm()?.panels.find((p) => p.week === 25);
+    // 40 in 2025 against 10 in 2026.
+    const from2025 = panel?.columns[0]?.topics.find((t) => t.label.includes('Gaza'));
+    expect(from2025?.otherCount).toBe('10');
+    expect(from2025?.comparison).toBe('4× moins en 2026');
+    const from2026 = panel?.columns[1]?.topics.find((t) => t.label.includes('Gaza'));
+    expect(from2026?.comparison).toBe('4× plus en 2025');
+  });
+
+  it('says plainly when the other year never touched the topic', () => {
+    const only = weekReviewViewModel(
+      {
+        ...review(),
+        lists: review().lists.map((entry) => ({
+          ...entry,
+          weeks: entry.weeks.map((pair) =>
+            pair.week === 25
+              ? {
+                  ...pair,
+                  years: [
+                    { ...pair.years[0]!, topics: [{ topic: 'Seul', posts: 4, handles: ['a'] }] },
+                    { ...pair.years[1]!, topics: [] },
+                  ] as typeof pair.years,
+                }
+              : pair,
+          ),
+        })),
+      },
+      { year: 2026, list: 'fr' },
+    );
+    const topic = only?.panels.find((p) => p.week === 25)?.columns[0]?.topics[0];
+    expect(topic?.otherCount).toBe('0');
+    expect(topic?.comparison).toBe('absent en 2026');
+  });
+
+  it('links every medium to the days of that week it was in', () => {
+    const row = vm()?.panels.find((p) => p.week === 25)?.columns[0]?.rows[0];
+    expect(row?.days[0]?.href).toContain('/2025-06-15/actualites-du-');
+    expect(row?.days[0]?.label).toBeTruthy();
+  });
+
+  it('links the week itself to the day pages behind it', () => {
+    const column = vm()?.panels.find((p) => p.week === 25)?.columns[0];
+    expect(column?.days).toHaveLength(2);
+    expect(column?.days[0]?.href).toContain('/2025-06-15/actualites-du-');
+  });
+
+  it('carries the list through every link it builds', () => {
+    const model = weekReviewViewModel(review(), { year: 2026, list: 'fr' });
+    // The French list is the default and so is never named in an address.
+    const panel = model?.panels.find((p) => p.week === 25);
+    expect(panel?.columns[0]?.days[0]?.href).not.toContain('liste=');
   });
 });
