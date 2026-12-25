@@ -1,4 +1,5 @@
 import { PUBLISHER_LISTS, type PublisherList, type PublisherListId } from './publisher-lists';
+import { setTimezone } from './dates';
 
 export type Locale = 'fr-FR' | 'en-US';
 
@@ -34,4 +35,39 @@ export function defaultListForLocale(locale: Locale): PublisherListId {
   const first = listsForLocale(locale)[0];
   if (first === undefined) throw new Error(`no list belongs to ${locale}`);
   return first.id;
+}
+
+export type EditionSegments = { highlights: string; live: string; sources: string };
+
+const SEGMENTS: Record<Locale, EditionSegments> = {
+  'fr-FR': { highlights: 'actualites-du-', live: 'en-direct', sources: 'sources' },
+  'en-US': { highlights: 'news-of-', live: 'live', sources: 'sources' },
+};
+
+export function segmentsFor(locale: Locale): EditionSegments {
+  return SEGMENTS[locale];
+}
+
+// A dated slug reads in the edition's own language: the locale decides the
+// words and their order, so en-US yields "saturday-december-26-2026" where
+// fr-FR yields "samedi-26-decembre-2026".
+export function localizeDateIn(date: string, locale: Locale): string {
+  const event = setTimezone(new Date(date));
+  const diacritics = /[\u0300-\u036f]/g;
+  return event
+    .toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+    .normalize('NFD')
+    .replace(diacritics, '')
+    .toLowerCase()
+    .replace(/,/g, '')
+    .replace(/\s+/g, '-');
+}
+
+const RANKING_SEGMENTS: Record<Locale, Record<string, string>> = {
+  'fr-FR': { 'first-sighting': 'premiere-mesure', 'end-of-day': 'fin-de-journee' },
+  'en-US': { 'first-sighting': 'first-measure', 'end-of-day': 'end-of-day' },
+};
+
+export function rankingSegment(ranking: string, locale: Locale): string {
+  return RANKING_SEGMENTS[locale][ranking] ?? ranking;
 }
