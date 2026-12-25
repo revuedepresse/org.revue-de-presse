@@ -97,3 +97,50 @@ describe('buildTopicMap', () => {
     expect(map.articles).toBe(4);
   });
 });
+
+describe('buildTopicMap across two years', () => {
+  const twoYears = {
+    articles: [
+      article('Gaza : le Hamas annonce un cessez-le-feu', 'lemonde.fr', '2025-03-02', 100),
+      article('Bombardements sur Gaza, Israël poursuit', 'afp.com', '2026-03-03', 900),
+      article('Grève des cheminots, syndicats mobilisés', 'humanite.fr', '2025-05-04', 300),
+      article('Les syndicats appellent à la grève', 'politis.fr', '2026-05-05', 200),
+    ],
+    assignment: [0, 0, 1, 1],
+    terms: input.terms,
+    positions: input.positions,
+    years: [2025, 2026] as [number, number],
+  };
+  const map = buildTopicMap(twoYears);
+
+  it('counts each year of a region separately', () => {
+    expect(map.regions[0]?.years).toEqual([
+      expect.objectContaining({ year: 2025, articles: 1 }),
+      expect.objectContaining({ year: 2026, articles: 1 }),
+    ]);
+  });
+
+  it('sums the engagement each year drew, which is what the widths compare', () => {
+    expect(map.regions[0]?.years?.[1]?.engagement).toBe(900);
+  });
+
+  it('quotes each year with its own most relayed article', () => {
+    expect(map.regions[0]?.years?.[0]?.headline?.handle).toBe('lemonde.fr');
+    expect(map.regions[0]?.years?.[1]?.headline?.handle).toBe('afp.com');
+  });
+
+  it('reports a year the region was silent in as empty, not missing', () => {
+    const oneYear = buildTopicMap({
+      ...twoYears,
+      articles: twoYears.articles.map((a) => ({ ...a, day: a.day.replace('2025', '2026') })),
+    });
+    expect(oneYear.regions[0]?.years?.[0]).toEqual(
+      expect.objectContaining({ year: 2025, articles: 0, engagement: 0 }),
+    );
+  });
+
+  it('leaves the years out when no comparison was asked for', () => {
+    expect(map.regions[0]?.articles).toBe(2);
+    expect(buildTopicMap(input).regions[0]?.years).toBeUndefined();
+  });
+});
