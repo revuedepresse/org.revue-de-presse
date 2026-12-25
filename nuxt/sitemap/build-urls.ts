@@ -7,7 +7,7 @@
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
 import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS, isDefaultList } from '../utils/publisher-lists';
-import { DEFAULT_LOCALE, localeForList } from '@revue-de-presse/addresses';
+import { DEFAULT_LOCALE, isPublished, localeForList, publishedLists } from '@revue-de-presse/addresses';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
 import { RANKING_CHOICES, type RankingChoice } from '../utils/rankings';
 import {
@@ -27,7 +27,7 @@ export { HIGHLIGHTS_PATH_PREFIX, localizeDate };
 // edition's default carries none, so '' stands for every such list; the
 // edition itself is told apart by the prefix at the front, not by this.
 export const LIST_SEGMENTS: string[] = [
-  ...new Set(PUBLISHER_LISTS.map((list) => (list.slug === '' ? '' : `/${list.slug}`))),
+  ...new Set(publishedLists().map((list) => (list.slug === '' ? '' : `/${list.slug}`))),
 ];
 
 // The sources page, once per roster, built by the address module.
@@ -38,7 +38,7 @@ export const SOURCES_PATHS: string[] = PUBLISHER_LIST_IDS.map((id) => sourcesPat
 // start with the empty one — the French media at the ranking the API applies
 // unasked — and no address writes out a default it already means.
 export const DAY_VARIANTS: { list: (typeof PUBLISHER_LIST_IDS)[number]; ranking: RankingChoice['id'] }[] =
-  PUBLISHER_LIST_IDS.flatMap((list) => RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id })));
+  PUBLISHER_LIST_IDS.flatMap((list) => RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id }))).filter((variant) => isPublished(variant.list));
 
 // The suffixes that tell one reading of a day from another *within* an
 // edition. Editions are told apart by the prefix at the front, so mixing

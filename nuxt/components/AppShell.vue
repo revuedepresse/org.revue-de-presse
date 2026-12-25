@@ -14,6 +14,7 @@ import {
   variantPath,
 } from '~/utils/addresses';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
+import { publishedLists } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -55,7 +56,7 @@ const route = useCurrentRoute();
 // A dated page and the sources page name their list in a path segment; the
 // home page and the live view still name it in ?liste=. Without either, the
 // French media.
-const lists = PUBLISHER_LISTS.map(({ id, label }) => ({ id, label }));
+const lists = publishedLists().map(({ id, label }) => ({ id, label }));
 const datedHere = computed(() => parseDatedPath(route.path));
 const sourcesHere = computed(() => parseSourcesPath(route.path));
 const liveHere = computed(() => parseLivePath(route.path));

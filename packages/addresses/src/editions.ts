@@ -71,3 +71,18 @@ const RANKING_SEGMENTS: Record<Locale, Record<string, string>> = {
 export function rankingSegment(ranking: string, locale: Locale): string {
   return RANKING_SEGMENTS[locale][ranking] ?? ranking;
 }
+
+// An edition is built in the open but stays out of the site until it is
+// ready: the flag gates what readers and crawlers can reach, so unfinished
+// work can be merged without being published.
+export function usEditionEnabled(): boolean {
+  return process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true';
+}
+
+export function isPublished(id: PublisherListId, enabled: boolean = usEditionEnabled()): boolean {
+  return localeForList(id) === DEFAULT_LOCALE || enabled;
+}
+
+export function publishedLists(enabled: boolean = usEditionEnabled()): PublisherList[] {
+  return PUBLISHER_LISTS.filter((list) => isPublished(list.id, enabled));
+}

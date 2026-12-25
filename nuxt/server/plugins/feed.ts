@@ -21,7 +21,7 @@ import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
 import { cleanForFeed } from '../../utils/clean-text';
 import { yesterdayYmd } from '../../utils/dates';
-import { FEED_SOURCES, feedLink, feedSourceByPath } from '../../utils/feeds';
+import { publishedFeedSources, feedLink, feedSourceByPath } from '../../utils/feeds';
 import type { PublisherListId } from '../../utils/publisher-lists';
 import { logger } from '../utils/logger';
 
@@ -163,7 +163,7 @@ export default defineNitroPlugin((nitroApp) => {
   // charset; some readers default to Latin-1 and mojibake every accent
   // (`é` -> `Ã©`). Pin charset=utf-8 just before the response flushes.
   nitroApp.hooks.hook('beforeResponse', (event) => {
-    if (FEED_SOURCES.some((source) => source.path === event.path)) {
+    if (publishedFeedSources().some((source) => source.path === event.path)) {
       event.node.res.setHeader(
         'content-type',
         'application/rss+xml; charset=utf-8',

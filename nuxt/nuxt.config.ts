@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { buildLegacySitemapUrls } from './sitemap/build-urls';
 import { DEFAULT_RANKING } from './utils/rankings';
 import { SITE_ORIGIN } from './utils/addresses';
-import { FEED_SOURCES } from './utils/feeds';
+import { FEED_SOURCES, publishedFeedSources } from './utils/feeds';
 import { LLMS_TXT_PATH, LLMS_TXT_TITLE } from './utils/agent-surface';
 import { execSync } from 'node:child_process';
 import { gitHead, resolveBuildCommit } from './utils/build-info';
@@ -45,7 +45,7 @@ const headLinks: (Link | DescribedByLink)[] = [
   { rel: 'manifest', href: '/manifest.webmanifest' },
   // Feed readers look for these: without them a reader handed the site's
   // address finds no feed, whatever is served at /feed.xml.
-  ...FEED_SOURCES.map(({ path, title }): Link => ({
+  ...publishedFeedSources().map(({ path, title }): Link => ({
     rel: 'alternate',
     type: 'application/rss+xml',
     title,
@@ -202,7 +202,7 @@ export default defineNuxtConfig({
   // module's routes and the plugin that fills them (server/plugins/feed.ts)
   // cannot name different paths.
   feed: {
-    sources: FEED_SOURCES.map(({ path }) => ({
+    sources: publishedFeedSources().map(({ path }) => ({
       path,
       type: 'rss2' as const,
       cacheTime: 60 * 15, // 15 min, parity with legacy 1000 * 60 * 15
@@ -233,6 +233,7 @@ export default defineNuxtConfig({
       '/studio/**',
       '/lettre-quotidienne',
       '/lettre-quotidienne-coop-medias',
+      ...(process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true' ? [] : ['/en-US', '/en-US/**']),
     ],
     urls: buildLegacySitemapUrls,
   },

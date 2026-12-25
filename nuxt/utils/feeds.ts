@@ -1,3 +1,4 @@
+import { isPublished } from '@revue-de-presse/addresses';
 // The RSS feeds the site publishes: one per publisher list, each carrying the
 // same daily top 10 as the page for that list.
 //
@@ -59,3 +60,8 @@ export const feedLink = (source: FeedSource): string =>
 
 export const feedSourceByPath = (path: string | undefined): FeedSource | undefined =>
   FEED_SOURCES.find((source) => source.path === path);
+
+// The feeds an unfinished edition contributes stay unadvertised and unserved
+// until its flag is on.
+export const publishedFeedSources = (): FeedSource[] =>
+  FEED_SOURCES.filter((source) => isPublished(source.list));
