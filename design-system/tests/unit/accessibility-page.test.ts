@@ -62,23 +62,31 @@ describe('the declaration after the constellation shipped', () => {
     expect(src).not.toContain('aucun mouvement à suspendre');
   });
 
-  it('names the single-pointer alternative the drag required', () => {
-    expect(grid()).toMatch(/glissement[\s\S]{0,400}(alternative|bouton)/i);
+  it('declares no drag alternative now that nothing drags', () => {
+    // A grid that kept claiming one would describe a page that no longer
+    // exists: the constellation it belonged to has been removed.
+    expect(grid()).toMatch(/13\.13\*\* \| Non applicable/);
+    expect(grid()).toMatch(/13\.11\*\* \| Non applicable/);
   });
 
-  it('counts the three criteria that stopped being non applicable', () => {
+  it('keeps 13.9 applicable, for the animation the reveal still has', () => {
+    expect(grid()).toMatch(/13\.9\*\* \| Conforme/);
+    expect(grid()).toMatch(/13\.9[\s\S]{0,400}prefers-reduced-motion: no-preference/);
+  });
+
+  it('counts the two criteria that went back to non applicable', () => {
     const src = grid();
-    // 65 applicable + 13.9, 13.11, 13.13 = 68; 61 non applicable - 3 = 58.
-    expect(src).toContain('| Conforme | 68 |');
-    expect(src).toContain('| Non applicable | 58 |');
-    expect(src).toContain('**68/68**');
+    // 68 applicable − 13.11 and 13.13 = 66; 58 non applicable + 2 = 60.
+    expect(src).toContain('| Conforme | 66 |');
+    expect(src).toContain('| Non applicable | 60 |');
+    expect(src).toContain('**66/66**');
     expect(src).toContain('| **Total** | **126** |');
   });
 
   it('states the same applicable count as the grid', () => {
     const page = readFileSync(join(src, 'components/AccessibilityPage.vue'), 'utf8');
-    expect(page).toContain("68 s'appliquent");
-    expect(page).not.toContain("65 s'appliquent");
+    expect(page).toContain("66 s'appliquent");
+    expect(page).not.toContain("68 s'appliquent");
   });
 
   it('still states the site as non conforme, for want of a formal audit', () => {

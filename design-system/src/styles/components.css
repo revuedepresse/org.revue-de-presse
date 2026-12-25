@@ -2438,180 +2438,66 @@
   font-weight: 600;
 }
 
-/* The week review is a page, not a panel inside the app: it carries its own
-   surface and its own navigation, and nothing of the calendar or the sidebar. */
-.rdp-week-review {
-  --week-ink: #f2f5f4;
-  --week-ink-dim: #9aa8a5;
-  --week-surface: #10201f;
-  --week-surface-raised: #17302e;
-  --week-accent: #3ddc97;
-  --week-accent-dim: #1f6f52;
+/* One theme at a time: the whole year review is this card and the two buttons
+   under it. The two year hues pass the categorical checks on this surface —
+   OKLCH lightness inside the dark band, chroma above the floor, CVD separation
+   clear — and each bar is labelled with its year and its number, so neither
+   hue nor length is ever the only telling. */
+.rdp-cards {
+  --ink: #f2f5f4;
+  --ink-dim: #9aa8a5;
+  --surface: #10201f;
+  --raised: #17302e;
+  --year-left: #0f9d7a;
+  --year-right: #c75d1e;
 
+  display: flex;
+  flex-direction: column;
   min-block-size: 100dvh;
-  padding: clamp(1rem, 4vw, 3rem);
-  background: var(--week-surface);
-  color: var(--week-ink);
+  padding: clamp(1rem, 5vw, 3rem);
+  background: var(--surface);
+  color: var(--ink);
   font-family: system-ui, sans-serif;
 }
 
-.rdp-week-review__header {
-  max-inline-size: 60ch;
-  margin-block-end: 2rem;
+.rdp-cards:focus {
+  outline: none;
 }
 
-.rdp-week-review__title {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.6rem, 4vw, 2.6rem);
+.rdp-cards__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  margin-block-end: 1.5rem;
+}
+
+.rdp-cards__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.4rem);
   line-height: 1.1;
 }
 
-.rdp-week-review__note {
+.rdp-cards__note {
+  flex: 1 1 14rem;
   margin: 0;
-  color: var(--week-ink-dim);
+  color: var(--ink-dim);
+  font-size: 0.82rem;
 }
 
-/* The week nav of the 2025 review: four seasons of thirteen weeks, each week
-   an anchor into its own section further down the page. */
-.rdp-week-review__nav {
-  position: sticky;
-  z-index: 2;
-  inset-block-start: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  margin-block-end: 2.5rem;
-  padding: 0.6rem 0;
-  background: var(--week-surface);
-}
-
-.rdp-week-review__nav-season {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  align-items: center;
-}
-
-.rdp-week-review__nav-season-label {
+.rdp-cards__score {
+  margin: 0;
+  color: var(--ink);
   font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.rdp-week-review__nav-season-name {
-  color: var(--week-ink-dim);
+.rdp-cards__score-label {
+  color: var(--ink-dim);
   font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
-.rdp-week-review__nav-weeks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* 24px square: a week number has to stay tappable, and 53 of them thinned to
-   fit a phone would not be. */
-.rdp-week-review__nav-week {
-  display: grid;
-  place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border-radius: 0.25rem;
-  background: #1a3230;
-  color: var(--week-ink-dim);
-  font-size: 0.68rem;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-}
-
-.rdp-week-review__nav-week:hover,
-.rdp-week-review__nav-week:focus-visible {
-  background: var(--week-accent-dim);
-  color: var(--week-ink);
-}
-
-/* A week both years hold is the one worth opening, so it is the one that
-   carries ink; a week only one year holds is dimmer, and an empty week is
-   flat. */
-.rdp-week-review__nav-week[data-state='both'] {
-  background: var(--week-accent-dim);
-  color: var(--week-ink);
-}
-
-.rdp-week-review__nav-week[data-state='none'] {
-  background: none;
-  color: #3d514f;
-}
-
-.rdp-week-review__panel {
-  margin-block-end: 3.5rem;
-  scroll-margin-block-start: 5rem;
-}
-
-.rdp-week-review__panel-title {
-  margin: 0 0 0.3rem;
-  font-size: 1.3rem;
-}
-
-.rdp-week-review__summary {
-  margin: 0 0 1.5rem;
-  color: var(--week-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.rdp-week-review__columns {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-}
-
-.rdp-week-review__column {
-  min-inline-size: 0;
-  padding: 1rem;
-  border-radius: 0.6rem;
-  background: var(--week-surface-raised);
-}
-
-.rdp-week-review__column-title {
-  margin: 0;
-  font-size: 1.1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.rdp-week-review__tally {
-  margin: 0.2rem 0 0.8rem;
-  color: var(--week-ink);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.rdp-week-review__column-sub,
-.rdp-week-review__absent {
-  margin: 0.2rem 0 0.8rem;
-  color: var(--week-ink-dim);
-  font-size: 0.8rem;
-}
-
-.rdp-week-review__topics-title {
-  margin: 0.8rem 0 0.4rem;
-  color: var(--week-ink-dim);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.rdp-week-review__table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-  table-layout: fixed;
-}
-
-.rdp-week-review__table-caption {
+.rdp-cards__live {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -2619,311 +2505,209 @@
   clip-path: inset(50%);
 }
 
-.rdp-week-review__table th,
-.rdp-week-review__table td {
-  padding: 0.35rem 0.4rem;
-  border-block-end: 1px solid #24403e;
-  text-align: start;
-  font-weight: 400;
+.rdp-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+  inline-size: 100%;
+}
+
+.rdp-card__position {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.rdp-card__topic {
+  margin: 0.3rem 0 1.5rem;
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
-.rdp-week-review__rank {
-  inline-size: 2.5rem;
-  color: var(--week-ink-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-/* A medium in both years of this week is the comparison's whole point, so it
-   is named as such rather than left to colour. */
-.rdp-week-review__table tr[data-held='true'] .rdp-week-review__handle {
-  color: var(--week-accent);
-}
-
-.rdp-week-review__kept {
-  color: var(--week-ink-dim);
-  font-size: 0.7rem;
-  white-space: nowrap;
-}
-
-/* What the week was about. The bar is a picture of the count beside it, and
-   the count is written out, so the figure never depends on reading a length. */
-.rdp-week-review__topics {
+.rdp-card__question {
   margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
+  color: var(--ink-dim);
 }
 
-.rdp-week-review__topic {
-  position: relative;
-  display: grid;
-  gap: 0 0.5rem;
-  grid-template-areas:
-    'name count'
-    'bar bar';
-  grid-template-columns: 1fr auto;
-  inline-size: 100%;
-  padding: 0.3rem 0.4rem;
-  border: 0;
-  border-radius: 0.3rem;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
+.rdp-card__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+/* Big enough to hit without aiming: this is the whole interaction. */
+.rdp-card__choice {
+  flex: 1 1 8rem;
+  min-block-size: 3.5rem;
+  padding: 0.8rem 1.5rem;
+  border: 2px solid var(--raised);
+  border-radius: 0.6rem;
+  background: var(--raised);
+  color: var(--ink);
+  font: 600 1.4rem/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
-.rdp-week-review__topic:hover,
-.rdp-week-review__topic:focus-visible {
+.rdp-card__choice:first-child {
+  border-color: var(--year-left);
+}
+
+.rdp-card__choice:last-child {
+  border-color: var(--year-right);
+}
+
+.rdp-card__choice:hover,
+.rdp-card__choice:focus-visible {
   background: #1e3b38;
 }
 
-.rdp-week-review__topic[data-picked='true'] {
-  background: #1e3b38;
-  outline: 1px solid var(--week-accent);
-}
-
-.rdp-week-review__topic-name {
-  grid-area: name;
+.rdp-card__skip {
+  align-self: start;
+  margin-block-start: 1rem;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
   font-size: 0.8rem;
-  overflow-wrap: anywhere;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-/* The count, and beside it what the other year made of the same topic. Nearly
-   every topic appears in both years, so presence alone marked almost every row
-   and told the reader nothing; the size of the gap is the comparison. */
-.rdp-week-review__topic-count {
+.rdp-card__skip:hover,
+.rdp-card__skip:focus-visible {
+  color: var(--ink);
+}
+
+.rdp-card__judgement {
+  margin: 0 0 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.rdp-card__side {
+  margin-block-end: 1.5rem;
+}
+
+.rdp-card__side-head {
   display: flex;
-  gap: 0.4rem;
-  grid-area: count;
+  gap: 0.6rem;
   align-items: baseline;
-  color: var(--week-ink-dim);
-  font-size: 0.75rem;
+  margin: 0 0 0.3rem;
+}
+
+.rdp-card__year {
+  font-size: 1.1rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-.rdp-week-review__topic-versus {
-  color: var(--week-accent);
-  font-size: 0.68rem;
+.rdp-card__side[data-side='left'] .rdp-card__year {
+  color: var(--year-left);
 }
 
-.rdp-week-review__topic-bar {
-  grid-area: bar;
-  block-size: 3px;
-  inline-size: calc(var(--topic-width, 0) * 1%);
+.rdp-card__side[data-side='right'] .rdp-card__year {
+  color: var(--year-right);
+}
+
+.rdp-card__count {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdp-card__articles {
+  color: var(--ink-dim);
+  font-size: 0.72rem;
+}
+
+.rdp-card__bar {
+  display: block;
+  block-size: 0.9rem;
+  inline-size: calc(var(--bar, 0) * 1%);
   min-inline-size: 2px;
-  border-radius: 2px;
-  background: var(--week-accent-dim);
+  border-radius: 0.2rem;
 }
 
-.rdp-week-review__topic[data-picked='true'] .rdp-week-review__topic-bar {
-  background: var(--week-accent);
+@media (prefers-reduced-motion: no-preference) {
+  .rdp-card__bar {
+    animation: rdp-card-grow 500ms ease-out;
+  }
 }
 
-/* A medium that covered the picked topic. Marked with a rule and a word, not
-   with colour alone. */
-.rdp-week-review__table tr[data-covered='true'] {
-  background: #1e3b38;
+@keyframes rdp-card-grow {
+  from {
+    inline-size: 0;
+  }
 }
 
-.rdp-week-review__table tr[data-covered='true'] .rdp-week-review__handle::after {
-  content: ' ← ce sujet';
-  color: var(--week-accent);
-  font-size: 0.7rem;
-  white-space: nowrap;
+.rdp-card__side[data-side='left'] .rdp-card__bar {
+  background: var(--year-left);
 }
 
-.rdp-week-review__live {
-  margin: 0 0 1rem;
-  color: var(--week-ink-dim);
-  font-size: 0.8rem;
+.rdp-card__side[data-side='right'] .rdp-card__bar {
+  background: var(--year-right);
 }
 
-.rdp-week-review__row-days,
-.rdp-week-review__week-days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
+.rdp-card__headline {
+  margin: 0.7rem 0 0;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid #24403e;
 }
 
-.rdp-week-review__week-days {
-  margin: 0.8rem 0 0;
-  align-items: baseline;
-  color: var(--week-ink-dim);
-  font-size: 0.75rem;
-}
-
-.rdp-week-review__day {
-  color: var(--week-accent);
-  font-size: 0.7rem;
-  text-decoration-color: var(--week-accent-dim);
-}
-
-.rdp-week-review__day:hover,
-.rdp-week-review__day:focus-visible {
-  text-decoration-color: var(--week-accent);
-}
-
-/* The week's most relayed article, quoted as the 2025 review quoted it. */
-.rdp-week-review__headline {
-  margin: 1rem 0 0;
-  padding: 0.8rem;
-  border-inline-start: 2px solid var(--week-accent-dim);
-  border-radius: 0 0.3rem 0.3rem 0;
-  background: #142926;
-}
-
-.rdp-week-review__quote {
+.rdp-card__quote {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.rdp-week-review__source {
-  margin-block-start: 0.4rem;
+.rdp-card__source {
+  margin-block-start: 0.3rem;
   font-size: 0.72rem;
 }
 
-.rdp-week-review__source a {
-  color: var(--week-accent);
+.rdp-card__source a {
+  color: var(--ink-dim);
 }
 
-/* The year's themes face to face: one row a theme, the two years reaching out
-   from the label on one shared scale.
-   
-   Built as a table rather than an SVG, so the figure is the data: each bar's
-   own number sits beside it and the lean is written out, which is what a
-   reader gets with images off, with a screen reader, or in print. The two
-   hues pass the categorical checks on this surface (OKLCH L inside the dark
-   band, chroma above the floor, CVD separation clear), and the side of the
-   centre is a second encoding on top of the hue. */
-.rdp-butterfly {
-  --year-left: #0f9d7a;
-  --year-right: #c75d1e;
-
-  margin: 0 0 2.5rem;
-}
-
-.rdp-butterfly__caption {
-  margin-block-end: 0.8rem;
-  color: var(--week-ink-dim);
-  font-size: 0.8rem;
-}
-
-.rdp-butterfly__table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: 0.78rem;
-}
-
-.rdp-butterfly__head {
-  padding: 0 0.4rem 0.4rem;
-  color: var(--week-ink-dim);
-  font-size: 0.7rem;
+.rdp-card__verdict {
+  margin: 0;
+  font-size: 1.2rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.rdp-butterfly__head--left {
-  color: var(--year-left);
-  text-align: end;
-}
-
-.rdp-butterfly__head--right {
-  color: var(--year-right);
-  text-align: start;
-}
-
-.rdp-butterfly__cell {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.2rem 0.4rem;
   font-variant-numeric: tabular-nums;
 }
 
-.rdp-butterfly__cell--left {
-  flex-direction: row-reverse;
+.rdp-card__nav {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: space-between;
+  margin-block-start: auto;
+  padding-block-start: 2rem;
 }
 
-.rdp-butterfly__value {
-  color: var(--week-ink-dim);
-  font-size: 0.7rem;
+.rdp-card__nav button {
+  padding: 0.6rem 1rem;
+  border: 1px solid #24403e;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
 }
 
-.rdp-butterfly__bar {
-  block-size: 0.7rem;
-  inline-size: calc(var(--bar, 0) * 1%);
-  border-radius: 2px;
+.rdp-card__nav button:hover:not(:disabled),
+.rdp-card__nav button:focus-visible {
+  background: var(--raised);
 }
 
-.rdp-butterfly__bar--left {
-  background: var(--year-left);
-}
-
-.rdp-butterfly__bar--right {
-  background: var(--year-right);
-}
-
-.rdp-butterfly__label {
-  padding: 0.2rem 0.5rem;
-  color: var(--week-ink);
-  font-weight: 400;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.rdp-butterfly__lean {
-  padding: 0.2rem 0.4rem;
-  color: var(--week-ink-dim);
-  font-size: 0.7rem;
-  white-space: nowrap;
-}
-
-/* On a phone the two bars and the label cannot share a line. The rows become
-   blocks, both bars run the same way from the start edge, and the year is
-   named on each: a mirrored pair under 24rem is two stubs nobody can compare. */
-@media (width < 34rem) {
-  .rdp-butterfly__table,
-  .rdp-butterfly__table tbody,
-  .rdp-butterfly__table tr {
-    display: block;
-  }
-
-  .rdp-butterfly__table thead {
-    display: none;
-  }
-
-  .rdp-butterfly__table tr {
-    margin-block-end: 0.7rem;
-  }
-
-  .rdp-butterfly__label {
-    display: block;
-    padding-inline: 0;
-    text-align: start;
-  }
-
-  .rdp-butterfly__cell--left {
-    flex-direction: row;
-  }
-
-  .rdp-butterfly__cell--left::before {
-    content: '2025';
-    color: var(--year-left);
-    font-size: 0.65rem;
-  }
-
-  .rdp-butterfly__cell--right::before {
-    content: '2026';
-    color: var(--year-right);
-    font-size: 0.65rem;
-  }
-
-  .rdp-butterfly__lean {
-    padding-inline: 0;
-  }
+.rdp-card__nav button:disabled {
+  color: #3d514f;
+  cursor: not-allowed;
 }

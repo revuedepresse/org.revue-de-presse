@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import WeekReviewPage from '@design-system/components/WeekReviewPage.vue';
+import ThemeCards from '@design-system/components/ThemeCards.vue';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
-import type { WeekReview } from '~/utils/week-review-artifact';
-import { weekReviewViewModel } from '~/utils/week-review-view-model';
+import type { YearThemes } from '~/utils/year-themes-artifact';
+import { yearThemesViewModel } from '~/utils/year-themes-view-model';
 
 const route = useRoute();
 
@@ -13,11 +13,11 @@ const variant = computed(() => {
   return { year, list: publisherListFromQuery(route.query.liste) };
 });
 
-const { data: review } = await useAsyncData<WeekReview | null>(
-  'week-review',
+const { data: themes } = await useAsyncData<YearThemes | null>(
+  'year-themes',
   () => {
     if (!variant.value) return Promise.resolve(null);
-    return $fetch<WeekReview>('/api/revue-de-l-annee/semaines', {
+    return $fetch<YearThemes>('/api/revue-de-l-annee/themes', {
       query: { liste: variant.value.list },
     }).catch(() => null);
   },
@@ -26,34 +26,26 @@ const { data: review } = await useAsyncData<WeekReview | null>(
 
 const model = computed(() => {
   const picked = variant.value;
-  const data = review.value;
+  const data = themes.value;
   if (!picked || !data) return undefined;
-  return weekReviewViewModel(data, picked);
+  return yearThemesViewModel(data, picked);
 });
 </script>
 
 <template>
-  <WeekReviewPage
+  <ThemeCards
     v-if="!!model"
-    :figureId="model.figureId"
     :heading="model.heading"
     :note="model.note"
-    :years="model.years"
-    :scrubberLabel="model.scrubberLabel"
-    :selected="model.selected"
-    :weeks="model.weeks"
-    :seasons="model.seasons"
-    :butterfly="model.butterfly"
-    :sections="model.sections"
-    :panels="model.panels"
+    :cards="model.cards"
   />
-  <p v-else class="week-review-missing">
+  <p v-else class="year-themes-missing">
     La revue de l’année n’est pas disponible pour cette liste.
   </p>
 </template>
 
 <style scoped>
-.week-review-missing {
+.year-themes-missing {
   min-block-size: 100dvh;
   margin: 0;
   padding: 3rem;
