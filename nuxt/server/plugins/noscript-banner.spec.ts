@@ -58,3 +58,15 @@ describe('noscriptBannerFor', () => {
     expect(noscriptBannerFor('/mentions-legales-archivees')).toContain('JavaScript');
   });
 });
+
+describe('the language the fallback speaks', () => {
+  it('speaks French on a French address', () => {
+    expect(noscriptBannerFor('/en-direct')).toContain('JavaScript est désactivé.');
+  });
+
+  it('speaks English on a US address', () => {
+    const banner = noscriptBannerFor('/en-US/live');
+    expect(banner).toContain('JavaScript is turned off.');
+    expect(banner).not.toContain('désactivé');
+  });
+});

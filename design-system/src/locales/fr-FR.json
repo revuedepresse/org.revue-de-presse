@@ -209,7 +209,15 @@
   "alert.empty.could-not-read": "Les publications de cette journée n'ont pas pu être chargées. Réessayez dans un instant.",
   "live.nav.aria-label": "Classement du jour",
   "live.label": "En direct",
+  "live.see-yesterday": "Voir hier",
   "live.unavailable": "Le classement du jour n'est pas encore disponible : {count} média{plural} sur les {minimum} nécessaires ont publié jusqu'ici.",
   "live.title": "Revue de presse en direct — {list}, le classement du jour en cours",
-  "live.description": "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées."
+  "live.description": "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées.",
+  "rank.place": "{ordinal} place, {move}",
+  "rank.move.up": "en hausse",
+  "rank.move.down": "en baisse",
+  "rank.move.same": "inchangée",
+  "rank.move.new": "nouvelle entrée",
+  "noscript.disabled": "JavaScript est désactivé.",
+  "noscript.body": "Les brèves du jour et les pages de ce site restent lisibles, et le calendrier reste navigable. Le changement de liste et l'inscription à la lettre demandent JavaScript."
 }

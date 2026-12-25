@@ -407,7 +407,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import OfflineNotice from "./OfflineNotice.vue";
 import RankMoveIcon from "./RankMoveIcon.vue";
 
-import { t } from "../utils/i18n";
+import { ordinal, t } from "../utils/i18n";
 import { formatLegacyShortDay } from "../utils/intl";
 import AppHeader from "./AppHeader.vue";
 import BlueskyPostCard from "./BlueskyPostCard.vue";
@@ -526,17 +526,13 @@ watch(
   { immediate: true, flush: "sync" },
 );
 
-const RANK_MOVE_LABEL: Record<RankMove, string> = {
-  up: "en hausse",
-  down: "en baisse",
-  same: "inchangée",
-  new: "nouvelle entrée",
-};
-
 const rankMoveOf = (post: { id: string }): RankMove => rankMoves.value[post.id] ?? "same";
 
 const rankMoveText = (post: { id: string }, index: number): string =>
-  `${index + 1}${index === 0 ? "re" : "e"} place, ${RANK_MOVE_LABEL[rankMoveOf(post)]}`;
+  t("rank.place", {
+    ordinal: ordinal(index + 1),
+    move: t(`rank.move.${rankMoveOf(post)}`),
+  });
 
 const transitionKeyFor = (post: { id: string }) =>
   props.animateReorder === true

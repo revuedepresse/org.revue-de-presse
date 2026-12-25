@@ -43,11 +43,8 @@ export function defaultListForLocale(locale: Locale): PublisherListId {
   return first.id;
 }
 
-// The list an address is read as naming. An address that names one of this
-// edition's lists is taken at its word; one that names nothing, or names a
-// list of the other edition, reads this edition's default. Without the second
-// half, an address reached under one edition could answer with the other's
-// publishers under this edition's headings.
+// The list an address names, read against its edition: another edition's
+// list, or none, reads this edition's default.
 export function listForEdition(locale: Locale, value: unknown): PublisherListId {
   const named = publisherListFromQuery(value);
 

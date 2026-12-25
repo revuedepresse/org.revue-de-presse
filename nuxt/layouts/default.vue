@@ -14,7 +14,7 @@ import {
   parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
-import { splitEdition } from '@revue-de-presse/addresses';
+import { prefixForLocale, splitEdition } from '@revue-de-presse/addresses';
 import { t } from '@design-system/utils/i18n';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
@@ -25,6 +25,10 @@ import { selectedRankingChoice } from '~/utils/rankings';
 // panel instead of unmounting and rebuilding the header, calendar and sidebar.
 const route = useCurrentRoute();
 const editionLocale = computed(() => splitEdition(route.path ?? '/').locale);
+const editionHome = computed(() => {
+  const prefix = prefixForLocale(editionLocale.value);
+  return prefix === '' ? '/' : `/${prefix}`;
+});
 const config = useRuntimeConfig();
 
 const view = computed<ViewKey>(() => route.meta.view ?? 'main');
@@ -241,7 +245,9 @@ useHead(() => {
           <p class="live-switch__state" role="status">
             <span class="live-switch__dot" aria-hidden="true" />{{ t('live.label', undefined, editionLocale) }}
           </p>
-          <NuxtLink to="/" class="live-switch__link">Voir hier</NuxtLink>
+          <NuxtLink :to="editionHome" class="live-switch__link">
+            {{ t('live.see-yesterday', undefined, editionLocale) }}
+          </NuxtLink>
         </template>
         <NuxtLink
           v-else-if="liveReady"

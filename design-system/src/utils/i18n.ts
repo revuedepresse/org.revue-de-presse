@@ -14,11 +14,13 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 let currentLocale: Locale = 'fr-FR';
 
-// One server process renders many pages at once. A module-level locale is
-// shared by all of them, so the store scopes it to a single rendering and
-// the module-level value is only the fallback (the browser, where there is
-// one page and one reader).
-const perRendering = new AsyncLocalStorage<Locale>();
+// Scoped to one rendering, since a server process renders many at once;
+// currentLocale is only the fallback. Held on globalThis so every bundle
+// that carries a copy of this module shares the one store.
+const STORE = Symbol.for('revue-de-presse.i18n.per-rendering');
+const globals = globalThis as unknown as Record<symbol, AsyncLocalStorage<Locale>>;
+const perRendering: AsyncLocalStorage<Locale> =
+  globals[STORE] ?? (globals[STORE] = new AsyncLocalStorage<Locale>());
 
 export function setLocale(locale: Locale): void {
   currentLocale = locale;
@@ -30,6 +32,12 @@ export function getLocale(): Locale {
 
 export function withLocale<T>(locale: Locale, run: () => T): T {
   return perRendering.run(locale, run);
+}
+
+// withLocale for a caller holding no function to wrap: binds the store to the
+// context already running, which everything it awaits inherits.
+export function enterLocale(locale: Locale): void {
+  perRendering.enterWith(locale);
 }
 
 function interpolate(template: string, vars: Record<string, string | number>): string {
@@ -48,4 +56,18 @@ export function t(
   const raw = dict[key];
   if (raw === undefined) return key;
   return vars ? interpolate(raw, vars) : raw;
+}
+
+// Place suffixes per language; Intl picks the rule, this names the spelling.
+const ORDINAL_SUFFIXES: Record<Locale, Partial<Record<Intl.LDMLPluralRule, string>>> = {
+  'fr-FR': { one: 're', other: 'e' },
+  'en-GB': { one: 'st', two: 'nd', few: 'rd', other: 'th' },
+  'en-US': { one: 'st', two: 'nd', few: 'rd', other: 'th' },
+};
+
+export function ordinal(value: number, locale: Locale = getLocale()): string {
+  const suffixes = ORDINAL_SUFFIXES[locale] ?? ORDINAL_SUFFIXES['fr-FR'];
+  const rule = new Intl.PluralRules(locale, { type: 'ordinal' }).select(value);
+
+  return `${value}${suffixes[rule] ?? suffixes.other ?? ''}`;
 }
