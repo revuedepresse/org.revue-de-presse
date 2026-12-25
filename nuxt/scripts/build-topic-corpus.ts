@@ -1,0 +1,87 @@
+// Writes a corpus of cleaned article texts for the offline embedding tool.
+//
+// I/O only: the one decision it carries — what the prose of a post is — lives
+// in utils/quotes.ts, which is tested. A post that was nothing but a link
+// cleans to an empty string and is left out; it has no subject to place.
+//
+// One line per post, not per list. The three lists are three daily top tens
+// over overlapping memberships, and `fr-coop-medias` is by definition the
+// union of the other two, so a post ranked by several is still one post with
+// one subject — it carries the lists that ranked it and is embedded once.
+//
+// Run by hand, like the year review: CI cannot reach the snapshots.
+//
+//   make topic-corpus SNAPSHOTS=/path/to/a/local/copy OUT=/path/to/corpus.jsonl
+
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { plainText } from '../utils/quotes';
+import { DEFAULT_RANKING } from '../utils/rankings';
+import { PUBLISHER_LIST_IDS, type PublisherListId } from '../utils/publisher-lists';
+import type { SnapshotRecord } from '../utils/year-review';
+
+const flag = (name: string): string | undefined => {
+  const at = process.argv.indexOf(`--${name}`);
+  return at === -1 ? undefined : process.argv[at + 1];
+};
+
+const snapshots = flag('snapshots') ?? process.env.TOPIC_CORPUS_SNAPSHOTS;
+const out = flag('out') ?? process.env.TOPIC_CORPUS_OUT;
+
+if (!snapshots || !out) {
+  console.error('usage: build-topic-corpus.ts --snapshots <dir> --out <file.jsonl>');
+  process.exit(1);
+}
+
+const lists = new Set<string>(PUBLISHER_LIST_IDS);
+
+type Post = {
+  day: string;
+  handle: string;
+  engagement: number;
+  text: string;
+  lists: PublisherListId[];
+};
+
+const posts = new Map<string, Post>();
+let read = 0;
+let dropped = 0;
+
+for (const file of readdirSync(snapshots).sort()) {
+  const parts = file.split('.');
+  if (parts.length !== 4 || parts[3] !== 'json') continue;
+  const [day, list, ranking] = parts as [string, string, string, string];
+  if (ranking !== DEFAULT_RANKING || !lists.has(list)) continue;
+
+  const records: SnapshotRecord[] = JSON.parse(readFileSync(join(snapshots, file), 'utf-8'));
+  for (const record of records) {
+    read += 1;
+    const text = plainText(record.text ?? '');
+    if (!text) {
+      dropped += 1;
+      continue;
+    }
+    const id = `${day}\u0000${record.screen_name}\u0000${text}`;
+    const held = posts.get(id);
+    if (held) {
+      held.lists.push(list as PublisherListId);
+      // The lists disagree on a post's reach only by when they read it; the
+      // widest reading is the one to keep.
+      held.engagement = Math.max(held.engagement, (record.likes ?? 0) + (record.reposts ?? 0));
+      continue;
+    }
+    posts.set(id, {
+      day,
+      handle: record.screen_name,
+      engagement: (record.likes ?? 0) + (record.reposts ?? 0),
+      text,
+      lists: [list as PublisherListId],
+    });
+  }
+}
+
+const lines = [...posts.values()].map((post) => JSON.stringify(post));
+writeFileSync(out, `${lines.join('\n')}\n`);
+console.log(
+  `read ${read} records, wrote ${lines.length} distinct posts, dropped ${dropped} with no prose`,
+);
