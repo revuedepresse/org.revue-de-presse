@@ -32,6 +32,12 @@ import {
   type YearReviewIndex,
 } from '../utils/year-review-bundle';
 
+import {
+  type ConstellationInput,
+  buildConstellation,
+} from '../utils/year-review-constellation-artifact';
+import { PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const outputDir = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
 
@@ -168,6 +174,7 @@ const main = (): void => {
   process.stdout.write(`  index.json: ${index.years.length} year(s)\n`);
 
   writeComparisonGrid(dir);
+  writeConstellation(dir);
 };
 
 // The comparison grid: the last two years, every list, every ranking.
@@ -209,6 +216,44 @@ const writeComparisonGrid = (dir: string): void => {
   process.stdout.write(
     `  comparison-grid.json: ${before}→${after}, ${drawn} of ${grid.cells.length} cells drawn\n`,
   );
+};
+
+const writeConstellation = (dir: string): void => {
+  const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b).slice(-2);
+  if (years.length < 2) {
+    process.stdout.write('  constellation.json: skipped, fewer than two years\n');
+    return;
+  }
+  const [before, after] = years as [number, number];
+
+  const days = Object.fromEntries(
+    PUBLISHER_LIST_IDS.map((list) => [
+      list,
+      Object.fromEntries(
+        [before, after].map((year) => [
+          year,
+          daysFor(dir, year, list, DEFAULT_RANKING)
+            .map((day) => ({ day, records: readDay(dir, day, list, DEFAULT_RANKING) }))
+            .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined),
+        ]),
+      ),
+    ]),
+  ) as ConstellationInput['days'];
+
+  const constellation = buildConstellation({ years: [before, after], days });
+  writeFileSync(join(outputDir, 'constellation.json'), JSON.stringify(constellation));
+
+  for (const list of constellation.lists) {
+    if (!list.collected) {
+      process.stdout.write(`  constellation.json: ${list.list} not collected\n`);
+      continue;
+    }
+    const [a, b] = list.years;
+    process.stdout.write(
+      `  constellation.json: ${list.list} ${a.nodes.length}/${b.nodes.length} media, ` +
+        `${a.edges.length}/${b.edges.length} links\n`,
+    );
+  }
 };
 
 main();
