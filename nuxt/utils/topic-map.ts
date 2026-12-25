@@ -23,6 +23,16 @@ export type MapArticle = {
 
 export type MapHeadline = { quote: string; handle: string; day: string; href: string };
 
+// One year of a region: what it carried, and the sentence it carried it with.
+// A year the region was silent in is present and empty, because the page puts
+// the two years side by side and an absent entry would shift the comparison.
+export type RegionYear = {
+  year: number;
+  articles: number;
+  engagement: number;
+  headline?: MapHeadline;
+};
+
 export type TopicRegion = {
   id: number;
   label: string;
@@ -35,6 +45,8 @@ export type TopicRegion = {
   from: string;
   to: string;
   headline?: MapHeadline;
+  // Present only when the input asked for a comparison.
+  years?: RegionYear[];
 };
 
 // Two regions are joined when articles in both name the same subject.
@@ -53,6 +65,8 @@ export type TopicMapInput = {
   positions: [number, number][];
   // Supplied once the model has named the regions; until then the terms do.
   names?: (string | undefined)[];
+  // The two years to compare, when the page compares them.
+  years?: [number, number];
 };
 
 const unit = (values: number[]): number[] => {
@@ -118,6 +132,29 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     const quote = loudest ? cleanQuote(loudest.text) : '';
     const terms = input.terms[id] ?? [];
 
+    const years = input.years?.map((year) => {
+      const held = indexes
+        .map((index) => input.articles[index])
+        .filter((article): article is MapArticle => article?.day.startsWith(String(year)) === true);
+      const top = [...held].sort((a, b) => b.engagement - a.engagement)[0];
+      const headline = top ? cleanQuote(top.text) : '';
+      return {
+        year,
+        articles: held.length,
+        engagement: held.reduce((sum, article) => sum + article.engagement, 0),
+        ...(top && headline
+          ? {
+              headline: {
+                quote: headline,
+                handle: top.handle,
+                day: top.day,
+                href: datedPath(top.day),
+              },
+            }
+          : {}),
+      };
+    });
+
     return {
       id,
       label: input.names?.[id] ?? terms.join(', '),
@@ -128,6 +165,7 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
       y: ys[id] ?? 0.5,
       from: days[0] ?? '',
       to: days[days.length - 1] ?? '',
+      ...(years ? { years } : {}),
       ...(loudest && quote
         ? {
             headline: {
