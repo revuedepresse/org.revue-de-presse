@@ -1,7 +1,7 @@
 <script setup lang="ts">
-definePageMeta({ view: 'year-review' });
+definePageMeta({ view: 'year-review', layout: 'review' });
 </script>
 
 <template>
-  <!-- Rendered by the shared AppShell in layouts/default.vue -->
+  <WeekReviewShell />
 </template>
