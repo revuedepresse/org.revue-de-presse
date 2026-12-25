@@ -23,7 +23,7 @@ type Link = SimulationLinkDatum<Node> & { weight: number };
 
 const TICKS = 400;
 
-const NODE_RADIUS = 26;
+export const NODE_RADIUS = 26;
 
 // d3 seeds unplaced nodes with its own phyllotaxis and jiggles ties with
 // Math.random, so positions are seeded here instead: the artifact is committed
@@ -46,7 +46,8 @@ const seedFrom = (handle: string, index: number, width: number, height: number):
   };
 };
 
-const clamp = (value: number, max: number): number => Math.min(Math.max(value, 0), max);
+const clamp = (value: number, max: number): number =>
+  Math.min(Math.max(value, NODE_RADIUS), max - NODE_RADIUS);
 
 export const anchoredLayout = ({
   handles,

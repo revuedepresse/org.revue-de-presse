@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ConstellationEdge } from './year-review-constellation';
-import { anchoredLayout } from './year-review-constellation-layout';
+import { NODE_RADIUS, anchoredLayout } from './year-review-constellation-layout';
 
 const box = { width: 800, height: 520 };
 
@@ -36,6 +36,16 @@ describe('anchoredLayout', () => {
       expect(node.x).toBeLessThanOrEqual(box.width);
       expect(node.y).toBeGreaterThanOrEqual(0);
       expect(node.y).toBeLessThanOrEqual(box.height);
+    }
+  });
+
+  it('insets every node by its own radius, so none renders clipped', () => {
+    const handles = ring(30);
+    for (const node of anchoredLayout({ handles, edges: chain(handles), ...box })) {
+      expect(node.x).toBeGreaterThanOrEqual(NODE_RADIUS);
+      expect(node.x).toBeLessThanOrEqual(box.width - NODE_RADIUS);
+      expect(node.y).toBeGreaterThanOrEqual(NODE_RADIUS);
+      expect(node.y).toBeLessThanOrEqual(box.height - NODE_RADIUS);
     }
   });
 
