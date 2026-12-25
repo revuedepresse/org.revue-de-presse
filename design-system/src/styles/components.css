@@ -2437,3 +2437,217 @@
   text-decoration: underline solid;
   font-weight: 600;
 }
+
+/* The week review is a page, not a panel inside the app: it carries its own
+   surface and its own navigation, and nothing of the calendar or the sidebar. */
+.rdp-week-review {
+  --week-ink: #f2f5f4;
+  --week-ink-dim: #9aa8a5;
+  --week-surface: #10201f;
+  --week-surface-raised: #17302e;
+  --week-accent: #3ddc97;
+  --week-accent-dim: #1f6f52;
+
+  min-block-size: 100dvh;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--week-surface);
+  color: var(--week-ink);
+  font-family: system-ui, sans-serif;
+}
+
+.rdp-week-review__header {
+  max-inline-size: 60ch;
+  margin-block-end: 2rem;
+}
+
+.rdp-week-review__title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  line-height: 1.1;
+}
+
+.rdp-week-review__note {
+  margin: 0;
+  color: var(--week-ink-dim);
+}
+
+.rdp-week-review__scrubber {
+  border: 0;
+  margin: 0 0 2rem;
+  padding: 0;
+  /* A fieldset will not shrink below its content unless told to, so without
+     this the element grows to the full width of 53 ticks and the page scrolls
+     sideways instead of the scrubber. */
+  min-inline-size: 0;
+}
+
+.rdp-week-review__scrubber-legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  color: var(--week-ink-dim);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.rdp-week-review__ticks {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  /* The scrubber scrolls on a narrow screen rather than thinning its ticks:
+     53 of them across 320px would be 3px each, far under a usable target. */
+  overflow-x: auto;
+  min-inline-size: 0;
+  padding-block-end: 0.5rem;
+  scrollbar-width: thin;
+}
+
+.rdp-week-review__tick {
+  /* Contains the visually hidden input. Without it the absolutely positioned
+     input resolves against the initial containing block, so the input for
+     week 53 lands a thousand pixels into the document and the page scrolls
+     sideways even though the scrubber has its own scroller. */
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: center;
+  min-inline-size: 0.6rem;
+  cursor: pointer;
+}
+
+.rdp-week-review__tick[data-state='none'] {
+  cursor: not-allowed;
+}
+
+/* The input is the control; the bar is its picture. Keeping a real radio means
+   arrow keys walk the weeks without a line of script. */
+.rdp-week-review__tick-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rdp-week-review__tick-bar {
+  inline-size: 100%;
+  min-inline-size: 3px;
+  background: var(--week-accent-dim);
+  border-radius: 2px;
+}
+
+.rdp-week-review__tick[data-state='both'] .rdp-week-review__tick-bar {
+  block-size: 2rem;
+}
+
+.rdp-week-review__tick[data-state='one'] .rdp-week-review__tick-bar {
+  block-size: 1rem;
+  background: var(--week-ink-dim);
+}
+
+.rdp-week-review__tick[data-state='none'] .rdp-week-review__tick-bar {
+  block-size: 0.35rem;
+  background: #2a3c3a;
+}
+
+.rdp-week-review__tick[data-current='true'] .rdp-week-review__tick-bar {
+  background: var(--week-accent);
+}
+
+.rdp-week-review__tick:has(.rdp-week-review__tick-input:focus-visible)
+  .rdp-week-review__tick-bar {
+  outline: 2px solid var(--week-ink);
+  outline-offset: 2px;
+}
+
+.rdp-week-review__tick-label {
+  color: var(--week-ink-dim);
+  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only the current week keeps its label: 53 of them at once is a smear. */
+.rdp-week-review__tick:not([data-current='true']) .rdp-week-review__tick-label {
+  visibility: hidden;
+}
+
+.rdp-week-review__panel-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.3rem;
+}
+
+.rdp-week-review__summary {
+  margin: 0 0 1.5rem;
+  color: var(--week-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdp-week-review__columns {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.rdp-week-review__column {
+  min-inline-size: 0;
+  padding: 1rem;
+  border-radius: 0.6rem;
+  background: var(--week-surface-raised);
+}
+
+.rdp-week-review__column-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdp-week-review__column-sub,
+.rdp-week-review__absent {
+  margin: 0.2rem 0 0.8rem;
+  color: var(--week-ink-dim);
+  font-size: 0.8rem;
+}
+
+.rdp-week-review__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  table-layout: fixed;
+}
+
+.rdp-week-review__table-caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rdp-week-review__table th,
+.rdp-week-review__table td {
+  padding: 0.35rem 0.4rem;
+  border-block-end: 1px solid #24403e;
+  text-align: start;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.rdp-week-review__rank {
+  inline-size: 2.5rem;
+  color: var(--week-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A medium in both years of this week is the comparison's whole point, so it
+   is named as such rather than left to colour. */
+.rdp-week-review__table tr[data-held='true'] .rdp-week-review__handle {
+  color: var(--week-accent);
+}
+
+.rdp-week-review__kept {
+  color: var(--week-ink-dim);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}

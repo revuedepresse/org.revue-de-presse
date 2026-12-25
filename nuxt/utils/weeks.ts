@@ -29,5 +29,5 @@ export function isoWeekId(date: Date): string {
 // isoWeekId for a 'YYYY-MM-DD' string, parsed as a plain calendar date.
 export function isoWeekIdOfYmd(ymd: string): string {
   const [y, m, d] = ymd.split('-').map(Number);
-  return isoWeekId(new Date(y, m - 1, d));
+  return isoWeekId(new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1));
 }
