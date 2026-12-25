@@ -57,3 +57,66 @@ describe('TOPIC_LABELS', () => {
     expect(classifyPost('Le procès en appel du dirigeant').length).toBeGreaterThan(0);
   });
 });
+
+describe('classifyPost — keywords that were catching the wrong articles', () => {
+  // Each of these was observed on the live page, classified into a topic the
+  // article has nothing to do with.
+  it('does not read any French president as Donald Trump', () => {
+    const text =
+      "Pascal Praud et Nicolas Sarkozy ont dîné ensemble, à la veille de la condamnation de l'ex-président à 5 ans de prison.";
+    expect(classifyPost(text)).not.toContain('Donald Trump / Administration Trump / Trump');
+  });
+
+  it('still reads an article that is about Trump as about Trump', () => {
+    expect(classifyPost('Donald Trump à la Maison Blanche')).toContain(
+      'Donald Trump / Administration Trump / Trump',
+    );
+  });
+
+  it('does not read a television channel as a social network', () => {
+    const text = "Les équipes de la chaîne CNews ont été expulsées de la mobilisation.";
+    expect(classifyPost(text)).not.toContain('Réseau social / Cyberattaque / Réseaux sociaux');
+  });
+
+  it('still reads an article about a social network as one', () => {
+    expect(classifyPost('Une panne de Facebook et Instagram')).toContain(
+      'Réseau social / Cyberattaque / Réseaux sociaux',
+    );
+  });
+
+  it('does not read a fire brigade topic into an article about the police', () => {
+    expect(classifyPost('La police a interpellé trois personnes.')).not.toContain(
+      'Pompiers / Incendie / Feu',
+    );
+  });
+
+  it('does not read "lors de" as politics', () => {
+    expect(classifyPost('Un but marqué lors de la seconde mi-temps.')).not.toContain(
+      'Politique / Débat / Actualité',
+    );
+  });
+
+  it('does not read a year as the climate', () => {
+    expect(classifyPost('Le chiffre d’affaires 2024 du groupe.')).not.toContain(
+      'Réchauffement climatique / Climatique / Climat',
+    );
+  });
+
+  it('does not read anyone named François as the Catholic church', () => {
+    expect(classifyPost('François Ruffin était à Amiens.')).not.toContain(
+      'Catholique / Église / Saint',
+    );
+  });
+
+  it('does not read a place name as the Catholic church', () => {
+    expect(classifyPost('Une manifestation à Saint-Denis.')).not.toContain(
+      'Catholique / Église / Saint',
+    );
+  });
+
+  it('does not read a theatre word as the art topic', () => {
+    expect(classifyPost('La salle était pleine à craquer.')).not.toContain(
+      'Dessin / Art / Portrait',
+    );
+  });
+});
