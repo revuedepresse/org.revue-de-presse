@@ -143,6 +143,7 @@ type GridCell = {
   slopes: {
     label: string;
     direction: "climbed" | "fell" | "flat";
+    emphasis: "mover" | "context";
     x1: number;
     y1: number;
     x2: number;

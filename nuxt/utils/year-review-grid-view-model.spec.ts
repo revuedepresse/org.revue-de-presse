@@ -130,7 +130,9 @@ describe('the grid view model', () => {
     // label nudged clear of the collision points at the wrong line.
     expect(cell.movers).toEqual([
       { label: 'e', movement: '+4', direction: 'climbed' },
+      { label: 'd', movement: '+2', direction: 'climbed' },
       { label: 'a', movement: '−4', direction: 'fell' },
+      { label: 'b', movement: '−2', direction: 'fell' },
     ]);
   });
 
@@ -193,5 +195,71 @@ describe('the grid´s table headings', () => {
 
     expect(model.rowHeading).toBe('Média');
     expect(model.valueHeading).toBe('Rang');
+  });
+});
+
+describe('colour marks the named movers, not every outlet that shifted', () => {
+  // A cell holds 33 to 57 outlets on the real data, and all but a handful
+  // move by one to four ranks. Colouring each by direction made a plaid of
+  // green and red in which no line could be followed and the few real
+  // movements were indistinguishable from the shuffle around them.
+
+  it('emphasises only the outlets it names', () => {
+    const model = yearReviewGridViewModel(
+      gridOf(
+        ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+        ['e', 'a', 'c', 'g', 'b', 'f', 'd'],
+      ),
+      { year: 2026, list: 'fr' },
+    );
+    const cell = model.cells.find((c) => c.collected)!;
+
+    const emphasised = cell.slopes.filter((s) => s.emphasis === 'mover');
+    const named = cell.movers.map((m) => m.label).sort();
+
+    expect(emphasised.length).toBeGreaterThan(0);
+    expect(emphasised.map((s) => s.label).sort()).toEqual(named);
+  });
+
+  it('leaves every other outlet as context', () => {
+    const model = yearReviewGridViewModel(
+      gridOf(
+        ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+        ['e', 'a', 'c', 'g', 'b', 'f', 'd'],
+      ),
+      { year: 2026, list: 'fr' },
+    );
+    const cell = model.cells.find((c) => c.collected)!;
+
+    const context = cell.slopes.filter((s) => s.emphasis === 'context');
+    expect(context.length).toBeGreaterThan(0);
+    // Context keeps its direction, so the tooltip and the table still say
+    // which way it went — it simply is not given a colour of its own.
+    expect(context.every((s) => s.direction !== undefined)).toBe(true);
+  });
+
+  it('names two each way, so a coloured line always has a name', () => {
+    const model = yearReviewGridViewModel(
+      gridOf(
+        ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+        ['e', 'a', 'c', 'g', 'b', 'f', 'd'],
+      ),
+      { year: 2026, list: 'fr' },
+    );
+    const cell = model.cells.find((c) => c.collected)!;
+
+    expect(cell.movers.filter((m) => m.direction === 'climbed')).toHaveLength(2);
+    expect(cell.movers.filter((m) => m.direction === 'fell')).toHaveLength(2);
+  });
+
+  it('names what there is when a cell has fewer movers than that', () => {
+    const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['b', 'a']), {
+      year: 2026,
+      list: 'fr',
+    });
+    const cell = model.cells.find((c) => c.collected)!;
+
+    expect(cell.movers).toHaveLength(2);
+    expect(cell.slopes.filter((s) => s.emphasis === 'mover')).toHaveLength(2);
   });
 });

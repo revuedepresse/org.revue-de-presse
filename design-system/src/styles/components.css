@@ -1656,21 +1656,24 @@
         }
         .rdp-slopegraph__slope {
           fill: none;
-          stroke-width: 2;
           stroke-linecap: round;
-          stroke: var(--chart-slope-flat);
-        }
-        .rdp-slopegraph__slope[data-direction='flat'] {
-          /* Context, not subject. At the movers' weight the outlets that did
-             not move formed a solid band across the middle of every cell and
-             buried the crossings the figure exists to show. */
+          /* The field: every outlet the cell holds, 33 to 57 of them, drawn
+             quietly so the shuffle reads as texture and the named lines can
+             be followed across it. */
           stroke-width: 1;
-          opacity: 0.45;
+          stroke: var(--chart-slope-flat);
+          opacity: 0.4;
         }
-        .rdp-slopegraph__slope[data-direction='climbed'] {
+        .rdp-slopegraph__slope[data-emphasis='mover'] {
+          stroke-width: 2;
+          opacity: 1;
+        }
+        /* Colour is spent only where a name is printed beneath the plot, so
+           no hue is ever shown that the reader cannot resolve to an outlet. */
+        .rdp-slopegraph__slope[data-emphasis='mover'][data-direction='climbed'] {
           stroke: var(--chart-slope-climbed);
         }
-        .rdp-slopegraph__slope[data-direction='fell'] {
+        .rdp-slopegraph__slope[data-emphasis='mover'][data-direction='fell'] {
           stroke: var(--chart-slope-fell);
         }
         .rdp-slopegraph__mark {

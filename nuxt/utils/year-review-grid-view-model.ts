@@ -17,6 +17,9 @@ import type { SlopeLine } from './year-review-geometry';
 
 export type GridSlope = {
   label: string;
+  // 'mover' is named beneath the plot and carries a colour; 'context' is the
+  // field it moved through.
+  emphasis: 'mover' | 'context';
   direction: 'climbed' | 'fell' | 'flat';
   x1: number;
   y1: number;
@@ -90,13 +93,19 @@ const plural = (count: number, one: string, many: string): string =>
 const number = (value: number): string =>
   Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 
-const slopesOf = (lines: SlopeLine[]): GridSlope[] =>
+const slopesOf = (lines: SlopeLine[], named: Set<string>): GridSlope[] =>
   lines.flatMap((line) =>
     line.before && line.after
       ? [
           {
             label: line.label,
             direction: line.direction ?? 'flat',
+            // Colour is spent on the outlets the cell names underneath, and
+            // on no others. A cell carries 33 to 57 lines on the real data
+            // and nearly all of them shift by a rank or four; giving each a
+            // colour by direction made a plaid in which neither the shuffle
+            // nor the few real movements could be read.
+            emphasis: named.has(line.label) ? ('mover' as const) : ('context' as const),
             x1: line.before.x,
             y1: line.before.y,
             x2: line.after.x,
@@ -117,9 +126,13 @@ const marksOf = (lines: SlopeLine[]): GridMark[] =>
     return [];
   });
 
-// The one climber and the one faller worth naming. A cell is a small multiple
-// — six of them share a page — so a third label would collide before it
-// informed; the table beneath carries everyone else.
+// The two climbers and two fallers worth naming. Every one of them is also
+// the only sort of line given a colour, so the figure never asks the reader
+// to tell apart a hue it has not named. A cell is a small multiple — six
+// share a page — so a third pair would crowd the line beneath the plot; the
+// table carries everyone else.
+const MOVERS_PER_DIRECTION = 2;
+
 const moversOf = (lines: SlopeLine[]): GridMover[] => {
   const held = lines.filter(
     (line) => line.movement !== undefined && line.after !== undefined && line.movement !== 0,
@@ -128,10 +141,11 @@ const moversOf = (lines: SlopeLine[]): GridMover[] => {
     sort: (a: SlopeLine, b: SlopeLine) => number,
     direction: 'climbed' | 'fell',
   ): GridMover[] => {
-    const best = [...held].filter((line) => line.direction === direction).sort(sort)[0];
-    return best
-      ? [{ label: best.label, movement: signed(best.movement ?? 0), direction }]
-      : [];
+    return [...held]
+      .filter((line) => line.direction === direction)
+      .sort(sort)
+      .slice(0, MOVERS_PER_DIRECTION)
+      .map((line) => ({ label: line.label, movement: signed(line.movement ?? 0), direction }));
   };
 
   return [
@@ -172,6 +186,9 @@ const cellViewModel = (
 
   const [before] = years;
   const { churn } = cell;
+  // Computed before the slopes: the named movers are exactly the lines that
+  // get a colour, so one list decides both.
+  const movers = moversOf(cell.slopegraph.lines);
 
   return {
     figureId,
@@ -189,9 +206,9 @@ const cellViewModel = (
       `${number(cell.comparison.sharedWindow.daysAfter)} en ${years[1]}`,
     width: cell.slopegraph.width,
     height: cell.slopegraph.height,
-    slopes: slopesOf(cell.slopegraph.lines),
+    slopes: slopesOf(cell.slopegraph.lines, new Set(movers.map((m) => m.label))),
     marks: marksOf(cell.slopegraph.lines),
-    movers: moversOf(cell.slopegraph.lines),
+    movers,
     rows: cell.comparison.movements.map((movement) => ({
       label: movement.handle,
       value:

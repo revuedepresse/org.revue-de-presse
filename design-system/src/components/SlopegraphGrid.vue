@@ -5,7 +5,7 @@
     <p class="rdp-slopegraph__churn"   >{{cell.churn}}</p>
 <p class="rdp-slopegraph__window"   >{{cell.window}}</p>
 <div class="rdp-slopegraph__plot"   ><svg class="rdp-slopegraph__svg" preserveAspectRatio="none" aria-hidden="true" focusable="false" :viewBox="`0 0 ${cell.width} ${cell.height}`"  ><line class="rdp-slopegraph__spine" x1="0" y1="0" x2="0" :y2="cell.height"  ></line><line class="rdp-slopegraph__spine" y1="0" :x1="cell.width" :x2="cell.width" :y2="cell.height"  ></line><template :key="index" v-for="(slope, index) in cell.slopes">
-      <line class="rdp-slopegraph__slope" vector-effect="non-scaling-stroke" :data-direction="slope.direction" :x1="slope.x1" :y1="slope.y1" :x2="slope.x2" :y2="slope.y2"  ><title    >{{slope.label}}</title></line>
+      <line class="rdp-slopegraph__slope" vector-effect="non-scaling-stroke" :data-emphasis="slope.emphasis" :data-direction="slope.direction" :x1="slope.x1" :y1="slope.y1" :x2="slope.x2" :y2="slope.y2"  ><title    >{{slope.label}}</title></line>
     </template><template :key="index" v-for="(mark, index) in cell.marks">
       <line class="rdp-slopegraph__mark" vector-effect="non-scaling-stroke" :data-status="mark.status" :x1="mark.x" :y1="mark.y - 1" :x2="mark.x" :y2="mark.y + 1"  ><title    >{{mark.label}}</title></line>
     </template></svg></div>
@@ -91,6 +91,7 @@ label: string;
 type Slope = {
 label: string;
 direction: 'climbed' | 'fell' | 'flat';
+emphasis: 'mover' | 'context';
 x1: number;
 y1: number;
 x2: number;
