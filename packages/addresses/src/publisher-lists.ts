@@ -7,7 +7,8 @@ import { PUBLISHER_LIST_UIDS } from './publisher-list-uids.generated';
 export type PublisherListId =
   | 'presse-francaise'
   | 'medias-societaires-coop-medias'
-  | 'presse-francaise-et-medias-societaires-coop-medias';
+  | 'presse-francaise-et-medias-societaires-coop-medias'
+  | 'us-media';
 
 // What a list was called before it was named after its address. Accepted
 // wherever a value arrives from outside — a published link, a cron job's
@@ -38,6 +39,9 @@ export type PublisherList = {
   // What the API calls this list. Its own vocabulary, which names the snapshot
   // files it has already written, so it does not move when this one does.
   apiId: string;
+  // The edition this list belongs to. A reader of one edition is never offered
+  // a list from another: the two are separate publications, not translations.
+  locale: 'fr-FR' | 'en-US';
   firstDay: [year: number, month: number, day: number];
 };
 
@@ -47,6 +51,7 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     label: 'Médias français',
     slug: '',
     apiId: 'fr',
+    locale: 'fr-FR',
     firstDay: [2025, 3, 4],
   },
   {
@@ -54,6 +59,7 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     label: 'Coop-médias',
     slug: 'medias-societaires-coop-medias',
     apiId: 'coop-medias',
+    locale: 'fr-FR',
     firstDay: [2025, 3, 4],
   },
   // Members of either list, each post counted once.
@@ -62,7 +68,18 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     label: 'Médias français + Coop-médias',
     slug: 'presse-francaise-et-medias-societaires-coop-medias',
     apiId: 'fr-coop-medias',
+    locale: 'fr-FR',
     firstDay: [2025, 3, 4],
+  },
+  // The US edition, read under /en-US/. Its members share none of the French
+  // lists', so nothing it collects is counted twice.
+  {
+    id: 'us-media',
+    label: 'US media',
+    slug: '',
+    apiId: 'us',
+    locale: 'en-US',
+    firstDay: [2026, 12, 26],
   },
 ];
 

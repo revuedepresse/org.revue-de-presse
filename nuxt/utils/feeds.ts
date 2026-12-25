@@ -43,6 +43,13 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
     description:
       'Retrouver chaque jour 10 publications des médias français et de Coop-médias ayant été parmi les plus relayées la veille, chacune comptée une fois.',
   },
+  {
+    path: '/feed-us.xml',
+    list: 'us-media',
+    title: 'Revue de presse — US media',
+    description:
+      'Ten posts from US news organisations that were among the most shared the day before.',
+  },
 ];
 
 // The page a feed's channel points at: the home page for the French media, the

@@ -17,8 +17,8 @@ import { PUBLISHER_LIST_UIDS } from './publisher-list-uids.generated';
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
 describe('publisher lists', () => {
-  it('offers French media first, then Coop-médias, then both lists together', () => {
-    expect(PUBLISHER_LISTS.map((l) => l.id)).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias']);
+  it('offers French media first, then Coop-médias, then both lists together, then the US edition', () => {
+    expect(PUBLISHER_LISTS.map((l) => l.id)).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias', 'us-media']);
     expect(PUBLISHER_LISTS[2]?.label).toBe('Médias français + Coop-médias');
   });
 
@@ -176,7 +176,18 @@ describe('addresses that were published under an older spelling', () => {
 describe('the default list', () => {
   it('is the one an address spells by leaving it out', () => {
     expect(slugForList(DEFAULT_PUBLISHER_LIST)).toBe('');
-    expect(PUBLISHER_LISTS.filter((list) => list.slug === '')).toHaveLength(1);
+  });
+
+  it('gives each edition exactly one list addressed by saying nothing', () => {
+    // Two editions each have a default. What keeps their addresses apart is
+    // the edition prefix, so the invariant is one empty slug per edition and
+    // not one across the site.
+    const byLocale = new Map<string, number>();
+    for (const list of PUBLISHER_LISTS.filter((candidate) => candidate.slug === '')) {
+      byLocale.set(list.locale, (byLocale.get(list.locale) ?? 0) + 1);
+    }
+    expect([...byLocale.values()]).toEqual(byLocale.size > 0 ? Array(byLocale.size).fill(1) : []);
+    expect(byLocale.size).toBe(new Set(PUBLISHER_LISTS.map((l) => l.locale)).size);
   });
 
   it('recognises the default, and only the default', () => {

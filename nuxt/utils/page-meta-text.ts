@@ -156,6 +156,14 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
       'Les médias français et les sociétaires de Coop-médias réunis : tous les comptes ' +
       'Bluesky relevés chaque jour, chaque publication comptée une seule fois.',
   },
+  // The US edition reads in English: its pages are not translations of the
+  // French ones, they are the same work done for another press.
+  'us-media': {
+    title: 'The newsrooms we follow — US press review',
+    description:
+      'The US news organisations whose Bluesky posts are counted each day, and the ' +
+      'ranking that decides which ten a day keeps.',
+  },
 };
 
 // Undefined for 'main', the dated and home view: that one names a day, so its

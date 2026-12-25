@@ -7,6 +7,7 @@ import {
   HIGHLIGHTS_PATH_PREFIX,
   DAY_VARIANTS,
   DAY_VARIANT_SEGMENTS,
+  firstDayOf,
   LIST_SEGMENTS,
   SOURCES_PATHS,
   SITEMAP_MIN_DATE,
@@ -171,6 +172,7 @@ describe('buildLegacySitemapUrls', () => {
       '/sources',
       '/sources/medias-societaires-coop-medias',
       '/sources/presse-francaise-et-medias-societaires-coop-medias',
+      '/en-US/sources',
     ]);
     for (const path of SOURCES_PATHS) expect(locs).toContain(path);
   });
@@ -185,8 +187,9 @@ describe('buildLegacySitemapUrls', () => {
     for (const query of LIST_SEGMENTS) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
 
     // Each dated address in the file is exactly the address that page names
-    // for itself, so listing it asks for the page it actually is.
-    for (const variant of DAY_VARIANTS) {
+    // for itself, so listing it asks for the page it actually is. Only for a
+    // list that had started by that day: the others are rightly absent.
+    for (const variant of DAY_VARIANTS.filter((v) => '2025-03-04' >= firstDayOf(v.list))) {
       const self = canonicalForHtml({ day: '2025-03-04', ...variant });
       expect(urls.map((u) => u.loc)).toContain(self.replace(SITE_ORIGIN, ''));
     }
@@ -285,8 +288,31 @@ describe('buildLegacySitemapUrls', () => {
 
   it('advertises only sources addresses a route can answer', async () => {
     const urls = await buildLegacySitemapUrls();
-    const sources = urls.filter((u) => u.loc === '/sources' || u.loc.startsWith('/sources/'));
+    // Matched by what a sources route can read, not by a literal prefix:
+    // each edition carries its own, and only the French one starts /sources.
+    const sources = urls.filter((u) => parseSourcesPath(u.loc) !== undefined);
     expect(sources.map((u) => u.loc).sort()).toEqual([...SOURCES_PATHS].sort());
     for (const url of sources) expect(parseSourcesPath(url.loc)).toBeDefined();
+  });
+});
+
+describe('a list that started later', () => {
+  it('is never advertised on a day before its first', async () => {
+    // The US edition began collecting long after the French lists. Offering
+    // its archive back to March 2025 would publish addresses that can only
+    // answer an empty day.
+    const { PUBLISHER_LISTS } = await import('@revue-de-presse/addresses');
+    const urls = await buildLegacySitemapUrls();
+
+    for (const list of PUBLISHER_LISTS) {
+      const [y, m, d] = list.firstDay;
+      const first = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const prefix = list.locale === 'fr-FR' ? '' : `/${list.locale}`;
+      const datedForList = urls
+        .filter((u) => u.loc.includes('/actualites-du-') && u.loc.startsWith(`${prefix}/2`))
+        .map((u) => u.loc.slice(prefix.length + 1, prefix.length + 11));
+
+      for (const day of datedForList) expect(day >= first).toBe(true);
+    }
   });
 });

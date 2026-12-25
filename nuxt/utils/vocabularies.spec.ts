@@ -34,10 +34,11 @@ describe('publisher list vocabulary', () => {
     );
   });
 
-  it('gives every list but the French media a path segment in the sitemap', () => {
+  it('gives every list a path segment in the sitemap, the editions\' defaults sharing the empty one', () => {
+    // A list that is its edition's default carries no segment; the edition
+    // prefix at the front of the address is what tells those apart.
     expect(LIST_SEGMENTS).toEqual([
-      '',
-      ...PUBLISHER_LIST_IDS.filter((id) => id !== 'presse-francaise').map((id) => `/${slugForList(id)}`),
+      ...new Set(PUBLISHER_LIST_IDS.map((id) => (slugForList(id) === '' ? '' : `/${slugForList(id)}`))),
     ]);
   });
 });

@@ -25,7 +25,32 @@ import {
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
 // straight back to production: navigation leaves the environment under test.
+import { DEFAULT_LOCALE, defaultListForLocale, localeForList, localeFromPrefix, prefixForLocale, type Locale } from './editions';
+
 export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
+
+// The segment that names a list's edition, empty for the French one. Every
+// address a list appears in carries it, so two editions can each have a
+// default list without their addresses colliding.
+export const editionPrefix = (list: PublisherListId): string => {
+  const prefix = prefixForLocale(localeForList(list));
+  return prefix === '' ? '' : `/${prefix}`;
+};
+
+// Splits a leading edition segment off a path. A path with none belongs to
+// the French edition, which is what every address published so far is.
+export const splitEdition = (path: string): { locale: Locale; rest: string } => {
+  const match = /^\/([^/]+)(\/.*|)$/.exec(path);
+  const head = match?.[1];
+  if (head !== undefined) {
+    const locale = localeFromPrefix(head);
+    if (locale !== undefined && locale !== DEFAULT_LOCALE) {
+      const tail = match?.[2] ?? '';
+      return { locale, rest: tail === '' ? '/' : tail };
+    }
+  }
+  return { locale: DEFAULT_LOCALE, rest: path };
+};
 
 export const normalizeOrigin = (value: string | undefined): string => {
   const given = (value ?? '').trim().replace(/\/+$/, '');
@@ -110,11 +135,11 @@ export const datedPath = (day: string): string =>
   `/${day}${HIGHLIGHTS_PATH_PREFIX}${localizeDate(day)}`;
 
 export const htmlPathFor = (variant: DayVariant): string =>
-  `${datedPath(variant.day)}${variantPath(variant)}`;
+  `${editionPrefix(variant.list)}${datedPath(variant.day)}${variantPath(variant)}`;
 
 // `.md` ends the whole address, after the variant segments.
 export const markdownPathFor = (variant: DayVariant): string =>
-  `${datedPath(variant.day)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
+  `${editionPrefix(variant.list)}${datedPath(variant.day)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
 
 export const htmlUrlFor = (variant: DayVariant): string =>
   `${SITE_ORIGIN}${htmlPathFor(variant)}`;
@@ -161,7 +186,8 @@ export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(vari
 // The day in progress, one address per roster. It names no day and no ranking.
 export const livePath = (list: PublisherListId): string => {
   const slug = slugForList(list);
-  return slug === '' ? LIVE_PATH : `${LIVE_PATH}/${slug}`;
+  const base = `${editionPrefix(list)}${LIVE_PATH}`;
+  return slug === '' ? base : `${base}/${slug}`;
 };
 
 export const liveUrlFor = (list: PublisherListId): string => `${SITE_ORIGIN}${livePath(list)}`;
@@ -169,21 +195,23 @@ export const liveUrlFor = (list: PublisherListId): string => `${SITE_ORIGIN}${li
 // Reads a live address back, or undefined when the path names no roster this
 // site has. Strict, as parseSourcesPath is.
 export const parseLivePath = (path: string): { list: PublisherListId } | undefined => {
-  if (path === LIVE_PATH) return { list: 'presse-francaise' };
-  if (!path.startsWith(`${LIVE_PATH}/`)) return undefined;
+  const { locale, rest: afterEdition } = splitEdition(path);
+  if (afterEdition === LIVE_PATH) return { list: defaultListForLocale(locale) };
+  if (!afterEdition.startsWith(`${LIVE_PATH}/`)) return undefined;
 
-  const rest = path.slice(LIVE_PATH.length + 1);
+  const rest = afterEdition.slice(LIVE_PATH.length + 1);
   if (rest === '' || rest.includes('/')) return undefined;
 
   const list = listFromSlug(rest);
-  return list === undefined ? undefined : { list };
+  return list === undefined || localeForList(list) !== locale ? undefined : { list };
 };
 
 export const SOURCES_PATH_PREFIX = '/sources';
 
 export const sourcesPath = (list: PublisherListId): string => {
   const slug = slugForList(list);
-  return slug === '' ? SOURCES_PATH_PREFIX : `${SOURCES_PATH_PREFIX}/${slug}`;
+  const base = `${editionPrefix(list)}${SOURCES_PATH_PREFIX}`;
+  return slug === '' ? base : `${base}/${slug}`;
 };
 
 export const sourcesUrlFor = (list: PublisherListId): string =>
@@ -192,10 +220,11 @@ export const sourcesUrlFor = (list: PublisherListId): string =>
 // Reads a sources address back, or undefined when the path names no roster
 // this site has. Strict, as parseDatedPath is.
 export const parseSourcesPath = (path: string): { list: PublisherListId } | undefined => {
-  if (path === SOURCES_PATH_PREFIX) return { list: 'presse-francaise' };
-  if (!path.startsWith(`${SOURCES_PATH_PREFIX}/`)) return undefined;
+  const { locale, rest: afterEdition } = splitEdition(path);
+  if (afterEdition === SOURCES_PATH_PREFIX) return { list: defaultListForLocale(locale) };
+  if (!afterEdition.startsWith(`${SOURCES_PATH_PREFIX}/`)) return undefined;
 
-  const rest = path.slice(SOURCES_PATH_PREFIX.length + 1);
+  const rest = afterEdition.slice(SOURCES_PATH_PREFIX.length + 1);
   if (rest === '' || rest.includes('/')) return undefined;
 
   const list = listFromSlug(rest);
