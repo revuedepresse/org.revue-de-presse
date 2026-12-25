@@ -2903,3 +2903,141 @@
 .rdp-week-review__source a {
   color: var(--week-accent);
 }
+
+/* The year's themes face to face: one row a theme, the two years reaching out
+   from the label on one shared scale.
+   
+   Built as a table rather than an SVG, so the figure is the data: each bar's
+   own number sits beside it and the lean is written out, which is what a
+   reader gets with images off, with a screen reader, or in print. The two
+   hues pass the categorical checks on this surface (OKLCH L inside the dark
+   band, chroma above the floor, CVD separation clear), and the side of the
+   centre is a second encoding on top of the hue. */
+.rdp-butterfly {
+  --year-left: #0f9d7a;
+  --year-right: #c75d1e;
+
+  margin: 0 0 2.5rem;
+}
+
+.rdp-butterfly__caption {
+  margin-block-end: 0.8rem;
+  color: var(--week-ink-dim);
+  font-size: 0.8rem;
+}
+
+.rdp-butterfly__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.rdp-butterfly__head {
+  padding: 0 0.4rem 0.4rem;
+  color: var(--week-ink-dim);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rdp-butterfly__head--left {
+  color: var(--year-left);
+  text-align: end;
+}
+
+.rdp-butterfly__head--right {
+  color: var(--year-right);
+  text-align: start;
+}
+
+.rdp-butterfly__cell {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.2rem 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdp-butterfly__cell--left {
+  flex-direction: row-reverse;
+}
+
+.rdp-butterfly__value {
+  color: var(--week-ink-dim);
+  font-size: 0.7rem;
+}
+
+.rdp-butterfly__bar {
+  block-size: 0.7rem;
+  inline-size: calc(var(--bar, 0) * 1%);
+  border-radius: 2px;
+}
+
+.rdp-butterfly__bar--left {
+  background: var(--year-left);
+}
+
+.rdp-butterfly__bar--right {
+  background: var(--year-right);
+}
+
+.rdp-butterfly__label {
+  padding: 0.2rem 0.5rem;
+  color: var(--week-ink);
+  font-weight: 400;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rdp-butterfly__lean {
+  padding: 0.2rem 0.4rem;
+  color: var(--week-ink-dim);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+/* On a phone the two bars and the label cannot share a line. The rows become
+   blocks, both bars run the same way from the start edge, and the year is
+   named on each: a mirrored pair under 24rem is two stubs nobody can compare. */
+@media (width < 34rem) {
+  .rdp-butterfly__table,
+  .rdp-butterfly__table tbody,
+  .rdp-butterfly__table tr {
+    display: block;
+  }
+
+  .rdp-butterfly__table thead {
+    display: none;
+  }
+
+  .rdp-butterfly__table tr {
+    margin-block-end: 0.7rem;
+  }
+
+  .rdp-butterfly__label {
+    display: block;
+    padding-inline: 0;
+    text-align: start;
+  }
+
+  .rdp-butterfly__cell--left {
+    flex-direction: row;
+  }
+
+  .rdp-butterfly__cell--left::before {
+    content: '2025';
+    color: var(--year-left);
+    font-size: 0.65rem;
+  }
+
+  .rdp-butterfly__cell--right::before {
+    content: '2026';
+    color: var(--year-right);
+    font-size: 0.65rem;
+  }
+
+  .rdp-butterfly__lean {
+    padding-inline: 0;
+  }
+}

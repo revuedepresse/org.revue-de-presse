@@ -5,6 +5,46 @@
       <p class="rdp-week-review__note">{{ note }}</p>
     </header>
 
+    <figure class="rdp-butterfly">
+      <figcaption class="rdp-butterfly__caption">{{ butterfly.caption }}</figcaption>
+      <table class="rdp-butterfly__table">
+        <thead>
+          <tr>
+            <th scope="col" class="rdp-butterfly__head rdp-butterfly__head--left">
+              {{ butterfly.leftYear }}
+            </th>
+            <th scope="col" class="rdp-butterfly__head">Thème</th>
+            <th scope="col" class="rdp-butterfly__head rdp-butterfly__head--right">
+              {{ butterfly.rightYear }}
+            </th>
+            <th scope="col" class="rdp-butterfly__head">Écart</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :key="row.label" v-for="row in butterfly.rows">
+            <td class="rdp-butterfly__cell rdp-butterfly__cell--left">
+              <span class="rdp-butterfly__value">{{ row.left.count }}</span>
+              <span
+                class="rdp-butterfly__bar rdp-butterfly__bar--left"
+                :style="`--bar: ${row.left.width}`"
+                aria-hidden="true"
+              ></span>
+            </td>
+            <th scope="row" class="rdp-butterfly__label">{{ row.label }}</th>
+            <td class="rdp-butterfly__cell rdp-butterfly__cell--right">
+              <span
+                class="rdp-butterfly__bar rdp-butterfly__bar--right"
+                :style="`--bar: ${row.right.width}`"
+                aria-hidden="true"
+              ></span>
+              <span class="rdp-butterfly__value">{{ row.right.count }}</span>
+            </td>
+            <td class="rdp-butterfly__lean">{{ row.lean }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </figure>
+
     <nav class="rdp-week-review__nav" :aria-label="scrubberLabel">
       <div class="rdp-week-review__nav-season" :key="season.label" v-for="season in seasons">
         <span class="rdp-week-review__nav-season-label" aria-hidden="true">{{
@@ -43,12 +83,12 @@
           v-for="column in panel.columns"
         >
           <h3 class="rdp-week-review__column-title">{{ column.heading }}</h3>
-          <p class="rdp-week-review__tally" v-if="!!column.tally">{{ column.tally }}</p>
-          <p class="rdp-week-review__column-sub" v-if="!!column.subheading">
-            {{ column.subheading }}
-          </p>
           <p class="rdp-week-review__absent" v-if="!!column.absent">{{ column.absent }}</p>
           <template v-else>
+            <p class="rdp-week-review__tally" v-if="!!column.tally">{{ column.tally }}</p>
+            <p class="rdp-week-review__column-sub" v-if="!!column.subheading">
+              {{ column.subheading }}
+            </p>
             <h4 class="rdp-week-review__topics-title" v-if="column.topics.length > 0">
               Thèmes dominants
             </h4>
@@ -112,13 +152,13 @@
               </tr>
             </tbody>
           </table>
+            <figure class="rdp-week-review__headline" v-if="!!column.headline">
+              <blockquote class="rdp-week-review__quote">{{ column.headline.quote }}</blockquote>
+              <figcaption class="rdp-week-review__source">
+                <a :href="column.headline.href">{{ column.headline.source }}</a>
+              </figcaption>
+            </figure>
           </template>
-          <figure class="rdp-week-review__headline" v-if="!!column.headline">
-            <blockquote class="rdp-week-review__quote">{{ column.headline.quote }}</blockquote>
-            <figcaption class="rdp-week-review__source">
-              <a :href="column.headline.href">{{ column.headline.source }}</a>
-            </figcaption>
-          </figure>
           <p class="rdp-week-review__week-days" v-if="column.days.length > 0">
             Lire la semaine&nbsp;:
             <a
@@ -181,6 +221,23 @@ type WeekHeadlineView = { quote: string; source: string; href: string };
 
 type WeekSeason = { label: string; weeks: WeekTick[] };
 
+type ButterflySide = { count: string; width: number };
+
+type ButterflyRow = {
+  label: string;
+  left: ButterflySide;
+  right: ButterflySide;
+  total: number;
+  lean: string;
+};
+
+type WeekButterfly = {
+  leftYear: string;
+  rightYear: string;
+  rows: ButterflyRow[];
+  caption: string;
+};
+
 type WeekPanel = {
   week: number;
   label: string;
@@ -200,6 +257,7 @@ export type WeekReviewPageProps = {
   selected: number;
   weeks: WeekTick[];
   seasons: WeekSeason[];
+  butterfly: WeekButterfly;
   sections: WeekPanel[];
   panels: WeekPanel[];
 };

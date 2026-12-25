@@ -43,6 +43,7 @@ const model = computed(() => {
     :selected="model.selected"
     :weeks="model.weeks"
     :seasons="model.seasons"
+    :butterfly="model.butterfly"
     :sections="model.sections"
     :panels="model.panels"
   />
