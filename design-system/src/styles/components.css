@@ -2711,3 +2711,180 @@
   color: #3d514f;
   cursor: not-allowed;
 }
+
+/* Two presses, week by week ------------------------------------------- */
+
+.rdp-presses {
+  --press-left: #0f9d7a;
+  --press-right: #c75d1e;
+  min-block-size: 100dvh;
+  margin: 0;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: #10201f;
+  color: #e8efed;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.rdp-presses:focus {
+  outline: none;
+}
+
+.rdp-presses__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-block-end: 2.5rem;
+}
+
+.rdp-presses__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rdp-presses__note {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: #9aa8a5;
+  font-size: 0.95rem;
+}
+
+.rdp-presses__position {
+  margin: 0;
+  color: #9aa8a5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Announced to a screen reader; the heading below says the same thing. */
+.rdp-presses__live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rdp-presses__week-label {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 700;
+}
+
+.rdp-presses__verdict {
+  margin: 0 0 2rem;
+  color: #9aa8a5;
+}
+
+.rdp-presses__columns {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.rdp-presses__side-label {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rdp-presses__side--0 .rdp-presses__side-label {
+  color: var(--press-left);
+}
+
+.rdp-presses__side--1 .rdp-presses__side-label {
+  color: var(--press-right);
+}
+
+.rdp-presses__tally {
+  margin: 0 0 0.5rem;
+  color: #9aa8a5;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdp-presses__track {
+  block-size: 6px;
+  margin-block-end: 1.25rem;
+  border-radius: 3px;
+  background: #1b3331;
+}
+
+.rdp-presses__bar {
+  block-size: 100%;
+  border-radius: 3px;
+  background: var(--press-left);
+}
+
+.rdp-presses__side--1 .rdp-presses__bar {
+  background: var(--press-right);
+}
+
+.rdp-presses__articles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdp-presses__articles > li + li {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid #1b3331;
+}
+
+.rdp-presses__quote {
+  margin: 0 0 0.4rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.rdp-presses__source {
+  color: #9aa8a5;
+  font-size: 0.85rem;
+}
+
+.rdp-presses__echo {
+  margin-block-start: 2.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid #1b3331;
+}
+
+.rdp-presses__echo-label {
+  margin-block-end: 1.5rem;
+  color: #9aa8a5;
+  cursor: pointer;
+}
+
+.rdp-presses__side--echo .rdp-presses__quote {
+  font-size: 0.9rem;
+  color: #c5d2cf;
+}
+
+.rdp-presses__nav {
+  display: flex;
+  gap: 0.75rem;
+  margin-block-start: 3rem;
+}
+
+.rdp-presses__step {
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #2a4542;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #e8efed;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rdp-presses__step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rdp-presses__step:not(:disabled):hover {
+  border-color: var(--press-left);
+}

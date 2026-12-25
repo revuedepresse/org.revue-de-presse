@@ -16,6 +16,7 @@
 
 import type { YearReviewVariant } from '../../utils/addresses';
 import type { YearReviewBundle } from '../../utils/year-review-bundle';
+import type { TwoPressesArtifact } from '../../utils/two-presses-artifact';
 import type { YearThemes } from '../../utils/year-themes-artifact';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 
@@ -70,6 +71,22 @@ export const readYearThemes = async (): Promise<YearThemes | undefined> => {
     if (asset === null || asset === undefined) return undefined;
     if (typeof asset === 'string') return JSON.parse(asset) as YearThemes;
     return asset as YearThemes;
+  } catch {
+    return undefined;
+  }
+};
+
+// One artifact for the year under review: 52 weeks, both press worlds, and the
+// same ISO week a year earlier. Served whole so the week scrubber moves without
+// a round trip per week.
+export const TWO_PRESSES_ASSET_KEY = 'revue-de-l-annee/two-presses.json';
+
+export const readTwoPresses = async (): Promise<TwoPressesArtifact | undefined> => {
+  try {
+    const asset = await useStorage('assets:server').getItem(TWO_PRESSES_ASSET_KEY);
+    if (asset === null || asset === undefined) return undefined;
+    if (typeof asset === 'string') return JSON.parse(asset) as TwoPressesArtifact;
+    return asset as TwoPressesArtifact;
   } catch {
     return undefined;
   }
