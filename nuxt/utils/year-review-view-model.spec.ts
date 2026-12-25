@@ -36,21 +36,24 @@ describe('yearReviewViewModel', () => {
     expect(vm.coverage.some((f) => /incompl/i.test(f.label))).toBe(true);
   });
 
-  it('builds three figures', () => {
-    expect(yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026).charts).toHaveLength(3);
+  it('builds one standings figure and one clock, where there were three', () => {
+    // The twelve-line monthly chart is gone into the per-row sparklines, and
+    // the unlabelled column chart into the meter list.
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+    expect(vm.charts).toHaveLength(1);
   });
 
-  it('tables the whole standing, not only the bars it drew', () => {
-    // The chart is cut to the top outlets to stay readable. Cutting the table
+  it('ranks fewer outlets than it tables', () => {
+    // The meter list is cut to the leaders to stay readable. Cutting the table
     // to match would hide the rest of the ranking from exactly the readers who
     // depend on the table, so the table is the longer of the two.
     const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
-    const top = vm.charts[0]!;
-    expect(top.bars!.length).toBeGreaterThan(0);
-    expect(top.rows.length).toBe(fr2026.aggregate.standings.length);
-    expect(top.rows.length).toBeGreaterThan(top.bars!.length);
-    const drawn = new Set(top.bars!.map((b) => b.label));
-    drawn.forEach((label) => expect(top.rows.some((r) => r.label === label)).toBe(true));
+    expect(vm.standings.rows.length).toBe(fr2026.aggregate.standings.length);
+    expect(vm.standings.rows.length).toBeGreaterThan(vm.standings.meters.length);
+    const ranked = new Set(vm.standings.meters.map((m) => m.label));
+    ranked.forEach((label) =>
+      expect(vm.standings.rows.some((r) => r.label === label)).toBe(true),
+    );
   });
 
   it('formats every chart value as a string, since the page renders text', () => {
@@ -97,5 +100,71 @@ describe('yearReviewSitemapEntries', () => {
 
   it('puts no ranking on any entry', () => {
     yearReviewSitemapEntries().forEach((e) => expect(e.href).not.toContain('classement'));
+  });
+});
+
+describe('the standings figure', () => {
+  it('ranks the top outlets as named bars with their figures', () => {
+    // A meter list, not a column chart: the names are domains, the values are
+    // printed, and nothing depends on reading a bar against an axis.
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+
+    expect(vm.standings.meters).toHaveLength(12);
+    expect(vm.standings.meters[0]?.label).toBe('mediapart.fr');
+    expect(vm.standings.meters[0]?.value).toBe('358');
+    // The leader fills the bar; the rest are read against it.
+    expect(vm.standings.meters[0]?.share).toBe(1);
+    expect(vm.standings.meters[1]?.share).toBeCloseTo(357 / 358, 4);
+  });
+
+  it('gives the standings figure an id of its own', () => {
+    // The caption is referenced by aria-labelledby, so two figures sharing an
+    // id would label each other's group.
+    const fr = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+
+    expect(fr.standings.figureId).toBe('year-review-2026-fr-standings');
+    expect(fr.charts.every((c) => c.figureId !== fr.standings.figureId)).toBe(true);
+  });
+
+  it('gives every row of the full table its own sparkline', () => {
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+
+    expect(vm.standings.rows).toHaveLength(fr2026.aggregate.standings.length);
+    expect(vm.standings.rows[0]?.label).toBe('mediapart.fr');
+    expect(vm.standings.rows[0]?.trendPath).toMatch(/^M[\d.,LM-]+$/);
+  });
+
+  it('says what a full-height sparkline means', () => {
+    // A shape with no scale is decoration. The note carries the shared
+    // maximum every row is drawn against.
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+
+    expect(vm.standings.note).toContain(String(fr2026.charts.trendMax));
+  });
+
+  it('keeps the clock, whose form was never the problem', () => {
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+
+    expect(vm.charts).toHaveLength(1);
+    expect(vm.charts[0]?.caption).toContain('Heure de publication');
+    expect(vm.charts[0]?.bars).toHaveLength(24);
+  });
+});
+
+describe('the sparkline for a reader who cannot see it', () => {
+  it('summarises each row´s year in words', () => {
+    // The drawing is aria-hidden, and the appearances column says nothing
+    // about the shape. Without this the trend column is decoration.
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+    const mediapart = vm.standings.rows[0]!;
+
+    expect(mediapart.trendLabel).toBe('de 24 à 31 présences par mois');
+  });
+
+  it('says so plainly when a month never varied', () => {
+    const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
+    const last = vm.standings.rows[vm.standings.rows.length - 1]!;
+
+    expect(last.trendLabel).toMatch(/présences? par mois/);
   });
 });

@@ -197,3 +197,44 @@ export const slopegraphGeometry = (opts: {
 
   return { width, height, lines, maxRank };
 };
+
+// ---------------------------------------------------------------------------
+// The sparkline: one outlet's year, drawn small enough to sit in a table row.
+//
+// This is what replaced a single chart of twelve same-coloured lines. Twelve
+// series in one box is a tangle nobody can read an outlet out of; the same
+// twelve beside the names they belong to are twelve small multiples, and the
+// name is already there in the row.
+//
+// Every row is scaled against ONE maximum, supplied by the caller. Scaling
+// each to its own would make a quiet outlet's year the same shape as the
+// busiest one's, which is the lie small multiples exist to avoid.
+
+export type SparklineGeometry = { path: string; width: number; height: number };
+
+export const sparklineGeometry = (opts: {
+  values: number[];
+  max: number;
+  width: number;
+  height: number;
+}): SparklineGeometry => {
+  const { values, max, width, height } = opts;
+  if (values.length === 0) return { path: '', width, height };
+
+  const y = (value: number): number =>
+    round(max > 0 ? height - (value / max) * height : height);
+
+  // One value has no span to divide by: draw it as a level line across the
+  // box rather than as a dot the eye cannot find.
+  if (values.length === 1) {
+    const only = y(values[0] ?? 0);
+    return { path: `M0,${only}L${round(width)},${only}`, width, height };
+  }
+
+  const step = width / (values.length - 1);
+  const path = values
+    .map((value, i) => `${i === 0 ? 'M' : 'L'}${round(i * step)},${y(value)}`)
+    .join('');
+
+  return { path, width, height };
+};

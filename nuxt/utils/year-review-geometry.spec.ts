@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barChartGeometry, lineChartGeometry, slopegraphGeometry } from './year-review-geometry';
+import { barChartGeometry, lineChartGeometry, slopegraphGeometry, sparklineGeometry } from './year-review-geometry';
 import type { OutletMovement } from './year-review-comparison';
 
 describe('barChartGeometry', () => {
@@ -152,5 +152,38 @@ describe('slopegraph geometry', () => {
 
     expect(empty.lines).toEqual([]);
     expect(empty.maxRank).toBe(0);
+  });
+});
+
+describe('sparkline geometry', () => {
+  it('draws a point per value, the last at the right edge', () => {
+    const { path } = sparklineGeometry({ values: [0, 5, 10], max: 10, width: 60, height: 10 });
+
+    // Three values over two steps: x = 0, 30, 60. y is inverted, so 10 is 0.
+    expect(path).toBe('M0,10L30,5L60,0');
+  });
+
+  it('scales every row against one shared maximum, not its own', () => {
+    // A row's height has to mean the same thing in every row, or a quiet
+    // outlet's sparkline looks exactly like the busiest one's.
+    const quiet = sparklineGeometry({ values: [1, 2], max: 10, width: 10, height: 10 });
+
+    expect(quiet.path).toBe('M0,9L10,8');
+  });
+
+  it('puts a zero series flat on the baseline rather than at NaN', () => {
+    const { path } = sparklineGeometry({ values: [0, 0], max: 0, width: 10, height: 10 });
+
+    expect(path).toBe('M0,10L10,10');
+  });
+
+  it('gives a single month a mark rather than an empty path', () => {
+    const { path } = sparklineGeometry({ values: [4], max: 8, width: 10, height: 10 });
+
+    expect(path).toBe('M0,5L10,5');
+  });
+
+  it('has no path at all when there is nothing to draw', () => {
+    expect(sparklineGeometry({ values: [], max: 10, width: 10, height: 10 }).path).toBe('');
   });
 });

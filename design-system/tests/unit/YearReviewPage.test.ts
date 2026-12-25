@@ -38,6 +38,26 @@ const props = {
       rows: [{ label: 'mediapart.fr', value: '352' }],
     },
   ],
+  standings: {
+    figureId: 'standings-2026-fr',
+    caption: 'Présences dans le palmarès quotidien, 2026',
+    note: 'Les 12 premiers, puis le classement complet.',
+    rowHeading: 'Média',
+    valueHeading: 'Présences',
+    trendHeading: 'Par mois',
+    sparkWidth: 60,
+    sparkHeight: 12,
+    meters: [{ label: 'mediapart.fr', value: '358', share: 1 }],
+    rows: [
+      {
+        label: 'mediapart.fr',
+        value: '358',
+        share: 1,
+        trendPath: 'M0,1L60,2',
+        trendLabel: 'de 24 à 31 présences par mois',
+      },
+    ],
+  },
   grid: {
     heading: 'Comparaison 2025 – 2026',
     note: 'Période commune : 290 journées de part et d’autre.',
@@ -102,6 +122,26 @@ describe('YearReviewPage', () => {
     expect(html).toContain('<figure');
     expect(html).toContain('<table');
     expect(html).toContain('Présences par média');
+  });
+
+  it('ranks the outlets by name and figure, not as unlabelled bars', async () => {
+    const html = await renderPage();
+
+    expect(html).toContain('mediapart.fr');
+    expect(html).toContain('358');
+    expect(html).toContain('rdp-standings__meter');
+  });
+
+  it('puts the comparison above the clock, not at the foot of the page', async () => {
+    // The grid is the page's cross-cut; it sat below a 36-row table and two
+    // more figures, about seven thousand pixels down.
+    const html = await renderPage();
+
+    const grid = html.indexOf('rdp-slopegraph-grid');
+    const remainingFigures = html.indexOf('rdp-year-review__rhythm');
+    expect(grid).toBeGreaterThan(-1);
+    expect(remainingFigures).toBeGreaterThan(-1);
+    expect(grid).toBeLessThan(remainingFigures);
   });
 
   it('renders the comparison grid when there is one', async () => {

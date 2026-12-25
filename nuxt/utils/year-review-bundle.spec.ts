@@ -40,6 +40,13 @@ describe('snapshotFilename', () => {
   });
 });
 
+const rec = (handle: string, day = '2026-01-01'): SnapshotRecord => ({
+  screen_name: handle,
+  likes: 1,
+  reposts: 0,
+  date: `${day}T09:00:00`,
+});
+
 describe('buildBundle', () => {
   it('carries a comparison only when a previous year was given', () => {
     expect(buildBundle({ year: 2025, list: 'fr', days: oneDay }).comparison).toBeUndefined();
@@ -51,8 +58,46 @@ describe('buildBundle', () => {
   it('emits chart geometry ready to render', () => {
     const b = buildBundle({ year: 2026, list: 'fr', days: oneDay });
     expect(b.charts.clock.bars).toHaveLength(24);
-    expect(b.charts.monthly.series.length).toBeGreaterThan(0);
-    expect(b.charts.topOutlets.bars.length).toBeGreaterThan(0);
+  });
+
+  it('draws one sparkline per outlet in the standings, in standings order', () => {
+    // The twelve-same-coloured-lines chart is gone. Each outlet's year now
+    // sits in its own table row, beside the name it belongs to.
+    const b = buildBundle({
+      year: 2026,
+      list: 'fr',
+      days: [
+        { day: '2026-01-01', records: [rec('a'), rec('b')] },
+        { day: '2026-02-01', records: [rec('a', '2026-02-01')] },
+      ],
+    });
+
+    expect(b.charts.trends.map((t) => t.handle)).toEqual(
+      b.aggregate.standings.map((o) => o.handle),
+    );
+    expect(b.charts.trends[0]?.path).toMatch(/^M[\d.,LM-]+$/);
+  });
+
+  it('scales every sparkline against one maximum it states', () => {
+    // Stated rather than implied: the page tells the reader what a full-height
+    // sparkline means, and the number has to come from the same place.
+    const b = buildBundle({
+      year: 2026,
+      list: 'fr',
+      days: [
+        { day: '2026-01-01', records: [rec('a'), rec('a'), rec('b')] },
+        { day: '2026-01-02', records: [rec('a', '2026-01-02')] },
+      ],
+    });
+
+    // 'a' appears three times in January, 'b' once: the busiest outlet-month.
+    expect(b.charts.trendMax).toBe(3);
+  });
+
+  it('no longer emits the twelve-line monthly chart', () => {
+    const b = buildBundle({ year: 2026, list: 'fr', days: oneDay });
+    expect(b.charts).not.toHaveProperty('monthly');
+    expect(b.charts).not.toHaveProperty('topOutlets');
   });
 
   it('ships no post text or publication id', () => {
