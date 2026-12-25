@@ -10,7 +10,10 @@ export const QUOTE_LIMIT = 220;
 
 const LINK = /\b(?:https?:\/\/|www\.)\S+/gi;
 
-export const cleanQuote = (raw: string): string => {
+// The prose itself, with the source's escaping undone and the post's own link
+// removed, at whatever length it runs to. What a card shows is this, cut to
+// fit; what the corpus is read from is this, whole.
+export const plainText = (raw: string): string => {
   let text = raw;
 
   // The source's own escaping, undone in one pass each.
@@ -35,6 +38,12 @@ export const cleanQuote = (raw: string): string => {
 
   // What is left of a post that was only a link is punctuation, not a quote.
   if (!/\p{L}|\p{N}/u.test(text)) return '';
+
+  return text;
+};
+
+export const cleanQuote = (raw: string): string => {
+  const text = plainText(raw);
 
   if (text.length <= QUOTE_LIMIT) return text;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanQuote, QUOTE_LIMIT } from './quotes';
+import { cleanQuote, plainText, QUOTE_LIMIT } from './quotes';
 
 describe('cleanQuote', () => {
   it('drops the quotation marks wrapping the whole thing', () => {
@@ -83,5 +83,28 @@ describe('cleanQuote', () => {
   it('is empty when nothing readable survives', () => {
     expect(cleanQuote('"https://example.com/x"')).toBe('');
     expect(cleanQuote('   ')).toBe('');
+  });
+});
+
+describe('plainText', () => {
+  it('undoes the same escaping as a quote', () => {
+    expect(plainText('"Première ligne.\\nSeconde ligne."')).toBe(
+      'Première ligne. Seconde ligne.',
+    );
+  });
+
+  it('strips the link a post points at itself with', () => {
+    expect(plainText('Un titre https://example.org/article')).toBe('Un titre');
+  });
+
+  it('keeps a long text whole, where a quote would be cut to fit a card', () => {
+    const long = `${'Mot '.repeat(120)}fin.`;
+    expect(plainText(long).endsWith('fin.')).toBe(true);
+    expect(plainText(long).length).toBeGreaterThan(QUOTE_LIMIT);
+    expect(cleanQuote(long).length).toBeLessThanOrEqual(QUOTE_LIMIT + 1);
+  });
+
+  it('gives nothing back for a post that was only a link', () => {
+    expect(plainText('https://example.org/article')).toBe('');
   });
 });
