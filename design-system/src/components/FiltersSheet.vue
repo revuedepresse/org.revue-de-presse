@@ -13,6 +13,7 @@
     <div class="rdp-filters-sheet__panel">
       <template v-if="lists.length > 1">
         <SnapshotsList
+        :locale="locale"
           :items="lists"
           :disabled="listsDisabled"
           :selectedId="selectedListId"
@@ -23,6 +24,7 @@
 
       <template v-if="rankings.length > 1">
         <SnapshotsList
+        :locale="locale"
           headingKey="ranking-list.heading"
           :items="rankings"
           :disabled="rankingsDisabled"

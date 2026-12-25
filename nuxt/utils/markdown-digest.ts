@@ -31,8 +31,8 @@ const rankingLabel = (variant: DayVariant): string =>
   RANKING_CHOICES[0].label;
 
 // "2026-12-11" -> "jeudi 11 décembre 2026", with the accents the address drops.
-export const readableDate = (day: string): string =>
-  new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', {
+export const readableDate = (day: string, locale: string = 'fr-FR'): string =>
+  new Date(`${day}T12:00:00`).toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

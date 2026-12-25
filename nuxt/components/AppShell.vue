@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import App from '@design-system/components/App.vue';
+import { t } from '@design-system/utils/i18n';
 import {
   DEFAULT_CADENCE,
   nextFeedDelay,
@@ -14,7 +15,7 @@ import {
   variantPath,
 } from '~/utils/addresses';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
-import { publishedLists } from '@revue-de-presse/addresses';
+import { datedPath, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -56,7 +57,25 @@ const route = useCurrentRoute();
 // A dated page and the sources page name their list in a path segment; the
 // home page and the live view still name it in ?liste=. Without either, the
 // French media.
-const lists = publishedLists().map(({ id, label }) => ({ id, label }));
+// An edition offers its own lists only: a reader in one edition is never
+// shown another's, which could not be linked to from here anyway.
+// The picker names each reading in the edition's language; the ids are the
+// addresses and never change.
+const RANKING_WORDS: Record<string, Record<string, string>> = {
+  'fr-FR': { 'fin-de-journee': 'Fin de journée', 'premiere-mesure': 'Première mesure' },
+  'en-US': { 'fin-de-journee': 'End of day', 'premiere-mesure': 'First measure' },
+};
+const rankingChoices = computed(() =>
+  RANKING_CHOICES.map((choice) => ({
+    ...choice,
+    label: RANKING_WORDS[editionLocale.value]?.[choice.id] ?? choice.label,
+  })),
+);
+
+const editionLocale = computed(() => splitEdition(route.path).locale);
+const lists = computed(() =>
+  listsForLocale(editionLocale.value, usEditionEnabled()).map(({ id, label }) => ({ id, label })),
+);
 const datedHere = computed(() => parseDatedPath(route.path));
 const sourcesHere = computed(() => parseSourcesPath(route.path));
 const liveHere = computed(() => parseLivePath(route.path));
@@ -112,7 +131,7 @@ const RECENT_DAYS_ON_SITEMAP = 14;
 // is behind a sheet a script opens, so without this there was no way to reach
 // another list at all.
 const sitemapLists = computed(() =>
-  lists.map((list) => ({ href: hrefForList(list.id), label: list.label }))
+  lists.value.map((list) => ({ href: hrefForList(list.id), label: list.label }))
 );
 
 const recentDays = computed(() => {
@@ -150,11 +169,16 @@ const unavailableDate = computed(() =>
   props.live !== true && !liveReady.value ? props.siteToday : undefined,
 );
 
-const unavailableLabel = computed(
-  () =>
-    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
-      livePublishers.value > 1 ? 's' : ''
-    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+const unavailableLabel = computed(() =>
+  t(
+    'live.unavailable',
+    {
+      count: livePublishers.value,
+      plural: livePublishers.value > 1 ? 's' : '',
+      minimum: LIVE_MINIMUM_PUBLISHERS,
+    },
+    editionLocale.value,
+  ),
 );
 
 const calendarToday = computed(() => {
@@ -396,24 +420,6 @@ watch(
   },
 );
 
-const FRENCH_MONTHS = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-];
-const FRENCH_WEEKDAYS = [
-  'dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi',
-];
-
-function localizeDay(d: Date): string {
-  const weekday = FRENCH_WEEKDAYS[d.getDay()];
-  const day = d.getDate();
-  const month = FRENCH_MONTHS[d.getMonth()];
-  const year = d.getFullYear();
-  return `${weekday}-${day}-${month}-${year}`
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
-}
-
 function ymd(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -421,8 +427,8 @@ function ymd(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-function urlForDate(d: Date): string {
-  return `/${ymd(d)}/actualites-du-${localizeDay(d)}`;
+function urlForDate(d: Date, list: PublisherListId = selectedListId.value): string {
+  return datedPath(ymd(d), list);
 }
 
 // A dated address carrying the reading the visitor is on. Every internal link
@@ -529,7 +535,7 @@ function hrefForList(id: string): string {
   if (props.live === true) return livePath(listId);
 
   const day = withinList(pickedDate.value, listId);
-  return `${urlForDate(day)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
+  return `${urlForDate(day, listId)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
 }
 
 function onListSelect(id: string) {
@@ -593,6 +599,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
 
 <template>
   <App
+    :locale="editionLocale"
     :layout="layout"
     :offline="offline"
     :offline-at="lastFetchedAt"
@@ -621,7 +628,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     locale="fr-FR"
     :on-date-select="onDateSelect"
     :on-list-select="onListSelect"
-    :rankings="RANKING_CHOICES"
+    :rankings="rankingChoices"
     :selected-ranking-id="selectedRankingId"
     :on-ranking-select="onRankingSelect"
     :on-view-change="onViewChange"

@@ -113,3 +113,20 @@ describe('redirectTargetFor', () => {
     expect(redirectTargetFor('/2026-02-31/actualites-du-mardi-3-mars-2026', {})).toBeUndefined();
   });
 });
+
+describe('an edition keeps its own address', () => {
+  it('does not rewrite a US reading into a French one', () => {
+    expect(
+      redirectTargetFor('/en-US/2026-12-26/news-of-saturday-december-26-2026', {}),
+    ).toBeUndefined();
+  });
+
+  it('keeps the US edition when a variant is carried', () => {
+    const target = redirectTargetFor('/en-US/2026-12-26/news-of-saturday-december-26-2026/first-measure', {});
+    if (target !== undefined) expect(target).toMatch(/^\/en-US\//);
+  });
+
+  it('still canonicalises a French reading as before', () => {
+    expect(redirectTargetFor('/2026-12-26', {})).toBe('/2026-12-26/actualites-du-samedi-26-decembre-2026');
+  });
+});

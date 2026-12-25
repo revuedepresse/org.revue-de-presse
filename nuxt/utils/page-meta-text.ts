@@ -17,6 +17,7 @@
 
 import type { DayVariant } from './addresses';
 import { readableDate } from './markdown-digest';
+import { localeForList } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
@@ -28,11 +29,19 @@ const DEFAULT_RANKING_CHOICE = defaultRankingSlug(DEFAULT_RANKING);
 const listLabel = (variant: DayVariant): string =>
   PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
 
-const rankingLabel = (variant: DayVariant): string =>
-  (
-    RANKING_CHOICES.find((c) => c.id === variant.ranking)?.label ??
-    RANKING_CHOICES[0].label
-  ).toLowerCase();
+const RANKING_WORDS: Record<string, Record<string, string>> = {
+  'fr-FR': { 'fin-de-journee': 'fin de journée', 'premiere-mesure': 'première mesure' },
+  'en-US': { 'fin-de-journee': 'end of day', 'premiere-mesure': 'first measure' },
+};
+
+const rankingLabel = (variant: DayVariant): string => {
+  const locale = localeForList(variant.list);
+  const id = variant.ranking ?? RANKING_CHOICES[0].id;
+  return (
+    RANKING_WORDS[locale]?.[id] ??
+    (RANKING_CHOICES.find((c) => c.id === id)?.label ?? RANKING_CHOICES[0].label).toLowerCase()
+  );
+};
 
 type Options = { home?: boolean };
 
@@ -52,7 +61,11 @@ const qualifiersOf = (variant: DayVariant): string[] => {
 export const titleFor = (variant: DayVariant, options: Options = {}): string => {
   if (options.home) return 'Revue de presse — top 10 quotidien des médias sur Bluesky';
 
-  const base = `Revue de presse du ${readableDate(variant.day)}`;
+  const locale = localeForList(variant.list);
+  const base =
+    locale === 'en-US'
+      ? `Press review for ${readableDate(variant.day, locale)}`
+      : `Revue de presse du ${readableDate(variant.day)}`;
   const qualifiers = qualifiersOf(variant);
   return qualifiers.length > 0 ? `${base} — ${qualifiers.join(', ')}` : base;
 };
@@ -70,10 +83,14 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
   // the page does not deliver is the same false claim as "les 10 plus
   // relayées" was. The wording is the site's own, so the description and the
   // Markdown digest describe the day the same way.
+  const locale = localeForList(variant.list);
   const subject = `les publications de ${listLabel(variant)} parmi les plus relayées sur Bluesky`;
   const ranking = `classées par ${rankingLabel(variant)}`;
 
   if (options.home) return `Chaque jour, ${subject} la veille, ${ranking}.`;
+  if (locale === 'en-US') {
+    return `The posts from ${listLabel(variant)} most shared on Bluesky on ${readableDate(variant.day, locale)}, ranked by ${rankingLabel(variant)}.`;
+  }
   return `Les publications de ${listLabel(variant)} parmi les plus relayées sur Bluesky le ${readableDate(variant.day)}, ${ranking}.`;
 };
 

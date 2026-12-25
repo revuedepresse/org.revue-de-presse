@@ -206,5 +206,10 @@
   "offline.notice.detail": "You are reading what was downloaded before the connection was lost.",
   "offline.notice.detail-at": "Ranking downloaded at {time}.",
   "offline.badge.label": "Offline",
-  "alert.empty.could-not-read": "This day's publications could not be loaded. Please try again in a moment."
+  "alert.empty.could-not-read": "This day's publications could not be loaded. Please try again in a moment.",
+  "live.nav.aria-label": "Today's ranking",
+  "live.label": "Live",
+  "live.unavailable": "Today's ranking is not available yet: {count} outlet{plural} of the {minimum} needed have published so far.",
+  "live.title": "Live press review — {list}, today’s ranking as it stands",
+  "live.description": "Today's ranking, as it stands at this hour. It is not final: it changes as publications are collected."
 }

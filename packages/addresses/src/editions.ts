@@ -27,8 +27,9 @@ export function localeForList(id: PublisherListId): Locale {
   return PUBLISHER_LISTS.find((list) => list.id === id)?.locale ?? DEFAULT_LOCALE;
 }
 
-export function listsForLocale(locale: Locale): PublisherList[] {
-  return PUBLISHER_LISTS.filter((list) => list.locale === locale);
+export function listsForLocale(locale: Locale, enabled?: boolean): PublisherList[] {
+  const published = enabled === undefined ? PUBLISHER_LISTS : PUBLISHER_LISTS.filter((l) => isPublished(l.id, enabled));
+  return published.filter((list) => list.locale === locale);
 }
 
 export function defaultListForLocale(locale: Locale): PublisherListId {

@@ -1,11 +1,13 @@
 import frFR from '../locales/fr-FR.json';
 import enGB from '../locales/en-GB.json';
+import enUS from '../locales/en-US.json';
 
-export type Locale = 'fr-FR' | 'en-GB';
+export type Locale = 'fr-FR' | 'en-GB' | 'en-US';
 
 const dicts: Record<Locale, Record<string, string>> = {
   'fr-FR': frFR as Record<string, string>,
   'en-GB': enGB as Record<string, string>,
+  'en-US': enUS as Record<string, string>,
 };
 
 import { AsyncLocalStorage } from 'node:async_hooks';

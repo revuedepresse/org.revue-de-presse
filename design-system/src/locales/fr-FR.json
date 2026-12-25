@@ -206,5 +206,10 @@
   "offline.notice.detail": "Vous lisez ce qui a déjà été téléchargé avant perte de connectivité.",
   "offline.notice.detail-at": "Classement téléchargé à {time}.",
   "offline.badge.label": "Hors connexion",
-  "alert.empty.could-not-read": "Les publications de cette journée n'ont pas pu être chargées. Réessayez dans un instant."
+  "alert.empty.could-not-read": "Les publications de cette journée n'ont pas pu être chargées. Réessayez dans un instant.",
+  "live.nav.aria-label": "Classement du jour",
+  "live.label": "En direct",
+  "live.unavailable": "Le classement du jour n'est pas encore disponible : {count} média{plural} sur les {minimum} nécessaires ont publié jusqu'ici.",
+  "live.title": "Revue de presse en direct — {list}, le classement du jour en cours",
+  "live.description": "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées."
 }
