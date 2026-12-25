@@ -18,6 +18,7 @@ import type { YearReviewVariant } from '../../utils/addresses';
 import type { YearReviewBundle } from '../../utils/year-review-bundle';
 import type { TwoPressesArtifact } from '../../utils/two-presses-artifact';
 import type { YearThemes } from '../../utils/year-themes-artifact';
+import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
@@ -87,6 +88,22 @@ export const readTwoPresses = async (): Promise<TwoPressesArtifact | undefined> 
     if (asset === null || asset === undefined) return undefined;
     if (typeof asset === 'string') return JSON.parse(asset) as TwoPressesArtifact;
     return asset as TwoPressesArtifact;
+  } catch {
+    return undefined;
+  }
+};
+
+// One artifact for every list and both years, like the themes: the clustering
+// and the projection are computed once over the whole corpus, so splitting it
+// per page would store the same regions in the same places three times.
+export const TOPIC_MAP_ASSET_KEY = 'revue-de-l-annee/topic-map.json';
+
+export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
+  try {
+    const asset = await useStorage('assets:server').getItem(TOPIC_MAP_ASSET_KEY);
+    if (asset === null || asset === undefined) return undefined;
+    if (typeof asset === 'string') return JSON.parse(asset) as TopicMapArtifact;
+    return asset as TopicMapArtifact;
   } catch {
     return undefined;
   }

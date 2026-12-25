@@ -13,6 +13,8 @@ const {
   readComparisonGrid,
   readYearThemes,
   YEAR_THEMES_ASSET_KEY,
+  readTopicMap,
+  TOPIC_MAP_ASSET_KEY,
 } = await import('./year-review-bundle');
 
 describe('readYearReviewBundle', () => {
@@ -99,5 +101,34 @@ describe('readYearThemes', () => {
   it('returns undefined rather than throwing when the asset is not valid JSON', async () => {
     store.set(YEAR_THEMES_ASSET_KEY, '{ not json');
     await expect(readYearThemes()).resolves.toBeUndefined();
+  });
+});
+
+describe('readTopicMap', () => {
+  const map = { years: [2025, 2026], lists: [] };
+
+  beforeEach(() => {
+    store.clear();
+    getItem.mockClear();
+  });
+
+  it('reads one map for every list and both years', async () => {
+    store.set(TOPIC_MAP_ASSET_KEY, map);
+    await expect(readTopicMap()).resolves.toEqual(map);
+    expect(getItem).toHaveBeenCalledWith('revue-de-l-annee/topic-map.json');
+  });
+
+  it('returns undefined when the map has not been built', async () => {
+    await expect(readTopicMap()).resolves.toBeUndefined();
+  });
+
+  it('parses a map stored as a string, which is how a built asset arrives', async () => {
+    store.set(TOPIC_MAP_ASSET_KEY, JSON.stringify(map));
+    await expect(readTopicMap()).resolves.toEqual(map);
+  });
+
+  it('returns undefined rather than throwing when the asset is not valid JSON', async () => {
+    store.set(TOPIC_MAP_ASSET_KEY, '{ not json');
+    await expect(readTopicMap()).resolves.toBeUndefined();
   });
 });
