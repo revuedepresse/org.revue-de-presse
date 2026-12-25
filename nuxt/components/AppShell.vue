@@ -42,6 +42,8 @@ import { viewFollowsList, viewHasRanking, viewKeepsItsPath } from '~/utils/view-
 import { yearReviewViewModel, yearReviewSitemapEntries } from '~/utils/year-review-view-model';
 import { yearReviewGridViewModel } from '~/utils/year-review-grid-view-model';
 import type { ComparisonGrid } from '~/utils/year-review-grid';
+import { yearReviewConstellationViewModel } from '~/utils/year-review-constellation-view-model';
+import type { Constellation } from '~/utils/year-review-constellation-artifact';
 import type { YearReviewBundle } from '~/utils/year-review-bundle';
 
 const props = defineProps<{
@@ -249,6 +251,17 @@ const { data: comparisonGrid } = await useAsyncData<ComparisonGrid | null>(
   { watch: [yearReviewVariant] },
 );
 
+// The constellation, like the grid, is one artifact for every list and both
+// years: the page picks its own list out of it.
+const { data: constellation } = await useAsyncData<Constellation | null>(
+  'year-review-constellation',
+  () => {
+    if (!yearReviewVariant.value) return Promise.resolve(null);
+    return $fetch<Constellation>('/api/revue-de-l-annee/constellation').catch(() => null);
+  },
+  { watch: [yearReviewVariant] },
+);
+
 const yearReview = computed(() => {
   const variant = yearReviewVariant.value;
   const bundle = yearReviewBundle.value;
@@ -258,8 +271,16 @@ const yearReview = computed(() => {
   // A missing grid leaves the page without its comparison rather than without
   // its review: the aggregates it is about are in the bundle, and the grid is
   // a separate asset that a half-finished generator run can lack.
-  if (!grid) return model;
-  return { ...model, grid: yearReviewGridViewModel(grid, variant) };
+  const stars = constellation.value;
+  // Each artifact is folded in only if it is there. A generator run that wrote
+  // the bundle but not these leaves the page without the figure, never without
+  // the review.
+  const withGrid = grid ? { ...model, grid: yearReviewGridViewModel(grid, variant) } : model;
+  if (!stars) return withGrid;
+  return {
+    ...withGrid,
+    constellation: yearReviewConstellationViewModel(stars, variant),
+  };
 });
 
 // The footer link points at the most recent year the registry carries, on the

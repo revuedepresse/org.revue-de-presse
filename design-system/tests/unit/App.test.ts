@@ -37,6 +37,16 @@ describe('App year-review view', () => {
     expect(mobile.match(branch), 'mobile block').toHaveLength(1);
   });
 
+  it('passes the constellation to the review in both layout blocks', () => {
+    // Same hazard as the dispatch above: a prop added to the desktop block
+    // alone leaves the figure out of the page for everyone on a narrow
+    // screen, and the server-rendered markup hides it — the section is in the
+    // HTML and hydration takes it away again.
+    const { desktop, mobile } = layoutBlocks();
+    expect(desktop, 'desktop block').toContain(':constellation="yearReview?.constellation"');
+    expect(mobile, 'mobile block').toContain(':constellation="yearReview?.constellation"');
+  });
+
   it('offers the footer link and the site-map entries on both layouts', () => {
     // Same hazard as the dispatch: the sidebar carries the banner on desktop
     // and the app renders it directly on mobile, and the site map is passed

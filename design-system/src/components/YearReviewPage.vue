@@ -36,6 +36,23 @@
         :rows="standings.rows"
       ></OutletStandings>
     </section>
+    <section class="rdp-year-review__constellation" v-if="!!constellation">
+      <Constellation
+        :figureId="constellation.figureId"
+        :heading="constellation.heading"
+        :note="constellation.note"
+        :years="constellation.years"
+        :width="constellation.width"
+        :height="constellation.height"
+        :nodes="constellation.nodes"
+        :edges="constellation.edges"
+        :rowHeading="constellation.rowHeading"
+        :valueHeading="constellation.valueHeading"
+        :neighboursHeading="constellation.neighboursHeading"
+        :rows="constellation.rows"
+        :absent="constellation.absent"
+      ></Constellation>
+    </section>
     <template v-if="!!grid">
       <SlopegraphGrid
         :heading="grid?.heading ?? ''"
@@ -75,6 +92,7 @@
 import ChartFigure from "./ChartFigure.vue";
 import SlopegraphGrid from "./SlopegraphGrid.vue";
 import OutletStandings from "./OutletStandings.vue";
+import Constellation from "./Constellation.vue";
 
 // The year review, as a page.
 //
@@ -236,6 +254,35 @@ export type YearReviewPageProps = {
   // replaces the single comparison table this page used to carry, whose rows
   // are now the page's own cell of the grid — printing both would print the
   // same ranks twice.
+  constellation?: {
+    figureId: string;
+    heading: string;
+    note: string;
+    years: string[];
+    width: number;
+    height: number;
+    nodes: {
+      handle: string;
+      x: number;
+      y: number;
+      r: number;
+      inYear: [boolean, boolean];
+      appearances: [string, string];
+    }[];
+    edges: {
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      weight: number;
+      inYear: [boolean, boolean];
+    }[];
+    rowHeading: string;
+    valueHeading: string;
+    neighboursHeading: string;
+    rows: { label: string; value: string; neighbours: string }[];
+    absent?: string;
+  };
   grid?: {
     heading: string;
     note: string;

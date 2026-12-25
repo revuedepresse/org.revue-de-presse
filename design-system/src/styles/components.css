@@ -2263,6 +2263,14 @@
   margin: 0;
   display: grid;
   gap: 0.75rem;
+  /* A grid item's default min-width is auto, so wide content stretches the
+     track instead of shrinking into it. */
+  min-inline-size: 0;
+}
+
+.rdp-constellation > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .rdp-constellation__caption {
@@ -2349,6 +2357,14 @@
   border-collapse: collapse;
   inline-size: 100%;
   font-size: 0.85rem;
+  /* Fixed, because the neighbours column holds a comma-separated list of
+     handles long enough to push the whole figure — the SVG included — wider
+     than a narrow viewport. */
+  table-layout: fixed;
+}
+
+.rdp-constellation__table td:last-child {
+  overflow-wrap: anywhere;
 }
 
 .rdp-constellation__table-caption {
