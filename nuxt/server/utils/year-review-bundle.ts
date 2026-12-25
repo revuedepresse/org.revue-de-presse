@@ -16,6 +16,7 @@
 
 import type { YearReviewVariant } from '../../utils/addresses';
 import type { YearReviewBundle } from '../../utils/year-review-bundle';
+import type { ComparisonGrid } from '../../utils/year-review-grid';
 
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
   `revue-de-l-annee/${variant.year}-${variant.list}.json`;
@@ -30,6 +31,23 @@ export const readYearReviewBundle = async (
     // depending on the storage driver; accept both.
     if (typeof asset === 'string') return JSON.parse(asset) as YearReviewBundle;
     return asset as YearReviewBundle;
+  } catch {
+    return undefined;
+  }
+};
+
+// The comparison grid: one asset for the whole pair of years, because it is
+// one figure. Every year-review page renders the same grid and marks its own
+// cell, so storing it per page would be six copies of one artifact that could
+// then disagree with each other.
+export const COMPARISON_GRID_ASSET_KEY = 'revue-de-l-annee/comparison-grid.json';
+
+export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> => {
+  try {
+    const asset = await useStorage('assets:server').getItem(COMPARISON_GRID_ASSET_KEY);
+    if (asset === null || asset === undefined) return undefined;
+    if (typeof asset === 'string') return JSON.parse(asset) as ComparisonGrid;
+    return asset as ComparisonGrid;
   } catch {
     return undefined;
   }

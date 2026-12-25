@@ -15,8 +15,14 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { YEAR_REVIEWS } from '../utils/year-reviews';
+import { YEAR_REVIEWS, YEAR_REVIEW_YEARS } from '../utils/year-reviews';
 import type { PublisherListId } from '../utils/publisher-lists';
+import { DEFAULT_RANKING, type Ranking } from '../utils/rankings';
+import {
+  buildComparisonGrid,
+  collectedCells,
+  type GridCellInput,
+} from '../utils/year-review-grid';
 import { aggregateYear } from '../utils/year-review';
 import type { SnapshotRecord, YearReviewAggregate } from '../utils/year-review';
 import { withinSharedWindow } from '../utils/year-review-comparison';
@@ -52,9 +58,12 @@ const readDay = (
   dir: string,
   day: string,
   list: PublisherListId,
+  ranking: Ranking = DEFAULT_RANKING,
 ): SnapshotRecord[] | undefined => {
   try {
-    const parsed = JSON.parse(readFileSync(join(dir, snapshotFilename(day, list)), 'utf-8'));
+    const parsed = JSON.parse(
+      readFileSync(join(dir, snapshotFilename(day, list, ranking)), 'utf-8'),
+    );
     return Array.isArray(parsed) ? (parsed as SnapshotRecord[]) : undefined;
   } catch {
     return undefined;
@@ -64,12 +73,32 @@ const readDay = (
 // The days present for a (year, list), read from the directory listing rather
 // than from a calendar: a day the collection missed must not become an empty
 // day in the aggregate, which would drag every average towards zero.
-const daysFor = (dir: string, year: number, list: PublisherListId): string[] => {
-  const suffix = `.${list}.end-of-day.json`;
+const daysFor = (
+  dir: string,
+  year: number,
+  list: PublisherListId,
+  ranking: Ranking = DEFAULT_RANKING,
+): string[] => {
+  const suffix = `.${list}.${ranking}.json`;
   return readdirSync(dir)
     .filter((name) => name.startsWith(`${year}-`) && name.endsWith(suffix))
     .map((name) => name.slice(0, 10))
     .sort();
+};
+
+// A year of one (list, ranking), restricted to the window both years share —
+// which is the only form the grid compares, so it is the only form read here.
+const windowedAggregate = (
+  dir: string,
+  year: number,
+  list: PublisherListId,
+  ranking: Ranking,
+): YearReviewAggregate | undefined => {
+  const days = daysFor(dir, year, list, ranking)
+    .map((day) => ({ day, records: readDay(dir, day, list, ranking) }))
+    .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined);
+  if (days.length === 0) return undefined;
+  return aggregateYear({ year, list, ranking, days: withinSharedWindow(days) });
 };
 
 const main = (): void => {
@@ -137,6 +166,49 @@ const main = (): void => {
 
   writeFileSync(join(outputDir, 'index.json'), JSON.stringify(index));
   process.stdout.write(`  index.json: ${index.years.length} year(s)\n`);
+
+  writeComparisonGrid(dir);
+};
+
+// The comparison grid: the last two years, every list, every ranking.
+//
+// Read separately from the per-page bundles because it asks for more than they
+// do — the first-sighting snapshots a page never shows — and written once
+// rather than per page, because every page renders the same grid.
+const writeComparisonGrid = (dir: string): void => {
+  const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b).slice(-2);
+  if (years.length < 2) {
+    process.stdout.write('  comparison-grid.json: skipped, fewer than two years\n');
+    return;
+  }
+  const [before, after] = years as [number, number];
+
+  const cells: GridCellInput[] = collectedCells().map(({ list, ranking }) => ({
+    list,
+    ranking,
+    before: windowedAggregate(dir, before, list, ranking),
+    after: windowedAggregate(dir, after, list, ranking),
+  }));
+
+  const missing = cells.filter((cell) => !cell.before || !cell.after);
+  if (missing.length > 0) {
+    // buildComparisonGrid would throw on these, and should: the registry
+    // promised them. Naming them here is what makes that throw diagnosable.
+    return void fail(
+      'no snapshots for ' +
+        missing.map((cell) => `${cell.list}/${cell.ranking}`).join(', ') +
+        `, which utils/year-reviews.ts declares collected.\n` +
+        '  Either the snapshot directory is incomplete or the registry is wrong.',
+    );
+  }
+
+  const grid = buildComparisonGrid({ years: [before, after], cells });
+  writeFileSync(join(outputDir, 'comparison-grid.json'), JSON.stringify(grid));
+
+  const drawn = grid.cells.filter((cell) => cell.status === 'collected').length;
+  process.stdout.write(
+    `  comparison-grid.json: ${before}→${after}, ${drawn} of ${grid.cells.length} cells drawn\n`,
+  );
 };
 
 main();

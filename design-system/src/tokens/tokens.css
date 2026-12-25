@@ -103,4 +103,13 @@
   /* Component layer — Banner about. */
   --banner-about-bg: var(--color-content-background);
   --banner-about-fg: var(--color-content-font);
+
+  /* Component layer — chart marks.
+     A diverging pair with a neutral midpoint, for a figure whose subject is
+     the sign of a change. Not the vanity-metric colours: those name likes and
+     reposts, and a reader who has learnt them elsewhere on the site would read
+     a fallen rank as a like. */
+  --chart-slope-climbed: #008f6f;
+  --chart-slope-fell: #a43c00;
+  --chart-slope-flat: var(--color-light-grey);
 }

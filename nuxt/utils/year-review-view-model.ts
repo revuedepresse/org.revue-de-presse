@@ -41,7 +41,6 @@ export type YearReviewViewModel = {
   intro: string;
   coverage: ViewModelRow[];
   charts: ViewModelChart[];
-  comparison?: { heading: string; note: string; rows: ViewModelRow[] };
 };
 
 const listLabelOf = (list: string): string =>
@@ -74,7 +73,7 @@ export const yearReviewViewModel = (
   variant: YearReviewVariant,
   bundle: YearReviewBundle,
 ): YearReviewViewModel => {
-  const { aggregate, comparison, charts } = bundle;
+  const { aggregate, charts } = bundle;
   const listLabel = listLabelOf(variant.list);
 
   const coverage: ViewModelRow[] = [
@@ -176,32 +175,6 @@ export const yearReviewViewModel = (
     coverage,
     charts: [topOutlets, monthly, clock],
   };
-
-  if (comparison) {
-    const [before, after] = comparison.years;
-    model.comparison = {
-      heading: `Comparaison ${before} – ${after}`,
-      note: comparison.sharedWindow.equalLength
-        ? `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
-          `du 4 mars au 18 décembre : ${number(comparison.sharedWindow.daysBefore)} journées ` +
-          `de collecte en ${before} comme en ${after}. Des durées identiques, donc aucune ` +
-          `pondération — et les totaux annuels, plus hauts, ne sont pas ce qui est comparé ici.`
-        : `Les deux années sont comparées sur la période que toutes deux couvrent, ` +
-          `du 4 mars au 18 décembre : ${number(comparison.sharedWindow.daysBefore)} journées ` +
-          `de collecte en ${before} contre ${number(comparison.sharedWindow.daysAfter)} en ` +
-          `${after}. Les durées diffèrent : l'engagement par présence ne dépend pas de la ` +
-          `durée, les rangs sont ceux de cette période et non de l'année entière.`,
-      rows: comparison.movements.map((movement) => ({
-        label: movement.handle,
-        value:
-          movement.status === 'entered'
-            ? `entré (${movement.rankAfter}\u1d49)`
-            : movement.status === 'left'
-              ? `sorti (${movement.rankBefore}\u1d49 en ${before})`
-              : `${movement.rankBefore} → ${movement.rankAfter}`,
-      })),
-    };
-  }
 
   return model;
 };

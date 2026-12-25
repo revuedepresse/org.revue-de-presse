@@ -38,10 +38,40 @@ const props = {
       rows: [{ label: 'mediapart.fr', value: '352' }],
     },
   ],
-  comparison: {
+  grid: {
     heading: 'Comparaison 2025 – 2026',
     note: 'Période commune : 290 journées de part et d’autre.',
-    rows: [{ label: 'mediapart.fr', value: '1 → 1' }],
+    spines: [{ label: '2025' }, { label: '2026' }],
+    rowHeading: 'Média',
+    valueHeading: 'Rang',
+    cells: [
+      {
+        figureId: 'grid-fr-end-of-day',
+        title: 'Médias français — Fin de journée',
+        collected: true,
+        current: true,
+        churn: '0 entrée, 0 sortie, mouvement moyen de 0,0 rang',
+        width: 100,
+        height: 50,
+        slopes: [{ label: 'mediapart.fr', direction: 'flat', x1: 0, y1: 0, x2: 100, y2: 0 }],
+        marks: [],
+        movers: [],
+        rows: [{ label: 'mediapart.fr', value: '1 → 1' }],
+      },
+      {
+        figureId: 'grid-fr-first-sighting',
+        title: 'Médias français — Première mesure',
+        collected: false,
+        current: false,
+        note: 'Non collecté sur cette liste',
+        width: 100,
+        height: 50,
+        slopes: [],
+        marks: [],
+        movers: [],
+        rows: [],
+      },
+    ],
   },
 };
 
@@ -74,17 +104,29 @@ describe('YearReviewPage', () => {
     expect(html).toContain('Présences par média');
   });
 
-  it('renders the comparison when there is one', async () => {
+  it('renders the comparison grid when there is one', async () => {
     const html = await renderPage();
     expect(html).toContain('Comparaison 2025');
     expect(html).toContain('1 → 1');
   });
 
-  it('omits the comparison section entirely when there is none', async () => {
-    const html = await renderPage({ comparison: undefined });
+  it('shows every cell of the grid, the uncollected one included', async () => {
+    // The grid is the page's answer to "does this depend on the list or on
+    // the ranking", so a page that drew only its own cell would not have one.
+    const html = await renderPage();
+    expect(html).toContain('Médias français — Fin de journée');
+    expect(html).toContain('Non collecté sur cette liste');
+  });
+
+  it('marks the grid cell the page is itself showing', async () => {
+    expect(await renderPage()).toContain('aria-current="true"');
+  });
+
+  it('omits the grid section entirely when there is none', async () => {
+    const html = await renderPage({ grid: undefined });
     expect(html).not.toContain('Comparaison');
     // Not merely hidden: an empty section left in the tree is still read out.
-    expect(html).not.toContain('rdp-year-review__comparison');
+    expect(html).not.toContain('rdp-slopegraph-grid');
   });
 
   it('puts no NaN or undefined in the markup', async () => {

@@ -13,6 +13,7 @@
 
 import { scaleBand, scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
+import type { OutletMovement } from './year-review-comparison';
 
 export type AxisTick = { value: number; position: number; label: string };
 
@@ -124,4 +125,75 @@ export const lineChartGeometry = (opts: {
     series: series.map((s) => ({ label: s.label, path: toPath(s.values) ?? '' })),
     ticks: ticksFor(max, height),
   };
+};
+
+// ---------------------------------------------------------------------------
+// The slopegraph: one year's rank against the next, per outlet.
+//
+// Rank is ordinal and shared — 1 is 1 in either year — so both spines are read
+// off one axis. That is what makes the crossings mean something: a line's slope
+// is the movement, and the whole figure's tangle is the year's churn.
+//
+// An outlet that entered or left gets one endpoint and no line. Drawing it to
+// the rank it did not hold would read as a movement between two ranks, which
+// is precisely the thing that did not happen.
+
+export type SlopeEndpoint = { rank: number; x: number; y: number };
+
+export type SlopeLine = {
+  label: string;
+  status: OutletMovement['status'];
+  // Only for an outlet present in both years: the sign of its movement, which
+  // is what the figure colours by.
+  direction?: 'climbed' | 'fell' | 'flat';
+  movement?: number;
+  before?: SlopeEndpoint;
+  after?: SlopeEndpoint;
+};
+
+export type SlopegraphGeometry = {
+  width: number;
+  height: number;
+  lines: SlopeLine[];
+  // The deepest rank either year reaches, and so the axis both are drawn on.
+  maxRank: number;
+};
+
+const directionOf = (movement: number): SlopeLine['direction'] =>
+  movement > 0 ? 'climbed' : movement < 0 ? 'fell' : 'flat';
+
+export const slopegraphGeometry = (opts: {
+  movements: OutletMovement[];
+  width: number;
+  height: number;
+}): SlopegraphGeometry => {
+  const { movements, width, height } = opts;
+
+  const ranks = movements.flatMap((m) =>
+    [m.rankBefore, m.rankAfter].filter((r): r is number => typeof r === 'number'),
+  );
+  const maxRank = ranks.reduce((m, r) => (r > m ? r : m), 0);
+  if (maxRank === 0) return { width, height, lines: [], maxRank: 0 };
+
+  // One rank is one position, not a span to divide by: a grid of a single rank
+  // sits at the top rather than at NaN.
+  const span = Math.max(maxRank - 1, 1);
+  const yOf = (rank: number): number => round(((rank - 1) / span) * height);
+
+  const lines: SlopeLine[] = movements.map((movement) => {
+    const line: SlopeLine = { label: movement.handle, status: movement.status };
+    if (movement.rankBefore !== undefined) {
+      line.before = { rank: movement.rankBefore, x: 0, y: yOf(movement.rankBefore) };
+    }
+    if (movement.rankAfter !== undefined) {
+      line.after = { rank: movement.rankAfter, x: round(width), y: yOf(movement.rankAfter) };
+    }
+    if (movement.movement !== undefined) {
+      line.movement = movement.movement;
+      line.direction = directionOf(movement.movement);
+    }
+    return line;
+  });
+
+  return { width, height, lines, maxRank };
 };

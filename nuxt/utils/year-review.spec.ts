@@ -102,3 +102,28 @@ describe('aggregateYear', () => {
     expect(JSON.stringify(a)).not.toContain('SECRET');
   });
 });
+
+describe('the ranking an aggregate was built from', () => {
+  it('records the ranking it was given', () => {
+    // A first-sighting aggregate that called itself end-of-day would let a
+    // grid cell compare one ranking against the other without saying so.
+    const aggregate = aggregateYear({
+      year: 2026,
+      list: 'coop-medias',
+      ranking: 'first-sighting',
+      days: [{ day: '2026-04-01', records: [] }],
+    });
+
+    expect(aggregate.ranking).toBe('first-sighting');
+  });
+
+  it('defaults to the end-of-day ranking, the one every list carries', () => {
+    const aggregate = aggregateYear({
+      year: 2026,
+      list: 'fr',
+      days: [{ day: '2026-04-01', records: [] }],
+    });
+
+    expect(aggregate.ranking).toBe('end-of-day');
+  });
+});

@@ -38,40 +38,15 @@
         ></ChartFigure>
       </template>
     </section>
-    <template v-if="!!comparison">
-      <section
-        class="rdp-year-review__comparison"
-        aria-labelledby="year-review-comparison"
-      >
-        <h2 class="rdp-year-review__heading" id="year-review-comparison">
-          {{ comparison?.heading }}
-        </h2>
-        <p class="rdp-year-review__note">{{ comparison?.note }}</p>
-        <table class="rdp-year-review__table">
-          <caption>
-            {{
-              comparison?.heading
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Média</th>
-              <th scope="col">Rang</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template
-              :key="index"
-              v-for="(row, index) in comparison?.rows ?? []"
-            >
-              <tr>
-                <th scope="row">{{ row.label }}</th>
-                <td>{{ row.value }}</td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </section>
+    <template v-if="!!grid">
+      <SlopegraphGrid
+        :heading="grid?.heading ?? ''"
+        :note="grid?.note ?? ''"
+        :spines="grid?.spines ?? []"
+        :rowHeading="grid?.rowHeading ?? ''"
+        :valueHeading="grid?.valueHeading ?? ''"
+        :cells="grid?.cells ?? []"
+      ></SlopegraphGrid>
     </template>
 
     
@@ -80,6 +55,7 @@
 
 <script setup lang="ts">
 import ChartFigure from "./ChartFigure.vue";
+import SlopegraphGrid from "./SlopegraphGrid.vue";
 
 // The year review, as a page.
 //
@@ -136,6 +112,43 @@ type Row = {
 // sees are the numbers a unit test asserts, with no DOM in between and no
 // chart library in the bundle.
 
+type GridCell = {
+  figureId: string;
+  title: string;
+  collected: boolean;
+  current: boolean;
+  note?: string;
+  churn?: string;
+  width: number;
+  height: number;
+  slopes: {
+    label: string;
+    direction: "climbed" | "fell" | "flat";
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  }[];
+  marks: {
+    label: string;
+    status: "entered" | "left";
+    x: number;
+    y: number;
+  }[];
+  movers: {
+    label: string;
+    movement: string;
+    direction: "climbed" | "fell";
+  }[];
+  rows: Row[];
+};
+// The year review, as a page.
+//
+// Everything here arrives shaped: headings, prose, chart geometry and table
+// rows. The page owns no aggregation and no scales, so the numbers a reader
+// sees are the numbers a unit test asserts, with no DOM in between and no
+// chart library in the bundle.
+
 type ChartSpec = {
   figureId: string;
   caption: string;
@@ -161,10 +174,19 @@ export type YearReviewPageProps = {
   intro: string;
   coverage: Row[];
   charts: ChartSpec[];
-  comparison?: {
+  // The cross-cut: both years read across every list and every ranking. It
+  // replaces the single comparison table this page used to carry, whose rows
+  // are now the page's own cell of the grid — printing both would print the
+  // same ranks twice.
+  grid?: {
     heading: string;
     note: string;
-    rows: Row[];
+    spines: {
+      label: string;
+    }[];
+    rowHeading: string;
+    valueHeading: string;
+    cells: GridCell[];
   };
 };
 

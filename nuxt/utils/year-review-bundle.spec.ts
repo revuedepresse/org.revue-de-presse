@@ -30,6 +30,14 @@ describe('snapshotFilename', () => {
     );
     expect(snapshotFilename('2026-12-01', 'fr')).toBe('2026-12-01.fr.end-of-day.json');
   });
+
+  it('names a first-sighting snapshot, which the grid reads too', () => {
+    // The collection writes one file per ranking. Hard-coding end-of-day here
+    // is why the grid could only ever have had one column.
+    expect(snapshotFilename('2026-12-01', 'coop-medias', 'first-sighting')).toBe(
+      '2026-12-01.coop-medias.first-sighting.json',
+    );
+  });
 });
 
 describe('buildBundle', () => {

@@ -8,6 +8,9 @@ import {
   YEAR_REVIEW_YEARS,
   isYearReviewAvailable,
   yearReviewFromParam,
+  yearReviewRankingsFor,
+  isYearReviewCellCollected,
+  YEAR_REVIEW_CELLS,
 } from './year-reviews';
 
 describe('the years the review carries', () => {
@@ -46,5 +49,56 @@ describe('the registry against the generated files', () => {
       .sort();
     const fromRegistry = YEAR_REVIEWS.flatMap((y) => y.lists.map((l) => `${y.year}-${l}`)).sort();
     expect(fromIndex).toEqual(fromRegistry);
+  });
+});
+
+describe('the rankings each list can be reviewed on', () => {
+  it('offers both rankings for the coop lists', () => {
+    expect(yearReviewRankingsFor('coop-medias')).toEqual(['end-of-day', 'first-sighting']);
+    expect(yearReviewRankingsFor('fr-coop-medias')).toEqual(['end-of-day', 'first-sighting']);
+  });
+
+  it('offers the French media list the end-of-day ranking alone', () => {
+    // Collection never ran first-sighting for `fr`: there is no
+    // <day>.fr.first-sighting.json in either year.
+    expect(yearReviewRankingsFor('fr')).toEqual(['end-of-day']);
+    expect(isYearReviewCellCollected('fr', 'first-sighting')).toBe(false);
+    expect(isYearReviewCellCollected('fr', 'end-of-day')).toBe(true);
+  });
+
+  it('declares every list-and-ranking pair, collected or not', () => {
+    // The uncollected pair is named rather than dropped: a grid that omits it
+    // silently reads as a grid of five equals.
+    expect(YEAR_REVIEW_CELLS).toEqual([
+      { list: 'fr', ranking: 'end-of-day', collected: true },
+      { list: 'fr', ranking: 'first-sighting', collected: false },
+      { list: 'coop-medias', ranking: 'end-of-day', collected: true },
+      { list: 'coop-medias', ranking: 'first-sighting', collected: true },
+      { list: 'fr-coop-medias', ranking: 'end-of-day', collected: true },
+      { list: 'fr-coop-medias', ranking: 'first-sighting', collected: true },
+    ]);
+  });
+});
+
+describe('the cell registry against the generated grid', () => {
+  it('declares exactly the cells the generator drew, and the one it could not', () => {
+    // The counterpart of the index.json check above. A cell the registry calls
+    // collected but the grid left empty would be published as a fact about the
+    // collection rather than the generator fault it is.
+    const here = dirname(fileURLToPath(import.meta.url));
+    const grid = JSON.parse(
+      readFileSync(
+        join(here, '..', 'server', 'assets', 'revue-de-l-annee', 'comparison-grid.json'),
+        'utf-8',
+      ),
+    ) as { cells: { list: string; ranking: string; status: string }[] };
+
+    expect(
+      grid.cells.map((cell) => ({
+        list: cell.list,
+        ranking: cell.ranking,
+        collected: cell.status === 'collected',
+      })),
+    ).toEqual(YEAR_REVIEW_CELLS);
   });
 });
