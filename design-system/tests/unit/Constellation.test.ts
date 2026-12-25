@@ -194,6 +194,18 @@ describe('Constellation — motion', () => {
     expect(block).not.toContain('prefers-reduced-motion: reduce');
   });
 
+  it('cannot push itself wider than the column it sits in', async () => {
+    // Measured at 320px: the neighbours column is a comma-separated list of
+    // handles, and without these three rules it stretched the figure to 395px
+    // inside a 320px viewport, taking the drawing with it.
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(join(root, 'src/styles/components.css'), 'utf-8');
+    const block = css.slice(css.indexOf('.rdp-constellation {'));
+    expect(block).toContain('table-layout: fixed');
+    expect(block).toContain('overflow-wrap: anywhere');
+    expect(block).toContain('min-inline-size: 0');
+  });
+
   it('suppresses touch scrolling and text selection on a draggable node', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(join(root, 'src/styles/components.css'), 'utf-8');
