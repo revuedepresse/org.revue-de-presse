@@ -2471,106 +2471,84 @@
   color: var(--week-ink-dim);
 }
 
-.rdp-week-review__scrubber {
-  border: 0;
-  margin: 0 0 2rem;
-  padding: 0;
-  /* A fieldset will not shrink below its content unless told to, so without
-     this the element grows to the full width of 53 ticks and the page scrolls
-     sideways instead of the scrubber. */
-  min-inline-size: 0;
-}
-
-.rdp-week-review__scrubber-legend {
-  padding: 0;
-  margin-block-end: 0.5rem;
-  color: var(--week-ink-dim);
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.rdp-week-review__ticks {
+/* The week nav of the 2025 review: four seasons of thirteen weeks, each week
+   an anchor into its own section further down the page. */
+.rdp-week-review__nav {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
   display: flex;
-  gap: 2px;
-  align-items: flex-end;
-  /* The scrubber scrolls on a narrow screen rather than thinning its ticks:
-     53 of them across 320px would be 3px each, far under a usable target. */
-  overflow-x: auto;
-  min-inline-size: 0;
-  padding-block-end: 0.5rem;
-  scrollbar-width: thin;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-block-end: 2.5rem;
+  padding: 0.6rem 0;
+  background: var(--week-surface);
 }
 
-.rdp-week-review__tick {
-  /* Contains the visually hidden input. Without it the absolutely positioned
-     input resolves against the initial containing block, so the input for
-     week 53 lands a thousand pixels into the document and the page scrolls
-     sideways even though the scrubber has its own scroller. */
-  position: relative;
+.rdp-week-review__nav-season {
   display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.3rem;
   align-items: center;
-  min-inline-size: 0.6rem;
-  cursor: pointer;
 }
 
-.rdp-week-review__tick[data-state='none'] {
-  cursor: not-allowed;
+.rdp-week-review__nav-season-label {
+  font-size: 1rem;
 }
 
-/* The input is the control; the bar is its picture. Keeping a real radio means
-   arrow keys walk the weeks without a line of script. */
-.rdp-week-review__tick-input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.rdp-week-review__tick-bar {
-  inline-size: 100%;
-  min-inline-size: 3px;
-  background: var(--week-accent-dim);
-  border-radius: 2px;
-}
-
-.rdp-week-review__tick[data-state='both'] .rdp-week-review__tick-bar {
-  block-size: 2rem;
-}
-
-.rdp-week-review__tick[data-state='one'] .rdp-week-review__tick-bar {
-  block-size: 1rem;
-  background: var(--week-ink-dim);
-}
-
-.rdp-week-review__tick[data-state='none'] .rdp-week-review__tick-bar {
-  block-size: 0.35rem;
-  background: #2a3c3a;
-}
-
-.rdp-week-review__tick[data-current='true'] .rdp-week-review__tick-bar {
-  background: var(--week-accent);
-}
-
-.rdp-week-review__tick:has(.rdp-week-review__tick-input:focus-visible)
-  .rdp-week-review__tick-bar {
-  outline: 2px solid var(--week-ink);
-  outline-offset: 2px;
-}
-
-.rdp-week-review__tick-label {
+.rdp-week-review__nav-season-name {
   color: var(--week-ink-dim);
-  font-size: 0.6rem;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-/* Only the current week keeps its label: 53 of them at once is a smear. */
-.rdp-week-review__tick:not([data-current='true']) .rdp-week-review__tick-label {
-  visibility: hidden;
+.rdp-week-review__nav-weeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 24px square: a week number has to stay tappable, and 53 of them thinned to
+   fit a phone would not be. */
+.rdp-week-review__nav-week {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 0.25rem;
+  background: #1a3230;
+  color: var(--week-ink-dim);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.rdp-week-review__nav-week:hover,
+.rdp-week-review__nav-week:focus-visible {
+  background: var(--week-accent-dim);
+  color: var(--week-ink);
+}
+
+/* A week both years hold is the one worth opening, so it is the one that
+   carries ink; a week only one year holds is dimmer, and an empty week is
+   flat. */
+.rdp-week-review__nav-week[data-state='both'] {
+  background: var(--week-accent-dim);
+  color: var(--week-ink);
+}
+
+.rdp-week-review__nav-week[data-state='none'] {
+  background: none;
+  color: #3d514f;
+}
+
+.rdp-week-review__panel {
+  margin-block-end: 3.5rem;
+  scroll-margin-block-start: 5rem;
 }
 
 .rdp-week-review__panel-title {
@@ -2603,11 +2581,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+.rdp-week-review__tally {
+  margin: 0.2rem 0 0.8rem;
+  color: var(--week-ink);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .rdp-week-review__column-sub,
 .rdp-week-review__absent {
   margin: 0.2rem 0 0.8rem;
   color: var(--week-ink-dim);
   font-size: 0.8rem;
+}
+
+.rdp-week-review__topics-title {
+  margin: 0.8rem 0 0.4rem;
+  color: var(--week-ink-dim);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
 }
 
 .rdp-week-review__table {
@@ -2769,4 +2763,29 @@
 .rdp-week-review__day:hover,
 .rdp-week-review__day:focus-visible {
   text-decoration-color: var(--week-accent);
+}
+
+/* The week's most relayed article, quoted as the 2025 review quoted it. */
+.rdp-week-review__headline {
+  margin: 1rem 0 0;
+  padding: 0.8rem;
+  border-inline-start: 2px solid var(--week-accent-dim);
+  border-radius: 0 0.3rem 0.3rem 0;
+  background: #142926;
+}
+
+.rdp-week-review__quote {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rdp-week-review__source {
+  margin-block-start: 0.4rem;
+  font-size: 0.72rem;
+}
+
+.rdp-week-review__source a {
+  color: var(--week-accent);
 }

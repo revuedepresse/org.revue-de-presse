@@ -28,7 +28,18 @@ export type WeekEntry = {
 export type WeekTopic = {
   topic: string;
   posts: number;
+  // What the topic drew, which is how the 2025 review ranked a week's themes:
+  // one widely relayed article says more about a week than five ignored ones.
+  engagement: number;
   handles: string[];
+};
+
+// The week's most relayed article, quoted as the 2025 review quoted it.
+export type WeekHeadline = {
+  text: string;
+  handle: string;
+  day: string;
+  engagement: number;
 };
 
 export type WeekAggregate = {
@@ -40,8 +51,12 @@ export type WeekAggregate = {
   // The days themselves, so a week can be opened at the pages behind it.
   dayList: string[];
   appearances: number;
+  // Everything the week was read from, not only the ranked ten.
+  articles: number;
+  engagement: number;
   entries: WeekEntry[];
   topics: WeekTopic[];
+  headline?: WeekHeadline;
 };
 
 const ymd = (date: Date): string =>
@@ -58,7 +73,10 @@ type Accumulator = {
   days: Set<string>;
   appearances: number;
   byHandle: Map<string, { appearances: number; days: Set<string>; engagement: number }>;
-  byTopic: Map<string, { posts: number; handles: Set<string> }>;
+  byTopic: Map<string, { posts: number; engagement: number; handles: Set<string> }>;
+  articles: number;
+  engagement: number;
+  headline?: WeekHeadline;
 };
 
 export const weekAggregatesOf = (
@@ -72,11 +90,13 @@ export const weekAggregatesOf = (
     // per-day figure down.
     if (records.length === 0) continue;
     const weekId = isoWeekIdOfYmd(day);
-    const accumulator = accumulators.get(weekId) ?? {
+    const accumulator: Accumulator = accumulators.get(weekId) ?? {
       days: new Set<string>(),
       appearances: 0,
       byHandle: new Map(),
       byTopic: new Map(),
+      articles: 0,
+      engagement: 0,
     };
     accumulator.days.add(day);
     accumulator.appearances += records.length;
@@ -91,9 +111,28 @@ export const weekAggregatesOf = (
       entry.engagement += engagementOf(record);
       accumulator.byHandle.set(record.screen_name, entry);
 
-      for (const topic of classifyPost(record.text ?? '')) {
-        const counted = accumulator.byTopic.get(topic) ?? { posts: 0, handles: new Set<string>() };
+      const engagement = engagementOf(record);
+      accumulator.articles += 1;
+      accumulator.engagement += engagement;
+
+      const text = (record.text ?? '').trim();
+      if (text.length > 0 && engagement > (accumulator.headline?.engagement ?? -1)) {
+        accumulator.headline = {
+          text,
+          handle: record.screen_name,
+          day,
+          engagement,
+        };
+      }
+
+      for (const topic of classifyPost(text)) {
+        const counted = accumulator.byTopic.get(topic) ?? {
+          posts: 0,
+          engagement: 0,
+          handles: new Set<string>(),
+        };
         counted.posts += 1;
+        counted.engagement += engagement;
         counted.handles.add(record.screen_name);
         accumulator.byTopic.set(topic, counted);
       }
@@ -114,6 +153,9 @@ export const weekAggregatesOf = (
       days: accumulator.days.size,
       dayList: [...accumulator.days].sort(),
       appearances: accumulator.appearances,
+      articles: accumulator.articles,
+      engagement: accumulator.engagement,
+      ...(accumulator.headline ? { headline: accumulator.headline } : {}),
       entries: [...accumulator.byHandle.entries()]
         .map(([handle, value]) => ({
           handle,
@@ -137,9 +179,10 @@ export const weekAggregatesOf = (
         .map(([topic, counted]) => ({
           topic,
           posts: counted.posts,
+          engagement: counted.engagement,
           handles: [...counted.handles].sort(),
         }))
-        .sort((a, b) => b.posts - a.posts || a.topic.localeCompare(b.topic)),
+        .sort((a, b) => b.engagement - a.engagement || a.topic.localeCompare(b.topic)),
     });
   }
 

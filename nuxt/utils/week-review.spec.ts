@@ -83,9 +83,9 @@ describe('weekAggregatesOf', () => {
 
 describe('weekAggregatesOf — what the week was about', () => {
   // 'gaza' and 'proces' are both real keywords in the shipped config.
-  const withText = (handle: string, text: string): SnapshotRecord => ({
+  const withText = (handle: string, text: string, likes = 0): SnapshotRecord => ({
     screen_name: handle,
-    likes: 0,
+    likes,
     reposts: 0,
     date: `${handle}-d`,
     text,
@@ -146,5 +146,56 @@ describe('weekAggregatesOf — what the week was about', () => {
   it('carries no topics for a week whose posts match none', () => {
     const weeks = weekAggregatesOf([day('2026-06-15', [withText('a', 'zzz qqq')])]);
     expect(weeks.get('2026-W25')?.topics).toEqual([]);
+  });
+});
+
+describe('weekAggregatesOf — the week as the 2025 review told it', () => {
+  const article = (handle: string, text: string, likes: number): SnapshotRecord => ({
+    screen_name: handle,
+    likes,
+    reposts: 0,
+    date: `${handle}-${likes}`,
+    text,
+  });
+
+  it('scores a topic by the engagement it drew, not by how often it was posted', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-15', [
+        article('a', 'Gaza', 500),
+        article('b', 'le procès', 10),
+        article('c', 'le procès', 10),
+      ]),
+    ]);
+    const topics = weeks.get('2026-W25')?.topics ?? [];
+    // Gaza: one post, 500 engagement. Procès: two posts, 20. Engagement leads.
+    expect(topics[0]?.topic.toLowerCase()).toContain('gaza');
+    expect(topics[0]?.engagement).toBe(500);
+    expect(topics[1]?.engagement).toBe(20);
+  });
+
+  it('counts the articles it read and the engagement they drew', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-15', [article('a', 'Gaza', 100), article('b', 'Gaza', 50)]),
+    ]);
+    const week = weeks.get('2026-W25');
+    expect(week?.articles).toBe(2);
+    expect(week?.engagement).toBe(150);
+  });
+
+  it('keeps the week’s most engaging article, with who published it', () => {
+    const weeks = weekAggregatesOf([
+      day('2026-06-15', [article('a', 'une dépêche ordinaire', 10)]),
+      day('2026-06-16', [article('b', 'le fait marquant de la semaine', 900)]),
+    ]);
+    const top = weeks.get('2026-W25')?.headline;
+    expect(top?.text).toBe('le fait marquant de la semaine');
+    expect(top?.handle).toBe('b');
+    expect(top?.engagement).toBe(900);
+    expect(top?.day).toBe('2026-06-16');
+  });
+
+  it('has no headline for a week whose articles carry no text', () => {
+    const weeks = weekAggregatesOf([day('2026-06-15', [article('a', '', 10)])]);
+    expect(weeks.get('2026-W25')?.headline).toBeUndefined();
   });
 });

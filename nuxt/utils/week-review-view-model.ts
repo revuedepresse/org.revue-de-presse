@@ -47,17 +47,43 @@ export type WeekColumn = {
   rows: WeekRow[];
   topics: WeekTopicBar[];
   days: WeekDayLink[];
+  // "70 articles analysés — Engagement total : 18 718", as the 2025 review put it.
+  tally: string;
+  headline?: WeekHeadlineView;
   absent?: string;
 };
+
+export type WeekHeadlineView = { quote: string; source: string; href: string };
 
 export type WeekPanel = {
   week: number;
   label: string;
+  // The fragment the week nav links to.
+  anchor: string;
   columns: [WeekColumn, WeekColumn];
   summary: string;
   rowHeading: string;
   valueHeading: string;
 };
+
+// The 2025 review grouped its week nav into four seasons of thirteen weeks,
+// labelled by emoji, with the turn of the year leaving week 1 in the winter.
+export type WeekSeason = { label: string; weeks: WeekTick[] };
+
+const SEASONS: { label: string; from: number; to: number }[] = [
+  { label: '🌸', from: 2, to: 14 },
+  { label: '☀️', from: 15, to: 27 },
+  { label: '🍂', from: 28, to: 40 },
+];
+
+const seasonOf = (week: number): string =>
+  SEASONS.find((season) => week >= season.from && week <= season.to)?.label ?? '❄️';
+
+const seasonsOf = (weeks: WeekTick[]): WeekSeason[] =>
+  ['❄️', '🌸', '☀️', '🍂'].map((label) => ({
+    label,
+    weeks: weeks.filter((tick) => seasonOf(tick.week) === label),
+  }));
 
 export type WeekReviewViewModel = {
   figureId: string;
@@ -65,6 +91,10 @@ export type WeekReviewViewModel = {
   note: string;
   years: [string, string];
   weeks: WeekTick[];
+  seasons: WeekSeason[];
+  // Every week, rendered as its own section: the 2025 review was one long page
+  // you scrolled and linked into, not one week shown at a time.
+  sections: WeekPanel[];
   panels: WeekPanel[];
   selected: number;
   scrubberLabel: string;
@@ -124,8 +154,12 @@ const comparisonOf = (count: number, other: number, otherYear: number): string =
   return `${factor}${direction} en ${otherYear}`;
 };
 
+// Five is what the 2025 review showed under "Thèmes dominants".
+const DOMINANT_TOPICS = 5;
+
 const columnOf = (
   year: number,
+  week: number,
   aggregate: WeekAggregate | undefined,
   held: Set<string>,
   topicsHeld: Set<string>,
@@ -137,17 +171,18 @@ const columnOf = (
   if (!aggregate) {
     return {
       year,
-      heading: String(year),
+      heading: `Semaine ${year}-S${String(week).padStart(2, '0')}`,
       subheading: '',
       rows: [],
       topics: [],
       days: [],
+      tally: '',
       absent: `Rien de collecté pour cette semaine en ${year}.`,
     };
   }
   return {
     year,
-    heading: String(year),
+    heading: `Semaine ${year}-S${String(aggregate.week).padStart(2, '0')}`,
     subheading: `semaine du ${longDate(aggregate.monday)}, ${aggregate.days} ${plural(
       aggregate.days,
       'journée',
@@ -160,16 +195,30 @@ const columnOf = (
       held: held.has(entry.handle),
       days: entry.days.map((day) => dayLinkOf(day, list)),
     })),
-    topics: aggregate.topics.map((topic) => {
+    tally: `${number(aggregate.articles)} ${plural(
+      aggregate.articles,
+      'article analysé',
+      'articles analysés',
+    )} — Engagement total : ${number(aggregate.engagement)}`,
+    ...(aggregate.headline
+      ? {
+          headline: {
+            quote: `« ${aggregate.headline.text} »`,
+            source: `— ${aggregate.headline.handle}`,
+            href: dayLinkOf(aggregate.headline.day, list).href,
+          },
+        }
+      : {}),
+    topics: aggregate.topics.slice(0, DOMINANT_TOPICS).map((topic) => {
       const other = otherTopics.get(topic.topic) ?? 0;
       return {
         label: topic.topic,
-        count: number(topic.posts),
-        width: widest > 0 ? Math.round((topic.posts / widest) * 100) : 0,
+        count: number(topic.engagement),
+        width: widest > 0 ? Math.round((topic.engagement / widest) * 100) : 0,
         handles: topic.handles,
         held: topicsHeld.has(topic.topic),
         otherCount: number(other),
-        comparison: comparisonOf(topic.posts, other, otherYear),
+        comparison: comparisonOf(topic.engagement, other, otherYear),
       };
     }),
     days: aggregate.dayList.map((day) => dayLinkOf(day, list)),
@@ -222,11 +271,13 @@ export const weekReviewViewModel = (
     // as a bar of that length in the other.
     const widest = Math.max(
       0,
-      ...pair.years.flatMap((year) => (year?.topics ?? []).map((topic) => topic.posts)),
+      ...pair.years.flatMap((year) => (year?.topics ?? []).map((topic) => topic.engagement)),
     );
     const topicCounts = pair.years.map(
       (year) =>
-        new Map((year?.topics ?? []).map((topic) => [topic.topic, topic.posts] as const)),
+        new Map(
+          (year?.topics ?? []).map((topic) => [topic.topic, topic.engagement] as const),
+        ),
     );
     const topicsHeld = new Set(
       [...(topicCounts[0]?.keys() ?? [])].filter((topic) => topicCounts[1]?.has(topic)),
@@ -234,9 +285,11 @@ export const weekReviewViewModel = (
     return {
       week: pair.week,
       label: `Semaine ${pair.week}`,
+      anchor: `semaine-${pair.week}`,
       columns: [
         columnOf(
           earlier,
+          pair.week,
           pair.years[0],
           held,
           topicsHeld,
@@ -247,6 +300,7 @@ export const weekReviewViewModel = (
         ),
         columnOf(
           later,
+          pair.week,
           pair.years[1],
           held,
           topicsHeld,
@@ -275,6 +329,8 @@ export const weekReviewViewModel = (
       `appariées par numéro de semaine, donc la même semaine se lit côte à côte.`,
     years: [String(earlier), String(later)],
     weeks,
+    seasons: seasonsOf(weeks),
+    sections: panels,
     panels,
     selected,
     scrubberLabel: 'Semaine',
