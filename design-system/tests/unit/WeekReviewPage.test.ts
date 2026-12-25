@@ -9,10 +9,17 @@ const root = join(__dirname, '../..');
 const panelFor = (week: number, withBoth = true) => ({
   week,
   label: `Semaine ${week}`,
+  anchor: `semaine-${week}`,
   columns: [
     {
       year: 2025,
-      heading: '2025',
+      heading: `Semaine 2025-S${String(week).padStart(2, '0')}`,
+      tally: '70 articles analysés — Engagement total : 18 718',
+      headline: {
+        quote: '« Le fait marquant de la semaine. »',
+        source: '— a',
+        href: '/2025-06-16/actualites-du-x',
+      },
       subheading: 'semaine du 16 juin, 7 journées collectées',
       rows: withBoth
         ? [
@@ -61,7 +68,8 @@ const panelFor = (week: number, withBoth = true) => ({
     },
     {
       year: 2026,
-      heading: '2026',
+      heading: `Semaine 2026-S${String(week).padStart(2, '0')}`,
+      tally: '68 articles analysés — Engagement total : 12 004',
       subheading: 'semaine du 15 juin, 7 journées collectées',
       rows: [
         {
@@ -105,12 +113,28 @@ const props = {
   years: ['2025', '2026'],
   scrubberLabel: 'Semaine',
   selected: 25,
+  seasons: [
+    {
+      label: '❄️',
+      weeks: [{ week: 1, label: 'S1', state: 'none', title: 'Semaine 1 : non collectée' }],
+    },
+    {
+      label: '🌸',
+      weeks: [{ week: 2, label: 'S2', state: 'one', title: 'Semaine 2 : une seule année' }],
+    },
+    {
+      label: '☀️',
+      weeks: [{ week: 25, label: 'S25', state: 'both', title: 'Semaine 25 : 2025 et 2026' }],
+    },
+    { label: '🍂', weeks: [] },
+  ],
   weeks: [
     { week: 1, label: 'S1', state: 'none', title: 'Semaine 1 : non collectée' },
     { week: 2, label: 'S2', state: 'one', title: 'Semaine 2 : une seule année' },
     { week: 25, label: 'S25', state: 'both', title: 'Semaine 25 : 2025 et 2026' },
   ],
   panels: [panelFor(1, false), panelFor(2, false), panelFor(25)],
+  sections: [panelFor(1, false), panelFor(2, false), panelFor(25)],
 };
 
 const componentPath = join(root, 'src/components/WeekReviewPage.vue');
@@ -123,10 +147,12 @@ async function render(overrides: Record<string, unknown> = {}): Promise<string> 
 }
 
 describe('WeekReviewPage', () => {
-  it('renders a tick per week as a radio, so arrows move between them', async () => {
+  it('navigates by week anchors grouped into seasons, as the 2025 review did', async () => {
     const html = await render();
-    expect((html.match(/type="radio"/g) ?? []).length).toBe(props.weeks.length);
-    expect(html).toContain('<fieldset');
+    expect(html).toContain('<nav');
+    expect(html).toContain('href="#semaine-25"');
+    expect(html).toContain('Printemps');
+    expect(html).toContain('Automne');
   });
 
   it('marks each tick with whether its week can be compared', async () => {
@@ -136,12 +162,34 @@ describe('WeekReviewPage', () => {
     expect(html).toContain('data-state="none"');
   });
 
-  it('checks the week the view model selected', async () => {
+  it('puts every week on the page, each at its own anchor', async () => {
     const html = await render();
-    expect(html).toMatch(/value="25"[^>]*checked|checked[^>]*value="25"/);
+    expect(html).toContain('id="semaine-1"');
+    expect(html).toContain('id="semaine-25"');
+    expect((html.match(/rdp-week-review__panel"/g) ?? []).length).toBe(props.sections.length);
   });
 
-  it('shows both years of the selected week side by side', async () => {
+  it('heads each year of a week the way the 2025 review headed it', async () => {
+    const html = await render();
+    expect(html).toContain('Semaine 2025-S25');
+    expect(html).toContain('Semaine 2026-S25');
+  });
+
+  it('states the articles read and the engagement they drew', async () => {
+    expect(await render()).toContain('Engagement total : 18 718');
+  });
+
+  it('quotes the week’s most relayed article under its themes', async () => {
+    const html = await render();
+    expect(html).toContain('Le fait marquant de la semaine');
+    expect(html).toContain('<blockquote');
+  });
+
+  it('calls the theme table what the 2025 review called it', async () => {
+    expect(await render()).toContain('Thèmes dominants');
+  });
+
+  it('shows both years of a week side by side', async () => {
     const html = await render();
     expect(html).toContain('2025');
     expect(html).toContain('2026');
@@ -158,8 +206,7 @@ describe('WeekReviewPage', () => {
   });
 
   it('says when a year has nothing for the week instead of showing an empty column', async () => {
-    const html = await render({ selected: 1 });
-    expect(html).toContain('Rien de collecté');
+    expect(await render()).toContain('Rien de collecté');
   });
 
   it('carries no app chrome: no calendar, no sidebar, no site navigation', async () => {
@@ -176,38 +223,43 @@ describe('WeekReviewPage', () => {
   });
 });
 
-describe('WeekReviewPage — moving along the scrubber', () => {
+describe('WeekReviewPage — navigating the year', () => {
   async function mount() {
     const { mount } = await import('@vue/test-utils');
     const component = (await import(/* @vite-ignore */ componentPath)).default;
     return mount(component, { props });
   }
 
-  it('swaps the panel when another week is picked, without a fetch', async () => {
+  it('offers a link per week, each to a section that exists on the page', async () => {
     const wrapper = await mount();
-    expect(wrapper.find('.rdp-week-review__panel').text()).toContain('Semaine 25');
-    const radios = wrapper.findAll('.rdp-week-review__tick-input');
-    await radios[1]?.setValue(true);
-    expect(wrapper.find('.rdp-week-review__panel').text()).toContain('Semaine 2');
+    const links = wrapper.findAll('.rdp-week-review__nav-week');
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      const href = link.attributes('href') ?? '';
+      expect(wrapper.find(href).exists()).toBe(true);
+    }
   });
 
-  it('keeps every week available at once, so no week needs loading', async () => {
+  it('marks in the nav which weeks can be compared at all', async () => {
     const wrapper = await mount();
-    expect(wrapper.findAll('.rdp-week-review__tick-input')).toHaveLength(props.weeks.length);
+    const states = wrapper
+      .findAll('.rdp-week-review__nav-week')
+      .map((link) => link.attributes('data-state'));
+    expect(states).toContain('both');
+    expect(states).toContain('none');
   });
 });
 
 describe('WeekReviewPage — fitting a narrow screen', () => {
-  it('lets the scrubber scroll instead of the page', async () => {
-    // Measured at 320px: without min-inline-size the fieldset grew to 1052px
-    // and the whole document scrolled sideways.
+  it('wraps the week nav rather than letting the page scroll sideways', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(join(root, 'src/styles/components.css'), 'utf-8');
-    const block = css.slice(css.indexOf('.rdp-week-review__scrubber {'));
-    expect(block).toContain('min-inline-size: 0');
-    expect(block.slice(block.indexOf('.rdp-week-review__ticks'))).toContain('overflow-x: auto');
+    const nav = css.slice(
+      css.indexOf('.rdp-week-review__nav {'),
+      css.indexOf('.rdp-week-review__panel {'),
+    );
+    expect(nav).toContain('flex-wrap: wrap');
   });
-});
 
 describe('WeekReviewPage — the topical view', () => {
   it('shows what the week was about, as a bar per topic', async () => {
@@ -261,8 +313,11 @@ describe('WeekReviewPage — diving in', () => {
     const wrapper = await mount();
     const live = wrapper.find('[role="status"]');
     expect(live.exists()).toBe(true);
-    await wrapper.findAll('.rdp-week-review__topic')[0]?.trigger('click');
-    expect(wrapper.find('[role="status"]').text()).toContain('Conflit Gaza');
+    const topic = wrapper.findAll('.rdp-week-review__topic')[0];
+    const name = topic?.find('.rdp-week-review__topic-name').text() ?? '';
+    expect(name).not.toBe('');
+    await topic?.trigger('click');
+    expect(wrapper.find('[role="status"]').text()).toContain(name);
   });
 
   it('reports the topic as pressed, not by colour alone', async () => {
@@ -273,10 +328,11 @@ describe('WeekReviewPage — diving in', () => {
     expect(wrapper.findAll('.rdp-week-review__topic')[0]?.attributes('aria-pressed')).toBe('true');
   });
 
-  it('forgets the picked topic when the week changes', async () => {
+  it('marks only the week the theme was picked in, not every week on the page', async () => {
     const wrapper = await mount();
     await wrapper.findAll('.rdp-week-review__topic')[0]?.trigger('click');
-    await wrapper.findAll('.rdp-week-review__tick-input')[1]?.setValue(true);
-    expect(wrapper.find('[data-covered="true"]').exists()).toBe(false);
+    const sections = wrapper.findAll('.rdp-week-review__panel');
+    const marked = sections.filter((s) => s.find('[data-covered="true"]').exists());
+    expect(marked).toHaveLength(1);
   });
 });

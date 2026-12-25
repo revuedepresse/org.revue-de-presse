@@ -10,6 +10,14 @@ const aggregate = (year: number, week: number, handles: string[]) => ({
   days: 7,
   appearances: handles.length * 7,
   dayList: [`${year}-06-15`, `${year}-06-16`],
+  articles: 70,
+  engagement: 18_718,
+  headline: {
+    text: 'Le fait marquant de la semaine, cité comme le faisait la revue 2025.',
+    handle: handles[0] ?? 'a',
+    day: `${year}-06-16`,
+    engagement: 4_965,
+  },
   entries: handles.map((handle, index) => ({
     handle,
     rank: index + 1,
@@ -23,9 +31,10 @@ const aggregate = (year: number, week: number, handles: string[]) => ({
     {
       topic: 'Conflit Gaza / Proche-Orient',
       posts: year === 2025 ? 40 : 10,
+      engagement: year === 2025 ? 4_000 : 1_000,
       handles: handles.slice(0, 1),
     },
-    { topic: 'Justice / Enquêtes / Affaires', posts: 10, handles },
+    { topic: 'Justice / Enquêtes / Affaires', posts: 10, engagement: 1_000, handles },
   ],
 });
 
@@ -125,7 +134,7 @@ describe('weekReviewViewModel — the topical view', () => {
     const panel = vm()?.panels.find((p) => p.week === 25);
     const topics = panel?.columns[0]?.topics ?? [];
     expect(topics[0]?.label).toBe('Conflit Gaza / Proche-Orient');
-    expect(topics[0]?.count).toBe('40');
+    expect(topics[0]?.count).toBe('4\u202f000');
     // The widest bar fills the track; the rest are relative to it.
     expect(topics[0]?.width).toBe(100);
     expect(topics[1]?.width).toBeLessThan(100);
@@ -150,7 +159,7 @@ describe('weekReviewViewModel — the topical view', () => {
     const justice = vm()
       ?.panels.find((p) => p.week === 25)
       ?.columns[0]?.topics.find((t) => t.label.includes('Justice'));
-    expect(justice?.otherCount).toBe('10');
+    expect(justice?.otherCount).toBe('1\u202f000');
     expect(justice?.comparison).toBe('autant en 2026');
   });
 
@@ -158,7 +167,7 @@ describe('weekReviewViewModel — the topical view', () => {
     const panel = vm()?.panels.find((p) => p.week === 25);
     // 40 in 2025 against 10 in 2026.
     const from2025 = panel?.columns[0]?.topics.find((t) => t.label.includes('Gaza'));
-    expect(from2025?.otherCount).toBe('10');
+    expect(from2025?.otherCount).toBe('1\u202f000');
     expect(from2025?.comparison).toBe('4× moins en 2026');
     const from2026 = panel?.columns[1]?.topics.find((t) => t.label.includes('Gaza'));
     expect(from2026?.comparison).toBe('4× plus en 2025');
@@ -177,7 +186,7 @@ describe('weekReviewViewModel — the topical view', () => {
                   years: [
                     { ...pair.years[0]!, topics: [{ topic: 'Seul', posts: 4, handles: ['a'] }] },
                     { ...pair.years[1]!, topics: [] },
-                  ] as typeof pair.years,
+                  ] as unknown as typeof pair.years,
                 }
               : pair,
           ),
@@ -207,5 +216,52 @@ describe('weekReviewViewModel — the topical view', () => {
     // The French list is the default and so is never named in an address.
     const panel = model?.panels.find((p) => p.week === 25);
     expect(panel?.columns[0]?.days[0]?.href).not.toContain('liste=');
+  });
+});
+
+describe('weekReviewViewModel — the 2025 review\'s own format', () => {
+  it('groups the week nav into the four seasons, as the 2025 review did', () => {
+    const seasons = vm()?.seasons ?? [];
+    expect(seasons.map((s) => s.label)).toEqual(['❄️', '🌸', '☀️', '🍂']);
+    const spring = seasons.find((s) => s.label === '🌸');
+    expect(spring?.weeks[0]?.week).toBe(2);
+    expect(spring?.weeks.at(-1)?.week).toBe(14);
+  });
+
+  it('puts week 1 with the winter, which is where the year’s turn leaves it', () => {
+    const winter = vm()?.seasons.find((s) => s.label === '❄️');
+    expect(winter?.weeks.map((w) => w.week)).toContain(1);
+    expect(winter?.weeks.map((w) => w.week)).toContain(53);
+  });
+
+  it('renders every week as its own section, not one at a time', () => {
+    const model = vm();
+    expect(model?.sections.length).toBe(model?.weeks.length);
+    expect(model?.sections[0]?.anchor).toBe('semaine-1');
+  });
+
+  it('heads a section the way the 2025 review headed it', () => {
+    const section = vm()?.sections.find((s) => s.week === 25);
+    expect(section?.columns[0]?.heading).toBe('Semaine 2025-S25');
+    expect(section?.columns[1]?.heading).toBe('Semaine 2026-S25');
+  });
+
+  it('states the articles read and the engagement they drew', () => {
+    const column = vm()?.sections.find((s) => s.week === 25)?.columns[0];
+    expect(column?.tally).toBe('70 articles analysés — Engagement total : 18\u202f718');
+  });
+
+  it('quotes the week’s most relayed article with its source', () => {
+    const headline = vm()?.sections.find((s) => s.week === 25)?.columns[0]?.headline;
+    expect(headline?.quote).toContain('Le fait marquant de la semaine');
+    expect(headline?.source).toBe('— a');
+    expect(headline?.href).toContain('/2025-06-16/actualites-du-');
+  });
+
+  it('scores the dominant themes by engagement, as the 2025 review scored them', () => {
+    const topics = vm()?.sections.find((s) => s.week === 25)?.columns[0]?.topics ?? [];
+    expect(topics[0]?.count).toBe('4\u202f000');
+    // Five is what the 2025 review showed.
+    expect(topics.length).toBeLessThanOrEqual(5);
   });
 });

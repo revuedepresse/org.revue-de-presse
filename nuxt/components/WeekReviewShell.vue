@@ -17,7 +17,9 @@ const { data: review } = await useAsyncData<WeekReview | null>(
   'week-review',
   () => {
     if (!variant.value) return Promise.resolve(null);
-    return $fetch<WeekReview>('/api/revue-de-l-annee/semaines').catch(() => null);
+    return $fetch<WeekReview>('/api/revue-de-l-annee/semaines', {
+      query: { liste: variant.value.list },
+    }).catch(() => null);
   },
   { watch: [variant] },
 );
@@ -40,6 +42,8 @@ const model = computed(() => {
     :scrubberLabel="model.scrubberLabel"
     :selected="model.selected"
     :weeks="model.weeks"
+    :seasons="model.seasons"
+    :sections="model.sections"
     :panels="model.panels"
   />
   <p v-else class="week-review-missing">
