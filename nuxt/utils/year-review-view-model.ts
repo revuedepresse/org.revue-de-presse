@@ -10,6 +10,7 @@
 
 import { PUBLISHER_LISTS } from './publisher-lists';
 import { YEAR_REVIEWS } from './year-reviews';
+import { SPARK_BOX, TOP_OUTLETS } from './year-review-bundle';
 import { yearReviewHtmlPathFor, type YearReviewVariant } from './addresses';
 import type { YearReviewBundle } from './year-review-bundle';
 
@@ -35,11 +36,40 @@ export type ViewModelChart = {
   ticks?: { label: string; position: number }[];
 };
 
+export type ViewModelMeter = { label: string; value: string; share: number };
+
+export type ViewModelStandingRow = {
+  label: string;
+  value: string;
+  share: number;
+  trendPath: string;
+  // What the sparkline shows, in words. The drawing is aria-hidden and the
+  // appearances column says nothing about the shape, so without this the
+  // trend column is decoration for anyone not reading it with their eyes.
+  trendLabel: string;
+};
+
+// The standings, as the one figure that used to be three. A ranked meter list
+// of the leaders, then every outlet in a table with its own year beside it.
+export type ViewModelStandings = {
+  figureId: string;
+  caption: string;
+  note: string;
+  rowHeading: string;
+  valueHeading: string;
+  trendHeading: string;
+  meters: ViewModelMeter[];
+  rows: ViewModelStandingRow[];
+  sparkWidth: number;
+  sparkHeight: number;
+};
+
 export type YearReviewViewModel = {
   year: number;
   listLabel: string;
   intro: string;
   coverage: ViewModelRow[];
+  standings: ViewModelStandings;
   charts: ViewModelChart[];
 };
 
@@ -54,20 +84,6 @@ const number = (value: number): string =>
 
 const percent = (share: number): string => `${(share * 100).toFixed(1)} %`;
 
-const MONTHS = [
-  'janvier',
-  'février',
-  'mars',
-  'avril',
-  'mai',
-  'juin',
-  'juillet',
-  'août',
-  'septembre',
-  'octobre',
-  'novembre',
-  'décembre',
-];
 
 export const yearReviewViewModel = (
   variant: YearReviewVariant,
@@ -92,53 +108,52 @@ export const yearReviewViewModel = (
     },
   ];
 
-  const topOutlets: ViewModelChart = {
-    figureId: `year-review-${variant.year}-${variant.list}-top`,
+  const trendByHandle = new Map(charts.trends.map((t) => [t.handle, t.path]));
+
+  const monthsOf = (handle: string): number[] =>
+    aggregate.monthly.map((month) => month.byHandle[handle] ?? 0);
+
+  const trendLabelOf = (handle: string): string => {
+    const months = monthsOf(handle);
+    if (months.length === 0) return 'aucun mois relevé';
+    const low = Math.min(...months);
+    const high = Math.max(...months);
+    if (low === high) {
+      return `${number(low)} ${low === 1 ? 'présence' : 'présences'} par mois`;
+    }
+    return `de ${number(low)} à ${number(high)} présences par mois`;
+  };
+  // The leader sets the bar: every other outlet is read against the top of
+  // this list, which is what a reader compares anyway.
+  const leader = aggregate.standings[0]?.appearances ?? 0;
+  const shareOfLeader = (appearances: number): number =>
+    leader > 0 ? appearances / leader : 0;
+
+  const standings: ViewModelStandings = {
+    figureId: `year-review-${variant.year}-${variant.list}-standings`,
     caption: `Présences dans le palmarès quotidien, ${variant.year}`,
+    note:
+      `Les ${number(Math.min(TOP_OUTLETS, aggregate.standings.length))} premiers, ` +
+      `puis le classement complet. La courbe de chaque ligne suit ses présences ` +
+      `mois par mois ; toutes sont à la même échelle, ` +
+      `${number(charts.trendMax)} présences sur un mois pour la plus haute.`,
     rowHeading: 'Média',
     valueHeading: 'Présences',
-    width: charts.topOutlets.width,
-    height: charts.topOutlets.height,
-    bars: charts.topOutlets.bars.map((bar) => ({
-      label: bar.label,
-      value: number(bar.value),
-      x: bar.x,
-      y: bar.y,
-      width: bar.width,
-      height: bar.height,
+    trendHeading: 'Par mois',
+    meters: aggregate.standings.slice(0, TOP_OUTLETS).map((outlet) => ({
+      label: outlet.handle,
+      value: number(outlet.appearances),
+      share: shareOfLeader(outlet.appearances),
     })),
-    ticks: charts.topOutlets.ticks.map((tick) => ({
-      label: tick.label,
-      position: tick.position,
-    })),
-    // The table is the whole standing, not only the bars that were drawn: the
-    // chart is cut to the top outlets to stay readable, and truncating the
-    // accessible representation to match would hide the rest from the people
-    // who depend on it.
     rows: aggregate.standings.map((outlet) => ({
       label: outlet.handle,
       value: number(outlet.appearances),
+      share: shareOfLeader(outlet.appearances),
+      trendPath: trendByHandle.get(outlet.handle) ?? '',
+      trendLabel: trendLabelOf(outlet.handle),
     })),
-  };
-
-  const monthly: ViewModelChart = {
-    figureId: `year-review-${variant.year}-${variant.list}-monthly`,
-    caption: `Présences par mois, ${variant.year}`,
-    rowHeading: 'Mois',
-    valueHeading: 'Présences',
-    width: charts.monthly.width,
-    height: charts.monthly.height,
-    series: charts.monthly.series,
-    ticks: charts.monthly.ticks.map((tick) => ({
-      label: tick.label,
-      position: tick.position,
-    })),
-    // A month holds its appearances per outlet; the row is their sum, which
-    // is the number the line is drawn from.
-    rows: aggregate.monthly.map((month) => ({
-      label: MONTHS[Number(month.month.slice(5, 7)) - 1] ?? month.month,
-      value: number(Object.values(month.byHandle).reduce((sum, n) => sum + n, 0)),
-    })),
+    sparkWidth: SPARK_BOX.width,
+    sparkHeight: SPARK_BOX.height,
   };
 
   const clock: ViewModelChart = {
@@ -173,7 +188,8 @@ export const yearReviewViewModel = (
       `Les médias de ${listLabel} les plus relayés sur Bluesky en ${variant.year}, ` +
       `relevés sur ${number(aggregate.coverage.collectedDays)} journées de collecte.`,
     coverage,
-    charts: [topOutlets, monthly, clock],
+    standings,
+    charts: [clock],
   };
 
   return model;

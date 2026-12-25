@@ -73,6 +73,7 @@
               :listLabel="yearReview?.listLabel ?? ''"
               :intro="yearReview?.intro ?? ''"
               :coverage="yearReview?.coverage ?? []"
+              :standings="yearReview.standings"
               :charts="yearReview?.charts ?? []"
               :grid="yearReview?.grid"
             ></YearReviewPage>
@@ -219,6 +220,7 @@
             :listLabel="yearReview?.listLabel ?? ''"
             :intro="yearReview?.intro ?? ''"
             :coverage="yearReview?.coverage ?? []"
+            :standings="yearReview.standings"
             :charts="yearReview?.charts ?? []"
             :grid="yearReview?.grid"
           ></YearReviewPage>

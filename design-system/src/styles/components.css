@@ -1387,6 +1387,115 @@
         }
         .rdp-notice__body { margin: 0; font-size: var(--font-size-content); }
 
+/* OutletStandings */
+.rdp-standings {
+          margin: 0 0 var(--separation-3);
+          container-type: inline-size;
+        }
+        .rdp-standings__caption {
+          font-weight: 600;
+          margin-bottom: var(--separation-1);
+        }
+        .rdp-standings__note {
+          margin: 0 0 var(--separation-2);
+          color: var(--color-light-grey);
+          max-width: 70ch;
+        }
+        .rdp-standings__meters {
+          list-style: none;
+          margin: 0 0 var(--separation-3);
+          padding: 0;
+          display: grid;
+          gap: var(--separation-1);
+        }
+        .rdp-standings__meter {
+          display: grid;
+          /* Name, bar, figure. The name column is capped rather than fluid so
+             every bar starts at the same x and the lengths stay comparable. */
+          grid-template-columns: minmax(6rem, 14rem) 1fr auto;
+          align-items: center;
+          gap: var(--separation-2);
+        }
+        .rdp-standings__meter-name {
+          overflow-wrap: anywhere;
+        }
+        .rdp-standings__meter-track {
+          display: block;
+          background: var(--color-taupe-grey);
+          border-radius: 2px;
+          height: 0.75rem;
+        }
+        .rdp-standings__meter-fill {
+          display: block;
+          height: 100%;
+          background: var(--color-brand);
+          border-radius: 2px;
+        }
+        .rdp-standings__meter-value {
+          font-variant-numeric: tabular-nums;
+          text-align: right;
+        }
+        .rdp-standings__table-scroll {
+          /* Scrolled, never hidden: a closed <details> drops its rows out of
+             the accessibility tree and out of in-page find, and this table is
+             the figure's accessible representation. */
+          max-height: 24rem;
+          overflow: auto;
+        }
+        .rdp-standings__table {
+          width: 100%;
+          border-collapse: collapse;
+          font-variant-numeric: tabular-nums;
+          content-visibility: auto;
+          contain-intrinsic-size: auto 24rem;
+        }
+        .rdp-standings__table-caption {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .rdp-standings__table th,
+        .rdp-standings__table td {
+          text-align: left;
+          padding: var(--separation-1) var(--separation-2);
+          border-bottom: 1px solid var(--color-border);
+        }
+        .rdp-standings__cell-value {
+          text-align: right;
+        }
+        .rdp-standings__cell-trend {
+          width: 5rem;
+        }
+        .rdp-standings__spark {
+          display: block;
+          width: 5rem;
+          height: 1rem;
+          fill: none;
+          stroke: var(--color-brand);
+          stroke-width: 1.5;
+          stroke-linejoin: round;
+          stroke-linecap: round;
+        }
+        .rdp-standings__spark-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        @media (forced-colors: active) {
+          .rdp-standings__meter-fill {
+            background: CanvasText;
+          }
+          .rdp-standings__spark {
+            stroke: CanvasText;
+          }
+        }
+
 /* PasswordField */
 .rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif; }
         .rdp-textfield__label {

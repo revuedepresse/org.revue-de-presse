@@ -1,5 +1,6 @@
 import ChartFigure from './ChartFigure.lite';
 import SlopegraphGrid from './SlopegraphGrid.lite';
+import OutletStandings from './OutletStandings.lite';
 
 // The year review, as a page.
 //
@@ -58,11 +59,33 @@ type ChartSpec = {
   ticks?: AxisTick[];
 };
 
+type Meter = { label: string; value: string; share: number };
+
+type StandingRow = {
+  label: string;
+  value: string;
+  share: number;
+  trendPath: string;
+  trendLabel: string;
+};
+
 export type YearReviewPageProps = {
   year: number;
   listLabel: string;
   intro: string;
   coverage: Row[];
+  standings: {
+    figureId: string;
+    caption: string;
+    note: string;
+    rowHeading: string;
+    valueHeading: string;
+    trendHeading: string;
+    sparkWidth: number;
+    sparkHeight: number;
+    meters: Meter[];
+    rows: StandingRow[];
+  };
   charts: ChartSpec[];
   // The cross-cut: both years read across every list and every ranking. It
   // replaces the single comparison table this page used to carry, whose rows
@@ -106,9 +129,43 @@ export default function YearReviewPage(props: YearReviewPageProps) {
         </dl>
       </section>
 
+
+
       <section class="rdp-year-review__charts" aria-labelledby="year-review-charts">
         <h2 class="rdp-year-review__heading" id="year-review-charts">
           Palmarès
+        </h2>
+        <OutletStandings
+          figureId={props.standings.figureId}
+          caption={props.standings.caption}
+          note={props.standings.note}
+          rowHeading={props.standings.rowHeading}
+          valueHeading={props.standings.valueHeading}
+          trendHeading={props.standings.trendHeading}
+          sparkWidth={props.standings.sparkWidth}
+          sparkHeight={props.standings.sparkHeight}
+          meters={props.standings.meters}
+          rows={props.standings.rows}
+        />
+      </section>
+
+      {/* The cross-cut comes before the remaining figures. It used to sit at
+          the foot of the page, under a 36-row table, which is the last place
+          a reader looks for the thing the page is building towards. */}
+      <Show when={!!props.grid}>
+        <SlopegraphGrid
+          heading={props.grid?.heading ?? ''}
+          note={props.grid?.note ?? ''}
+          spines={props.grid?.spines ?? []}
+          rowHeading={props.grid?.rowHeading ?? ''}
+          valueHeading={props.grid?.valueHeading ?? ''}
+          cells={props.grid?.cells ?? []}
+        />
+      </Show>
+
+      <section class="rdp-year-review__rhythm" aria-labelledby="year-review-rhythm">
+        <h2 class="rdp-year-review__heading" id="year-review-rhythm">
+          Rythme
         </h2>
         <For each={props.charts}>
           {(chart: ChartSpec) => (
@@ -127,17 +184,6 @@ export default function YearReviewPage(props: YearReviewPageProps) {
           )}
         </For>
       </section>
-
-      <Show when={!!props.grid}>
-        <SlopegraphGrid
-          heading={props.grid?.heading ?? ''}
-          note={props.grid?.note ?? ''}
-          spines={props.grid?.spines ?? []}
-          rowHeading={props.grid?.rowHeading ?? ''}
-          valueHeading={props.grid?.valueHeading ?? ''}
-          cells={props.grid?.cells ?? []}
-        />
-      </Show>
 
       <style>{`
         /* .rdp-document owns the card: background, radius, padding and the

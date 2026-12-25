@@ -15,17 +15,21 @@ import {
 import { compareYears, withinSharedWindow, type YearComparison } from './year-review-comparison';
 import {
   barChartGeometry,
-  lineChartGeometry,
+  sparklineGeometry,
   type BarChartGeometry,
-  type LineChartGeometry,
 } from './year-review-geometry';
 
 export type YearReviewBundle = {
   aggregate: YearReviewAggregate;
   comparison?: YearComparison;
   charts: {
-    topOutlets: BarChartGeometry;
-    monthly: LineChartGeometry;
+    // One sparkline per outlet, in standings order, so a row and its line are
+    // matched by position. There is no top-outlets chart any more: a ranked
+    // bar per named row is a meter list, which is HTML and needs no geometry.
+    trends: { handle: string; path: string }[];
+    // The busiest outlet-month, which every sparkline is scaled against and
+    // the page states, since a shape means nothing without it.
+    trendMax: number;
     clock: BarChartGeometry;
   };
 };
@@ -45,9 +49,13 @@ export const snapshotFilename = (
   ranking: Ranking = DEFAULT_RANKING,
 ): string => `${day}.${list}.${ranking}.json`;
 
-// How many outlets the headline charts show. Twelve is about what fits a chart
-// that must also survive a 320px viewport.
-const TOP_OUTLETS = 12;
+// How many outlets the meter list ranks before the full table takes over.
+// Twelve reaches past the flat head of the distribution — the first five
+// outlets are within eleven appearances of each other — and into the fall.
+export const TOP_OUTLETS = 12;
+
+// A sparkline's nominal box: wide and short, as a table cell wants it.
+export const SPARK_BOX = { width: 60, height: 12 } as const;
 
 // A nominal drawing box. The SVG is rendered with a viewBox and width:100%, so
 // these are proportions rather than pixels — the chart scales to its container
@@ -77,7 +85,26 @@ export const buildBundle = (opts: {
     days: withinSharedWindow(opts.days),
   });
 
-  const top = aggregate.standings.slice(0, TOP_OUTLETS);
+
+  // One line per outlet, all scaled against the busiest outlet-month, so a
+  // tall sparkline means the same thing in every row of the table.
+  const monthsByHandle = (handle: string): number[] =>
+    aggregate.monthly.map((month) => month.byHandle[handle] ?? 0);
+
+  const trendMax = aggregate.monthly.reduce(
+    (max, month) =>
+      Object.values(month.byHandle).reduce((m, n) => (n > m ? n : m), max),
+    0,
+  );
+
+  const trends = aggregate.standings.map((outlet) => ({
+    handle: outlet.handle,
+    path: sparklineGeometry({
+      values: monthsByHandle(outlet.handle),
+      max: trendMax,
+      ...SPARK_BOX,
+    }).path,
+  }));
 
   // Every hour is a bar, present or not: a clock that omitted its empty hours
   // would read as a different shape rather than as a quiet hour, and the
@@ -93,17 +120,8 @@ export const buildBundle = (opts: {
       ? { comparison: compareYears(opts.previousWindowed, windowed) }
       : {}),
     charts: {
-      topOutlets: barChartGeometry({
-        points: top.map((outlet) => ({ label: outlet.handle, value: outlet.appearances })),
-        ...BOX,
-      }),
-      monthly: lineChartGeometry({
-        series: top.map((outlet) => ({
-          label: outlet.handle,
-          values: aggregate.monthly.map((month) => month.byHandle[outlet.handle] ?? 0),
-        })),
-        ...BOX,
-      }),
+      trends,
+      trendMax,
       clock: barChartGeometry({ points: clockPoints, ...BOX }),
     },
   };
