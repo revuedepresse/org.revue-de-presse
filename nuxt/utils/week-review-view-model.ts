@@ -4,7 +4,8 @@
 // without fetching, which is what makes 53 weeks feel like one figure rather
 // than 53 pages.
 
-import type { YearReviewVariant } from './addresses';
+import { datedPath, type YearReviewVariant } from './addresses';
+import type { PublisherListId } from './publisher-lists';
 import type { WeekAggregate } from './week-review';
 import type { WeekPair, WeekReview } from './week-review-artifact';
 
@@ -15,11 +16,28 @@ export type WeekTick = {
   title: string;
 };
 
+export type WeekDayLink = { day: string; label: string; href: string };
+
 export type WeekRow = {
   handle: string;
   rank: string;
   value: string;
   held: boolean;
+  // Where this medium can be read: the days of this week it was ranked on.
+  days: WeekDayLink[];
+};
+
+export type WeekTopicBar = {
+  label: string;
+  count: string;
+  // Percentage of the widest bar across both years, so the columns compare.
+  width: number;
+  handles: string[];
+  held: boolean;
+  // What the other year made of the same topic. Presence alone marks almost
+  // every topic in a week, so the figure states the size of the difference.
+  otherCount: string;
+  comparison: string;
 };
 
 export type WeekColumn = {
@@ -27,6 +45,8 @@ export type WeekColumn = {
   heading: string;
   subheading: string;
   rows: WeekRow[];
+  topics: WeekTopicBar[];
+  days: WeekDayLink[];
   absent?: string;
 };
 
@@ -49,6 +69,10 @@ export type WeekReviewViewModel = {
   selected: number;
   scrubberLabel: string;
 };
+
+// French thousands, fixed rather than Intl-at-render.
+const number = (value: number): string =>
+  Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 
 const MONTHS = [
   'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
@@ -73,10 +97,42 @@ const stateOf = (pair: WeekPair): WeekTick['state'] => {
   return 'none';
 };
 
+const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+
+const dayLinkOf = (day: string, list: PublisherListId): WeekDayLink => {
+  const [y, m, d] = day.split('-').map(Number);
+  const weekday = WEEKDAYS[new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).getDay()] ?? '';
+  // The default list is never named in an address, which is how every other
+  // link on the site is built.
+  const query = list === 'fr' ? '' : `?liste=${list}`;
+  return { day, label: weekday, href: `${datedPath(day)}${query}` };
+};
+
+// Within a quarter of each other reads as the same amount of attention; past
+// that the figure says how many times over.
+const SAME_ATTENTION = 0.25;
+
+const comparisonOf = (count: number, other: number, otherYear: number): string => {
+  if (other === 0) return `absent en ${otherYear}`;
+  const largest = Math.max(count, other);
+  if (largest === 0 || Math.abs(count - other) / largest <= SAME_ATTENTION) {
+    return `autant en ${otherYear}`;
+  }
+  const direction = other > count ? 'plus' : 'moins';
+  const times = other > count ? other / count : count / other;
+  const factor = times >= 2 ? `${Math.round(times)}× ` : 'un peu ';
+  return `${factor}${direction} en ${otherYear}`;
+};
+
 const columnOf = (
   year: number,
   aggregate: WeekAggregate | undefined,
   held: Set<string>,
+  topicsHeld: Set<string>,
+  widest: number,
+  list: PublisherListId,
+  otherTopics: Map<string, number>,
+  otherYear: number,
 ): WeekColumn => {
   if (!aggregate) {
     return {
@@ -84,6 +140,8 @@ const columnOf = (
       heading: String(year),
       subheading: '',
       rows: [],
+      topics: [],
+      days: [],
       absent: `Rien de collecté pour cette semaine en ${year}.`,
     };
   }
@@ -100,7 +158,21 @@ const columnOf = (
       rank: String(entry.rank),
       value: `${entry.appearances} ${plural(entry.appearances, 'présence', 'présences')}`,
       held: held.has(entry.handle),
+      days: entry.days.map((day) => dayLinkOf(day, list)),
     })),
+    topics: aggregate.topics.map((topic) => {
+      const other = otherTopics.get(topic.topic) ?? 0;
+      return {
+        label: topic.topic,
+        count: number(topic.posts),
+        width: widest > 0 ? Math.round((topic.posts / widest) * 100) : 0,
+        handles: topic.handles,
+        held: topicsHeld.has(topic.topic),
+        otherCount: number(other),
+        comparison: comparisonOf(topic.posts, other, otherYear),
+      };
+    }),
+    days: aggregate.dayList.map((day) => dayLinkOf(day, list)),
   };
 };
 
@@ -146,12 +218,43 @@ export const weekReviewViewModel = (
 
   const panels: WeekPanel[] = entry.weeks.map((pair) => {
     const held = new Set(pair.held);
+    // One scale across both years, so a bar in one column means the same thing
+    // as a bar of that length in the other.
+    const widest = Math.max(
+      0,
+      ...pair.years.flatMap((year) => (year?.topics ?? []).map((topic) => topic.posts)),
+    );
+    const topicCounts = pair.years.map(
+      (year) =>
+        new Map((year?.topics ?? []).map((topic) => [topic.topic, topic.posts] as const)),
+    );
+    const topicsHeld = new Set(
+      [...(topicCounts[0]?.keys() ?? [])].filter((topic) => topicCounts[1]?.has(topic)),
+    );
     return {
       week: pair.week,
       label: `Semaine ${pair.week}`,
       columns: [
-        columnOf(earlier, pair.years[0], held),
-        columnOf(later, pair.years[1], held),
+        columnOf(
+          earlier,
+          pair.years[0],
+          held,
+          topicsHeld,
+          widest,
+          variant.list,
+          topicCounts[1] ?? new Map(),
+          later,
+        ),
+        columnOf(
+          later,
+          pair.years[1],
+          held,
+          topicsHeld,
+          widest,
+          variant.list,
+          topicCounts[0] ?? new Map(),
+          earlier,
+        ),
       ],
       summary: summaryOf(pair),
       rowHeading: 'Média',
