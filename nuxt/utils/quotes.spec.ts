@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { cleanQuote, QUOTE_LIMIT } from './quotes';
+
+describe('cleanQuote', () => {
+  it('drops the quotation marks wrapping the whole thing', () => {
+    expect(cleanQuote('"Une phrase."')).toBe('Une phrase.');
+  });
+
+  it('leaves a quotation mark that belongs to the sentence', () => {
+    expect(cleanQuote('Il a dit "non" hier.')).toBe('Il a dit "non" hier.');
+  });
+
+  it('unescapes the quotes and apostrophes the source escaped', () => {
+    expect(cleanQuote('"\\"À cause de vous\\" dit la chaîne d\\\'extrême droite"')).toBe(
+      '"À cause de vous" dit la chaîne d\'extrême droite',
+    );
+  });
+
+  it('turns the literal newlines the source wrote into spaces', () => {
+    expect(cleanQuote('Première ligne.\\n\\nSeconde ligne.')).toBe(
+      'Première ligne. Seconde ligne.',
+    );
+  });
+
+  it('turns a real newline into a space too', () => {
+    expect(cleanQuote('Première ligne.\n\nSeconde ligne.')).toBe('Première ligne. Seconde ligne.');
+  });
+
+  it('removes the link the post trailed, which is not part of the sentence', () => {
+    expect(
+      cleanQuote(
+        'La place Vauban clairsemée. Suivre le direct : https://www.liberation.fr/politique/en-direct-x_ZWR3#Echobox=1743935365',
+      ),
+    ).toBe('La place Vauban clairsemée. Suivre le direct :');
+  });
+
+  it('removes a bare www link as well', () => {
+    expect(cleanQuote('Voir www.liberation.fr/politique/en-direct-x pour la suite')).toBe(
+      'Voir pour la suite',
+    );
+  });
+
+  it('keeps an emoji, which is something the outlet chose to write', () => {
+    expect(cleanQuote('"🔴 La place Vauban clairsemée"')).toBe('🔴 La place Vauban clairsemée');
+  });
+
+  it('collapses the whitespace left behind', () => {
+    expect(cleanQuote('Trop    d’espaces \t ici')).toBe('Trop d’espaces ici');
+  });
+
+  it('replaces a non-breaking space with an ordinary one', () => {
+    expect(cleanQuote('Valérie Pécresse désavouée\u00a0: la Région')).toBe(
+      'Valérie Pécresse désavouée : la Région',
+    );
+  });
+
+  it('cuts a long quote on a word, not mid-word', () => {
+    const long = `${'mot '.repeat(120)}fin`;
+    const cut = cleanQuote(long);
+    expect(cut.length).toBeLessThanOrEqual(QUOTE_LIMIT + 1);
+    expect(cut.endsWith('…')).toBe(true);
+    expect(cut).not.toMatch(/mo…$/);
+  });
+
+  it('leaves a quote that already fits alone, with no ellipsis', () => {
+    expect(cleanQuote('Court.')).toBe('Court.');
+  });
+
+  it('is empty when nothing readable survives', () => {
+    expect(cleanQuote('"https://example.com/x"')).toBe('');
+    expect(cleanQuote('   ')).toBe('');
+  });
+});

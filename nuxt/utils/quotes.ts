@@ -1,0 +1,40 @@
+// The quoted sentence of a publication, made readable.
+//
+// The stored text is one decode step short of plain prose: it arrives wrapped
+// in a pair of quotation marks, with its own quotes and apostrophes escaped and
+// its line breaks written as the two characters \ and n. Rendered as-is a quote
+// reads `"\"À cause de vous\" ... d\'extrême droite"`.
+
+// Long enough for a sentence, short enough that a card stays one screen.
+export const QUOTE_LIMIT = 220;
+
+const LINK = /\b(?:https?:\/\/|www\.)\S+/gi;
+
+export const cleanQuote = (raw: string): string => {
+  let text = raw;
+
+  // The source's own escaping, undone in one pass each.
+  text = text.replace(/\\n/g, ' ').replace(/\\r/g, ' ');
+  text = text.replace(/\\"/g, '"').replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+
+  text = text.replace(/[\s\u00a0]+/g, ' ').trim();
+
+  // Only a pair that wraps the whole thing: a quotation inside the sentence is
+  // the outlet quoting someone, and belongs to the reader. Stripped before the
+  // links, or a closing mark swallowed by a trailing URL would survive alone.
+  if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+    text = text.slice(1, -1).trim();
+  }
+
+  // A trailing link is the post pointing at itself, not part of the sentence.
+  text = text.replace(LINK, ' ').replace(/\s+/g, ' ').trim();
+
+  // What is left of a post that was only a link is punctuation, not a quote.
+  if (!/\p{L}|\p{N}/u.test(text)) return '';
+
+  if (text.length <= QUOTE_LIMIT) return text;
+
+  const cut = text.slice(0, QUOTE_LIMIT);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:]+$/, '')}…`;
+};

@@ -1,4 +1,5 @@
 import type { SnapshotRecord } from './year-review';
+import { cleanQuote } from './quotes';
 import { classifyPost } from './topics';
 import { withinSharedWindow } from './year-review-comparison';
 
@@ -39,7 +40,9 @@ export const themesOf = (days: ThemeDay[], years: [number, number]): YearTheme[]
     if (side !== 0 && side !== 1) continue;
 
     for (const record of records) {
-      const text = (record.text ?? '').trim();
+      // Stored one decode step short of prose: wrapped in quotation marks, its
+      // own quotes escaped, its line breaks written as the characters \ and n.
+      const text = cleanQuote(record.text ?? '');
       const engagement = engagementOf(record);
 
       for (const topic of classifyPost(text)) {

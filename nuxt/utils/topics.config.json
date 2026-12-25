@@ -12,16 +12,9 @@
   },
   "Catholique / Église / Saint": {
     "keywords": [
-      "anciens",
       "catholique",
-      "enseignement",
-      "françois",
-      "institution",
-      "moral",
       "rome",
-      "saint",
-      "église",
-      "élèves"
+      "église"
     ]
   },
   "Condamnations / Peines / Justice": {
@@ -69,12 +62,7 @@
       "artiste",
       "artistes",
       "dessin",
-      "gisèle",
-      "portrait",
-      "rêve",
-      "salle",
-      "scène",
-      "siècle"
+      "portrait"
     ]
   },
   "Donald Trump / Administration Trump / Trump": {
@@ -84,15 +72,10 @@
       "Musk",
       "Trump",
       "administration Trump",
-      "americain",
-      "américain",
-      "américains",
       "etats-unis",
       "guerre commerciale",
       "maison blanche",
-      "président",
       "président américain",
-      "présidentiel",
       "republicans",
       "républicains",
       "suprême américaine",
@@ -118,26 +101,20 @@
   },
   "Décès / Disparitions": {
     "keywords": [
-      "acteur",
       "acteur décédé",
-      "actrice",
       "actrice décédée",
       "artiste décédé",
-      "célèbre",
       "disparition",
       "décès",
       "décédé",
       "décédée",
       "hommage",
-      "icône",
-      "légende",
       "nobel",
       "nobel littérature",
       "nous quitte",
       "prix nobel",
       "s'est eteint",
       "s'est éteint",
-      "écrivain",
       "écrivain décédé"
     ]
   },
@@ -172,7 +149,6 @@
   },
   "Fiscal / Fiscale / Fiscales": {
     "keywords": [
-      "budget",
       "fiscal",
       "fiscale",
       "fiscales",
@@ -182,11 +158,7 @@
       "milliardaires",
       "optimisation",
       "paradis fiscal",
-      "payer",
-      "riches",
-      "subventions",
       "taxe",
-      "économiste",
       "évasion fiscale"
     ]
   },
@@ -213,7 +185,6 @@
       "affaire",
       "avocat",
       "commission enquete",
-      "cour",
       "enquete",
       "enquête",
       "garde à vue",
@@ -261,10 +232,7 @@
       "censure",
       "débat",
       "greve",
-      "groupe facebook",
       "grève",
-      "guerre ukraine",
-      "lors",
       "manifestation",
       "mobilisation",
       "politique",
@@ -275,16 +243,11 @@
   },
   "Pompiers / Incendie / Feu": {
     "keywords": [
-      "bois",
       "feu",
       "forêt",
       "incendie",
-      "police",
       "pompiers",
-      "ravagé",
-      "situation irrégulière",
-      "tués",
-      "violents"
+      "ravagé"
     ]
   },
   "Rentrée scolaire / Scolaire / Écoles": {
@@ -303,20 +266,15 @@
   },
   "Réchauffement climatique / Climatique / Climat": {
     "keywords": [
-      "2024",
       "biodiversité",
       "canicule",
       "carbone",
-      "catastrophique",
       "climat",
       "climatique",
       "cop29",
       "cop30",
-      "dangereux",
       "emissions",
-      "famine gaza",
       "inondations",
-      "météo",
       "réchauffement",
       "réchauffement climatique",
       "sécheresse",
@@ -326,28 +284,17 @@
   },
   "Réseau social / Cyberattaque / Réseaux sociaux": {
     "keywords": [
-      "Bolloré",
       "bluesky",
-      "bolloré",
-      "cnews",
       "cyberattaque",
       "facebook",
       "instagram",
       "intelligence artificielle",
-      "internet",
-      "journalistes",
-      "medias",
       "meta",
-      "médias",
       "plateformes",
       "réseau social",
-      "réseaux",
       "réseaux sociaux",
-      "sociaux",
-      "surveillance",
       "tiktok",
-      "twitter",
-      "utilisateurs"
+      "twitter"
     ]
   },
   "Violences de genre / Harcèlement": {
