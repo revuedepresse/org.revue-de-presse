@@ -24,9 +24,9 @@ describe('twoPressesOf', () => {
   it('groups the days into ISO weeks', () => {
     const weeks = twoPressesOf(input);
     expect(weeks).toHaveLength(1);
-    expect(weeks[0]?.week).toBe(25);
+    expect(weeks[0]?.index).toBe(25);
     expect(weeks[0]?.year).toBe(2026);
-    expect(weeks[0]?.monday).toBe('2026-06-15');
+    expect(weeks[0]?.start).toBe('2026-06-15');
   });
 
   it('ranks each press world by what it relayed most', () => {
@@ -75,7 +75,7 @@ describe('twoPressesOf', () => {
       ],
       cooperative: [],
     });
-    expect(weeks.map((w) => [w.year, w.week])).toEqual([
+    expect(weeks.map((w) => [w.year, w.index])).toEqual([
       [2025, 25],
       [2026, 25],
     ]);
@@ -89,7 +89,7 @@ describe('twoPressesOf', () => {
       ],
       cooperative: [],
     });
-    expect(weeks.map((w) => w.week)).toEqual([6, 37]);
+    expect(weeks.map((w) => w.index)).toEqual([6, 37]);
   });
 
   it('shows one article once, however many days it was collected on', () => {
@@ -144,5 +144,94 @@ describe('twoPressesOf', () => {
       cooperative: [],
     })[0];
     expect(week?.sides[0]?.articles).toEqual([]);
+  });
+});
+
+describe('twoPressesOf, by month', () => {
+  const article2 = (handle: string, text: string, likes: number) => ({
+    screen_name: handle,
+    likes,
+    reposts: 0,
+    date: `${handle}-${likes}`,
+    text,
+  });
+  const d = (day: string, records: ReturnType<typeof article2>[]) => ({ day, records });
+
+  it('groups the days into calendar months', () => {
+    const months = twoPressesOf(
+      {
+        established: [
+          d('2026-06-01', [article2('a.fr', 'début juin', 10)]),
+          d('2026-06-30', [article2('b.fr', 'fin juin', 20)]),
+        ],
+        cooperative: [],
+      },
+      'month',
+    );
+    expect(months).toHaveLength(1);
+    expect(months[0]?.index).toBe(6);
+    expect(months[0]?.year).toBe(2026);
+    expect(months[0]?.start).toBe('2026-06-01');
+  });
+
+  it('keeps a week that straddles two months in the month each day belongs to', () => {
+    // 2026-06-29 and 2026-07-01 are the same ISO week, different months.
+    const months = twoPressesOf(
+      {
+        established: [
+          d('2026-06-29', [article2('a.fr', 'juin', 10)]),
+          d('2026-07-01', [article2('b.fr', 'juillet', 10)]),
+        ],
+        cooperative: [],
+      },
+      'month',
+    );
+    expect(months.map((m) => m.index)).toEqual([6, 7]);
+  });
+
+  it('orders the months through the collection', () => {
+    const months = twoPressesOf(
+      {
+        established: [
+          d('2026-02-02', [article2('a.fr', 'février', 10)]),
+          d('2025-11-03', [article2('b.fr', 'novembre', 10)]),
+        ],
+        cooperative: [],
+      },
+      'month',
+    );
+    expect(months.map((m) => [m.year, m.index])).toEqual([
+      [2025, 11],
+      [2026, 2],
+    ]);
+  });
+
+  it('ranks a month the same way it ranks a week', () => {
+    const months = twoPressesOf(
+      {
+        established: [
+          d('2026-06-01', [
+            article2('afp.com', 'Le même article', 900),
+            article2('lemonde.fr', 'Un autre', 400),
+          ]),
+          d('2026-06-02', [article2('afp.com', 'Le même article', 880)]),
+        ],
+        cooperative: [],
+      },
+      'month',
+    );
+    expect(months[0]?.sides[0]?.articles.map((a) => a.handle)).toEqual([
+      'afp.com',
+      'lemonde.fr',
+    ]);
+  });
+
+  it('still defaults to weeks when no grain is asked for', () => {
+    const weeks = twoPressesOf({
+      established: [{ day: '2026-06-15', records: [article2('a.fr', 'x', 10)] }],
+      cooperative: [],
+    });
+    expect(weeks[0]?.index).toBe(25);
+    expect(weeks[0]?.grain).toBe('week');
   });
 });

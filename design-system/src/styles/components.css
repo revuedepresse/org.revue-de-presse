@@ -2947,3 +2947,33 @@
   margin-block-start: 0.5rem;
   accent-color: var(--press-left);
 }
+
+.rdp-presses__grains {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rdp-presses__grains-legend {
+  float: inline-start;
+  margin-inline-end: 0.75rem;
+  padding: 0;
+  color: #9aa8a5;
+  font-size: 0.85rem;
+}
+
+.rdp-presses__grain {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  color: #c5d2cf;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.rdp-presses__grain input {
+  accent-color: var(--press-left);
+}

@@ -276,13 +276,14 @@ const writeTwoPresses = (dir: string): void => {
 
   writeFileSync(join(outputDir, 'two-presses.json'), JSON.stringify(built));
 
-  const keys = new Set(built.weeks.map((week) => `${week.year}-${week.week}`));
+  const keys = new Set(built.weeks.map((week) => `${week.year}-${week.index}`));
   const withEcho = built.weeks.filter((week) =>
-    keys.has(`${week.year - 1}-${week.week}`),
+    keys.has(`${week.year - 1}-${week.index}`),
   ).length;
   process.stdout.write(
     `  two-presses.json: ${built.span.from} → ${built.span.to}, ` +
-      `${built.weeks.length} semaines, ${withEcho} avec un écho\n`,
+      `${built.weeks.length} semaines, ${built.months.length} mois, ` +
+      `${withEcho} semaines avec un écho\n`,
   );
 };
 
