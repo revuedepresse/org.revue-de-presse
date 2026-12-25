@@ -3,8 +3,8 @@ import { computed, ref } from 'vue';
 
 type Article = { handle: string; quote: string; href: string; day: string };
 type Side = { label: string; tally: string; width: number; articles: Article[] };
-type Week = {
-  week: number;
+type Period = {
+  index: number;
   label: string;
   height: number;
   leader?: 0 | 1;
@@ -14,13 +14,28 @@ type Week = {
   echo?: { label: string; sides: [Side, Side] };
 };
 
-const props = defineProps<{ heading: string; note: string; weeks: Week[] }>();
+type View = { grain: string; label: string; periods: Period[] };
+
+const props = defineProps<{ heading: string; note: string; views: View[] }>();
+
+const grain = ref(props.views[0]?.grain ?? 'week');
+const view = computed(() => props.views.find((v) => v.grain === grain.value) ?? props.views[0]);
+const periods = computed(() => view.value?.periods ?? []);
 
 const at = ref(0);
-const current = computed(() => props.weeks[at.value]);
+const current = computed(() => periods.value[at.value]);
 
 const go = (to: number): void => {
-  at.value = Math.min(Math.max(to, 0), props.weeks.length - 1);
+  at.value = Math.min(Math.max(to, 0), periods.value.length - 1);
+};
+
+// Changing grain keeps the reader near the same date rather than sending them
+// back to the start of the collection.
+const chooseGrain = (next: string): void => {
+  const was = current.value?.label;
+  grain.value = next;
+  const moved = periods.value.findIndex((period) => period.label === was);
+  at.value = moved >= 0 ? moved : Math.min(at.value, periods.value.length - 1);
 };
 
 const onKey = (event: KeyboardEvent): void => {
@@ -34,29 +49,42 @@ const onKey = (event: KeyboardEvent): void => {
     <header class="rdp-presses__head">
       <h1 class="rdp-presses__title">{{ heading }}</h1>
       <p class="rdp-presses__note">{{ note }}</p>
-      <p class="rdp-presses__position">{{ at + 1 }} / {{ weeks.length }}</p>
+      <fieldset class="rdp-presses__grains">
+        <legend class="rdp-presses__grains-legend">Regrouper par</legend>
+        <label v-for="option in views" :key="option.grain" class="rdp-presses__grain">
+          <input
+            type="radio"
+            name="rdp-presses-grain"
+            :value="option.grain"
+            :checked="option.grain === grain"
+            @change="chooseGrain(option.grain)"
+          />
+          <span>{{ option.label }}</span>
+        </label>
+      </fieldset>
+      <p class="rdp-presses__position">{{ at + 1 }} / {{ periods.length }}</p>
     </header>
 
     <p class="rdp-presses__live" role="status">{{ current?.label }}</p>
 
     <div class="rdp-presses__strip">
       <ol class="rdp-presses__sparks">
-        <li v-for="(week, index) in weeks" :key="week.title" class="rdp-presses__spark-slot">
+        <li v-for="(period, index) in periods" :key="period.title" class="rdp-presses__spark-slot">
           <button
             type="button"
             data-test="spark"
             tabindex="-1"
             class="rdp-presses__spark"
             :class="[
-              week.leader === undefined ? '' : `rdp-presses__spark--${week.leader}`,
+              period.leader === undefined ? '' : `rdp-presses__spark--${period.leader}`,
               index === at ? 'rdp-presses__spark--at' : '',
             ]"
-            :style="{ blockSize: `${Math.max(week.height, 2)}%` }"
+            :style="{ blockSize: `${Math.max(period.height, 2)}%` }"
             :aria-current="index === at ? 'true' : undefined"
-            :title="week.title"
+            :title="period.title"
             @click="go(index)"
           >
-            <span class="rdp-presses__spark-name">{{ week.title }}</span>
+            <span class="rdp-presses__spark-name">{{ period.title }}</span>
           </button>
         </li>
       </ol>
@@ -64,9 +92,9 @@ const onKey = (event: KeyboardEvent): void => {
         class="rdp-presses__slider"
         type="range"
         min="0"
-        :max="weeks.length - 1"
+        :max="periods.length - 1"
         :value="at"
-        :aria-label="`Semaine : ${current?.label ?? ''}`"
+        :aria-label="`${view?.label ?? ''} : ${current?.label ?? ''}`"
         @input="go(Number(($event.target as HTMLInputElement).value))"
       />
     </div>
@@ -125,16 +153,16 @@ const onKey = (event: KeyboardEvent): void => {
         :disabled="at === 0"
         @click="go(at - 1)"
       >
-        Semaine précédente
+        {{ view?.grain === 'month' ? 'Mois précédent' : 'Semaine précédente' }}
       </button>
       <button
         type="button"
         class="rdp-presses__step"
         data-test="next"
-        :disabled="at === weeks.length - 1"
+        :disabled="at === periods.length - 1"
         @click="go(at + 1)"
       >
-        Semaine suivante
+        {{ view?.grain === 'month' ? 'Mois suivant' : 'Semaine suivante' }}
       </button>
     </nav>
   </main>

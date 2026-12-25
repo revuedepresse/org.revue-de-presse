@@ -30,10 +30,24 @@ describe('buildTwoPresses', () => {
   });
 
   it('carries every week of the collection, not one year of it', () => {
-    expect(buildTwoPresses(input).weeks.map((w) => [w.year, w.week])).toEqual([
+    expect(buildTwoPresses(input).weeks.map((w) => [w.year, w.index])).toEqual([
       [2025, 25],
       [2026, 25],
     ]);
+  });
+
+  it('carries the same collection grouped by month', () => {
+    expect(buildTwoPresses(input).months.map((m) => [m.year, m.index])).toEqual([
+      [2025, 6],
+      [2026, 6],
+    ]);
+  });
+
+  it('counts the same articles under both grains', () => {
+    const built = buildTwoPresses(input);
+    const weekly = built.weeks.reduce((n, w) => n + w.sides[0].articles_count, 0);
+    const monthly = built.months.reduce((n, m) => n + m.sides[0].articles_count, 0);
+    expect(monthly).toBe(weekly);
   });
 
   it('stores each week once, leaving the echo to be looked up', () => {

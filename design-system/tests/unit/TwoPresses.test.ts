@@ -46,12 +46,34 @@ const weeks = [
   },
 ];
 
-const props = { heading: '2026, deux presses', note: 'Deux listes.', weeks };
+const months = [
+  {
+    index: 11,
+    label: 'novembre 2026',
+    height: 100,
+    leader: 0 as const,
+    title: 'novembre 2026 — 42\u202f000 relais',
+    sides: [
+      side('Presse établie', 'humanite.fr', 'Le mois entier'),
+      side('Presse indépendante', 'bonpote.com', 'Le mois vu autrement', 80),
+    ],
+    verdict: 'Presse établie, +22 % de relais',
+  },
+];
+
+const props = {
+  heading: 'Deux presses, côte à côte',
+  note: 'Deux listes.',
+  views: [
+    { grain: 'week', label: 'Semaine', periods: weeks },
+    { grain: 'month', label: 'Mois', periods: months },
+  ],
+};
 
 describe('TwoPresses', () => {
   it('shows the heading and the note', () => {
     const page = mount(TwoPresses, { props });
-    expect(page.text()).toContain('2026, deux presses');
+    expect(page.text()).toContain('Deux presses, côte à côte');
     expect(page.text()).toContain('Deux listes.');
   });
 
@@ -142,9 +164,39 @@ describe('TwoPresses', () => {
     expect(page.text()).toContain('1 / 2');
   });
 
-  it('draws one mark per week, so the whole span is visible at once', () => {
+  it('draws one mark per period, so the whole span is visible at once', () => {
     const page = mount(TwoPresses, { props });
     expect(page.findAll('[data-test="spark"]')).toHaveLength(2);
+  });
+
+  it('offers both grains as a choice', () => {
+    const page = mount(TwoPresses, { props });
+    expect(page.text()).toContain('Regrouper par');
+    const labels = page.findAll('.rdp-presses__grain span').map((s) => s.text());
+    expect(labels).toEqual(['Semaine', 'Mois']);
+  });
+
+  it('shows the months when the month grain is chosen', async () => {
+    const page = mount(TwoPresses, { props });
+    await page.findAll('input[type="radio"]')[1]!.trigger('change');
+    expect(page.text()).toContain('novembre 2026');
+    expect(page.text()).toContain('Le mois entier');
+    expect(page.findAll('[data-test="spark"]')).toHaveLength(1);
+  });
+
+  it('names the step buttons for the grain in use', async () => {
+    const page = mount(TwoPresses, { props });
+    expect(page.find('[data-test="next"]').text()).toBe('Semaine suivante');
+    await page.findAll('input[type="radio"]')[1]!.trigger('change');
+    expect(page.find('[data-test="next"]').text()).toBe('Mois suivant');
+  });
+
+  it('does not strand the reader past the end of a shorter grain', async () => {
+    const page = mount(TwoPresses, { props });
+    await page.find('[data-test="next"]').trigger('click');
+    await page.findAll('input[type="radio"]')[1]!.trigger('change');
+    expect(page.text()).toContain('novembre 2026');
+    expect(page.text()).toContain('1 / 1');
   });
 
   it('scales each week mark by what that week drew', () => {

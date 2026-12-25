@@ -1,6 +1,6 @@
 import { datedPath } from './addresses';
 import type { TwoPressesArtifact } from './two-presses-artifact';
-import type { PressSide, PressWeek } from './two-presses';
+import type { Grain, PressPeriod, PressSide } from './two-presses';
 import { dateOfYmd } from './weeks';
 
 export type PressArticleView = {
@@ -18,8 +18,8 @@ export type PressSideView = {
   width: number;
 };
 
-export type PressWeekView = {
-  week: number;
+export type PressPeriodView = {
+  index: number;
   label: string;
   // Percentage of the loudest week in the span, for the year strip.
   height: number;
@@ -31,10 +31,18 @@ export type PressWeekView = {
   echo?: { label: string; sides: [PressSideView, PressSideView] };
 };
 
+// One entry per grain, so the page offers the choice without knowing what the
+// grains are.
+export type PressView = {
+  grain: Grain;
+  label: string;
+  periods: PressPeriodView[];
+};
+
 export type TwoPressesViewModel = {
   heading: string;
   note: string;
-  weeks: PressWeekView[];
+  views: PressView[];
 };
 
 const number = (value: number): string =>
@@ -60,6 +68,12 @@ const inWords = (ymd: string): string => {
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 };
 
+// A week is named by the Monday it starts on, a month by its own name.
+const periodInWords = (period: PressPeriod): string =>
+  period.grain === 'month'
+    ? `${MONTHS[period.index - 1]} ${period.year}`
+    : `semaine du ${inWords(period.start)}`;
+
 const sideView = (side: PressSide, label: string, loudest: number): PressSideView => ({
   label,
   tally:
@@ -76,21 +90,21 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
 });
 
 const sidesOf = (
-  week: PressWeek,
+  period: PressPeriod,
   labels: [string, string],
 ): [PressSideView, PressSideView] => {
-  const loudest = Math.max(week.sides[0].engagement, week.sides[1].engagement);
+  const loudest = Math.max(period.sides[0].engagement, period.sides[1].engagement);
   return [
-    sideView(week.sides[0], labels[0], loudest),
-    sideView(week.sides[1], labels[1], loudest),
+    sideView(period.sides[0], labels[0], loudest),
+    sideView(period.sides[1], labels[1], loudest),
   ];
 };
 
-// Which world was relayed more, and by how much. A week where neither was
+// Which world was relayed more, and by how much. A period where neither was
 // collected says so rather than claiming a tie.
-const verdictOf = (week: PressWeek, labels: [string, string]): string => {
-  const [left, right] = [week.sides[0].engagement, week.sides[1].engagement];
-  if (left === 0 && right === 0) return 'rien de collecté cette semaine';
+const verdictOf = (period: PressPeriod, labels: [string, string]): string => {
+  const [left, right] = [period.sides[0].engagement, period.sides[1].engagement];
+  if (left === 0 && right === 0) return 'rien de collecté';
   if (right === 0) return `${labels[0]} seule`;
   if (left === 0) return `${labels[1]} seule`;
 
@@ -99,6 +113,53 @@ const verdictOf = (week: PressWeek, labels: [string, string]): string => {
   const share = Math.round((most / least - 1) * 100);
   if (share < 5) return 'relayées à parts égales';
   return `${labels[ahead]}, +${share} % de relais`;
+};
+
+const GRAIN_LABELS: Record<Grain, string> = { week: 'Semaine', month: 'Mois' };
+
+const viewOf = (
+  periods: PressPeriod[],
+  grain: Grain,
+  labels: [string, string],
+): PressView => {
+  const byKey = new Map(periods.map((period) => [`${period.year}-${period.index}`, period]));
+  const totalOf = (period: PressPeriod): number =>
+    period.sides[0].engagement + period.sides[1].engagement;
+  const loudest = Math.max(1, ...periods.map(totalOf));
+
+  return {
+    grain,
+    label: GRAIN_LABELS[grain],
+    periods: periods.map((period) => {
+      // The same week, or the same month, a year earlier: the only
+      // like-for-like comparison the calendar offers.
+      const echo = byKey.get(`${period.year - 1}-${period.index}`);
+      return {
+        index: period.index,
+        label: periodInWords(period),
+        height: Math.round((totalOf(period) / loudest) * 100),
+        ...(period.sides[0].engagement === period.sides[1].engagement
+          ? {}
+          : {
+              leader: (period.sides[0].engagement > period.sides[1].engagement ? 0 : 1) as 0 | 1,
+            }),
+        title: `${periodInWords(period)} — ${number(totalOf(period))} relais`,
+        sides: sidesOf(period, labels),
+        verdict: verdictOf(period, labels),
+        ...(echo
+          ? {
+              echo: {
+                label:
+                  grain === 'month'
+                    ? `le même mois en ${echo.year}`
+                    : `la même semaine en ${echo.year}`,
+                sides: sidesOf(echo, labels),
+              },
+            }
+          : {}),
+      };
+    }),
+  };
 };
 
 const spanInWords = (span: { from: string; to: string }): string =>
@@ -110,38 +171,14 @@ export const twoPressesViewModel = (artifact: TwoPressesArtifact): TwoPressesVie
     artifact.presses[1]?.label ?? 'Presse indépendante',
   ];
 
-  const byKey = new Map(artifact.weeks.map((week) => [`${week.year}-${week.week}`, week]));
-
-  const totalOf = (week: { sides: readonly [PressSide, PressSide] } | PressWeek): number =>
-    week.sides[0].engagement + week.sides[1].engagement;
-  const loudest = Math.max(1, ...artifact.weeks.map(totalOf));
-
   return {
-    heading: 'Deux presses, semaine par semaine',
+    heading: 'Deux presses, côte à côte',
     note:
       `${spanInWords(artifact.span)}. Deux listes qui ne partagent aucun titre. ` +
       'Chaque article renvoie au jour où il a paru.',
-    weeks: artifact.weeks.map((week) => {
-      const echo = byKey.get(`${week.year - 1}-${week.week}`);
-      return {
-        week: week.week,
-        label: `semaine du ${inWords(week.monday)}`,
-        height: Math.round((totalOf(week) / loudest) * 100),
-        ...(week.sides[0].engagement === week.sides[1].engagement
-          ? {}
-          : { leader: (week.sides[0].engagement > week.sides[1].engagement ? 0 : 1) as 0 | 1 }),
-        title: `semaine du ${inWords(week.monday)} — ${number(totalOf(week))} relais`,
-        sides: sidesOf(week, labels),
-        verdict: verdictOf(week, labels),
-        ...(echo
-          ? {
-              echo: {
-                label: `la même semaine en ${dateOfYmd(echo.monday).getFullYear()}`,
-                sides: sidesOf(echo, labels),
-              },
-            }
-          : {}),
-      };
-    }),
+    views: [
+      viewOf(artifact.weeks, 'week', labels),
+      viewOf(artifact.months, 'month', labels),
+    ],
   };
 };

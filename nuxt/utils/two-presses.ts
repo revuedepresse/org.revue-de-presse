@@ -16,16 +16,24 @@ export type PressArticle = {
 
 export type PressSide = {
   articles: PressArticle[];
-  // Everything the world published that week, not only the three shown.
+  // Everything the world published in the period, not only the three shown.
   articles_count: number;
   engagement: number;
 };
 
-export type PressWeek = {
-  // The ISO week year, which is not always the calendar year of the Monday.
+// A week reads a news cycle; a month reads a season of one. The two are the
+// same aggregation over a different bucket, so they share everything below.
+export type Grain = 'week' | 'month';
+
+export type PressPeriod = {
+  grain: Grain;
+  // For a week this is the ISO week year, which is not always the calendar
+  // year of the Monday.
   year: number;
-  week: number;
-  monday: string;
+  // The ISO week number, or the month from 1 to 12.
+  index: number;
+  // The Monday, or the first of the month.
+  start: string;
   sides: [PressSide, PressSide];
 };
 
@@ -38,9 +46,9 @@ const engagementOf = (record: SnapshotRecord): number =>
   (record.likes ?? 0) + (record.reposts ?? 0);
 
 // The three a column shows: the most relayed first, each a different article
-// and, where the week allows it, a different outlet. An article collected on
+// and, where the period allows it, a different outlet. An article collected on
 // several days is one article; a single outlet holding all three slots would
-// report its week rather than the week.
+// report its own period rather than the period.
 const pick = (articles: PressArticle[]): PressArticle[] => {
   const ranked = [...articles].sort(
     (a, b) => b.engagement - a.engagement || a.handle.localeCompare(b.handle),
@@ -72,26 +80,42 @@ const emptySide = (): { articles: PressArticle[]; count: number; engagement: num
   engagement: 0,
 });
 
-// Each press world ranked on its own, week by week, across every week the
+// Which bucket a day falls in, and what that bucket is called. The week's
+// year comes from its Thursday, so a week straddling New Year belongs to one
+// year only; a month's is simply the calendar year.
+const bucketOf = (day: string, grain: Grain): { year: number; index: number; start: string } => {
+  const date = dateOfYmd(day);
+  if (grain === 'month') {
+    return {
+      year: date.getFullYear(),
+      index: date.getMonth() + 1,
+      start: `${day.slice(0, 7)}-01`,
+    };
+  }
+  return { year: isoWeekYearOf(date), index: isoWeekOf(date), start: ymdOf(mondayOf(date)) };
+};
+
+// Each press world ranked on its own, period by period, across everything the
 // snapshots cover. No classification: who published, when, how much it was
 // relayed, and the sentence itself — the four things the snapshots record.
-export const twoPressesOf = (input: TwoPressesInput): PressWeek[] => {
-  const weeks = new Map<
+export const twoPressesOf = (
+  input: TwoPressesInput,
+  grain: Grain = 'week',
+): PressPeriod[] => {
+  const periods = new Map<
     string,
-    { year: number; week: number; monday: string; sides: ReturnType<typeof emptySide>[] }
+    { year: number; index: number; start: string; sides: ReturnType<typeof emptySide>[] }
   >();
 
   ([input.established, input.cooperative] as const).forEach((days, side) => {
     for (const { day, records } of days) {
-      const date = dateOfYmd(day);
-      const weekYear = isoWeekYearOf(date);
-      const week = isoWeekOf(date);
-      const key = `${weekYear}-${String(week).padStart(2, '0')}`;
+      const { year, index, start } = bucketOf(day, grain);
+      const key = `${year}-${String(index).padStart(2, '0')}`;
 
-      const entry = weeks.get(key) ?? {
-        year: weekYear,
-        week,
-        monday: ymdOf(mondayOf(date)),
+      const entry = periods.get(key) ?? {
+        year,
+        index,
+        start,
         sides: [emptySide(), emptySide()],
       };
       const bucket = entry.sides[side];
@@ -109,16 +133,17 @@ export const twoPressesOf = (input: TwoPressesInput): PressWeek[] => {
           engagement: engagementOf(record),
         });
       }
-      weeks.set(key, entry);
+      periods.set(key, entry);
     }
   });
 
-  return [...weeks.entries()]
+  return [...periods.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, entry]) => ({
+      grain,
       year: entry.year,
-      week: entry.week,
-      monday: entry.monday,
+      index: entry.index,
+      start: entry.start,
       sides: entry.sides.map((side) => ({
         articles: pick(side.articles),
         articles_count: side.count,

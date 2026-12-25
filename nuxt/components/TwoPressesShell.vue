@@ -15,7 +15,7 @@ const model = computed(() => (presses.value ? twoPressesViewModel(presses.value)
     v-if="!!model"
     :heading="model.heading"
     :note="model.note"
-    :weeks="model.weeks"
+    :views="model.views"
   />
   <p v-else class="two-presses-missing">La revue n’est pas disponible.</p>
 </template>
