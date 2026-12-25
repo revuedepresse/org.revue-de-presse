@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { YEAR_REVIEWS, YEAR_REVIEW_YEARS } from '../utils/year-reviews';
 import type { PublisherListId } from '../utils/publisher-lists';
+import { buildYearThemes, type YearThemesInput } from '../utils/year-themes-artifact';
 import { DEFAULT_RANKING, type Ranking } from '../utils/rankings';
 import {
   buildComparisonGrid,
@@ -32,14 +33,6 @@ import {
   type YearReviewIndex,
 } from '../utils/year-review-bundle';
 
-import {
-  type ConstellationInput,
-  buildConstellation,
-} from '../utils/year-review-constellation-artifact';
-import {
-  type WeekReviewInput,
-  buildWeekReview,
-} from '../utils/week-review-artifact';
 import { PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -178,8 +171,7 @@ const main = (): void => {
   process.stdout.write(`  index.json: ${index.years.length} year(s)\n`);
 
   writeComparisonGrid(dir);
-  writeConstellation(dir);
-  writeWeekReview(dir);
+  writeYearThemes(dir);
 };
 
 // The comparison grid: the last two years, every list, every ranking.
@@ -223,10 +215,12 @@ const writeComparisonGrid = (dir: string): void => {
   );
 };
 
-const writeConstellation = (dir: string): void => {
+// The year's themes: what each year gave each theme, and the article each year
+// relayed most on it. Everything the simplified review shows.
+const writeYearThemes = (dir: string): void => {
   const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b).slice(-2);
   if (years.length < 2) {
-    process.stdout.write('  constellation.json: skipped, fewer than two years\n');
+    process.stdout.write('  themes.json: skipped, fewer than two years\n');
     return;
   }
   const [before, after] = years as [number, number];
@@ -234,63 +228,23 @@ const writeConstellation = (dir: string): void => {
   const days = Object.fromEntries(
     PUBLISHER_LIST_IDS.map((list) => [
       list,
-      Object.fromEntries(
-        [before, after].map((year) => [
-          year,
-          daysFor(dir, year, list, DEFAULT_RANKING)
-            .map((day) => ({ day, records: readDay(dir, day, list, DEFAULT_RANKING) }))
-            .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined),
-        ]),
+      [before, after].flatMap((year) =>
+        daysFor(dir, year, list, DEFAULT_RANKING)
+          .map((day) => ({ day, records: readDay(dir, day, list, DEFAULT_RANKING) }))
+          .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined),
       ),
     ]),
-  ) as ConstellationInput['days'];
+  ) as YearThemesInput['days'];
 
-  const constellation = buildConstellation({ years: [before, after], days });
-  writeFileSync(join(outputDir, 'constellation.json'), JSON.stringify(constellation));
+  const themes = buildYearThemes({ years: [before, after], days });
+  writeFileSync(join(outputDir, 'themes.json'), JSON.stringify(themes));
 
-  for (const list of constellation.lists) {
-    if (!list.collected) {
-      process.stdout.write(`  constellation.json: ${list.list} not collected\n`);
-      continue;
-    }
-    const [a, b] = list.years;
+  for (const list of themes.lists) {
+    const both = list.themes.filter(
+      (t) => t.years[0].engagement > 0 && t.years[1].engagement > 0,
+    ).length;
     process.stdout.write(
-      `  constellation.json: ${list.list} ${a.nodes.length}/${b.nodes.length} media, ` +
-        `${a.edges.length}/${b.edges.length} links\n`,
-    );
-  }
-};
-
-const writeWeekReview = (dir: string): void => {
-  const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b).slice(-2);
-  if (years.length < 2) {
-    process.stdout.write('  weeks.json: skipped, fewer than two years\n');
-    return;
-  }
-  const [before, after] = years as [number, number];
-
-  const days = Object.fromEntries(
-    PUBLISHER_LIST_IDS.map((list) => [
-      list,
-      Object.fromEntries(
-        [before, after].map((year) => [
-          year,
-          daysFor(dir, year, list, DEFAULT_RANKING)
-            .map((day) => ({ day, records: readDay(dir, day, list, DEFAULT_RANKING) }))
-            .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined),
-        ]),
-      ),
-    ]),
-  ) as WeekReviewInput['days'];
-
-  const review = buildWeekReview({ years: [before, after], days });
-  writeFileSync(join(outputDir, 'weeks.json'), JSON.stringify(review));
-
-  for (const list of review.lists) {
-    const both = list.weeks.filter((w) => w.years[0] && w.years[1]).length;
-    const one = list.weeks.filter((w) => w.collected && !(w.years[0] && w.years[1])).length;
-    process.stdout.write(
-      `  weeks.json: ${list.list} ${both} weeks in both years, ${one} in one\n`,
+      `  themes.json: ${list.list} — ${list.themes.length} thèmes, ${both} dans les deux années\n`,
     );
   }
 };

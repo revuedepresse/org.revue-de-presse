@@ -16,8 +16,7 @@
 
 import type { YearReviewVariant } from '../../utils/addresses';
 import type { YearReviewBundle } from '../../utils/year-review-bundle';
-import type { Constellation } from '../../utils/year-review-constellation-artifact';
-import type { WeekReview } from '../../utils/week-review-artifact';
+import type { YearThemes } from '../../utils/year-themes-artifact';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
@@ -58,30 +57,19 @@ export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> 
 // One artifact for every list and both years, for the same reason the grid is
 // one: the layout is solved across all of them, so splitting it per page would
 // let the copies disagree about where a medium sits.
-export const CONSTELLATION_ASSET_KEY = 'revue-de-l-annee/constellation.json';
 
-export const readConstellation = async (): Promise<Constellation | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(CONSTELLATION_ASSET_KEY);
-    if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as Constellation;
-    return asset as Constellation;
-  } catch {
-    return undefined;
-  }
-};
 
 // One artifact for every list and both years, like the grid: the weeks are
 // paired across years, so splitting it per page would store the same pairing
 // six times.
-export const WEEK_REVIEW_ASSET_KEY = 'revue-de-l-annee/weeks.json';
+export const YEAR_THEMES_ASSET_KEY = 'revue-de-l-annee/themes.json';
 
-export const readWeekReview = async (): Promise<WeekReview | undefined> => {
+export const readYearThemes = async (): Promise<YearThemes | undefined> => {
   try {
-    const asset = await useStorage('assets:server').getItem(WEEK_REVIEW_ASSET_KEY);
+    const asset = await useStorage('assets:server').getItem(YEAR_THEMES_ASSET_KEY);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as WeekReview;
-    return asset as WeekReview;
+    if (typeof asset === 'string') return JSON.parse(asset) as YearThemes;
+    return asset as YearThemes;
   } catch {
     return undefined;
   }

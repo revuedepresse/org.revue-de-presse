@@ -75,7 +75,6 @@
               :coverage="yearReview?.coverage ?? []"
               :standings="yearReview.standings"
               :charts="yearReview?.charts ?? []"
-              :constellation="yearReview?.constellation"
               :grid="yearReview?.grid"
             ></YearReviewPage>
           <template v-if="currentView === 'year-review' && !!yearReview">
@@ -223,7 +222,6 @@
             :coverage="yearReview?.coverage ?? []"
             :standings="yearReview.standings"
             :charts="yearReview?.charts ?? []"
-            :constellation="yearReview?.constellation"
             :grid="yearReview?.grid"
           ></YearReviewPage>
         </template>
