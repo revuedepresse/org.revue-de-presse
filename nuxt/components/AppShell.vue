@@ -15,7 +15,7 @@ import {
   variantPath,
 } from '~/utils/addresses';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
-import { datedPath, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
+import { datedPath, listForEdition, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -83,7 +83,7 @@ const selectedListId = computed<PublisherListId>(() => {
   if (datedHere.value) return datedHere.value.list;
   if (sourcesHere.value) return sourcesHere.value.list;
   if (liveHere.value) return liveHere.value.list;
-  return publisherListFromQuery(route.query.liste);
+  return listForEdition(editionLocale.value, route.query.liste);
 });
 // The ranking follows the same split, and follows the reader from day to day.
 const defaultRanking = String(useRuntimeConfig().public.defaultRanking || DEFAULT_RANKING);

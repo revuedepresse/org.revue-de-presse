@@ -1,4 +1,9 @@
-import { PUBLISHER_LISTS, type PublisherList, type PublisherListId } from './publisher-lists';
+import {
+  PUBLISHER_LISTS,
+  publisherListFromQuery,
+  type PublisherList,
+  type PublisherListId,
+} from './publisher-lists';
 import { setTimezone } from './dates';
 
 export type Locale = 'fr-FR' | 'en-US';
@@ -36,6 +41,17 @@ export function defaultListForLocale(locale: Locale): PublisherListId {
   const first = listsForLocale(locale)[0];
   if (first === undefined) throw new Error(`no list belongs to ${locale}`);
   return first.id;
+}
+
+// The list an address is read as naming. An address that names one of this
+// edition's lists is taken at its word; one that names nothing, or names a
+// list of the other edition, reads this edition's default. Without the second
+// half, an address reached under one edition could answer with the other's
+// publishers under this edition's headings.
+export function listForEdition(locale: Locale, value: unknown): PublisherListId {
+  const named = publisherListFromQuery(value);
+
+  return localeForList(named) === locale ? named : defaultListForLocale(locale);
 }
 
 export type EditionSegments = { highlights: string; live: string; sources: string };

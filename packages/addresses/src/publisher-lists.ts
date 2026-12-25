@@ -79,7 +79,7 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     slug: '',
     apiId: 'us',
     locale: 'en-US',
-    firstDay: [2026, 12, 26],
+    firstDay: [2026, 12, 22],
   },
 ];
 
