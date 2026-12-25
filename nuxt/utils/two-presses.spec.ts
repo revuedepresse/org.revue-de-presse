@@ -92,6 +92,52 @@ describe('twoPressesOf', () => {
     expect(weeks.map((w) => w.week)).toEqual([6, 37]);
   });
 
+  it('shows one article once, however many days it was collected on', () => {
+    const week = twoPressesOf({
+      established: [
+        day('2026-06-15', [article('afp.com', 'Mort de Nahel : le parquet requiert', 900)]),
+        day('2026-06-16', [article('afp.com', 'Mort de Nahel : le parquet requiert', 850)]),
+        day('2026-06-17', [article('lemonde.fr', 'Autre sujet', 400)]),
+      ],
+      cooperative: [],
+    })[0];
+    const quotes = week?.sides[0]?.articles.map((a) => a.text) ?? [];
+    expect(quotes).toEqual(['Mort de Nahel : le parquet requiert', 'Autre sujet']);
+  });
+
+  it('lets one outlet speak once, so a column shows the week and not a title', () => {
+    const week = twoPressesOf({
+      established: [
+        day('2026-06-15', [
+          article('bonpote.com', 'Premier', 900),
+          article('bonpote.com', 'Deuxième', 880),
+          article('bonpote.com', 'Troisième', 870),
+          article('politis.fr', 'Quatrième', 400),
+          article('basta.media', 'Cinquième', 300),
+        ]),
+      ],
+      cooperative: [],
+    })[0];
+    expect(week?.sides[0]?.articles.map((a) => a.handle)).toEqual([
+      'bonpote.com',
+      'politis.fr',
+      'basta.media',
+    ]);
+  });
+
+  it('falls back to a second article from one outlet when no other published', () => {
+    const week = twoPressesOf({
+      established: [
+        day('2026-06-15', [
+          article('bonpote.com', 'Premier', 900),
+          article('bonpote.com', 'Deuxième', 880),
+        ]),
+      ],
+      cooperative: [],
+    })[0];
+    expect(week?.sides[0]?.articles).toHaveLength(2);
+  });
+
   it('drops an article with nothing quotable', () => {
     const week = twoPressesOf({
       established: [day('2026-06-15', [article('a.fr', '   ', 900)])],

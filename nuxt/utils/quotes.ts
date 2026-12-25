@@ -29,6 +29,10 @@ export const cleanQuote = (raw: string): string => {
   // A trailing link is the post pointing at itself, not part of the sentence.
   text = text.replace(LINK, ' ').replace(/\s+/g, ' ').trim();
 
+  // An arrow or a pointing hand introduced the link that has just been
+  // removed, and now points at nothing.
+  text = text.replace(/[\s:·—–-]*[\u27a1\u2192\u2b07\u261d\u{1f449}\u{1f447}\u{1f4cd}\ufe0f]+\s*$/u, '').trim();
+
   // What is left of a post that was only a link is punctuation, not a quote.
   if (!/\p{L}|\p{N}/u.test(text)) return '';
 

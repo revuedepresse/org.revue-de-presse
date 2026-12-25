@@ -37,6 +37,35 @@ export type TwoPressesInput = {
 const engagementOf = (record: SnapshotRecord): number =>
   (record.likes ?? 0) + (record.reposts ?? 0);
 
+// The three a column shows: the most relayed first, each a different article
+// and, where the week allows it, a different outlet. An article collected on
+// several days is one article; a single outlet holding all three slots would
+// report its week rather than the week.
+const pick = (articles: PressArticle[]): PressArticle[] => {
+  const ranked = [...articles].sort(
+    (a, b) => b.engagement - a.engagement || a.handle.localeCompare(b.handle),
+  );
+
+  const seen = new Set<string>();
+  const unique = ranked.filter((article) => {
+    const key = `${article.handle}|${article.text}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  const outlets = new Set<string>();
+  const spread = unique.filter((article) => {
+    if (outlets.has(article.handle)) return false;
+    outlets.add(article.handle);
+    return true;
+  });
+
+  // Only when too few outlets published does a second article from one of
+  // them take the empty slot.
+  return [...spread, ...unique.filter((a) => !spread.includes(a))].slice(0, TOP_PER_PRESS);
+};
+
 const emptySide = (): { articles: PressArticle[]; count: number; engagement: number } => ({
   articles: [],
   count: 0,
@@ -91,9 +120,7 @@ export const twoPressesOf = (input: TwoPressesInput): PressWeek[] => {
       week: entry.week,
       monday: entry.monday,
       sides: entry.sides.map((side) => ({
-        articles: side.articles
-          .sort((a, b) => b.engagement - a.engagement || a.handle.localeCompare(b.handle))
-          .slice(0, TOP_PER_PRESS),
+        articles: pick(side.articles),
         articles_count: side.count,
         engagement: side.engagement,
       })) as [PressSide, PressSide],

@@ -6,6 +6,9 @@ type Side = { label: string; tally: string; width: number; articles: Article[] }
 type Week = {
   week: number;
   label: string;
+  height: number;
+  leader?: 0 | 1;
+  title: string;
   sides: [Side, Side];
   verdict: string;
   echo?: { label: string; sides: [Side, Side] };
@@ -35,6 +38,38 @@ const onKey = (event: KeyboardEvent): void => {
     </header>
 
     <p class="rdp-presses__live" role="status">{{ current?.label }}</p>
+
+    <div class="rdp-presses__strip">
+      <ol class="rdp-presses__sparks">
+        <li v-for="(week, index) in weeks" :key="week.title" class="rdp-presses__spark-slot">
+          <button
+            type="button"
+            data-test="spark"
+            tabindex="-1"
+            class="rdp-presses__spark"
+            :class="[
+              week.leader === undefined ? '' : `rdp-presses__spark--${week.leader}`,
+              index === at ? 'rdp-presses__spark--at' : '',
+            ]"
+            :style="{ blockSize: `${Math.max(week.height, 2)}%` }"
+            :aria-current="index === at ? 'true' : undefined"
+            :title="week.title"
+            @click="go(index)"
+          >
+            <span class="rdp-presses__spark-name">{{ week.title }}</span>
+          </button>
+        </li>
+      </ol>
+      <input
+        class="rdp-presses__slider"
+        type="range"
+        min="0"
+        :max="weeks.length - 1"
+        :value="at"
+        :aria-label="`Semaine : ${current?.label ?? ''}`"
+        @input="go(Number(($event.target as HTMLInputElement).value))"
+      />
+    </div>
 
     <section v-if="current" class="rdp-presses__week">
       <h2 class="rdp-presses__week-label">{{ current.label }}</h2>
