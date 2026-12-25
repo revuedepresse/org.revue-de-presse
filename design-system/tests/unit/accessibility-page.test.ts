@@ -49,3 +49,42 @@ describe('the accessibility statement (theme 14)', () => {
     expect(read('components/BannerAbout.vue')).toMatch(/data-view="accessibility"/);
   });
 });
+
+describe('the declaration after the constellation shipped', () => {
+  const grid = () =>
+    readFileSync(join(src, '../../ACCESSIBILITY-GRID.md'), 'utf8');
+
+  it('no longer claims the site has no drag, no complex gesture and no motion', () => {
+    const src = grid();
+    expect(src).not.toContain('Aucune fonctionnalité de glissement');
+    expect(src).not.toContain('Aucun geste complexe');
+    expect(src).not.toContain('Aucun contenu en mouvement ou clignotant');
+    expect(src).not.toContain('aucun mouvement à suspendre');
+  });
+
+  it('names the single-pointer alternative the drag required', () => {
+    expect(grid()).toMatch(/glissement[\s\S]{0,400}(alternative|bouton)/i);
+  });
+
+  it('counts the three criteria that stopped being non applicable', () => {
+    const src = grid();
+    // 65 applicable + 13.9, 13.11, 13.13 = 68; 61 non applicable - 3 = 58.
+    expect(src).toContain('| Conforme | 68 |');
+    expect(src).toContain('| Non applicable | 58 |');
+    expect(src).toContain('**68/68**');
+    expect(src).toContain('| **Total** | **126** |');
+  });
+
+  it('states the same applicable count as the grid', () => {
+    const page = readFileSync(join(src, 'components/AccessibilityPage.vue'), 'utf8');
+    expect(page).toContain("68 s'appliquent");
+    expect(page).not.toContain("65 s'appliquent");
+  });
+
+  it('still states the site as non conforme, for want of a formal audit', () => {
+    // The state was never a score: no known failure is not an audit.
+    expect(readFileSync(join(src, 'components/AccessibilityPage.vue'), 'utf8')).toContain(
+      'non conforme',
+    );
+  });
+});

@@ -19,14 +19,22 @@ conforme.
 
 | Statut | Nombre |
 | --- | ---: |
-| Conforme | 65 |
+| Conforme | 68 |
 | Non conforme | 0 |
 | À évaluer | 0 |
-| Non applicable | 61 |
+| Non applicable | 58 |
 | **Total** | **126** |
 
-Critères applicables : **65** (61 non applicables).
-Conformes parmi les applicables : **65/65**.
+Critères applicables : **68** (58 non applicables).
+Conformes parmi les applicables : **68/68**.
+
+Trois critères ont cessé d’être non applicables en même temps que la
+constellation est arrivée : 13.9, 13.11 et 13.13. Ils l’étaient parce que le
+site n’avait ni mouvement, ni geste au tracé, ni glissement ; il a maintenant
+les trois. Ils ne sont pas déclarés conformes parce que la grille a été
+relue avec indulgence, mais parce que l’alternative au glissement a été
+construite en même temps que le glissement. Si elle avait manqué, 13.13
+serait non conforme et l’état global avec lui.
 
 Chaque critère applicable est tranché : il ne reste aucun « à évaluer ». Le taux
 seul ne décide pas de l’état déclaré — une non-conformité bloquante suffit à
@@ -201,16 +209,16 @@ imposer « non conforme », quel que soit le pourcentage.
 | **13.6** | Conforme | Les flèches et mains pointées, qui tiennent lieu de « voir le lien » et ne disent rien que la phrase et le lien ne disent déjà, portent aria-hidden="true". Les autres émojis sont laissés à la restitution : leur nom est annoncé par les technologies d’assistance, ce qui est la seconde condition du test, et une alternative inventée ici ne serait pas celle de l’auteur. |
 | **13.7** | Non applicable | Aucune alternative à évaluer, puisqu’il n’en existe pas (voir 13.6). |
 | **13.8** | Non applicable | Aucun effet de flash ni changement brusque de luminosité. |
-| **13.9** | Non applicable | Aucun contenu en mouvement ou clignotant. |
+| **13.9** | Conforme | La constellation anime le retour d’un média à sa position et le passage d’une année à l’autre. Rien ne démarre tout seul : le mouvement ne se produit qu’en réponse à une action, dure moins d’une seconde et n’est jamais mis en parallèle d’un autre contenu à lire. Il n’y a donc rien à suspendre au sens du critère, et l’animation est entièrement supprimée sous `prefers-reduced-motion`, déclarée en opt-in plutôt que posée puis annulée. Rien ne clignote. |
 | **13.10** | Conforme | Consultable dans les deux orientations ; aucune contrainte d’orientation. |
-| **13.11** | Non applicable | Aucun geste complexe. |
+| **13.11** | Conforme | Saisir un média dans la constellation est un geste au tracé (un glissement). La seule chose qu’il révèle — à quels médias celui-ci est relié — s’obtient aussi en actionnant le bouton de sa ligne dans le tableau, qui le met en évidence et énonce ses voisins dans une région live. Le déplacement lui-même ne produit aucun résultat persistant : le média revient à sa place, donc il n’y a pas d’autre fonction à répliquer. |
 | **13.12** | Non applicable | Aucune action simultanée. |
-| **13.13** | Non applicable | Aucune fonctionnalité de glissement. |
+| **13.13** | Conforme | La constellation se manipule au glissement. L’alternative est un bouton par ligne du tableau, actionnable d’un seul pointeur sans glisser — et pas seulement au clavier, ce que le critère n’accepterait pas. Elle ne vit pas dans le dessin, qui est `aria-hidden` et dont aucun contenu n’est atteignable : elle vit dans le tableau, qui porte déjà les mêmes chiffres. |
 | **13.14** | Conforme | Les actions se déclenchent au clic (et non au contact initial), donc annulables. |
 | **13.15** | Non applicable | Aucune fonctionnalité liée au mouvement de l’appareil. |
 | **13.16** | Non applicable | Aucune répétition de touches. |
 | **13.17** | Non applicable | Aucun clavier virtuel ni composant à bascule verrouillable. |
-| **13.18** | Conforme | Aucune taille de police fixée en pixels sur la racine, donc les réglages de police de la personne utilisatrice s’appliquent ; rien ne neutralise forced-color-adjust, donc les réglages de couleurs et de contrastes passent ; aucun mouvement à suspendre. |
+| **13.18** | Conforme | Aucune taille de police fixée en pixels sur la racine, donc les réglages de police de la personne utilisatrice s’appliquent ; rien ne neutralise forced-color-adjust, donc les réglages de couleurs et de contrastes passent ; le seul mouvement de la page répond à une action et ne dure pas, donc il n’y a rien à suspendre. |
 
 ## Thème 14 — Documentation et fonctionnalités d’accessibilité
 
