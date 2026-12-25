@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WeekReview } from './week-review-artifact';
-import { weekReviewViewModel } from './week-review-view-model';
+import { leanOf, weekReviewViewModel } from './week-review-view-model';
 
 const aggregate = (year: number, week: number, handles: string[]) => ({
   weekId: `${year}-W${String(week).padStart(2, '0')}`,
@@ -263,5 +263,89 @@ describe('weekReviewViewModel — the 2025 review\'s own format', () => {
     expect(topics[0]?.count).toBe('4\u202f000');
     // Five is what the 2025 review showed.
     expect(topics.length).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('weekReviewViewModel — the year’s themes, face to face', () => {
+  it('sums every week, so the figure is the year and not one week of it', () => {
+    const butterfly = vm()?.butterfly;
+    // The fixture holds 2025 for week 25 alone and 2026 for all three, so the
+    // sums must differ: 4 000 on one side, 2 × 1 000 on the other.
+    const gaza = butterfly?.rows.find((r) => r.label.includes('Gaza'));
+    expect(gaza?.left.count).toBe('4\u202f000');
+    expect(gaza?.right.count).toBe('2\u202f000');
+  });
+
+  it('faces the two years across one shared scale', () => {
+    const butterfly = vm()?.butterfly;
+    const gaza = butterfly?.rows.find((r) => r.label.includes('Gaza'));
+    const justice = butterfly?.rows.find((r) => r.label.includes('Justice'));
+    expect(gaza?.left.width).toBe(100);
+    // 2 000 against the same 4 000 maximum.
+    expect(gaza?.right.width).toBe(50);
+    // Justice: 1 000 in 2025 on the same scale.
+    expect(justice?.left.width).toBe(25);
+  });
+
+  it('names which side is which year', () => {
+    expect(vm()?.butterfly.leftYear).toBe('2025');
+    expect(vm()?.butterfly.rightYear).toBe('2026');
+  });
+
+  it('orders the themes by what both years gave them together', () => {
+    const rows = vm()?.butterfly.rows ?? [];
+    const totals = rows.map((r) => r.total);
+    expect([...totals].sort((a, b) => b - a)).toEqual(totals);
+  });
+
+  it('says in words which way each theme leaned', () => {
+    // Justice: 1 000 in 2025 against 2 000 in 2026.
+    const justice = vm()?.butterfly.rows.find((r) => r.label.includes('Justice'));
+    expect(justice?.lean).toBe('2× plus en 2026');
+    // Gaza leans the other way: 4 000 against 2 000.
+    const gaza = vm()?.butterfly.rows.find((r) => r.label.includes('Gaza'));
+    expect(gaza?.lean).toBe('2× plus en 2025');
+  });
+
+  it('puts a percentage on a gap too small to be a multiple', () => {
+    // A year's totals are large and steady, so 45 138 against 58 608 is a real
+    // move, not noise: calling it level would hide one of the year's biggest.
+    expect(leanOf(45_138, 58_608, 2025, 2026)).toBe('+30 % en 2026');
+    expect(leanOf(58_608, 45_138, 2025, 2026)).toBe('+30 % en 2025');
+  });
+
+  it('calls level only what is level', () => {
+    expect(leanOf(100_000, 103_000, 2025, 2026)).toBe('autant les deux années');
+    expect(leanOf(100_000, 112_000, 2025, 2026)).toBe('+12 % en 2026');
+  });
+
+  it('keeps a theme only one year ever carried', () => {
+    const model = weekReviewViewModel(
+      {
+        ...review(),
+        lists: review().lists.map((entry) => ({
+          ...entry,
+          weeks: entry.weeks.map((pair) =>
+            pair.week === 25 && pair.years[0]
+              ? {
+                  ...pair,
+                  years: [
+                    {
+                      ...pair.years[0],
+                      topics: [{ topic: 'Seul en 2025', posts: 1, engagement: 9, handles: [] }],
+                    },
+                    pair.years[1],
+                  ] as unknown as typeof pair.years,
+                }
+              : pair,
+          ),
+        })),
+      },
+      { year: 2026, list: 'fr' },
+    );
+    const only = model?.butterfly.rows.find((r) => r.label === 'Seul en 2025');
+    expect(only?.right.count).toBe('0');
+    expect(only?.right.width).toBe(0);
+    expect(only?.lean).toBe('absent en 2026');
   });
 });

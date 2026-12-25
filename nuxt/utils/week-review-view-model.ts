@@ -85,6 +85,28 @@ const seasonsOf = (weeks: WeekTick[]): WeekSeason[] =>
     weeks: weeks.filter((tick) => seasonOf(tick.week) === label),
   }));
 
+// The year's themes seen face to face: one row per theme, the two years
+// reaching out from a shared centre on one scale. This is the figure that
+// answers "what changed between the two years" in a single look, which no
+// amount of per-week tables does.
+export type ButterflySide = { count: string; width: number };
+
+export type ButterflyRow = {
+  label: string;
+  left: ButterflySide;
+  right: ButterflySide;
+  total: number;
+  // The lean, in words: the bars are a picture of it, never the only telling.
+  lean: string;
+};
+
+export type WeekButterfly = {
+  leftYear: string;
+  rightYear: string;
+  rows: ButterflyRow[];
+  caption: string;
+};
+
 export type WeekReviewViewModel = {
   figureId: string;
   heading: string;
@@ -92,6 +114,7 @@ export type WeekReviewViewModel = {
   years: [string, string];
   weeks: WeekTick[];
   seasons: WeekSeason[];
+  butterfly: WeekButterfly;
   // Every week, rendered as its own section: the 2025 review was one long page
   // you scrolled and linked into, not one week shown at a time.
   sections: WeekPanel[];
@@ -156,6 +179,76 @@ const comparisonOf = (count: number, other: number, otherYear: number): string =
 
 // Five is what the 2025 review showed under "Thèmes dominants".
 const DOMINANT_TOPICS = 5;
+
+// How level a year's totals have to be to read as level. Far tighter than the
+// quarter the per-week figure allows, because the two measure different things:
+// a week's counts are small and noisy, where a year's totals are neither, and
+// 45 138 against 58 608 is one of the year's real moves rather than a wobble.
+const SAME_ATTENTION_OVER_A_YEAR = 0.05;
+
+// The lean of one theme across the two years, said plainly: a multiple when one
+// year doubled the other, a percentage when the gap is real but smaller.
+export const leanOf = (
+  left: number,
+  right: number,
+  leftYear: number,
+  rightYear: number,
+): string => {
+  if (left === 0 && right === 0) return 'jamais abordé';
+  if (right === 0) return `absent en ${rightYear}`;
+  if (left === 0) return `absent en ${leftYear}`;
+
+  const largest = Math.max(left, right);
+  const smallest = Math.min(left, right);
+  if ((largest - smallest) / largest <= SAME_ATTENTION_OVER_A_YEAR) {
+    return 'autant les deux années';
+  }
+
+  const year = left > right ? leftYear : rightYear;
+  const times = largest / smallest;
+  if (times >= 2) return `${Math.round(times)}× plus en ${year}`;
+  return `+${Math.round((largest - smallest) / smallest * 100)} % en ${year}`;
+};
+
+const butterflyOf = (
+  weeks: WeekReviewList['weeks'],
+  leftYear: number,
+  rightYear: number,
+): WeekButterfly => {
+  // Summed over every week of the year, from the scores the route keeps for
+  // every theme — not only the five each week shows.
+  const totals = new Map<string, [number, number]>();
+  for (const pair of weeks) {
+    pair.years.forEach((year, side) => {
+      for (const topic of year?.topics ?? []) {
+        const [left, right] = totals.get(topic.topic) ?? [0, 0];
+        totals.set(
+          topic.topic,
+          side === 0 ? [left + topic.engagement, right] : [left, right + topic.engagement],
+        );
+      }
+    });
+  }
+
+  const widest = Math.max(0, ...[...totals.values()].flat());
+
+  const rows = [...totals.entries()]
+    .map(([label, [left, right]]) => ({
+      label,
+      left: { count: number(left), width: widest > 0 ? Math.round((left / widest) * 100) : 0 },
+      right: { count: number(right), width: widest > 0 ? Math.round((right / widest) * 100) : 0 },
+      total: left + right,
+      lean: leanOf(left, right, leftYear, rightYear),
+    }))
+    .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label));
+
+  return {
+    leftYear: String(leftYear),
+    rightYear: String(rightYear),
+    rows,
+    caption: `Engagement par thème sur l’année, ${leftYear} à gauche et ${rightYear} à droite, à la même échelle.`,
+  };
+};
 
 const columnOf = (
   year: number,
@@ -330,6 +423,7 @@ export const weekReviewViewModel = (
     years: [String(earlier), String(later)],
     weeks,
     seasons: seasonsOf(weeks),
+    butterfly: butterflyOf(entry.weeks, earlier, later),
     sections: panels,
     panels,
     selected,

@@ -113,6 +113,27 @@ const props = {
   years: ['2025', '2026'],
   scrubberLabel: 'Semaine',
   selected: 25,
+  butterfly: {
+    leftYear: '2025',
+    rightYear: '2026',
+    caption: 'Engagement par thème sur l’année.',
+    rows: [
+      {
+        label: 'Conflit Gaza',
+        left: { count: '4 000', width: 100 },
+        right: { count: '2 000', width: 50 },
+        total: 6000,
+        lean: '2× plus en 2025',
+      },
+      {
+        label: 'Justice',
+        left: { count: '0', width: 0 },
+        right: { count: '900', width: 23 },
+        total: 900,
+        lean: 'absent en 2025',
+      },
+    ],
+  },
   seasons: [
     {
       label: '❄️',
@@ -260,6 +281,7 @@ describe('WeekReviewPage — fitting a narrow screen', () => {
     );
     expect(nav).toContain('flex-wrap: wrap');
   });
+});
 
 describe('WeekReviewPage — the topical view', () => {
   it('shows what the week was about, as a bar per topic', async () => {
@@ -334,5 +356,62 @@ describe('WeekReviewPage — diving in', () => {
     const sections = wrapper.findAll('.rdp-week-review__panel');
     const marked = sections.filter((s) => s.find('[data-covered="true"]').exists());
     expect(marked).toHaveLength(1);
+  });
+});
+
+describe('WeekReviewPage — the year’s themes face to face', () => {
+  it('gives each theme one row with both years reaching out from the label', async () => {
+    const html = await render();
+    expect(html).toContain('rdp-butterfly');
+    expect((html.match(/rdp-butterfly__label/g) ?? []).length).toBe(props.butterfly.rows.length);
+  });
+
+  it('names which side is which year', async () => {
+    const html = await render();
+    expect(html).toMatch(/rdp-butterfly__head--left">\s*2025\s*</);
+    expect(html).toMatch(/rdp-butterfly__head--right">\s*2026\s*</);
+  });
+
+  it('puts each bar’s own number beside it, so the length is never the only telling', async () => {
+    const html = await render();
+    expect(html).toContain('4 000');
+    expect(html).toContain('2 000');
+  });
+
+  it('writes out which way the theme leaned', async () => {
+    const html = await render();
+    expect(html).toContain('2× plus en 2025');
+    expect(html).toContain('absent en 2025');
+  });
+
+  it('scales the two sides against one maximum', async () => {
+    const html = await render();
+    expect(html).toMatch(/--bar:\s*100/);
+    expect(html).toMatch(/--bar:\s*50/);
+  });
+
+  it('is a table, so it reads without the bars at all', async () => {
+    const html = await render();
+    const figure = html.slice(html.indexOf('rdp-butterfly'), html.indexOf('rdp-week-review__nav'));
+    expect(figure).toContain('<th scope="row"');
+    expect(figure).toContain('<figcaption');
+    // Every bar is decoration; the numbers carry the figure.
+    expect((figure.match(/rdp-butterfly__bar/g) ?? []).length).toBeGreaterThan(0);
+    expect(figure).toContain('aria-hidden="true"');
+  });
+});
+
+describe('WeekReviewPage — a year that collected nothing for a week', () => {
+  it('says so and nothing else: no tally, no quote', async () => {
+    const html = await render();
+    const week = html.slice(html.indexOf('id="semaine-1"'), html.indexOf('id="semaine-2"'));
+    // The first of the week's two year columns is the one with nothing.
+    const columns = week.split('<section class="rdp-week-review__column">');
+    const absent = columns[1] ?? '';
+    expect(absent).toContain('Rien de collecté');
+    // Claiming 70 articles and quoting one of them under "nothing collected"
+    // is the figure contradicting itself.
+    expect(absent).not.toContain('articles analysés');
+    expect(absent).not.toContain('<blockquote');
   });
 });
