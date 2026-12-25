@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import TopicMap from '@design-system/components/TopicMap.vue';
+import { publisherListFromQuery } from '~/utils/publisher-lists';
+import { yearReviewFromParam } from '~/utils/year-reviews';
+import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
+import { topicMapViewModel } from '~/utils/topic-map-view-model';
+
+const route = useRoute();
+
+const variant = computed(() => {
+  const year = yearReviewFromParam(route.params.year);
+  if (year === undefined) return undefined;
+  return { year, list: publisherListFromQuery(route.query.liste) };
+});
+
+const { data: topics } = await useAsyncData<TopicMapArtifact | null>(
+  'year-review-topic-map',
+  () => {
+    if (!variant.value) return Promise.resolve(null);
+    return $fetch<TopicMapArtifact>('/api/revue-de-l-annee/carte', {
+      query: { liste: variant.value.list },
+    }).catch(() => null);
+  },
+  { watch: [variant] },
+);
+
+const model = computed(() => {
+  const data = topics.value;
+  const entry = data?.lists[0];
+  if (!data || !entry) return undefined;
+  return topicMapViewModel(entry.map, data.years);
+});
+
+const caption = computed(() => {
+  const data = topics.value;
+  if (!data) return '';
+  return `Carte des sujets — ${data.years[0]} / ${data.years[1]}`;
+});
+</script>
+
+<template>
+  <TopicMap
+    v-if="!!model"
+    figure-id="carte-des-sujets"
+    :caption="caption"
+    :years="model.years"
+    :articles="model.articles"
+    :regions="model.regions"
+    :dots="model.dots"
+    :links="model.links"
+    :rows="model.rows"
+  />
+</template>
