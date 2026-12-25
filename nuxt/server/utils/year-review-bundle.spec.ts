@@ -8,7 +8,8 @@ const getItem = vi.fn(async (key: string) => store.get(key) ?? null);
 
 vi.stubGlobal('useStorage', () => ({ getItem }));
 
-const { readYearReviewBundle, readComparisonGrid } = await import('./year-review-bundle');
+const { readYearReviewBundle, readComparisonGrid, readConstellation, CONSTELLATION_ASSET_KEY } =
+  await import('./year-review-bundle');
 
 describe('readYearReviewBundle', () => {
   beforeEach(() => {
@@ -66,5 +67,33 @@ describe('readComparisonGrid', () => {
       JSON.stringify({ years: [2025, 2026], cells: [] }),
     );
     await expect(readComparisonGrid()).resolves.toEqual({ years: [2025, 2026], cells: [] });
+  });
+});
+
+describe('readConstellation', () => {
+  beforeEach(() => {
+    store.clear();
+    getItem.mockClear();
+  });
+
+  it('reads one artifact for every list and both years', async () => {
+    store.set(CONSTELLATION_ASSET_KEY, { years: [2025, 2026], lists: [] });
+    const constellation = await readConstellation();
+    expect(getItem).toHaveBeenCalledWith('revue-de-l-annee/constellation.json');
+    expect(constellation).toEqual({ years: [2025, 2026], lists: [] });
+  });
+
+  it('returns undefined when the artifact has not been built', async () => {
+    await expect(readConstellation()).resolves.toBeUndefined();
+  });
+
+  it('parses an artifact stored as a string, which is how a built asset arrives', async () => {
+    store.set(CONSTELLATION_ASSET_KEY, JSON.stringify({ years: [2025, 2026], lists: [] }));
+    await expect(readConstellation()).resolves.toEqual({ years: [2025, 2026], lists: [] });
+  });
+
+  it('returns undefined rather than throwing when the asset is not valid JSON', async () => {
+    store.set(CONSTELLATION_ASSET_KEY, '{ not json');
+    await expect(readConstellation()).resolves.toBeUndefined();
   });
 });

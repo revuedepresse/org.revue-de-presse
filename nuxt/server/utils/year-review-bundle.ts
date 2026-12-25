@@ -16,6 +16,7 @@
 
 import type { YearReviewVariant } from '../../utils/addresses';
 import type { YearReviewBundle } from '../../utils/year-review-bundle';
+import type { Constellation } from '../../utils/year-review-constellation-artifact';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
@@ -48,6 +49,22 @@ export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> 
     if (asset === null || asset === undefined) return undefined;
     if (typeof asset === 'string') return JSON.parse(asset) as ComparisonGrid;
     return asset as ComparisonGrid;
+  } catch {
+    return undefined;
+  }
+};
+
+// One artifact for every list and both years, for the same reason the grid is
+// one: the layout is solved across all of them, so splitting it per page would
+// let the copies disagree about where a medium sits.
+export const CONSTELLATION_ASSET_KEY = 'revue-de-l-annee/constellation.json';
+
+export const readConstellation = async (): Promise<Constellation | undefined> => {
+  try {
+    const asset = await useStorage('assets:server').getItem(CONSTELLATION_ASSET_KEY);
+    if (asset === null || asset === undefined) return undefined;
+    if (typeof asset === 'string') return JSON.parse(asset) as Constellation;
+    return asset as Constellation;
   } catch {
     return undefined;
   }
