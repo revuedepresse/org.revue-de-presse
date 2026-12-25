@@ -16,9 +16,29 @@ const LINK = /\b(?:https?:\/\/|www\.)\S+/gi;
 export const plainText = (raw: string): string => {
   let text = raw;
 
-  // The source's own escaping, undone in one pass each.
-  text = text.replace(/\\n/g, ' ').replace(/\\r/g, ' ');
-  text = text.replace(/\\"/g, '"').replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+  // A line break a few posts carry escaped twice. Undone before the pass
+  // below, where it is still the three characters \\n and cannot be confused
+  // with a backslash the source meant to keep: after that pass both read the
+  // same.
+  text = text.replace(/\\\\[nr]/g, ' ');
+
+  // The source's own escaping, undone in a single pass: a decoded character
+  // must not be read as an escape again, so `\x5c` becomes a backslash and the
+  // letter after it stays a letter.
+  //
+  // Beyond the line breaks, the source hex-escapes the non-breaking space
+  // French typography puts before a colon or inside a quotation, and puts a
+  // stray backslash before the character that follows. Anything still carrying
+  // a backslash before an ordinary character means that: drop it.
+  text = text.replace(
+    /\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|([\s\S]))/g,
+    (_match, hex?: string, unicode?: string, single?: string) => {
+      if (hex !== undefined) return String.fromCharCode(parseInt(hex, 16));
+      if (unicode !== undefined) return String.fromCharCode(parseInt(unicode, 16));
+      if (single === 'n' || single === 'r' || single === 't') return ' ';
+      return single ?? '';
+    },
+  );
 
   text = text.replace(/[\s\u00a0]+/g, ' ').trim();
 

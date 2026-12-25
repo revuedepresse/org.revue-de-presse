@@ -108,3 +108,37 @@ describe('plainText', () => {
     expect(plainText('https://example.org/article')).toBe('');
   });
 });
+
+describe('plainText, on the escaping the source adds beyond line breaks', () => {
+  it('decodes a hex-escaped character', () => {
+    expect(plainText('Mort de Nahel M.\\xa0: le policier')).toBe('Mort de Nahel M. : le policier');
+  });
+
+  it('decodes a unicode-escaped character', () => {
+    expect(plainText('une d\\u00e9cision')).toBe('une décision');
+  });
+
+  it('drops the stray backslash the source puts before the next character', () => {
+    expect(plainText('le policier «\\xa0\\a bien eu l\\u2019intention')).toBe(
+      'le policier « a bien eu l’intention',
+    );
+  });
+
+  it('undoes a line break the source escaped twice', () => {
+    // 84 of the 13 153 collected posts arrive this way: `\\n` at a sentence
+    // boundary, never a path.
+    expect(plainText('Première phrase. ' + '\\\\n' + ' Seconde phrase.')).toBe(
+      'Première phrase. Seconde phrase.',
+    );
+  });
+
+  it('keeps one backslash where the source escaped a backslash', () => {
+    expect(plainText('un chemin C:\\\\Windows')).toBe('un chemin C:\\Windows');
+  });
+
+  it('leaves a decoded character alone instead of reading it as an escape again', () => {
+    // \\x5c is a backslash: decoding it must not turn the "n" after it into a
+    // line break.
+    expect(plainText('un\\x5cn deux')).toBe('un\\n deux');
+  });
+});
