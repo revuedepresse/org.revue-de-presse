@@ -165,5 +165,6 @@ const onKey = (event: KeyboardEvent): void => {
         {{ view?.grain === 'month' ? 'Mois suivant' : 'Semaine suivante' }}
       </button>
     </nav>
+    <slot name="after" />
   </main>
 </template>

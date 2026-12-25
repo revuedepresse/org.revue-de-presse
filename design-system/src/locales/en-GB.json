@@ -372,4 +372,13 @@
   "sitemap.legal.accessibility.text": "compliance status, the features available, and how to report a problem.",
   "intro-card.body": "Revue-de-presse.org is an independent civic project, for anyone curious about the news and about how the media shape opinion.",
   "nav.back-to-publications": "← Back to the publications"
+  "offline.badge.label": "Offline",
+  "topic-map.heading.subject": "Subject",
+  "topic-map.heading.total": "Articles",
+  "topic-map.heading.move": "Change",
+  "topic-map.move.up": "rising",
+  "topic-map.move.down": "falling",
+  "topic-map.move.steady": "steady",
+  "topic-map.ground": "{articles} articles across {regions} subjects.",
+  "topic-map.note": "Each subject is a dot. Two dots near each other cover related subjects: the placement comes from reading the articles, not from a drawing."
 }

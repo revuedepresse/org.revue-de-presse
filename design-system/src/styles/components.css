@@ -993,6 +993,127 @@
           }
         }
 
+/* Topic map */
+.rdp-topic-map {
+          /* It follows the last week of the scrubber, so it needs a gap the
+             reader reads as a new section rather than as more of the week. */
+          margin: clamp(2.5rem, 6vw, 5rem) 0 var(--separation-3);
+          padding-block-start: clamp(1.5rem, 4vw, 3rem);
+          border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+          /* Sized by its container, like the other figures: the same map sits
+             in one column on a phone and in two on a desktop. */
+          container-type: inline-size;
+        }
+        .rdp-topic-map__caption {
+          font-weight: 600;
+          margin-bottom: var(--separation-1);
+        }
+        .rdp-topic-map__ground,
+        .rdp-topic-map__note {
+          margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+        }
+        .rdp-topic-map__plot {
+          display: block;
+          width: 100%;
+          height: auto;
+          /* Square and full-width, a wide screen would give the drawing a
+             thousand pixels of height and push the table under the fold. */
+          max-inline-size: 34rem;
+          margin-inline: auto;
+          /* The projection's two axes share a scale, so the frame must stay
+             square: stretched, a distance would mean one thing across and
+             another down. */
+          aspect-ratio: 1;
+        }
+        .rdp-topic-map__dot {
+          /* The review paints its own ground rather than the app's, so the
+             map takes its colours from the press it sits under rather than
+             from the light-theme tokens. */
+          fill: var(--press-left, #0f9d7a);
+          fill-opacity: 0.7;
+        }
+        .rdp-topic-map__link {
+          stroke: currentColor;
+          stroke-opacity: 0.25;
+          stroke-width: 0.3;
+        }
+        .rdp-topic-map__table {
+          width: 100%;
+          border-collapse: collapse;
+          font-variant-numeric: tabular-nums;
+          /* Sixty rows of subjects: the cells must wrap rather than push the
+             drawing wider than its viewport, which is how the standings table
+             once took the figure with it. */
+          table-layout: fixed;
+        }
+        .rdp-topic-map__table-caption {
+          /* The figcaption says this visibly already. The table keeps its own
+             caption because a table pulled out of its figure by assistive
+             technology would otherwise arrive unlabelled — the same reason the
+             chart figure hides its own. */
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .rdp-topic-map__table th,
+        .rdp-topic-map__table td {
+          border-block-end: 1px solid currentColor;
+          border-block-end-color: color-mix(in srgb, currentColor 25%, transparent);
+          padding: var(--separation-1);
+          text-align: start;
+          overflow-wrap: anywhere;
+          min-inline-size: 0;
+        }
+        .rdp-topic-map__table td {
+          text-align: end;
+        }
+        .rdp-topic-map__subject {
+          font-weight: 600;
+        }
+        .rdp-topic-map__entities {
+          display: block;
+          font-weight: 400;
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+        }
+        .rdp-topic-map__move {
+          white-space: nowrap;
+        }
+        .rdp-topic-map__move-word {
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+        }
+        @container (max-width: 30rem) {
+          /* Narrow: five columns cannot hold "en hausse" beside the figures —
+             measured at 320px, the wording pushed the document 36px wider than
+             the screen. The glyph carries it visually and the word stays for
+             anyone listening. */
+          .rdp-topic-map__entities {
+            display: none;
+          }
+          .rdp-topic-map__move-word {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+        }
+        @media (forced-colors: active) {
+          .rdp-topic-map__dot {
+            fill: CanvasText;
+          }
+          .rdp-topic-map__link {
+            stroke: CanvasText;
+          }
+        }
+
 /* Checkbox */
 .rdp-checkbox {
           display: inline-flex;

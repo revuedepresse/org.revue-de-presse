@@ -241,3 +241,17 @@ describe('TwoPresses', () => {
     expect(bars[1]?.attributes('style')).toContain('74%');
   });
 });
+
+describe('TwoPresses — what follows the weeks', () => {
+  it('takes a figure after the weeks, inside the review’s own main', () => {
+    // The review is the page's only main landmark and carries its own dark
+    // ground. A figure rendered as a sibling of this component would sit
+    // outside both.
+    const page = mount(TwoPresses, {
+      props,
+      slots: { after: '<figure class="a-figure">placed</figure>' },
+    });
+    const main = page.find('main.rdp-presses');
+    expect(main.find('figure.a-figure').exists()).toBe(true);
+  });
+});

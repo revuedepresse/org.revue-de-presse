@@ -372,4 +372,13 @@
   "sitemap.legal.accessibility.text": "état de conformité, fonctionnalités disponibles et comment signaler un problème.",
   "intro-card.body": "Revue-de-presse.org est un projet citoyen indépendant qui s'adresse à toute personne curieuse de l'actualité et de l'influence des médias sur l'opinion.",
   "nav.back-to-publications": "← Retour aux publications"
+  "offline.badge.label": "Hors connexion",
+  "topic-map.heading.subject": "Sujet",
+  "topic-map.heading.total": "Articles",
+  "topic-map.heading.move": "Évolution",
+  "topic-map.move.up": "en hausse",
+  "topic-map.move.down": "en baisse",
+  "topic-map.move.steady": "stable",
+  "topic-map.ground": "{articles} articles répartis en {regions} sujets.",
+  "topic-map.note": "Chaque sujet est un point. Deux points voisins traitent de sujets proches : la place vient de la lecture des articles, pas d’un dessin."
 }
