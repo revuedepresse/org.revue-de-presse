@@ -2487,3 +2487,51 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.rdp-constellation__node[data-handle] {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rdp-constellation__node[data-held='true'] {
+  cursor: grabbing;
+  fill: var(--chart-slope-climbed);
+}
+
+/* Motion is opted into, not declared and cancelled: a node returning to its
+   solved position eases there for anyone who has not asked for less motion,
+   and simply arrives for anyone who has. Either way it ends in the same
+   place. */
+@media (prefers-reduced-motion: no-preference) {
+  .rdp-constellation__node,
+  .rdp-constellation__link {
+    transition:
+      cx 160ms ease-out,
+      cy 160ms ease-out,
+      opacity 160ms ease-out,
+      fill 160ms ease-out;
+  }
+
+  .rdp-constellation__node[data-held='true'] {
+    transition: none;
+  }
+}
+
+.rdp-constellation__row-focus {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.rdp-constellation__row-focus[aria-pressed='true'] {
+  text-decoration: underline solid;
+  font-weight: 600;
+}
