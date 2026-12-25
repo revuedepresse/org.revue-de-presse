@@ -18,6 +18,11 @@ import { fileURLToPath } from 'node:url';
 import { YEAR_REVIEWS, YEAR_REVIEW_YEARS } from '../utils/year-reviews';
 import type { PublisherListId } from '../utils/publisher-lists';
 import { buildYearThemes, type YearThemesInput } from '../utils/year-themes-artifact';
+import {
+  buildTwoPresses,
+  COOPERATIVE,
+  ESTABLISHED,
+} from '../utils/two-presses-artifact';
 import { DEFAULT_RANKING, type Ranking } from '../utils/rankings';
 import {
   buildComparisonGrid,
@@ -172,6 +177,7 @@ const main = (): void => {
 
   writeComparisonGrid(dir);
   writeYearThemes(dir);
+  writeTwoPresses(dir);
 };
 
 // The comparison grid: the last two years, every list, every ranking.
@@ -247,6 +253,37 @@ const writeYearThemes = (dir: string): void => {
       `  themes.json: ${list.list} — ${list.themes.length} thèmes, ${both} dans les deux années\n`,
     );
   }
+};
+
+// The same week, read by two presses that share no outlet: the established
+// titles on one side, the independent and cooperative ones on the other, with
+// the same ISO week a year earlier underneath. No classification is involved —
+// only who published, when, how much it was relayed, and the sentence itself.
+const writeTwoPresses = (dir: string): void => {
+  const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b);
+
+  const daysOf = (list: typeof ESTABLISHED | typeof COOPERATIVE) =>
+    years.flatMap((year) =>
+      daysFor(dir, year, list, DEFAULT_RANKING)
+        .map((day) => ({ day, records: readDay(dir, day, list, DEFAULT_RANKING) }))
+        .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined),
+    );
+
+  const built = buildTwoPresses({
+    established: daysOf(ESTABLISHED),
+    cooperative: daysOf(COOPERATIVE),
+  });
+
+  writeFileSync(join(outputDir, 'two-presses.json'), JSON.stringify(built));
+
+  const keys = new Set(built.weeks.map((week) => `${week.year}-${week.week}`));
+  const withEcho = built.weeks.filter((week) =>
+    keys.has(`${week.year - 1}-${week.week}`),
+  ).length;
+  process.stdout.write(
+    `  two-presses.json: ${built.span.from} → ${built.span.to}, ` +
+      `${built.weeks.length} semaines, ${withEcho} avec un écho\n`,
+  );
 };
 
 main();
