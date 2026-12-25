@@ -74,7 +74,11 @@ const SENTENCE_START = /(?:^|[.!?…]["»'’\s]*)\s*$/u;
 const tidy = (raw: string): string => raw.replace(/\s+/g, ' ').replace(/[,;:.]+$/, '').trim();
 
 // Every entity a text names, each once, in the order they appear.
-export const entitiesOf = (text: string): string[] => {
+//
+// `known` carries names already seen mid-sentence elsewhere in the corpus. A
+// headline opening "Gaza : ..." is a place, not a sentence opening, but only
+// the corpus can say so — one document cannot.
+export const entitiesOf = (text: string, known?: ReadonlySet<string>): string[] => {
   const found: string[] = [];
   const seen = new Set<string>();
 
@@ -108,7 +112,7 @@ export const entitiesOf = (text: string): string[] => {
     // had a marker in front of it, is kept.
     const opensSentence =
       drop === 0 && SENTENCE_START.test(text.slice(0, match.index ?? 0));
-    if (kept.length === 1 && opensSentence) {
+    if (kept.length === 1 && opensSentence && !known?.has(trimmed)) {
       const elsewhere = new RegExp(`[^.!?…]\\s${trimmed}\\b`, 'u').test(text);
       if (!elsewhere) continue;
     }
@@ -135,12 +139,19 @@ export type EntityRow = {
 // floor an entity is one outlet's one story, not a thread through the period.
 export const entityIndex = (
   texts: string[],
-  { floor = 5 }: { floor?: number } = {},
+  { floor = 5, known }: { floor?: number; known?: ReadonlySet<string> } = {},
 ): EntityRow[] => {
+  // First pass: the names each text can vouch for on its own. Second pass
+  // re-reads with those in hand, so a name that opens one headline is taken
+  // when another text wrote it mid-sentence. `known` adds the names a wider
+  // corpus vouched for, for a caller reading one slice of it at a time.
+  const vouched = new Set<string>(known ?? []);
+  for (const text of texts) for (const name of entitiesOf(text)) vouched.add(name);
+
   const seen = new Map<string, number[]>();
 
   texts.forEach((text, index) => {
-    for (const name of entitiesOf(text)) {
+    for (const name of entitiesOf(text, vouched)) {
       const rows = seen.get(name) ?? [];
       rows.push(index);
       seen.set(name, rows);
