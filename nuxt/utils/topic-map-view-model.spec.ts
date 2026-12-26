@@ -92,3 +92,95 @@ describe('topicMapViewModel', () => {
     expect(view.regions).toBe(3);
   });
 });
+
+describe('topicMapViewModel places the press among the subjects', () => {
+  const withPress = {
+    articles: 6,
+    regions: [
+      {
+        id: 0,
+        label: 'gaza',
+        terms: ['gaza'],
+        entities: [],
+        articles: 3,
+        x: 0,
+        y: 0,
+        from: '2025-03-05',
+        to: '2025-03-07',
+        outlets: [
+          { handle: 'mediapart.fr', articles: 2 },
+          { handle: 'afp.com', articles: 1 },
+        ],
+        years: [
+          { year: 2025, articles: 3, engagement: 1200 },
+          { year: 2026, articles: 0, engagement: 0 },
+        ],
+      },
+      {
+        id: 1,
+        label: 'grève',
+        terms: ['grève'],
+        entities: [],
+        articles: 3,
+        x: 1,
+        y: 1,
+        from: '2026-05-04',
+        to: '2026-05-06',
+        outlets: [{ handle: 'humanite.fr', articles: 2 }],
+        years: [
+          { year: 2025, articles: 0, engagement: 0 },
+          { year: 2026, articles: 3, engagement: 600 },
+        ],
+      },
+    ],
+    edges: [],
+    outlets: [
+      {
+        handle: 'afp.com',
+        articles: 2,
+        x: 0.5,
+        y: 0.5,
+        regions: [0, 1],
+        avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/x@jpeg',
+      },
+      { handle: 'mediapart.fr', articles: 2, x: 0, y: 0, regions: [0] },
+      { handle: 'humanite.fr', articles: 2, x: 1, y: 1, regions: [1] },
+    ],
+  };
+
+  const view = topicMapViewModel(withPress, [2025, 2026]);
+
+  it('draws an outlet as a mark of its own, not as another subject', () => {
+    expect(view.marks.map((mark) => mark.handle ?? mark.label)).toContain('afp.com');
+    expect(view.dots.map((dot) => dot.label)).not.toContain('afp.com');
+  });
+
+  it('keeps every outlet inside the frame, as it keeps every subject', () => {
+    for (const mark of view.marks) {
+      expect(mark.cx).toBeGreaterThanOrEqual(0);
+      expect(mark.cx).toBeLessThanOrEqual(TOPIC_MAP_VIEWBOX.width);
+      expect(mark.cy).toBeGreaterThanOrEqual(0);
+      expect(mark.cy).toBeLessThanOrEqual(TOPIC_MAP_VIEWBOX.height);
+    }
+  });
+
+  it('joins each outlet to the subjects it carried', () => {
+    const afp = view.ties.filter((tie) => tie.handle === 'afp.com');
+    expect(afp.map((tie) => tie.to)).toEqual([0, 1]);
+  });
+
+  it('draws a tie from the outlet’s own place to the subject’s', () => {
+    const tie = view.ties.find((t) => t.handle === 'mediapart.fr');
+    const gaza = view.dots.find((dot) => dot.id === 0);
+    expect([tie?.x2, tie?.y2]).toEqual([gaza?.cx, gaza?.cy]);
+  });
+
+  it('carries the outlet’s face to the mark that stands for it', () => {
+    const afp = view.marks.find((mark) => mark.handle === 'afp.com');
+    expect(afp?.avatar).toBe('https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/x@jpeg');
+  });
+
+  it('names, in each row, the press that carried the subject', () => {
+    expect(view.rows[0]?.outlets).toEqual(['mediapart.fr', 'afp.com']);
+  });
+});

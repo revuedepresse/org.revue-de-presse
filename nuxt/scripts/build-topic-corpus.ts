@@ -41,6 +41,7 @@ type Post = {
   engagement: number;
   text: string;
   uri?: string;
+  avatar?: string;
   lists: PublisherListId[];
 };
 
@@ -77,6 +78,7 @@ for (const file of readdirSync(snapshots).sort()) {
       engagement: (record.likes ?? 0) + (record.reposts ?? 0),
       text,
       ...(record.publication_id ? { uri: record.publication_id } : {}),
+      ...(record.avatar_url ? { avatar: record.avatar_url } : {}),
       lists: [list as PublisherListId],
     });
   }

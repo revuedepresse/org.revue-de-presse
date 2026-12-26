@@ -260,3 +260,131 @@ describe('buildTopicMap points at the posts themselves', () => {
     expect(first?.publications?.[1]?.href).toBe('/2025-03-06/actualites-du-jeudi-6-mars-2025');
   });
 });
+
+describe('buildTopicMap reconnects the subjects with the outlets that carried them', () => {
+  const press = {
+    articles: [
+      article('Gaza : une trêve fragile', 'mediapart.fr', '2025-03-05', 700),
+      article('Gaza : les hôpitaux à bout', 'mediapart.fr', '2025-03-06', 300),
+      article('Gaza : un convoi visé', 'afp.com', '2025-03-07', 200),
+      article('Grève des cheminots', 'humanite.fr', '2026-05-04', 300),
+      article('Les syndicats appellent', 'humanite.fr', '2026-05-05', 200),
+      article('Grève : le trafic', 'afp.com', '2026-05-06', 100),
+    ],
+    assignment: [0, 0, 0, 1, 1, 1],
+    terms: [['gaza'], ['grève']],
+    positions: [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [10, 10],
+      [10, 10],
+      [10, 10],
+    ] as [number, number][],
+    years: [2025, 2026] as [number, number],
+  };
+  const map = buildTopicMap(press);
+
+  it('names the outlets a region was carried by, the widest first', () => {
+    expect(map.regions[0]?.outlets).toEqual([
+      { handle: 'mediapart.fr', articles: 2 },
+      { handle: 'afp.com', articles: 1 },
+    ]);
+  });
+
+  it('gives each outlet a place of its own, among the subjects it covered', () => {
+    const afp = map.outlets?.find((outlet) => outlet.handle === 'afp.com');
+    expect(afp?.articles).toBe(2);
+    // One article in each region, so it sits between them.
+    expect(afp?.x).toBeCloseTo(0.5, 5);
+    expect(afp?.y).toBeCloseTo(0.5, 5);
+  });
+
+  it('puts an outlet that wrote on one subject alone on that subject', () => {
+    const mediapart = map.outlets?.find((outlet) => outlet.handle === 'mediapart.fr');
+    expect([mediapart?.x, mediapart?.y]).toEqual([0, 0]);
+  });
+
+  it('joins each outlet to the regions it carried', () => {
+    expect(map.outlets?.find((o) => o.handle === 'afp.com')?.regions).toEqual([0, 1]);
+    expect(map.outlets?.find((o) => o.handle === 'humanite.fr')?.regions).toEqual([1]);
+  });
+
+  it('counts an outlet’s year as it counts a region’s', () => {
+    const humanite = map.outlets?.find((o) => o.handle === 'humanite.fr');
+    expect(humanite?.years).toEqual([
+      { year: 2025, articles: 0 },
+      { year: 2026, articles: 2 },
+    ]);
+  });
+});
+
+describe('buildTopicMap ties an outlet only where it carried the subject', () => {
+  // One outlet writes once on a subject another outlet wrote five times on.
+  const lopsided = {
+    articles: [
+      ...Array.from({ length: 5 }, (_, i) =>
+        article(`Gaza ${i}`, 'mediapart.fr', `2025-03-0${i + 1}`, 100),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        article(`Gaza bis ${i}`, 'afp.com', `2025-04-0${i + 1}`, 100),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        article(`Gaza ter ${i}`, 'liberation.fr', `2025-05-0${i + 1}`, 100),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        article(`Gaza qua ${i}`, 'humanite.fr', `2025-06-0${i + 1}`, 100),
+      ),
+      article('Gaza, un mot', 'bonpote.com', '2025-07-01', 10),
+    ],
+    assignment: Array.from({ length: 21 }, () => 0),
+    terms: [['gaza']],
+    positions: Array.from({ length: 21 }, () => [0, 0]) as [number, number][],
+    years: [2025, 2026] as [number, number],
+  };
+  const map = buildTopicMap(lopsided);
+
+  it('leaves out the outlet that wrote once where four wrote five times', () => {
+    const occasional = map.outlets?.find((outlet) => outlet.handle === 'bonpote.com');
+    expect(occasional?.regions).toEqual([]);
+    expect(occasional?.articles).toBe(1);
+  });
+
+  it('ties the outlets the region names, and only those', () => {
+    const named = (map.regions[0]?.outlets ?? []).map((outlet) => outlet.handle);
+    const tied = (map.outlets ?? [])
+      .filter((outlet) => outlet.regions.includes(0))
+      .map((outlet) => outlet.handle);
+    expect([...tied].sort()).toEqual([...named].sort());
+  });
+});
+
+describe('buildTopicMap gives each outlet its face', () => {
+  const withFaces = {
+    articles: [
+      {
+        ...article('Gaza : une trêve', 'mediapart.fr', '2025-03-05', 700),
+        avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:abc/bafkrei1@jpeg',
+      },
+      article('Gaza : les hôpitaux', 'humanite.fr', '2025-03-06', 300),
+    ],
+    assignment: [0, 0],
+    terms: [['gaza']],
+    positions: [
+      [0, 0],
+      [0, 0],
+    ] as [number, number][],
+    years: [2025, 2026] as [number, number],
+  };
+  const map = buildTopicMap(withFaces);
+
+  it('carries the small copy of the avatar, not the full one', () => {
+    expect(map.outlets?.find((o) => o.handle === 'mediapart.fr')?.avatar).toBe(
+      'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/bafkrei1@jpeg',
+    );
+  });
+
+  it('leaves an outlet the collector has no face for without one', () => {
+    expect(map.outlets?.find((o) => o.handle === 'humanite.fr')?.avatar).toBeUndefined();
+  });
+});

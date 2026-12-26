@@ -21,6 +21,13 @@
               <span v-if="row.entities.length > 0" class="rdp-topic-map__entities">
                 {{ row.entities.slice(0, 3).join(', ') }}
               </span>
+              <span
+                v-if="row.outlets.length > 0"
+                data-test="row-outlets"
+                class="rdp-topic-map__row-outlets"
+              >
+                {{ t('topic-map.carried-by', { outlets: row.outlets.slice(0, 3).join(', ') }) }}
+              </span>
             </th>
             <td v-for="cell in countsOf(row)" :key="cell.key">
               <button
@@ -88,6 +95,7 @@ type Row = {
   articles: number;
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
+  outlets: string[];
 };
 
 const props = defineProps<{

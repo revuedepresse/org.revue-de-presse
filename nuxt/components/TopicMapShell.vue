@@ -50,6 +50,8 @@ const caption = computed(() => {
     :regions="model.regions"
     :dots="model.dots"
     :links="model.links"
+    :marks="model.marks"
+    :ties="model.ties"
   />
   <TopicMapTable
     v-else-if="!!model"

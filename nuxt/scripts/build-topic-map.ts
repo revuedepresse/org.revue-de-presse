@@ -56,6 +56,7 @@ for await (const line of reader) {
     handle: string;
     text: string;
     uri?: string;
+    avatar?: string;
     engagement: number;
     v: number[];
   };
@@ -67,6 +68,7 @@ for await (const line of reader) {
     handle: row.handle,
     text: row.text,
     ...(row.uri ? { uri: row.uri } : {}),
+    ...(row.avatar ? { avatar: row.avatar } : {}),
     engagement: row.engagement,
   });
 }

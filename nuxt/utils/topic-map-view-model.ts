@@ -15,6 +15,10 @@ export const TOPIC_MAP_VIEWBOX = { width: 100, height: 100 } as const;
 const MIN_RADIUS = 1.6;
 const MAX_RADIUS = 7;
 
+// An outlet's mark is smaller than a region's: it is the press, not the
+// subject, and sixty regions already fill the frame.
+const MARK_RADIUS = { min: 1, max: 3.2 } as const;
+
 // Under this share of a region's own total, a year's lead is noise rather than
 // a move: 5% of a 50-article region is two or three articles.
 const STEADY = 0.05;
@@ -38,6 +42,28 @@ export type TopicMapLink = {
   shared: string[];
 };
 
+// An outlet on the drawing. It is placed like a region and sized like one, but
+// it is not one: it is who carried the subjects, not what they were about.
+export type TopicMapMark = {
+  handle: string;
+  label?: string;
+  avatar?: string;
+  cx: number;
+  cy: number;
+  r: number;
+  articles: number;
+};
+
+// An outlet joined to a subject it carried.
+export type TopicMapTie = {
+  handle: string;
+  to: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+};
+
 export type TopicMapRow = {
   id: number;
   label: string;
@@ -45,6 +71,7 @@ export type TopicMapRow = {
   articles: number;
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
+  outlets: string[];
 };
 
 export type TopicMapView = {
@@ -53,6 +80,8 @@ export type TopicMapView = {
   years: [number, number];
   dots: TopicMapDot[];
   links: TopicMapLink[];
+  marks: TopicMapMark[];
+  ties: TopicMapTie[];
   rows: TopicMapRow[];
 };
 
@@ -114,6 +143,42 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
     ];
   });
 
+  const loudestOutlet = (map.outlets ?? []).reduce(
+    (most, outlet) => Math.max(most, outlet.articles),
+    0,
+  );
+
+  const marks: TopicMapMark[] = (map.outlets ?? []).map((outlet) => {
+    const r =
+      loudestOutlet <= 0
+        ? MARK_RADIUS.min
+        : Math.max(
+            MARK_RADIUS.min,
+            MARK_RADIUS.max * Math.sqrt(Math.max(outlet.articles, 0) / loudestOutlet),
+          );
+    const span = { x: TOPIC_MAP_VIEWBOX.width - 2 * r, y: TOPIC_MAP_VIEWBOX.height - 2 * r };
+    return {
+      handle: outlet.handle,
+      ...(outlet.avatar ? { avatar: outlet.avatar } : {}),
+      cx: r + outlet.x * span.x,
+      cy: r + outlet.y * span.y,
+      r,
+      articles: outlet.articles,
+    };
+  });
+
+  const marked = new Map(marks.map((mark) => [mark.handle, mark]));
+
+  const ties: TopicMapTie[] = (map.outlets ?? []).flatMap((outlet) => {
+    const from = marked.get(outlet.handle);
+    if (!from) return [];
+    return outlet.regions.flatMap((id) => {
+      const to = places.get(id);
+      if (!to) return [];
+      return [{ handle: outlet.handle, to: id, x1: from.cx, y1: from.cy, x2: to.cx, y2: to.cy }];
+    });
+  });
+
   const rows: TopicMapRow[] = [...map.regions]
     .sort((a, b) => b.articles - a.articles || a.id - b.id)
     .map((region) => ({
@@ -123,6 +188,7 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       articles: region.articles,
       years: region.years ?? [],
       direction: directionOf(region.years, region.articles),
+      outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
     }));
 
   return {
@@ -131,6 +197,8 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
     years,
     dots,
     links,
+    marks,
+    ties,
     rows,
   };
 };
