@@ -13,6 +13,13 @@ export type PressArticle = {
   text: string;
   day: string;
   engagement: number;
+  // Who filed it, as the reader knows them: a handle under a quote names an
+  // outlet, a face recognises one.
+  avatar?: string;
+  // The two counts the engagement is made of, kept apart: a share carries a
+  // post beyond its author's followers, a like does not.
+  reposts: number;
+  likes: number;
 };
 
 export type PressSide = {
@@ -132,6 +139,9 @@ export const twoPressesOf = (
           text,
           day,
           engagement: engagementOf(record),
+          reposts: record.reposts ?? 0,
+          likes: record.likes ?? 0,
+          ...(record.avatar_url ? { avatar: record.avatar_url } : {}),
           ...(record.publication_id ? { uri: record.publication_id } : {}),
         });
       }

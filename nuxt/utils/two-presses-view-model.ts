@@ -9,6 +9,9 @@ export type PressArticleView = {
   quote: string;
   href: string;
   day: string;
+  avatar?: string;
+  reposts: number;
+  likes: number;
 };
 
 export type PressSideView = {
@@ -86,6 +89,9 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
     quote: article.text,
     href: bskyPostUrl(article.uri) ?? datedPath(article.day),
     day: article.day,
+    reposts: article.reposts,
+    likes: article.likes,
+    ...(article.avatar ? { avatar: article.avatar } : {}),
   })),
   width: loudest > 0 ? Math.round((side.engagement / loudest) * 100) : 0,
 });

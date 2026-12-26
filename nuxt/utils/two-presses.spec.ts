@@ -29,6 +29,28 @@ describe('twoPressesOf', () => {
     expect(weeks[0]?.start).toBe('2026-06-15');
   });
 
+  it('carries who filed a quote and how far it travelled, not only its text', () => {
+    const faced = {
+      established: [
+        day('2026-06-15', [
+          {
+            screen_name: 'lemonde.fr',
+            likes: 300,
+            reposts: 40,
+            avatar_url: 'https://cdn.bsky.app/img/avatar/plain/did:plc:a/x@jpeg',
+            date: '2026-06-15T08:00:00',
+            text: 'La une du Monde',
+          },
+        ]),
+      ],
+      cooperative: [],
+    };
+    const quote = twoPressesOf(faced)[0]?.sides[0]?.articles[0];
+    expect(quote?.avatar).toBe('https://cdn.bsky.app/img/avatar/plain/did:plc:a/x@jpeg');
+    expect(quote?.reposts).toBe(40);
+    expect(quote?.likes).toBe(300);
+  });
+
   it('ranks each press world by what it relayed most', () => {
     const week = twoPressesOf(input)[0];
     expect(week?.sides[0]?.articles[0]?.handle).toBe('lemonde.fr');
