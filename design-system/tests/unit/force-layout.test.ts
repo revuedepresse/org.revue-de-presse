@@ -119,3 +119,23 @@ describe('the frame the bodies are held in', () => {
     expect(nodes[0]?.y).toBeLessThanOrEqual(96);
   });
 });
+
+describe('a mark tied to many subjects', () => {
+  it('is pulled no harder than one tied to a single subject', () => {
+    const far = (id: string, y: number) => ({ id, x: 90, y, homeX: 90, homeY: y, r: 2 });
+    // Two outlets the same distance from home; one covers eight subjects,
+    // the other covers one. Summed, eight ties drag the wide outlet into the
+    // middle of the map and hold it there against its own home.
+    const wide = { id: 'wide', x: 10, y: 50, homeX: 10, homeY: 50, r: 3 };
+    const narrow = { id: 'narrow', x: 10, y: 20, homeX: 10, homeY: 20, r: 3 };
+    const subjects = Array.from({ length: 8 }, (_, i) => far(`s${i}`, 10 + i * 10));
+    const nodes = [wide, narrow, ...subjects];
+    const links = [
+      ...subjects.map((subject) => ({ a: 'wide', b: subject.id })),
+      { a: 'narrow', b: 's0' },
+    ];
+    settle(nodes, links, 120);
+    const moved = (node: { x: number; homeX: number }) => Math.abs(node.x - node.homeX);
+    expect(moved(wide)).toBeLessThanOrEqual(moved(narrow) + 1);
+  });
+});

@@ -54,6 +54,17 @@ export const step = (
 ): void => {
   const by = new Map(nodes.map((node) => [node.id, node]));
 
+  // How many ties each mark has. A mark feels the average of its ties, not
+  // their sum: an agency that carried forty subjects would otherwise be
+  // dragged forty times a tick towards the mean of the whole map, where it
+  // sits on top of every other wide outlet and says nothing.
+  const ties = new Map<string, number>();
+  for (const link of links) {
+    ties.set(link.a, (ties.get(link.a) ?? 0) + 1);
+    ties.set(link.b, (ties.get(link.b) ?? 0) + 1);
+  }
+  const share = (id: string): number => Math.max(1, ties.get(id) ?? 1);
+
   // Ties first: a spring that only pulls, so a tie never pushes two marks
   // through each other.
   for (const link of links) {
@@ -68,12 +79,12 @@ export const step = (
     const ux = dx / span;
     const uy = dy / span;
     if (!a.held) {
-      a.x += ux * move;
-      a.y += uy * move;
+      a.x += (ux * move) / share(a.id);
+      a.y += (uy * move) / share(a.id);
     }
     if (!b.held) {
-      b.x -= ux * move;
-      b.y -= uy * move;
+      b.x -= (ux * move) / share(b.id);
+      b.y -= (uy * move) / share(b.id);
     }
   }
 

@@ -212,9 +212,42 @@ describe('buildTopicMap reconnects the subjects with the outlets that carried th
   it('gives each outlet a place of its own, among the subjects it covered', () => {
     const afp = map.outlets?.find((outlet) => outlet.handle === 'afp.com');
     expect(afp?.articles).toBe(2);
-    // One article in each region, so it sits between them.
-    expect(afp?.x).toBeCloseTo(0.5, 5);
-    expect(afp?.y).toBeCloseTo(0.5, 5);
+    // It holds as much of one subject as of the other, so it stands on the
+    // first of them rather than hovering in the empty middle between the two.
+    expect([afp?.x, afp?.y]).toEqual([0, 0]);
+  });
+
+  it('stands an outlet where it weighs most, not at the average of its work', () => {
+    const spread = {
+      articles: [
+        article('Gaza : une trêve', 'mediapart.fr', '2025-03-05', 700),
+        article('Gaza : les hôpitaux', 'lemonde.fr', '2025-03-06', 300),
+        article('Gaza : un convoi', 'lemonde.fr', '2025-03-07', 200),
+        article('Gaza : la frontière', 'lemonde.fr', '2025-03-08', 200),
+        article('Grève des cheminots', 'lemonde.fr', '2026-05-04', 300),
+        article('Les syndicats appellent', 'humanite.fr', '2026-05-05', 200),
+        article('Grève : le trafic', 'politis.fr', '2026-05-06', 100),
+        article('Grève : la CGT', 'afp.com', '2026-05-07', 100),
+      ],
+      assignment: [0, 0, 0, 0, 1, 1, 1, 1],
+      terms: [['gaza'], ['grève']],
+      positions: [
+        [0, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+        [10, 10],
+        [10, 10],
+        [10, 10],
+        [10, 10],
+      ] as [number, number][],
+    };
+    const held = buildTopicMap(spread);
+    const lemonde = held.outlets?.find((outlet) => outlet.handle === 'lemonde.fr');
+    // Three of the four Gaza articles are its own and one of the four about
+    // the strike: the average of its work is the empty middle, where it says
+    // nothing. It stands on Gaza, which is where it weighs.
+    expect([lemonde?.x, lemonde?.y]).toEqual([0, 0]);
   });
 
   it('puts an outlet that wrote on one subject alone on that subject', () => {
