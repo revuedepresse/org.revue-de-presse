@@ -1431,6 +1431,21 @@
         .rdp-topic-map__count[aria-expanded='true'] {
           text-decoration-style: solid;
         }
+        .rdp-topic-map__travel {
+          display: flex;
+          gap: 0.9rem;
+          /* Under the card it belongs to, where the daily review puts the
+             same figures over it. Replies are not among them: the snapshots
+             never counted one, and a stated nought would be a claim. */
+          margin: 0.3rem 0 0;
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+        }
+        .rdp-topic-map__travel-count {
+          font-variant-numeric: tabular-nums;
+          font-weight: 700;
+          opacity: 0.9;
+        }
         .rdp-topic-map__publications-row td {
           /* A published link can be one unbroken word wider than a phone:
              inside a card it breaks, where a subject never does. */

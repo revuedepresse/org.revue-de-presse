@@ -225,6 +225,22 @@ describe('TopicMap — opening what a count is made of', () => {
     expect(list.findAll('[data-testid="post-card"]')).toHaveLength(3);
   });
 
+  it('states what each publication carried: its shares, then its likes', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
+    await page.findAll('[data-test="open-publications"]')[2].trigger('click');
+    const travel = page.findAll('[data-test="travel"]')[0]?.text() ?? '';
+    const card = carried.posts[0];
+    // A share carries a post to readers who do not follow its author, which
+    // a like does not: it leads, and the list is ranked by it.
+    expect(travel).toContain(String(card.metrics.reposts));
+    expect(travel).toContain(String(card.metrics.likes));
+    expect(travel.indexOf(String(card.metrics.reposts))).toBeLessThan(
+      travel.indexOf(String(card.metrics.likes)),
+    );
+    // The replies nobody counted stay unstated.
+    expect(travel).not.toMatch(/réponse/);
+  });
+
   it('states how many it is showing, so a long list is read knowingly', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="open-publications"]')[2].trigger('click');

@@ -31,6 +31,20 @@ describe('publicationsOfRegion', () => {
   it('answers nothing for a list the artifact does not carry', () => {
     expect(publicationsOfRegion(artifact, 'coop-medias', 0)).toEqual([]);
   });
+
+  it('puts the most shared post first, which is the one that travelled', () => {
+    const shared: TopicPublicationsArtifact = {
+      ...artifact,
+      posts: [
+        { handle: 'a.fr', text: 'un', at: '2026-01-01T08:00:00', likes: 900, reposts: 2 },
+        { handle: 'b.fr', text: 'deux', at: '2026-01-02T08:00:00', likes: 10, reposts: 50 },
+        { handle: 'c.fr', text: 'trois', at: '2026-01-03T08:00:00', likes: 10, reposts: 50 },
+      ],
+      lists: [{ list: 'fr', regions: { '0': [0, 1, 2] } }],
+    };
+    const held = publicationsOfRegion(shared, 'fr', 0);
+    expect(held.map((post) => post.handle)).toEqual(['c.fr', 'b.fr', 'a.fr']);
+  });
 });
 
 describe('publicationCards', () => {
