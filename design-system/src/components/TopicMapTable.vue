@@ -19,9 +19,6 @@
           <tr>
             <th scope="row" class="rdp-topic-map__subject">
               {{ row.label }}
-              <span v-if="row.entities.length > 0" class="rdp-topic-map__entities">
-                {{ row.entities.slice(0, 3).join(', ') }}
-              </span>
               <span
                 v-if="row.outlets.length > 0"
                 data-test="row-outlets"

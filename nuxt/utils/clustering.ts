@@ -134,7 +134,7 @@ export const distinctiveTerms = (
 
   docs.forEach((doc, index) => {
     const cluster = assignment[index];
-    if (cluster === undefined || cluster >= clusters) return;
+    if (cluster === undefined || cluster < 0 || cluster >= clusters) return;
     const bag = perCluster[cluster] as Map<string, number>;
     for (const term of tokens(doc)) {
       bag.set(term, (bag.get(term) ?? 0) + 1);
@@ -156,4 +156,14 @@ export const distinctiveTerms = (
       .slice(0, take)
       .map((row) => row.term);
   });
+};
+
+// How often the corpus writes each word, by the same tokenising the terms
+// are counted with: what tells a plural from a name that ends in s.
+export const vocabularyOf = (docs: string[]): Map<string, number> => {
+  const counts = new Map<string, number>();
+  for (const doc of docs) {
+    for (const term of tokens(doc)) counts.set(term, (counts.get(term) ?? 0) + 1);
+  }
+  return counts;
 };

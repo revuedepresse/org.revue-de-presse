@@ -317,7 +317,11 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     }))
     .sort((a, b) => b.articles - a.articles || a.handle.localeCompare(b.handle));
 
-  return { articles: input.articles.length, regions, edges, outlets };
+  // What the map holds, not what it was handed: an article whose region no
+  // word could name is in no subject, and the figure must not count it.
+  const placed = regions.reduce((sum, region) => sum + region.articles, 0);
+
+  return { articles: placed, regions, edges, outlets };
 };
 
 export { entitiesOf };

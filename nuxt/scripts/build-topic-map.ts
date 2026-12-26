@@ -16,7 +16,13 @@ import { createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kmeans, distinctiveTerms } from '../utils/clustering';
+import { kmeans, distinctiveTerms, vocabularyOf } from '../utils/clustering';
+import {
+  fallbackTerms,
+  labelRegions,
+  regroupByLabel,
+  vettedTerms,
+} from '../utils/topic-labels';
 import { buildTopicMapArtifact } from '../utils/topic-map-artifact';
 import { buildTopicPublications, type PublicationArticle } from '../utils/topic-publications';
 import type { MapArticle } from '../utils/topic-map';
@@ -104,11 +110,34 @@ if (first === undefined || second === undefined) {
   process.exit(1);
 }
 
-const { assignment } = kmeans(vectors, { k: clusters, seed: 1 });
-const terms = distinctiveTerms(texts, assignment, clusters, { take: 5 });
+const { assignment: clustered } = kmeans(vectors, { k: clusters, seed: 1 });
+
+// Naming comes before the map is built, because it changes what the regions
+// are: two clusters that land on one word are one subject the clustering
+// split, and a cluster no word can name holds no subject at all.
+const vocabulary = vocabularyOf(texts);
+const handles = [...new Set(articles.map((article) => article.handle))];
+const rawTerms = distinctiveTerms(texts, clustered, clusters, { take: 25 });
+const sizes = Array.from(
+  { length: clusters },
+  (_, id) => clustered.filter((entry) => entry === id).length,
+);
+const named = labelRegions(
+  vettedTerms(rawTerms, { handles, vocabulary }),
+  sizes,
+  fallbackTerms(rawTerms, { handles, vocabulary }),
+);
+const { assignment } = regroupByLabel(clustered, named.group);
+const terms = distinctiveTerms(texts, assignment, named.labels.length, { take: 5 });
 const names = namesPath
   ? (JSON.parse(readFileSync(namesPath, 'utf-8')) as (string | undefined)[])
-  : undefined;
+  : named.labels;
+
+const unnamed = clustered.filter((id, index) => id >= 0 && assignment[index] === -1).length;
+console.log(
+  `named ${named.labels.length} subjects from ${clusters} clusters, ` +
+    `left out ${unnamed} articles no word could name`,
+);
 
 const artifact = buildTopicMapArtifact({
   articles,
@@ -116,7 +145,7 @@ const artifact = buildTopicMapArtifact({
   terms,
   positions,
   years: [first, second],
-  ...(names ? { names } : {}),
+  names,
 });
 
 writeFileSync(out, JSON.stringify(artifact));
