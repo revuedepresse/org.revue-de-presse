@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kmeans, distinctiveTerms } from './clustering';
+import { kmeans, distinctiveTerms, vocabularyOf } from './clustering';
 
 // Three tight groups in two dimensions, far apart.
 const groups = [
@@ -72,5 +72,27 @@ describe('distinctiveTerms', () => {
     const terms = distinctiveTerms(docs, assignment, 2);
     expect(terms).toHaveLength(2);
     expect(terms[0]!.length).toBeGreaterThan(0);
+  });
+});
+
+describe('vocabularyOf', () => {
+  it('counts each word of the corpus, as the terms were counted', () => {
+    const counts = vocabularyOf(['Le train part', 'Les trains partent', 'un train']);
+    expect(counts.get('train')).toBe(2);
+    expect(counts.get('trains')).toBe(1);
+  });
+
+  it('leaves out the words the clustering already treats as grammar', () => {
+    expect(vocabularyOf(['le la les train']).has('les')).toBe(false);
+  });
+});
+
+describe('distinctiveTerms — a document placed nowhere', () => {
+  it('counts no term of an article the naming left out', () => {
+    const terms = distinctiveTerms(['gaza gaza gaza', 'promotion promotion'], [0, -1], 1, {
+      take: 3,
+    });
+    expect(terms[0]).toContain('gaza');
+    expect(terms[0]).not.toContain('promotion');
   });
 });

@@ -115,6 +115,16 @@ describe('TopicMap — the drawing arrives rather than appearing', () => {
   });
 });
 
+describe('TopicMap — one word names a subject', () => {
+  it('states the subject and nothing beside it', () => {
+    const page = mount(TopicMapTable, { props });
+    const subject = page.find('.rdp-topic-map__subject');
+    // The word, and who carried it; no second list of terms beside them.
+    expect(subject.text()).toContain('gaza, israël');
+    expect(page.find('.rdp-topic-map__entities').exists()).toBe(false);
+  });
+});
+
 describe('TopicMap — the table reads straight down its columns', () => {
   it('sets each figure’s heading over the figures, not over the gap beside them', () => {
     // The counts are end-aligned; a start-aligned heading above them floats

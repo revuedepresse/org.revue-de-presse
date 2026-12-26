@@ -1258,12 +1258,6 @@
         .rdp-topic-map__subject {
           font-weight: 600;
         }
-        .rdp-topic-map__entities {
-          display: block;
-          font-weight: 400;
-          font-size: var(--font-size-status-text);
-          opacity: 0.75;
-        }
         .rdp-topic-map__move {
           white-space: nowrap;
         }
@@ -1297,9 +1291,6 @@
              measured at 320px, the wording pushed the document 36px wider than
              the screen. The glyph carries it visually and the word stays for
              anyone listening. */
-          .rdp-topic-map__entities {
-            display: none;
-          }
           .rdp-topic-map__move-word {
             position: absolute;
             width: 1px;

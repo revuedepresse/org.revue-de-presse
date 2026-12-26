@@ -305,3 +305,22 @@ describe('buildTopicMap gives each outlet its face', () => {
     expect(map.outlets?.find((o) => o.handle === 'humanite.fr')?.avatar).toBeUndefined();
   });
 });
+
+describe('buildTopicMap counts what it placed', () => {
+  it('states the articles it put in a subject, not the ones it was handed', () => {
+    const map = buildTopicMap({
+      articles: [
+        article('Gaza : une trêve', 'mediapart.fr', '2025-03-05', 700),
+        article('Promotion de la semaine', 'lemonde.fr', '2025-03-06', 10),
+      ],
+      assignment: [0, -1],
+      terms: [['gaza']],
+      positions: [
+        [0, 0],
+        [0, 0],
+      ] as [number, number][],
+      years: [2025, 2026] as [number, number],
+    });
+    expect(map.articles).toBe(1);
+  });
+});
