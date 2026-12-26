@@ -41,6 +41,14 @@ describe('nameAt', () => {
     expect(nameAt({ x: 50, y: 50, r: 10 })).toEqual({ x: 50, y: 38.8 });
   });
 
+  it('holds a long name inside a narrow field, where a short one fits', () => {
+    // On a phone the field is 70 units across. A ten-letter name is about
+    // 19 of them, so its middle cannot go past 60.5 without the tail of the
+    // word hanging outside the drawing.
+    expect(nameAt({ x: 66, y: 50, r: 6 }, 70, 22.5).x).toBe(58.75);
+    expect(nameAt({ x: 66, y: 50, r: 6 }, 70, 6).x).toBe(62);
+  });
+
   it('keeps the name inside the drawing when the ring reaches the top', () => {
     expect(nameAt({ x: 50, y: 6, r: 10 }).y).toBe(3);
   });

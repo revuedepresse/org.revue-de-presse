@@ -175,9 +175,14 @@ describe('TopicMap — the figure fits a 320-pixel screen', () => {
     expect(cells).toMatch(/hyphens:\s*none/);
   });
 
-  it('keeps the drawing from growing without bound on a wide screen', async () => {
+  it('bounds the drawing by the height it may take, not by the width', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(sheet, 'utf-8');
-    expect(css).toMatch(/rdp-topic-map__plot \{[^}]*max-inline-size/);
+    const plot = /rdp-topic-map__plot \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    // Width is the room the page has; height is what would push the table
+    // under the fold, so that is what is capped.
+    expect(plot).toMatch(/inline-size:\s*100%/);
+    expect(plot).toMatch(/block-size:\s*clamp\(/);
+    expect(plot).not.toMatch(/aspect-ratio/);
   });
 });

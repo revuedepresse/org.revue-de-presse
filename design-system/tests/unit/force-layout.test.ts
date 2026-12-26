@@ -99,3 +99,23 @@ describe('settle — the layout the page opens on', () => {
     expect(once.map((m) => [m.x, m.y])).toEqual(twice.map((m) => [m.x, m.y]));
   });
 });
+
+describe('the frame the bodies are held in', () => {
+  it('holds them in the field it is given, not in a square of its own', () => {
+    const nodes = [
+      { id: 'a', x: 210, y: 50, homeX: 210, homeY: 50, r: 4 },
+      { id: 'b', x: 215, y: 52, homeX: 215, homeY: 52, r: 4 },
+    ];
+    settle(nodes, [], 60, { width: 240, height: 100 });
+    // A square frame would have dragged both back under 100, piling the
+    // subjects into the left of a wide drawing.
+    for (const node of nodes) expect(node.x).toBeGreaterThan(100);
+  });
+
+  it('keeps them inside that field', () => {
+    const nodes = [{ id: 'a', x: 400, y: 400, homeX: 400, homeY: 400, r: 4 }];
+    settle(nodes, [], 10, { width: 240, height: 100 });
+    expect(nodes[0]?.x).toBeLessThanOrEqual(236);
+    expect(nodes[0]?.y).toBeLessThanOrEqual(96);
+  });
+});
