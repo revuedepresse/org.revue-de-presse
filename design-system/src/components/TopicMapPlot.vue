@@ -28,7 +28,6 @@
         data-test="family"
         class="rdp-topic-map__family"
       >
-        <title>{{ family.label }} — {{ count(family.articles) }}</title>
         <circle
           class="rdp-topic-map__family-ground"
           :cx="family.x"
@@ -79,7 +78,6 @@
         @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
-        <title>{{ dot.label }} — {{ count(dot.articles) }}{{ carriedBy(dot) }}</title>
       </circle>
 
       <g
@@ -92,7 +90,6 @@
         @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
-        <title>{{ mark.handle }} — {{ count(mark.articles) }}{{ covered(mark) }}</title>
         <image
           v-if="mark.avatar && !broken.has(mark.handle)"
           class="rdp-topic-map__face"
@@ -119,21 +116,21 @@
         ></circle>
       </g>
 
-      <g v-if="!!pointed" data-test="dot-label" class="rdp-topic-map__dot-label">
-        <text
-          :x="labelAt.x"
-          :y="labelAt.y"
-          :text-anchor="labelAt.anchor"
-          class="rdp-topic-map__dot-name"
-        >{{ pointed.name }}</text>
-        <text
-          :x="labelAt.x"
-          :y="labelAt.y + 4"
-          :text-anchor="labelAt.anchor"
-          class="rdp-topic-map__dot-tally"
-        >{{ t('topic-map.dot-tally', { articles: count(pointed.articles) }) }}</text>
-      </g>
     </svg>
+
+    <div
+      v-if="!!tip"
+      data-test="tip"
+      class="rdp-topic-map__tip"
+      :class="tip.under ? 'rdp-topic-map__tip--under' : ''"
+      :style="{ insetInlineStart: `${tip.left}%`, insetBlockStart: `${tip.top}%` }"
+    >
+      <span class="rdp-topic-map__tip-name">{{ tip.name }}</span>
+      <span class="rdp-topic-map__tip-tally">{{
+        t('topic-map.dot-tally', { articles: count(tip.articles) })
+      }}</span>
+      <span v-if="tip.about" class="rdp-topic-map__tip-about">{{ tip.about }}</span>
+    </div>
 
     <p class="rdp-topic-map__note">{{ t('topic-map.note') }}</p>
     <p class="rdp-topic-map__actions">
@@ -460,10 +457,25 @@ const broken = reactive(new Set<string>());
 // one name at a time.
 const pointed = computed(() => {
   const dot = laidOutDots.value.find((entry) => entry.id === named.value);
-  if (dot) return { name: dot.label, articles: dot.articles, cx: dot.cx, cy: dot.cy, r: dot.r };
+  if (dot)
+    return {
+      name: dot.label,
+      articles: dot.articles,
+      about: carriedBy(dot),
+      cx: dot.cx,
+      cy: dot.cy,
+      r: dot.r,
+    };
   const mark = laidOutMarks.value.find((entry) => entry.handle === named.value);
   if (mark)
-    return { name: mark.handle, articles: mark.articles, cx: mark.cx, cy: mark.cy, r: mark.r };
+    return {
+      name: mark.handle,
+      articles: mark.articles,
+      about: covered(mark),
+      cx: mark.cx,
+      cy: mark.cy,
+      r: mark.r,
+    };
   return undefined;
 });
 
@@ -480,24 +492,34 @@ const listed = (names: string[]): string => names.slice(0, SHOWN).join(', ');
 
 const carriedBy = (dot: Dot): string =>
   dot.outlets && dot.outlets.length > 0
-    ? ` · ${t('topic-map.carried-by', { outlets: listed(dot.outlets) }, props.locale)}`
+    ? t('topic-map.carried-by', { outlets: listed(dot.outlets) }, props.locale)
     : '';
 
 const covered = (mark: Mark): string =>
   mark.subjects && mark.subjects.length > 0
-    ? ` · ${t('topic-map.covering', { subjects: listed(mark.subjects) }, props.locale)}`
+    ? t('topic-map.covering', { subjects: listed(mark.subjects) }, props.locale)
     : '';
 
 // The name sits above its dot, and flips to the inside of whichever edge the
 // dot is near so it never runs off the drawing.
-const labelAt = computed(() => {
-  const dot = pointed.value;
-  if (!dot) return { x: 0, y: 0, anchor: 'middle' as const };
-  const above = dot.cy - dot.r - 3;
+// What the pointer rests on, written in a card of the page's own making.
+// The browser's tooltip was none of the page's business: it arrives after a
+// second, in a font and a colour nothing here chooses, it cannot hold a line
+// of its own about what the thing is tied to, and a touch never summons it.
+const ROOM_ABOVE = 12;
+
+const tip = computed(() => {
+  const at = pointed.value;
+  if (!at) return undefined;
   return {
-    x: Math.min(Math.max(dot.cx, 2), 98),
-    y: above < 8 ? dot.cy + dot.r + 6 : above,
-    anchor: dot.cx < 18 ? ('start' as const) : dot.cx > 82 ? ('end' as const) : ('middle' as const),
+    name: at.name,
+    articles: at.articles,
+    about: at.about,
+    left: (at.cx / field.value.width) * 100,
+    top: (at.cy / field.value.height) * 100,
+    // Against the top of the drawing a card above would be cut off, so it
+    // hangs under the thing it names instead.
+    under: at.cy - at.r < ROOM_ABOVE,
   };
 });
 </script>

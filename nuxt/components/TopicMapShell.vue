@@ -92,8 +92,8 @@ const caption = computed(() => {
 </script>
 
 <template>
+  <div v-if="!!model" class="rdp-topic-map__controls">
   <ChoiceBar
-    v-if="!!model"
     class="rdp-topic-map__lists"
     :legend="listLegend"
     :chosen="chosenList"
@@ -101,7 +101,6 @@ const caption = computed(() => {
     @choose="chooseList"
   />
   <YearFilter
-    v-if="!!model"
     :years="model.years"
     :only="only"
     :playing="playing"
@@ -109,6 +108,7 @@ const caption = computed(() => {
     @choose="choose"
     @play="play"
   />
+  </div>
   <TopicMapPlot
     v-if="!!model && props.part === 'plot'"
     figure-id="carte-des-sujets"
