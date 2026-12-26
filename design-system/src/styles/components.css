@@ -1184,6 +1184,9 @@
         }
         .rdp-topic-map__row-outlets {
           display: block;
+          /* The subject above holds one line; the outlets that carried it are a
+             list and take as many as they need. */
+          white-space: normal;
           font-weight: 400;
           font-size: var(--font-size-status-text);
           opacity: 0.6;
@@ -1237,7 +1240,8 @@
           border-block-end-color: color-mix(in srgb, currentColor 25%, transparent);
           padding: var(--separation-1);
           text-align: start;
-          overflow-wrap: anywhere;
+          overflow-wrap: normal;
+          hyphens: none;
           min-inline-size: 0;
         }
         .rdp-topic-map__table td {
@@ -1262,6 +1266,9 @@
           text-decoration-style: solid;
         }
         .rdp-topic-map__publications-row td {
+          /* A published link can be one unbroken word wider than a phone:
+             inside a card it breaks, where a subject never does. */
+          overflow-wrap: anywhere;
           text-align: start;
           padding-block: var(--separation-1) var(--separation-2);
         }
@@ -1288,6 +1295,10 @@
         }
         .rdp-topic-map__subject {
           font-weight: 600;
+          /* A subject is one word and reads as one: broken over two lines a
+             phone turns "agriculture" into "agricu / lture". The table
+             scrolls sideways in its own box rather than splitting a name. */
+          white-space: nowrap;
         }
         .rdp-topic-map__move {
           white-space: nowrap;
@@ -1337,96 +1348,10 @@
           }
         }
         @media (forced-colors: active) {
-          @keyframes rdp-topic-map-dot {
-          from {
-            opacity: 0;
-            transform: scale(0.4);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-        .rdp-topic-map__dot {
-          /* Each dot grows from its own centre, so the drawing settles into
-             place instead of being there all at once. */
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: rdp-topic-map-dot 420ms ease-out backwards;
-          transition: fill-opacity 150ms ease-out;
+          .rdp-topic-map__dot {
             fill: CanvasText;
           }
-          .rdp-topic-map__dot:hover {
-          fill-opacity: 1;
-        }
-        .rdp-topic-map__dot--aside {
-          fill-opacity: 0.3;
-        }
-        .rdp-topic-map__dot-name {
-          font-size: 3.4px;
-          font-weight: 600;
-        }
-        .rdp-topic-map__dot-tally {
-          font-size: 2.8px;
-          opacity: 0.8;
-        }
-        .rdp-topic-map__dot-label text {
-          fill: currentColor;
-          /* The name crosses dots and links, so it is drawn with its own
-             ground behind the glyphs rather than over whatever it lands on. */
-          paint-order: stroke;
-          stroke: var(--topic-map-ground, #10201f);
-          stroke-width: 0.9px;
-          stroke-linejoin: round;
-          pointer-events: none;
-        }
-        .rdp-topic-map__outlet {
-          /* The press wears its own face: an outlet is recognised before it
-             is read, which a bare shape never manages among sixty dots. */
-          pointer-events: all;
-          opacity: 0.8;
-          transition: opacity 150ms ease-out;
-        }
-        .rdp-topic-map__outlet:hover {
-          opacity: 1;
-        }
-        .rdp-topic-map__face {
-          clip-path: circle(50%);
-        }
-        .rdp-topic-map__faceless {
-          /* No avatar stored: a filled mark, still round, still the press. */
-          fill: var(--color-white, #fff);
-          fill-opacity: 0.85;
-        }
-        .rdp-topic-map__ring {
-          fill: none;
-          stroke: var(--color-white, #fff);
-          stroke-width: 0.35;
-          stroke-opacity: 0.9;
-        }
-        .rdp-topic-map__outlet--aside {
-          opacity: 0.2;
-        }
-        .rdp-topic-map__tie {
-          stroke: currentColor;
-          /* Faint enough that two hundred of them do not read as a mesh over
-             the subjects; the one being pointed at is what carries. */
-          stroke-opacity: 0.045;
-          stroke-width: 0.2;
-          transition: stroke-opacity 150ms ease-out;
-        }
-        .rdp-topic-map__tie--lit {
-          stroke: var(--press-right, #c75d1e);
-          stroke-opacity: 0.9;
-          stroke-width: 0.4;
-        }
-        .rdp-topic-map__row-outlets {
-          display: block;
-          font-weight: 400;
-          font-size: var(--font-size-status-text);
-          opacity: 0.6;
-        }
-        .rdp-topic-map__link {
+          .rdp-topic-map__link {
             stroke: CanvasText;
           }
         }
