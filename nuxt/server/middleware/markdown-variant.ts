@@ -20,6 +20,7 @@ import {
 } from '../../utils/addresses';
 import { renderMarkdownDigest } from '../../utils/markdown-digest';
 import { fetchDigestPosts } from '../utils/highlights';
+import { CLOSED_DAY_MAX_AGE, OPEN_DAY_MAX_AGE, dayIsClosed as isClosed } from '../utils/freshness';
 import { logger } from '../utils/logger';
 
 const log = logger.child({ middleware: 'markdown-variant' });
@@ -28,8 +29,6 @@ const log = logger.child({ middleware: 'markdown-variant' });
 // so it is cached for a long time; yesterday's and today's are still moving.
 // Both are shorter than "forever" on purpose: there is no purge hook here, and
 // an upstream correction to a closed day has to be able to reach readers.
-const CLOSED_DAY_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-const OPEN_DAY_MAX_AGE = 60 * 15; // 15 minutes
 
 // The reading a Markdown address names, or undefined when the address is not
 // one. From the path: the query spelling is retired and redirected first.
@@ -39,11 +38,7 @@ export const variantForMarkdownPath = (pathname: string): DayVariant | undefined
   return { day: parsed.day, list: parsed.list, ranking: parsed.ranking };
 };
 
-export const dayIsClosed = (day: string, nowMs: number = Date.now()): boolean => {
-  const end = new Date(`${day}T00:00:00.000Z`);
-  end.setUTCDate(end.getUTCDate() + 1);
-  return nowMs > end.getTime() + 60 * 60 * 1000;
-};
+export { dayIsClosed } from '../utils/freshness';
 
 export default defineEventHandler(async (event) => {
   const path = event.path ?? '';
@@ -98,7 +93,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const maxAge =
-    dayIsClosed(parsed.day) && posts.length > 0 ? CLOSED_DAY_MAX_AGE : OPEN_DAY_MAX_AGE;
+    isClosed(parsed.day) && posts.length > 0 ? CLOSED_DAY_MAX_AGE : OPEN_DAY_MAX_AGE;
 
   setResponseHeader(event, 'content-type', MARKDOWN_CONTENT_TYPE);
   // The HTML page of the same day, list and ranking is authoritative. This is

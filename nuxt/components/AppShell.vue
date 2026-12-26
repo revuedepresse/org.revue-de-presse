@@ -14,6 +14,7 @@ import {
   sourcesPath,
   variantPath,
 } from '~/utils/addresses';
+import { applyConnectivity } from '~/utils/connectivity';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
 import { datedPath, listForEdition, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
@@ -276,8 +277,7 @@ const onVisibilityChange = (): void => {
 };
 
 const onConnectivityChange = (): void => {
-  offline.value = !navigator.onLine;
-  document.documentElement.toggleAttribute('data-offline', offline.value);
+  offline.value = applyConnectivity(document, navigator.onLine);
   if (props.live !== true) return;
 
   if (navigator.onLine) {
@@ -469,7 +469,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('online', onConnectivityChange);
   window.addEventListener('offline', onConnectivityChange);
-  offline.value = !navigator.onLine;
+  offline.value = applyConnectivity(document, navigator.onLine);
   if (props.live === true) startLive();
 });
 

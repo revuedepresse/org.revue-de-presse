@@ -25,7 +25,24 @@ afterEach(() => {
 });
 
 function makeEvent(query: Record<string, string>, cookies: Record<string, string> = {}) {
-  return { __query: query, __cookies: cookies };
+  // A response object the handler can set headers on, as the server gives it.
+  const headers: Record<string, string> = {};
+  return {
+    __query: query,
+    __cookies: cookies,
+    __headers: headers,
+    node: {
+      res: {
+        getHeader: (name: string) => headers[name.toLowerCase()],
+        setHeader: (name: string, value: string) => {
+          headers[name.toLowerCase()] = String(value);
+        },
+        removeHeader: (name: string) => {
+          delete headers[name.toLowerCase()];
+        },
+      },
+    },
+  };
 }
 
 
@@ -40,6 +57,32 @@ function makeHydraBody(items: any[]) {
 }
 
 describe('GET /api/highlights (Nitro proxy)', () => {
+  it('lets the edge keep a settled day, so a crawler does not reach upstream twice', async () => {
+    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'test-bearer'),
+      refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+    }));
+    const handler = (await import('./highlights.get')).default;
+    const event = makeEvent({ startDate: '2025-05-01', endDate: '2025-05-01' });
+    await handler(event as any);
+    expect(event.__headers['cache-control']).toContain('max-age=2592000');
+    expect(event.__headers['netlify-cdn-cache-control']).toContain('max-age=2592000');
+  });
+
+  it('holds today only briefly, because it is still being measured', async () => {
+    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'test-bearer'),
+      refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+    }));
+    const handler = (await import('./highlights.get')).default;
+    const today = new Date().toISOString().slice(0, 10);
+    const event = makeEvent({ startDate: today, endDate: today });
+    await handler(event as any);
+    expect(event.__headers['cache-control']).toContain('max-age=900');
+  });
+
   it('calls upstream with Bearer authorization', async () => {
     let observedHeaders: any = null;
     globalThis.$fetch = vi.fn(async (_url: string, opts: any) => {

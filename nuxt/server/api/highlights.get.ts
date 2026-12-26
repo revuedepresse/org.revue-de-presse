@@ -1,3 +1,5 @@
+import { setResponseHeader } from 'h3';
+import { cacheControlFor } from '../utils/freshness';
 import {
   PUBLISHER_LIST_IDS,
   isKnownPublisherListId,
@@ -117,6 +119,14 @@ export default defineEventHandler(async (event) => {
         statusMessage: `Upstream highlights fetch failed: ${err?.message ?? 'unknown error'}`,
       });
     }
+  }
+
+  // A settled day cannot change again, so the edge may keep it and a crawler
+  // walking the archive stops turning one pass into thousands of upstream
+  // calls. Today's reading is still being measured, so it is held briefly.
+  if (startDate === endDate) {
+    setResponseHeader(event, 'cache-control', cacheControlFor(startDate));
+    setResponseHeader(event, 'netlify-cdn-cache-control', cacheControlFor(startDate));
   }
 
   return adaptHydraToLegacyShape(body);
