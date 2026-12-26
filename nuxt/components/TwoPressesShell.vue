@@ -4,9 +4,31 @@ import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
 import { readingFromQuery } from '~/utils/year-readings';
 
+// Served with the figures of every period and the quotes of the one on
+// screen: a year of quotes is 440 KB and a reader is looking at one week.
 const { data: presses } = await useAsyncData<TwoPressesArtifact | null>('two-presses', () =>
-  $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses').catch(() => null),
+  $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses', {
+    query: { ouverture: 1 },
+  }).catch(() => null),
 );
+
+const WHOLE_YEAR = '/api/revue-de-l-annee/deux-presses';
+
+const asked = ref(false);
+
+// Read when the reader moves off the period the page was served with. By then
+// the worker has usually kept it already, so it is a read from the cache.
+const year = (): void => {
+  if (asked.value) return;
+  asked.value = true;
+  $fetch<TwoPressesArtifact>(WHOLE_YEAR)
+    .then((whole) => {
+      presses.value = whole;
+    })
+    .catch(() => {
+      asked.value = false;
+    });
+};
 
 const model = computed(() => (presses.value ? twoPressesViewModel(presses.value) : undefined));
 
@@ -29,6 +51,7 @@ const read = (onglet: string): void => {
     :views="model.views"
     :reading="reading"
     @read="read"
+    @moved="year"
   >
     <template #map>
       <slot name="map" />

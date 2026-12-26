@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildTwoPresses } from './two-presses-artifact';
+import {
+  buildTwoPresses,
+  openingPeriods,
+  quotedPeriods,
+  type TwoPressesArtifact,
+} from './two-presses-artifact';
+import type { PressPeriod } from './two-presses';
 import type { SnapshotRecord } from './year-review';
 
 const rec = (handle: string, text: string, likes: number): SnapshotRecord => ({
@@ -55,5 +61,77 @@ describe('buildTwoPresses', () => {
     expect(JSON.stringify(built)).not.toContain('"echo"');
     // Both weeks are present, so the view model can pair them itself.
     expect(built.weeks).toHaveLength(2);
+  });
+});
+
+describe('what the page has to carry to show one week', () => {
+  const period = (grain: 'week' | 'month', year: number, index: number): PressPeriod => ({
+    grain,
+    year,
+    index,
+    start: '2026-12-21',
+    sides: [
+      {
+        articles: [{ handle: 'a.fr', text: 'un titre', day: '2026-12-21', engagement: 9, reposts: 5, likes: 4 }],
+        articles_count: 40,
+        engagement: 900,
+      },
+      {
+        articles: [{ handle: 'b.fr', text: 'un autre', day: '2026-12-22', engagement: 7, reposts: 4, likes: 3 }],
+        articles_count: 12,
+        engagement: 300,
+      },
+    ],
+  });
+
+  const whole: TwoPressesArtifact = {
+    span: { from: '2025-01-06', to: '2026-12-21' },
+    presses: [
+      { list: 'fr', label: 'Presse établie' },
+      { list: 'coop-medias', label: 'Presse indépendante' },
+    ],
+    weeks: [period('week', 2025, 52), period('week', 2026, 51), period('week', 2026, 52)],
+    months: [period('month', 2026, 12)],
+  };
+
+  it('keeps every period, so the weeks still read as a year', () => {
+    const slim = quotedPeriods(whole, ['week-2026-52']);
+
+    expect(slim.weeks).toHaveLength(3);
+    expect(slim.months).toHaveLength(1);
+    expect(slim.span).toEqual(whole.span);
+  });
+
+  it('keeps the figures of every period, which is what the bars are drawn from', () => {
+    const slim = quotedPeriods(whole, ['week-2026-52']);
+    const other = slim.weeks[0]!;
+
+    expect(other.sides[0].articles_count).toBe(40);
+    expect(other.sides[0].engagement).toBe(900);
+    expect(other.start).toBe('2026-12-21');
+  });
+
+  it('carries the quotes of the periods asked for, and of no other', () => {
+    const slim = quotedPeriods(whole, ['week-2026-52', 'month-2026-12']);
+
+    expect(slim.weeks[2]!.sides[0].articles).toHaveLength(1);
+    expect(slim.months[0]!.sides[1].articles).toHaveLength(1);
+    expect(slim.weeks[0]!.sides[0].articles).toEqual([]);
+    expect(slim.weeks[1]!.sides[1].articles).toEqual([]);
+  });
+
+  it('names the period a reader opens on, with the week it echoes', () => {
+    // The scrubber starts where the record does, so the opening is the
+    // oldest period, not the newest.
+    expect(openingPeriods(whole)).toEqual([
+      'week-2025-52',
+      'week-2024-52',
+      'month-2026-12',
+      'month-2025-12',
+    ]);
+  });
+
+  it('asks for nothing when there is nothing collected', () => {
+    expect(openingPeriods({ ...whole, weeks: [], months: [] })).toEqual([]);
   });
 });

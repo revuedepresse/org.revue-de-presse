@@ -325,3 +325,43 @@ describe('TwoPresses — the review’s three readings', () => {
     expect(timeline.find('.rdp-presses__grains').exists()).toBe(true);
   });
 });
+
+// The page is served with the period the scrubber starts on, and reads the
+// rest of the year once a reader asks for it. It can only ask if the review
+// says when the reader has moved.
+describe('TwoPresses — telling the page a reader has moved', () => {
+  const withReadings = () => mount(TwoPresses, { props });
+
+  it('says so when the scrubber is dragged', async () => {
+    const page = withReadings();
+    const slider = page.find('.rdp-presses__slider');
+
+    await slider.setValue('1');
+
+    expect(page.emitted('moved')).toHaveLength(1);
+  });
+
+  it('says so when a period is clicked', async () => {
+    const page = withReadings();
+
+    await page.findAll('[data-test="spark"]')[1]?.trigger('click');
+
+    expect(page.emitted('moved')).toHaveLength(1);
+  });
+
+  it('says so when the arrow keys walk the year', async () => {
+    const page = withReadings();
+
+    await page.find('main.rdp-presses').trigger('keydown', { key: 'ArrowRight' });
+
+    expect(page.emitted('moved')).toHaveLength(1);
+  });
+
+  it('says nothing when the reader is already at the edge of the year', async () => {
+    const page = withReadings();
+
+    await page.find('main.rdp-presses').trigger('keydown', { key: 'ArrowLeft' });
+
+    expect(page.emitted('moved')).toBeUndefined();
+  });
+});

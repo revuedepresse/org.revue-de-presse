@@ -40,3 +40,44 @@ export const buildTwoPresses = (input: TwoPressesArtifactInput): TwoPressesArtif
     months,
   };
 };
+
+// A period is named by its grain, its year and its number: the three that
+// identify it in the file and in the address.
+export const periodKey = (period: PressPeriod): string =>
+  `${period.grain}-${period.year}-${period.index}`;
+
+const withoutQuotes = (period: PressPeriod): PressPeriod => ({
+  ...period,
+  sides: [
+    { ...period.sides[0], articles: [] },
+    { ...period.sides[1], articles: [] },
+  ],
+});
+
+// The whole year's quotes weigh 440 KB and a reader is looking at one week.
+// This keeps every period's figures — the bars, the counts, the span the
+// scrubber runs over — and the quotes of the periods named, so the page can
+// be served with what it shows and fetch the rest once it is on screen.
+export const quotedPeriods = (
+  artifact: TwoPressesArtifact,
+  keep: string[],
+): TwoPressesArtifact => {
+  const asked = new Set(keep);
+  const pare = (periods: PressPeriod[]): PressPeriod[] =>
+    periods.map((period) => (asked.has(periodKey(period)) ? period : withoutQuotes(period)));
+
+  return { ...artifact, weeks: pare(artifact.weeks), months: pare(artifact.months) };
+};
+
+// What a reader sees first: the period the scrubber starts on — the oldest,
+// where the record begins — the one it echoes a year earlier, and the same
+// for months, since the grain is one switch away.
+export const openingPeriods = (artifact: TwoPressesArtifact): string[] => {
+  const opening = (periods: PressPeriod[]): string[] => {
+    const first = periods[0];
+    if (!first) return [];
+    return [periodKey(first), `${first.grain}-${first.year - 1}-${first.index}`];
+  };
+
+  return [...opening(artifact.weeks), ...opening(artifact.months)];
+};

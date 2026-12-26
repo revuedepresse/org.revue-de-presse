@@ -2,6 +2,7 @@
 // titles against the independent and cooperative ones, week by week.
 
 import { readTwoPresses } from '../../utils/year-review-bundle';
+import { openingPeriods, quotedPeriods } from '../../../utils/two-presses-artifact';
 
 export default defineEventHandler(async (event) => {
   const presses = await readTwoPresses();
@@ -14,5 +15,9 @@ export default defineEventHandler(async (event) => {
   const maxAge = closed ? 31536000 : 3600;
   setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
 
-  return presses;
+  // An opening is what the page is served with: every period's figures, and
+  // the quotes of the reading on screen only.
+  const opening = getQuery(event).ouverture !== undefined;
+
+  return opening ? quotedPeriods(presses, openingPeriods(presses)) : presses;
 });

@@ -36,7 +36,7 @@ const props = defineProps<{
   reading?: string;
 }>();
 
-const emit = defineEmits<{ read: [string] }>();
+const emit = defineEmits<{ read: [string]; moved: [] }>();
 
 const grain = ref(props.views[0]?.grain ?? 'week');
 const view = computed(() => props.views.find((v) => v.grain === grain.value) ?? props.views[0]);
@@ -46,7 +46,10 @@ const at = ref(0);
 const current = computed(() => periods.value[at.value]);
 
 const go = (to: number): void => {
-  at.value = Math.min(Math.max(to, 0), periods.value.length - 1);
+  const next = Math.min(Math.max(to, 0), periods.value.length - 1);
+  if (next === at.value) return;
+  at.value = next;
+  emit('moved');
 };
 
 // Changing grain keeps the reader near the same date rather than sending them
