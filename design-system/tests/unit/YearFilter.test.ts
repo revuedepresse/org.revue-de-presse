@@ -28,13 +28,13 @@ describe('YearFilter — one year, the other, or both', () => {
     expect(page.emitted('choose')).toEqual([[2025], [undefined]]);
   });
 
-  it('offers to play the two years one after the other, and to stop', async () => {
+  it('offers to lay one year on top of the other, and to stop', async () => {
     const page = mount(YearFilter, { props });
-    expect(page.find('[data-test="play"]').text()).toBe('Jouer les deux années');
+    expect(page.find('[data-test="play"]').text()).toBe('Cumuler les années');
     await page.find('[data-test="play"]').trigger('click');
     expect(page.emitted('play')).toHaveLength(1);
 
     const running = mount(YearFilter, { props: { ...props, playing: true } });
-    expect(running.find('[data-test="play"]').text()).toBe('Arrêter');
+    expect(running.find('[data-test="play"]').text()).toBe('Arrêter le cumul');
   });
 });
