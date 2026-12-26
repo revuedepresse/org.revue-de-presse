@@ -20,3 +20,14 @@ export const enclosing = (members: Disc[], padding = 0): Disc | undefined => {
 
   return { x, y, r: r + padding };
 };
+
+// Where a family's name is written: just above its ring, and never off the
+// drawing — a ring that reaches the top edge would otherwise have its name
+// outside the viewBox, which is to say nowhere.
+const ABOVE = 1.2;
+const EDGE = { x: 8, y: 3 } as const;
+
+export const nameAt = (ring: Disc, frame = 100): { x: number; y: number } => ({
+  x: Math.min(Math.max(ring.x, EDGE.x), frame - EDGE.x),
+  y: Math.max(ring.y - ring.r - ABOVE, EDGE.y),
+});

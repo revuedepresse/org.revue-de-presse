@@ -1,19 +1,11 @@
 <template>
   <div class="rdp-year-filter">
-    <div class="rdp-year-filter__choices" role="radiogroup" :aria-label="legend">
-      <button
-        v-for="choice in choices"
-        :key="choice.key"
-        type="button"
-        role="radio"
-        class="rdp-year-filter__choice"
-        :class="choice.year === only ? 'rdp-year-filter__choice--on' : ''"
-        :aria-checked="choice.year === only ? 'true' : 'false'"
-        @click="emit('choose', choice.year)"
-      >
-        {{ choice.label }}
-      </button>
-    </div>
+    <ChoiceBar
+      :legend="legend"
+      :chosen="only === undefined ? 'both' : String(only)"
+      :choices="choices"
+      @choose="chose"
+    />
     <button
       type="button"
       data-test="play"
@@ -28,11 +20,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import ChoiceBar from './ChoiceBar.vue';
 import { t, type Locale } from '../utils/i18n';
 
 const props = defineProps<{
   years: [number, number] | number[];
-  // The year on screen, or nothing at all when both are.
+  // The year on screen, or nothing at all when every year is.
   only?: number;
   playing?: boolean;
   legend: string;
@@ -42,7 +35,9 @@ const props = defineProps<{
 const emit = defineEmits<{ choose: [number | undefined]; play: [] }>();
 
 const choices = computed(() => [
-  ...props.years.map((year) => ({ key: String(year), year: year as number | undefined, label: String(year) })),
-  { key: 'both', year: undefined as number | undefined, label: t('year-filter.both', {}, props.locale) },
+  ...props.years.map((year) => ({ key: String(year), label: String(year) })),
+  { key: 'both', label: t('year-filter.both', {}, props.locale) },
 ]);
+
+const chose = (key: string): void => emit('choose', key === 'both' ? undefined : Number(key));
 </script>

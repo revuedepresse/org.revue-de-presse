@@ -9,7 +9,7 @@
         <tr>
           <th scope="col">{{ t('topic-map.heading.subject') }}</th>
           <th v-for="year in shown" :key="year" scope="col">{{ year }}</th>
-          <th scope="col">{{ t('topic-map.heading.total') }}</th>
+          <th v-if="only === undefined" scope="col">{{ t('topic-map.heading.total') }}</th>
           <th scope="col">{{ t('topic-map.heading.move') }}</th>
         </tr>
       </thead>
@@ -81,7 +81,7 @@
             </td>
           </tr>
           <tr v-if="isOpenRow(row)" class="rdp-topic-map__publications-row">
-            <td :colspan="shown.length + 2">
+            <td :colspan="shown.length + (only === undefined ? 2 : 1)">
               <p
                 v-if="pending && cardsOf(row).length === 0"
                 data-test="publications-pending"
@@ -197,13 +197,15 @@ const toggle = (row: number, cell: string): void => {
 // The years the table states: both of them, or the one a reader asked for.
 const shown = computed(() => (props.only === undefined ? props.years : [props.only]));
 
-// The counts of a row: each year on screen, then the region read whole.
+// The counts of a row: each year on screen, and — where both are — the
+// region read whole. Beside a single year the total is that same figure
+// again, so it goes.
 const countsOf = (row: Row) => {
   const years = shown.value.map((year) => ({
     key: String(year),
     articles: row.years.find((entry) => entry.year === year)?.articles ?? 0,
   }));
-  return [...years, { key: 'total', articles: row.articles }];
+  return props.only === undefined ? [...years, { key: 'total', articles: row.articles }] : years;
 };
 
 const isOpenRow = (row: Row): boolean => open.value?.row === row.id;
@@ -222,7 +224,7 @@ const sections = computed(() =>
             key: String(year),
             articles: group.years.find((entry) => entry.year === year)?.articles ?? 0,
           })),
-          { key: 'total', articles: group.articles },
+          ...(props.only === undefined ? [{ key: 'total', articles: group.articles }] : []),
         ],
         rows: group.rows,
       }))
