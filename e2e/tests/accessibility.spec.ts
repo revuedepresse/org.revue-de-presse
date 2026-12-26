@@ -120,9 +120,18 @@ test('every interactive element keeps a visible focus indicator', async ({ page 
 // without a second scrollbar. Two-dimensional scrolling is the failure this
 // catches — a sidebar that keeps its 336px while the viewport shrinks past
 // it, most obviously.
-test('reflows to 320px without scrolling sideways', async ({ page }) => {
+// Both run on the app's two shapes: the site around a day, and the year
+// review, which carries a drawing and a table the rest of the site has not
+// got and is where a 320px line is most easily overrun.
+const REFLOWS = [
+  { id: 'the site', path: '/' },
+  { id: 'the year review', path: '/revue-de-l-annee-2026' },
+] as const;
+
+for (const where of REFLOWS) {
+test(`reflows to 320px without scrolling sideways: ${where.id}`, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
+  await page.goto(where.path);
   await expect(appShell(page)).toBeVisible();
   await hydrated(page);
   await page.waitForLoadState('networkidle');
@@ -150,12 +159,14 @@ test('reflows to 320px without scrolling sideways', async ({ page }) => {
     `the page is ${overflow.scrollWidth}px wide in a ${overflow.clientWidth}px viewport. Widest offenders:\n  ${overflow.offenders.join('\n  ')}`,
   ).toBeLessThanOrEqual(overflow.clientWidth + 1);
 });
+}
 
 // WCAG 1.4.4: text scales to 200% without loss. 400% at 1280px is the same
 // condition as a 320px viewport, so this covers the text-only half: zoom the
 // root font size and check nothing is clipped away.
-test('survives text scaled to 200% without clipping content away', async ({ page }) => {
-  await page.goto('/');
+for (const where of REFLOWS) {
+test(`survives text scaled to 200% without clipping content away: ${where.id}`, async ({ page }) => {
+  await page.goto(where.path);
   await expect(appShell(page)).toBeVisible();
   await hydrated(page);
 
@@ -171,6 +182,11 @@ test('survives text scaled to 200% without clipping content away', async ({ page
     )) {
       if (!carriesText(el)) continue;
       const style = getComputedStyle(el);
+      // Text hidden on purpose for sighted readers — the 1px box with a clip
+      // path, which screen readers still announce — is not text clipped away.
+      const hiddenOnPurpose =
+        style.clipPath !== 'none' || el.clientHeight <= 1 || el.clientWidth <= 1;
+      if (hiddenOnPurpose) continue;
       if (style.overflow === 'hidden' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0) {
         offenders.push(
           `${el.tagName.toLowerCase()}.${(el.className || '').toString().slice(0, 40)} ` +
@@ -184,6 +200,7 @@ test('survives text scaled to 200% without clipping content away', async ({ page
 
   expect(clipped, `text clipped by an overflow:hidden box at 200%:\n  ${clipped.join('\n  ')}`).toEqual([]);
 });
+}
 
 // The sweep above is red on every route in the suite, including the fourteen
 // that predate the year review, for three violations that all sit in the

@@ -19,21 +19,21 @@ conforme.
 
 | Statut | Nombre |
 | --- | ---: |
-| Conforme | 66 |
+| Conforme | 68 |
 | Non conforme | 0 |
 | À évaluer | 0 |
-| Non applicable | 60 |
+| Non applicable | 58 |
 | **Total** | **126** |
 
-Critères applicables : **66** (60 non applicables).
-Conformes parmi les applicables : **66/66**.
+Critères applicables : **68** (58 non applicables).
+Conformes parmi les applicables : **68/68**.
 
-13.11 et 13.13 sont redevenus non applicables : ils ne l’étaient plus le temps
-que la constellation a vécu sur le site, qui se manipulait au glissement. Elle
-a été retirée, le site n’a plus ni geste au tracé ni glissement, et une grille
-qui continuerait de les déclarer conformes décrirait une page qui n’existe
-plus. 13.9 reste applicable : la revue de l’année anime la croissance des
-barres au moment où elles sont révélées.
+13.11 et 13.13 sont de nouveau applicables : la carte de la revue de l’année
+se manipule au glissement — chaque nœud se tire pour réarranger le dessin. Ils
+l’avaient cessé quand la constellation a été retirée ; une grille qui les
+laisserait non applicables décrirait un site qui n’a plus cours. 13.9 reste
+applicable : la revue de l’année anime la croissance des barres au moment où
+elles sont révélées, et l’apparition des nœuds de la carte.
 
 Chaque critère applicable est tranché : il ne reste aucun « à évaluer ». Le taux
 seul ne décide pas de l’état déclaré — une non-conformité bloquante suffit à
@@ -210,9 +210,9 @@ imposer « non conforme », quel que soit le pourcentage.
 | **13.8** | Non applicable | Aucun effet de flash ni changement brusque de luminosité. |
 | **13.9** | Conforme | La revue de l’année anime la croissance des deux barres quand le lecteur découvre la réponse. Rien ne démarre tout seul : le mouvement ne répond qu’à une action, dure moins d’une seconde, ne se répète pas et n’accompagne aucun autre contenu à lire. Il n’y a donc rien à suspendre au sens du critère, et l’animation est déclarée en opt-in sous `prefers-reduced-motion: no-preference` plutôt que posée puis annulée. Rien ne clignote. |
 | **13.10** | Conforme | Consultable dans les deux orientations ; aucune contrainte d’orientation. |
-| **13.11** | Non applicable | Aucune fonctionnalité ne demande un geste au tracé : la revue de l’année se parcourt au bouton et aux flèches, et rien sur le site ne se manipule au glissement. |
+| **13.11** | Conforme | Le seul geste au tracé du site est le glissement d’un nœud sur la carte de la revue de l’année, et aucune fonctionnalité n’en dépend : le dessin est `aria-hidden`, il ne fait que figurer un tableau placé à côté de lui, et tout ce qu’il montre — sujets, familles, titres portés, effectifs, évolutions — se lit et s’ouvre dans ce tableau au clavier seul. Le glissement réarrange la figure, il ne produit ni information ni action qu’on ne puisse obtenir autrement. |
 | **13.12** | Non applicable | Aucune action simultanée. |
-| **13.13** | Non applicable | Aucun glissement : il n’y a rien à déplacer sur le site. |
+| **13.13** | Conforme | La carte de la revue de l’année se déplace au glissement, et cette manipulation est une commodité, pas un chemin : rien ne s’obtient en tirant un nœud qui ne s’obtienne sans pointeur dans le tableau équivalent. Il n’y a donc pas d’alternative à fournir au glissement lui-même — il n’y a pas de fonctionnalité derrière. |
 | **13.14** | Conforme | Les actions se déclenchent au clic (et non au contact initial), donc annulables. |
 | **13.15** | Non applicable | Aucune fonctionnalité liée au mouvement de l’appareil. |
 | **13.16** | Non applicable | Aucune répétition de touches. |

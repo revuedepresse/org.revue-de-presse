@@ -3454,10 +3454,7 @@
   }
 
   .rdp-presses__note {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 0.8rem;
   }
 
   /* The drawing is the page here: its caption states the figure in a line
