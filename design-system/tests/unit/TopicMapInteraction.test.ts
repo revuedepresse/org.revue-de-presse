@@ -17,6 +17,21 @@ const props = {
     { id: 1, label: 'grève, syndicats', cx: 80, cy: 70, r: 4, articles: 100 },
   ],
   links: [{ from: 0, to: 1, x1: 10, y1: 10, x2: 80, y2: 70, shared: ['Gaza'] }],
+  marks: [
+    {
+      handle: 'mediapart.fr',
+      cx: 20,
+      cy: 20,
+      r: 3,
+      articles: 120,
+      avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/x@jpeg',
+    },
+    { handle: 'afp.com', cx: 60, cy: 50, r: 2, articles: 80 },
+  ],
+  ties: [
+    { handle: 'mediapart.fr', to: 0, x1: 20, y1: 20, x2: 10, y2: 10 },
+    { handle: 'afp.com', to: 1, x1: 60, y1: 50, x2: 80, y2: 70 },
+  ],
   rows: [
     {
       id: 0,
@@ -24,6 +39,7 @@ const props = {
       entities: ['Gaza', 'Israël'],
       articles: 248,
       direction: 'down' as const,
+      outlets: ['mediapart.fr', 'afp.com'],
       years: [
         { year: 2025, articles: 147, engagement: 2000, publications: [
         { quote: 'Gaza, deuxième jour', handle: 'afp.com', day: '2025-03-03', href: '/2025-03-03/a' },
@@ -45,6 +61,7 @@ const props = {
       entities: ['CGT'],
       articles: 100,
       direction: 'up' as const,
+      outlets: ['humanite.fr'],
       years: [
         { year: 2025, articles: 40, engagement: 500 },
         { year: 2026, articles: 60, engagement: 900 },
@@ -84,11 +101,15 @@ describe('TopicMap — naming a region on the drawing', () => {
     expect(page.find('[data-test="dot-label"]').exists()).toBe(false);
   });
 
-  it('gives every dot a native tooltip, for a pointer that never hovers long', () => {
+  it('gives every mark a native tooltip, for a pointer that never hovers long', () => {
     const page = mount(TopicMapPlot, { props });
-    expect(page.findAll('title').map((node) => node.text())).toEqual([
+    expect(page.findAll('[data-test="dot"] title').map((node) => node.text())).toEqual([
       expect.stringContaining('gaza, israël'),
       expect.stringContaining('grève, syndicats'),
+    ]);
+    expect(page.findAll('[data-test="outlet"] title').map((node) => node.text())).toEqual([
+      expect.stringContaining('mediapart.fr'),
+      expect.stringContaining('afp.com'),
     ]);
   });
 });
@@ -180,5 +201,95 @@ describe('TopicMapTable — a publication reads on the review’s own ground', (
 
   it('keeps the arrow off the word it repeats', () => {
     expect(block).toMatch(/\.rdp-topic-map__move \{[^}]*gap/);
+  });
+});
+
+describe('TopicMapPlot — the press on the map', () => {
+  it('draws each outlet as a mark of its own, told apart from a subject', () => {
+    const page = mount(TopicMapPlot, { props });
+    expect(page.findAll('[data-test="outlet"]')).toHaveLength(2);
+  });
+
+  it('ties each outlet to the subjects it carried', () => {
+    const page = mount(TopicMapPlot, { props });
+    expect(page.findAll('[data-test="tie"]')).toHaveLength(2);
+  });
+
+  it('names the outlet the pointer rests on, and says how much it carried', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    const label = page.find('[data-test="dot-label"]');
+    expect(label.text()).toContain('mediapart.fr');
+    expect(label.text()).toMatch(/120/);
+  });
+
+  it('shows only that outlet’s ties while it is pointed at', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    const lit = page.findAll('[data-test="tie"]').filter((tie) =>
+      (tie.attributes('class') ?? '').includes('--lit'),
+    );
+    expect(lit).toHaveLength(1);
+  });
+
+  it('lights the outlets of a subject when that subject is pointed at', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    const lit = page.findAll('[data-test="tie"]').filter((tie) =>
+      (tie.attributes('class') ?? '').includes('--lit'),
+    );
+    expect(lit).toHaveLength(1);
+  });
+});
+
+describe('TopicMapTable — who carried each subject', () => {
+  it('names the press beside the subject it carried', () => {
+    const page = mount(TopicMapTable, { props });
+    expect(page.find('[data-test="row-outlets"]').text()).toContain('mediapart.fr');
+  });
+});
+
+describe('TopicMapPlot — an outlet can be pointed at', () => {
+  it('gives the outlet square a hit area, which an unfilled shape has not', () => {
+    // Measured in a browser: with fill: none only the stroke takes the
+    // pointer, so the subject behind the square swallowed every hover.
+    expect(block).toMatch(/\.rdp-topic-map__outlet \{[^}]*pointer-events: all/);
+  });
+});
+
+describe('TopicMapPlot — the press shows its face', () => {
+  it('draws the outlet’s avatar where the collector stored one', () => {
+    const page = mount(TopicMapPlot, { props });
+    const face = page.find('[data-test="outlet"] image');
+    expect(face.attributes('href')).toBe(
+      'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/x@jpeg',
+    );
+  });
+
+  it('rounds the avatar, so a face reads as a mark and not as a tile', () => {
+    expect(block).toMatch(/\.rdp-topic-map__face \{[^}]*clip-path: circle/);
+  });
+
+  it('falls back to a plain mark for an outlet with no avatar', () => {
+    const page = mount(TopicMapPlot, { props });
+    const marks = page.findAll('[data-test="outlet"]');
+    expect(marks[0].find('image').exists()).toBe(true);
+    expect(marks[1].find('image').exists()).toBe(false);
+    expect(marks[1].find('circle').exists()).toBe(true);
+  });
+
+  it('rings every outlet, avatar or not, so the press is told from the subjects', () => {
+    const page = mount(TopicMapPlot, { props });
+    expect(page.findAll('[data-test="outlet"] .rdp-topic-map__ring')).toHaveLength(2);
+  });
+});
+
+describe('TopicMapPlot — a face the CDN no longer serves', () => {
+  it('falls back to a plain mark when the avatar fails to load', async () => {
+    const page = mount(TopicMapPlot, { props });
+    expect(page.findAll('[data-test="outlet"]')[0].find('image').exists()).toBe(true);
+    await page.findAll('[data-test="outlet"]')[0].find('image').trigger('error');
+    expect(page.findAll('[data-test="outlet"]')[0].find('image').exists()).toBe(false);
+    expect(page.findAll('[data-test="outlet"]')[0].find('circle').exists()).toBe(true);
   });
 });

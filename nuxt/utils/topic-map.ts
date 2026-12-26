@@ -12,11 +12,12 @@ import { datedPath } from './addresses';
 import type { PublisherListId } from './publisher-lists';
 import { canonicalise } from './entity-canon';
 import { entitiesOf, entityIndex } from './entities';
-import { bskyPostUrl } from './bluesky-posts';
+import { avatarThumbnail, bskyPostUrl } from './bluesky-posts';
 import { cleanQuote } from './quotes';
 
 export type MapArticle = {
   uri?: string;
+  avatar?: string;
   text: string;
   handle: string;
   day: string;
@@ -54,8 +55,26 @@ export type TopicRegion = {
   from: string;
   to: string;
   headline?: MapHeadline;
+  // The press that carried this region, widest first.
+  outlets?: { handle: string; articles: number }[];
   // Present only when the input asked for a comparison.
   years?: RegionYear[];
+};
+
+// How many outlets a region names. A daily top ten over two years is carried
+// by a handful of outlets each; past the first few the tail says little.
+const OUTLETS_PER_REGION = 4;
+
+// An outlet, placed among the subjects it covered rather than on a list of
+// its own: the map is the subjects and the press that carried them.
+export type MapOutlet = {
+  handle: string;
+  articles: number;
+  avatar?: string;
+  x: number;
+  y: number;
+  regions: number[];
+  years?: { year: number; articles: number }[];
 };
 
 // Two regions are joined when articles in both name the same subject.
@@ -65,6 +84,7 @@ export type TopicMap = {
   articles: number;
   regions: TopicRegion[];
   edges: TopicEdge[];
+  outlets?: MapOutlet[];
 };
 
 export type TopicMapInput = {
@@ -78,12 +98,19 @@ export type TopicMapInput = {
   years?: [number, number];
 };
 
-const unit = (values: number[]): number[] => {
+// The transform that puts a set of values in [0, 1], kept rather than applied,
+// so an article can be placed on the same scale as the regions it belongs to.
+const unitScale = (values: number[]): ((value: number) => number) => {
   const low = Math.min(...values);
   const high = Math.max(...values);
   const span = high - low;
-  return values.map((value) => (span === 0 ? 0.5 : (value - low) / span));
+  return (value: number) => (span === 0 ? 0.5 : (value - low) / span);
 };
+
+const unit = (values: number[]): number[] => values.map(unitScale(values));
+
+const mean = (values: number[]): number =>
+  values.length === 0 ? 0.5 : values.reduce((sum, value) => sum + value, 0) / values.length;
 
 // Entities carried by at least two articles of a region: one mention is that
 // article's subject, two is the region's.
@@ -118,8 +145,10 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     ] as [number, number];
   });
 
-  const xs = unit(centres.map(([x]) => x));
-  const ys = unit(centres.map(([, y]) => y));
+  const scaleX = unitScale(centres.map(([x]) => x));
+  const scaleY = unitScale(centres.map(([, y]) => y));
+  const xs = centres.map(([x]) => scaleX(x));
+  const ys = centres.map(([, y]) => scaleY(y));
 
   // Read each region against the names the whole corpus wrote, not only its
   // own: a region whose every headline opens with the same place has no text
@@ -185,6 +214,17 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
       };
     });
 
+    const perOutlet = new Map<string, number>();
+    for (const index of indexes) {
+      const held = input.articles[index];
+      if (!held) continue;
+      perOutlet.set(held.handle, (perOutlet.get(held.handle) ?? 0) + 1);
+    }
+    const carriedBy = [...perOutlet.entries()]
+      .map(([handle, count]) => ({ handle, articles: count }))
+      .sort((a, b) => b.articles - a.articles || a.handle.localeCompare(b.handle))
+      .slice(0, OUTLETS_PER_REGION);
+
     return {
       id,
       label: input.names?.[id] ?? terms.join(', '),
@@ -195,6 +235,7 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
       y: ys[id] ?? 0.5,
       from: days[0] ?? '',
       to: days[days.length - 1] ?? '',
+      ...(carriedBy.length > 0 ? { outlets: carriedBy } : {}),
       ...(years ? { years } : {}),
       ...(loudest && quote
         ? {
@@ -235,7 +276,63 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     })
     .sort((x, y) => x.from - y.from || x.to - y.to);
 
-  return { articles: input.articles.length, regions, edges };
+  // An outlet sits at the mean of the positions of its own articles, which is
+  // the same arithmetic that places a region: it lands among the subjects it
+  // covered, and between them when it covered several.
+  // A tie is drawn only where the outlet is one of the few the region names.
+  // Every large title touches nearly every subject over two years, so tying
+  // each to all of them draws a hairball that says nothing.
+  const leads = new Map(
+    regions.map((region) => [
+      region.id,
+      new Set((region.outlets ?? []).map((outlet) => outlet.handle)),
+    ]),
+  );
+
+  const perOutlet = new Map<
+    string,
+    {
+      xs: number[];
+      ys: number[];
+      regions: Set<number>;
+      years: Map<number, number>;
+      avatar?: string;
+    }
+  >();
+  input.articles.forEach((held, index) => {
+    const region = input.assignment[index];
+    const point = input.positions[index];
+    if (held === undefined || region === undefined || region < 0 || !point) return;
+    const entry = perOutlet.get(held.handle) ?? {
+      xs: [],
+      ys: [],
+      regions: new Set<number>(),
+      years: new Map<number, number>(),
+    };
+    entry.avatar = entry.avatar ?? avatarThumbnail(held.avatar);
+    entry.xs.push(scaleX(point[0]));
+    entry.ys.push(scaleY(point[1]));
+    if (leads.get(region)?.has(held.handle) === true) entry.regions.add(region);
+    const year = Number(held.day.slice(0, 4));
+    entry.years.set(year, (entry.years.get(year) ?? 0) + 1);
+    perOutlet.set(held.handle, entry);
+  });
+
+  const outlets: MapOutlet[] = [...perOutlet.entries()]
+    .map(([handle, entry]) => ({
+      handle,
+      articles: entry.xs.length,
+      ...(entry.avatar ? { avatar: entry.avatar } : {}),
+      x: mean(entry.xs),
+      y: mean(entry.ys),
+      regions: [...entry.regions].sort((a, b) => a - b),
+      ...(input.years
+        ? { years: input.years.map((year) => ({ year, articles: entry.years.get(year) ?? 0 })) }
+        : {}),
+    }))
+    .sort((a, b) => b.articles - a.articles || a.handle.localeCompare(b.handle));
+
+  return { articles: input.articles.length, regions, edges, outlets };
 };
 
 export { entitiesOf };

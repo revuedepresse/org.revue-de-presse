@@ -19,6 +19,7 @@ describe('TopicMapTable — the figures, stated', () => {
         entities: ['Gaza', 'Israël'],
         articles: 248,
         direction: 'down',
+        outlets: ['mediapart.fr', 'afp.com'],
         years: [
           { year: 2025, articles: 147, engagement: 2000 },
           { year: 2026, articles: 101, engagement: 1500 },
@@ -30,6 +31,7 @@ describe('TopicMapTable — the figures, stated', () => {
         entities: ['CGT'],
         articles: 100,
         direction: 'up',
+        outlets: ['humanite.fr'],
         years: [
           { year: 2025, articles: 40, engagement: 500 },
           { year: 2026, articles: 60, engagement: 900 },
