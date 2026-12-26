@@ -1,11 +1,20 @@
-// Which year the figure shows next when the two are played one after the
-// other. Both years at once is where the loop starts, not a third step: a
-// reader who presses play is asking to compare the two, and the pair of them
-// would read as a pause in the middle of it.
-export const nextYear = (current: number | undefined, years: number[]): number | undefined => {
-  const first = years[0];
-  if (current === undefined) return first;
-  const at = years.indexOf(current);
-  if (at < 0) return first;
-  return years[(at + 1) % years.length];
+// Reading the years as an accumulation rather than as an alternation.
+//
+// Playing one year after the other showed each of them, but never what they
+// come to together: the figure blinked between two states and the reader
+// did the adding. Cumulating walks the other way — the first year alone,
+// then the first with the second laid on top of it — so the last step is the
+// whole review and every step before it is part of that total.
+export type CumulativeStep = {
+  // The year to read alone, or nothing at all for every year at once.
+  only: number | undefined;
+  last: boolean;
+};
+
+export const cumulativeWalk = (years: number[]): CumulativeStep[] => {
+  if (years.length === 0) return [];
+  return [
+    ...years.slice(0, -1).map((year) => ({ only: year, last: false })),
+    { only: undefined, last: true },
+  ];
 };

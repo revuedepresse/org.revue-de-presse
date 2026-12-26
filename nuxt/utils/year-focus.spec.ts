@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { nextYear } from './year-focus';
+import { cumulativeWalk } from './year-focus';
 
-describe('nextYear', () => {
-  it('starts the loop on the first year, whatever both years were showing', () => {
-    expect(nextYear(undefined, [2025, 2026])).toBe(2025);
+describe('cumulativeWalk', () => {
+  // The review compares two years, so the walk is the first year alone and
+  // then the two of them added up — each step holds everything the step
+  // before it held, and one more year.
+  it('shows the first year, then the years added up', () => {
+    expect(cumulativeWalk([2025, 2026])).toEqual([
+      { only: 2025, last: false },
+      { only: undefined, last: true },
+    ]);
   });
 
-  it('walks from one year to the other, and back', () => {
-    expect(nextYear(2025, [2025, 2026])).toBe(2026);
-    expect(nextYear(2026, [2025, 2026])).toBe(2025);
+  it('has a single step when there is a single year', () => {
+    expect(cumulativeWalk([2025])).toEqual([{ only: undefined, last: true }]);
   });
 
-  it('comes back to the first year when the one on screen is not one of them', () => {
-    expect(nextYear(1999, [2025, 2026])).toBe(2025);
+  it('has nothing to walk through without years', () => {
+    expect(cumulativeWalk([])).toEqual([]);
   });
 });
