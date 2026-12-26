@@ -10,6 +10,7 @@ export const PAGES = [
   { id: 'day',           path: '/2026-05-01',                                       label: 'Day route' },
   { id: 'day-localized', path: '/2026-05-01/actualites-du-vendredi-1-mai-2026',     label: 'Day localized' },
   { id: 'source',        path: '/source/123/abc',                                   label: 'Source page' },
+  { id: 'year-review',   path: '/revue-de-l-annee-2026',                            label: 'Revue de l’année' },
 ] as const;
 
 export type PageEntry = (typeof PAGES)[number];

@@ -11,6 +11,12 @@ const NUXT_URL = `http://localhost:${NUXT_PORT}`;
 const OFFLINE_PORT = Number(process.env.E2E_OFFLINE_PORT ?? 3002);
 const OFFLINE_URL = `http://localhost:${OFFLINE_PORT}`;
 
+// The perf projects measure through a proxy that compresses text, because the
+// host in front of the app does and the preview server does not. Measuring the
+// preview directly measures a deployment nobody runs.
+const PERF_PORT = Number(process.env.E2E_PERF_PORT ?? 3003);
+const PERF_URL = `http://127.0.0.1:${PERF_PORT}`;
+
 // Lighthouse needs a Chrome whose DevTools `/json/*` HTTP API is exposed;
 // Playwright's fixture browser always runs with `--remote-debugging-pipe`,
 // which suppresses that API. So the perf suite launches its own dedicated
@@ -52,12 +58,12 @@ export default defineConfig({
     {
       name: 'nuxt-desktop-perf',
       testDir: './perf',
-      use: { ...devices['Desktop Chrome'], baseURL: NUXT_URL },
+      use: { ...devices['Desktop Chrome'], baseURL: PERF_URL },
     },
     {
       name: 'nuxt-mobile-perf',
       testDir: './perf',
-      use: { ...devices['Pixel 5'], baseURL: NUXT_URL },
+      use: { ...devices['Pixel 5'], baseURL: PERF_URL },
     },
     {
       name: 'nuxt-desktop-parity',
@@ -70,6 +76,14 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: `PROXY_PORT=${PERF_PORT} PROXY_TARGET=${NUXT_URL} node support/perf/compressing-proxy.mjs`,
+      port: PERF_PORT,
+      timeout: 30_000,
+      reuseExistingServer: !process.env.CI,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
     {
       command: `PORT=${OFFLINE_PORT} pnpm preview --dotenv /dev/null`,
       cwd: '../nuxt',
