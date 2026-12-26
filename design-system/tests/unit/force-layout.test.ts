@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { settle, step, type ForceNode } from '../../src/utils/force-layout';
+
+const node = (id: string, x: number, y: number, r = 4): ForceNode => ({
+  id,
+  x,
+  y,
+  homeX: x,
+  homeY: y,
+  r,
+});
+
+const distance = (a: ForceNode, b: ForceNode): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+describe('step — one tick of the layout', () => {
+  it('leaves a node that is alone and already home where it is', () => {
+    const only = [node('a', 50, 50)];
+    step(only, [], 1);
+    expect([only[0]!.x, only[0]!.y]).toEqual([50, 50]);
+  });
+
+  it('pushes two marks apart when they overlap', () => {
+    const pair = [node('a', 50, 50), node('b', 52, 50)];
+    const before = distance(pair[0]!, pair[1]!);
+    step(pair, [], 1);
+    expect(distance(pair[0]!, pair[1]!)).toBeGreaterThan(before);
+  });
+
+  it('leaves two marks alone once they clear each other', () => {
+    const pair = [node('a', 20, 20), node('b', 60, 60)];
+    step(pair, [], 1);
+    expect([pair[0]!.x, pair[0]!.y]).toEqual([20, 20]);
+  });
+
+  it('draws two tied marks together when the tie is stretched', () => {
+    const pair = [node('a', 10, 50), node('b', 90, 50)];
+    const before = distance(pair[0]!, pair[1]!);
+    step(pair, [{ a: 'a', b: 'b' }], 1);
+    expect(distance(pair[0]!, pair[1]!)).toBeLessThan(before);
+  });
+
+  it('pulls a mark back towards the place the projection gave it', () => {
+    const moved = [{ ...node('a', 50, 50), x: 70, y: 50 }];
+    step(moved, [], 1);
+    expect(moved[0]!.x).toBeLessThan(70);
+    expect(moved[0]!.x).toBeGreaterThan(50);
+  });
+
+  it('never moves a mark a reader is holding', () => {
+    const held = [{ ...node('a', 50, 50), x: 70, y: 70, held: true }, node('b', 70, 70)];
+    step(held, [], 1);
+    expect([held[0]!.x, held[0]!.y]).toEqual([70, 70]);
+  });
+
+  it('keeps every mark inside the frame, radius and all', () => {
+    const edge = [node('a', 0, 0, 5), node('b', 100, 100, 5)];
+    step(edge, [{ a: 'a', b: 'b' }], 1);
+    for (const mark of edge) {
+      expect(mark.x).toBeGreaterThanOrEqual(mark.r);
+      expect(mark.y).toBeGreaterThanOrEqual(mark.r);
+      expect(mark.x).toBeLessThanOrEqual(100 - mark.r);
+      expect(mark.y).toBeLessThanOrEqual(100 - mark.r);
+    }
+  });
+
+  it('moves less as the layout cools', () => {
+    const hot = [node('a', 50, 50), node('b', 52, 50)];
+    const cold = [node('a', 50, 50), node('b', 52, 50)];
+    step(hot, [], 1);
+    step(cold, [], 0.1);
+    expect(distance(hot[0]!, hot[1]!)).toBeGreaterThan(distance(cold[0]!, cold[1]!));
+  });
+});
+
+describe('settle — the layout the page opens on', () => {
+  it('separates a crowd of marks that all start on one another', () => {
+    const crowd = Array.from({ length: 8 }, (_, i) => node(`n${i}`, 50 + i * 0.1, 50, 3));
+    settle(crowd, [], 200);
+    for (let a = 0; a < crowd.length; a += 1) {
+      for (let b = a + 1; b < crowd.length; b += 1) {
+        expect(distance(crowd[a]!, crowd[b]!)).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keeps a settled layout settled, so the page does not drift', () => {
+    const marks = [node('a', 20, 20), node('b', 80, 80)];
+    settle(marks, [], 50);
+    const before = marks.map((mark) => [mark.x, mark.y]);
+    settle(marks, [], 50);
+    expect(marks.map((mark) => [mark.x, mark.y])).toEqual(before);
+  });
+
+  it('gives the same layout every time, so two readers see one map', () => {
+    const once = Array.from({ length: 12 }, (_, i) => node(`n${i}`, 40 + (i % 4), 40 + i / 3, 3));
+    const twice = Array.from({ length: 12 }, (_, i) => node(`n${i}`, 40 + (i % 4), 40 + i / 3, 3));
+    settle(once, [], 120);
+    settle(twice, [], 120);
+    expect(once.map((m) => [m.x, m.y])).toEqual(twice.map((m) => [m.x, m.y]));
+  });
+});
