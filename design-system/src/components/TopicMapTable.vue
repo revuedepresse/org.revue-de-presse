@@ -1,6 +1,6 @@
 <template>
   <div class="rdp-topic-map rdp-topic-map--table">
-    <div class="rdp-topic-map__scroller" role="region" tabindex="0" :aria-label="caption">
+    <section class="rdp-topic-map__scroller" tabindex="0" :aria-label="caption">
       <table class="rdp-topic-map__table">
       <caption class="rdp-topic-map__table-caption">
         {{ caption }}
@@ -131,7 +131,7 @@
         </template>
       </tbody>
       </table>
-    </div>
+    </section>
   </div>
 </template>
 
@@ -280,7 +280,7 @@ const signed = (n: number): string => formatSigned(n, props.locale ?? 'fr-FR');
 const barOf = (delta: number, share: number): Record<string, string> => {
   const width = `${Math.max(0, Math.min(1, share)) * 50}%`;
   return delta < 0
-    ? { width, insetInlineEnd: '50%' }
-    : { width, insetInlineStart: '50%' };
+    ? { '--move-width': width, '--move-end': '50%' }
+    : { '--move-width': width, '--move-start': '50%' };
 };
 </script>

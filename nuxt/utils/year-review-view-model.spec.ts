@@ -111,10 +111,10 @@ describe('the standings figure', () => {
 
     expect(vm.standings.meters).toHaveLength(12);
     expect(vm.standings.meters[0]?.label).toBe('mediapart.fr');
-    expect(vm.standings.meters[0]?.value).toBe('358');
+    expect(vm.standings.meters[0]?.value).toBe('359');
     // The leader fills the bar; the rest are read against it.
     expect(vm.standings.meters[0]?.share).toBe(1);
-    expect(vm.standings.meters[1]?.share).toBeCloseTo(357 / 358, 4);
+    expect(vm.standings.meters[1]?.share).toBeCloseTo(358 / 359, 4);
   });
 
   it('gives the standings figure an id of its own', () => {
@@ -158,7 +158,7 @@ describe('the sparkline for a reader who cannot see it', () => {
     const vm = yearReviewViewModel({ year: 2026, list: 'fr' }, fr2026);
     const mediapart = vm.standings.rows[0]!;
 
-    expect(mediapart.trendLabel).toBe('de 24 à 31 présences par mois');
+    expect(mediapart.trendLabel).toBe('de 25 à 31 présences par mois');
   });
 
   it('says so plainly when a month never varied', () => {

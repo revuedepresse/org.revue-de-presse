@@ -185,7 +185,9 @@ describe('TopicMapTable — a table wider than the screen', () => {
     const page = mount(TopicMapTable, { props: tableProps });
     const scroller = page.find('.rdp-topic-map__scroller');
     expect(scroller.attributes('tabindex')).toBe('0');
-    expect(scroller.attributes('role')).toBe('region');
+    // A named <section> is the landmark; it needs no role spelled on top of
+    // the element that already carries it.
+    expect(scroller.element.tagName).toBe('SECTION');
     expect(scroller.attributes('aria-label')).toBe(tableProps.caption);
   });
 });
