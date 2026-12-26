@@ -6,7 +6,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
 
 describe('TopicMap — the drawing is decoration, the table is the data', () => {
-  const componentPath = join(root, 'src/components/TopicMap.vue');
+  const componentPath = join(root, 'src/components/TopicMapPlot.vue');
 
   const props = {
     figureId: 'carte-des-sujets',
@@ -74,36 +74,12 @@ describe('TopicMap — the drawing is decoration, the table is the data', () => 
     expect([...html.matchAll(/<line/g)]).toHaveLength(1);
   });
 
-  it('states every region in the table, with both years', async () => {
-    const html = await render();
-    expect(html).toContain('gaza, israël');
-    expect(html).toContain('grève, syndicats');
-    expect(html).toContain('147');
-    expect(html).toContain('101');
-  });
 
-  it('heads each year column with the year itself', async () => {
-    const html = await render();
-    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>\s*2025\s*<\/th>/);
-    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>\s*2026\s*<\/th>/);
-  });
-
-  it('names each region row as a row header, not as data', async () => {
-    const html = await render();
-    expect(html).toMatch(/<th[^>]*scope="row"/);
-  });
 
   it('says how much of the year it placed, so the figure states its ground', async () => {
     const html = await render();
     expect(html).toMatch(/6[\s\u00a0]?543/);
     expect(html).toContain('60');
-  });
-
-  it('says which way a region moved in words, not only by an arrow', async () => {
-    const html = await render();
-    // The direction is a glyph in the cell and a word for the screen reader.
-    expect(html).toContain('en hausse');
-    expect(html).toContain('en baisse');
   });
 
   it('renders nothing but the caption when the map has no regions', async () => {

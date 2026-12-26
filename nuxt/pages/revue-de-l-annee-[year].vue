@@ -4,8 +4,11 @@ definePageMeta({ view: 'year-review', layout: 'review' });
 
 <template>
   <TwoPressesShell>
-    <template #after>
-      <TopicMapShell />
+    <template #map>
+      <TopicMapShell part="plot" />
+    </template>
+    <template #topics>
+      <TopicMapShell part="table" />
     </template>
   </TwoPressesShell>
 </template>

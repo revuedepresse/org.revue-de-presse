@@ -403,6 +403,7 @@
   "snapshots-list.empty": "Aucune liste disponible.",
   "snapshots-list.heading": "Listes",
   "topic-map.dot-tally": "{articles} articles",
+  "topic-map.elsewhere": "Le détail de chaque sujet se lit dans l’onglet Sujets.",
   "topic-map.ground": "{articles} articles répartis en {regions} sujets.",
   "topic-map.heading.move": "Évolution",
   "topic-map.heading.subject": "Sujet",
@@ -414,5 +415,9 @@
   "web-intents.like.aria-label": "Aimer",
   "web-intents.reply.aria-label": "Commenter",
   "web-intents.repost.aria-label": "Reposter",
-  "web-intents.share.aria-label": "Partager"
+  "web-intents.share.aria-label": "Partager",
+  "year-review.map": "Carte",
+  "year-review.readings": "Les trois lectures de l’année",
+  "year-review.timeline": "Chronologie",
+  "year-review.topics": "Sujets"
 }
