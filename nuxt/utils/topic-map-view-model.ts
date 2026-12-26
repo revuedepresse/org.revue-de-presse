@@ -30,6 +30,8 @@ export type TopicMapDot = {
   cy: number;
   r: number;
   articles: number;
+  // The press that carried it, so pointing at a subject says whose it is.
+  outlets: string[];
   // The family this subject sits in, which the drawing rings behind it.
   family?: number;
   // True when the year on screen never carried this subject: it keeps its
@@ -53,6 +55,8 @@ export type TopicMapMark = {
   handle: string;
   label?: string;
   avatar?: string;
+  // What it carried, so pointing at a face says what the outlet covered.
+  subjects: string[];
   cx: number;
   cy: number;
   r: number;
@@ -69,6 +73,8 @@ export type TopicMapTie = {
   y2: number;
 };
 
+export type TopicMapCarrier = { handle: string; articles: number; avatar?: string };
+
 export type TopicMapRow = {
   id: number;
   label: string;
@@ -76,7 +82,10 @@ export type TopicMapRow = {
   articles: number;
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
-  outlets: string[];
+  // The press that carried the subject, widest first, each with the face it
+  // is known by: a name alone leaves the reader to guess which outlet on the
+  // drawing it stands for.
+  outlets: TopicMapCarrier[];
   family?: number;
   // What the second year gained or lost on the first, and that move against
   // the widest move on the page: a column of bars is read in one pass, where
@@ -159,6 +168,17 @@ export const topicMapViewModel = (
   const carried = (region: TopicRegion): number => heldIn(region.years, only, region.articles);
   const widest = map.regions.reduce((most, region) => Math.max(most, carried(region)), 0);
 
+  // Each end of the link names the other: a subject says who carried it, an
+  // outlet says what it covered. The drawing lights the ties between them,
+  // which answers "which" only while the reader is pointing at one.
+  const faces = new Map((map.outlets ?? []).map((outlet) => [outlet.handle, outlet.avatar]));
+  const carriersOf = (region: TopicRegion): TopicMapCarrier[] =>
+    (region.outlets ?? []).map((outlet) => {
+      const face = faces.get(outlet.handle);
+      return { handle: outlet.handle, articles: outlet.articles, ...(face ? { avatar: face } : {}) };
+    });
+  const named = new Map(map.regions.map((region) => [region.id, region.label]));
+
   const dots: TopicMapDot[] = map.regions.map((region: TopicRegion) => {
     const r = radiusOf(carried(region), widest);
     // The coordinates arrive in a unit square. Inset by the radius so a region
@@ -172,6 +192,7 @@ export const topicMapViewModel = (
       cy: r + region.y * span.y,
       r,
       articles: carried(region),
+      outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
       ...(region.family !== undefined ? { family: region.family } : {}),
       absent: carried(region) === 0,
     };
@@ -220,10 +241,15 @@ export const topicMapViewModel = (
       cy: r + outlet.y * span.y,
       r,
       articles: held(outlet),
+      subjects: outlet.regions.flatMap((id) => {
+        const label = named.get(id);
+        return label === undefined ? [] : [label];
+      }),
     };
   });
 
   const marked = new Map(marks.map((mark) => [mark.handle, mark]));
+
 
   const ties: TopicMapTie[] = (map.outlets ?? []).flatMap((outlet) => {
     const from = marked.get(outlet.handle);
@@ -249,7 +275,7 @@ export const topicMapViewModel = (
       articles: carried(region),
       years: region.years ?? [],
       direction: directionOf(region.years, region.articles),
-      outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
+      outlets: carriersOf(region),
       ...(region.family !== undefined ? { family: region.family } : {}),
       delta: movedBy(region.years),
       share: shareOf(movedBy(region.years), widestMove),

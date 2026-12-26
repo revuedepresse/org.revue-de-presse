@@ -180,8 +180,26 @@ describe('topicMapViewModel places the press among the subjects', () => {
     expect(afp?.avatar).toBe('https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/x@jpeg');
   });
 
-  it('names, in each row, the press that carried the subject', () => {
-    expect(view.rows[0]?.outlets).toEqual(['mediapart.fr', 'afp.com']);
+  it('names, in each row, the press that carried the subject, with its face and its tally', () => {
+    expect(view.rows[0]?.outlets).toEqual([
+      { handle: 'mediapart.fr', articles: 2 },
+      {
+        handle: 'afp.com',
+        articles: 1,
+        avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:abc/x@jpeg',
+      },
+    ]);
+  });
+
+  it('names on each subject the press that carried it, so a dot says whose it is', () => {
+    expect(view.dots.find((dot) => dot.id === 0)?.outlets).toEqual(['mediapart.fr', 'afp.com']);
+  });
+
+  it('names on each outlet the subjects it carried, so a face says what it covered', () => {
+    expect(view.marks.find((mark) => mark.handle === 'afp.com')?.subjects).toEqual([
+      'gaza',
+      'grève',
+    ]);
   });
 });
 

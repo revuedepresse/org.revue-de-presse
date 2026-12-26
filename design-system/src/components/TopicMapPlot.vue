@@ -79,7 +79,7 @@
         @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
-        <title>{{ dot.label }} — {{ count(dot.articles) }}</title>
+        <title>{{ dot.label }} — {{ count(dot.articles) }}{{ carriedBy(dot) }}</title>
       </circle>
 
       <g
@@ -92,7 +92,7 @@
         @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
-        <title>{{ mark.handle }} — {{ count(mark.articles) }}</title>
+        <title>{{ mark.handle }} — {{ count(mark.articles) }}{{ covered(mark) }}</title>
         <image
           v-if="mark.avatar && !broken.has(mark.handle)"
           class="rdp-topic-map__face"
@@ -167,6 +167,8 @@ type Dot = {
   family?: number;
   // The year on screen never carried this subject.
   absent?: boolean;
+  // The press that carried it, widest first.
+  outlets?: string[];
 };
 
 // A family of subjects: the level above a dot. It has no place of its own —
@@ -182,6 +184,8 @@ type Mark = {
   r: number;
   articles: number;
   avatar?: string;
+  // The subjects this outlet carried, widest first.
+  subjects?: string[];
 };
 
 type Tie = { handle: string; to: number; x1: number; y1: number; x2: number; y2: number };
@@ -423,6 +427,22 @@ const pointed = computed(() => {
 // reader sees at once which press carried a subject, and which subjects a
 // title covered.
 const lit = (tie: Tie): boolean => named.value === tie.handle || named.value === tie.to;
+
+// A lit tie says there is a link; it does not say to what, since a reader
+// pointing at one end cannot read the name at the other. Each end therefore
+// names the other in words, where the drawing can only gesture at it.
+const SHOWN = 3;
+const listed = (names: string[]): string => names.slice(0, SHOWN).join(', ');
+
+const carriedBy = (dot: Dot): string =>
+  dot.outlets && dot.outlets.length > 0
+    ? ` · ${t('topic-map.carried-by', { outlets: listed(dot.outlets) }, props.locale)}`
+    : '';
+
+const covered = (mark: Mark): string =>
+  mark.subjects && mark.subjects.length > 0
+    ? ` · ${t('topic-map.covering', { subjects: listed(mark.subjects) }, props.locale)}`
+    : '';
 
 // The name sits above its dot, and flips to the inside of whichever edge the
 // dot is near so it never runs off the drawing.

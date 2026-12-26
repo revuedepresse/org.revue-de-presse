@@ -402,6 +402,8 @@
   "snapshots-list.empty": "Aucune liste disponible.",
   "snapshots-list.heading": "Listes",
   "topic-map.carried-by": "Porté par {outlets}",
+  "topic-map.carried-by-label": "Porté par",
+  "topic-map.covering": "Sur {subjects}",
   "topic-map.dot-tally": "{articles} articles",
   "topic-map.elsewhere": "Le détail de chaque sujet se lit dans l’onglet Sujets.",
   "topic-map.families": "{families} familles de sujets, {regions} sujets.",

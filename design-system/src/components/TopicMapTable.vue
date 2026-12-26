@@ -47,7 +47,26 @@
                 data-test="row-outlets"
                 class="rdp-topic-map__row-outlets"
               >
-                {{ t('topic-map.carried-by', { outlets: row.outlets.slice(0, 3).join(', ') }) }}
+                <span class="rdp-topic-map__carried">{{ t('topic-map.carried-by-label') }}</span>
+                <span
+                  v-for="outlet in row.outlets.slice(0, 3)"
+                  :key="outlet.handle"
+                  data-test="carrier"
+                  class="rdp-topic-map__carrier"
+                >
+                  <img
+                    v-if="outlet.avatar"
+                    class="rdp-topic-map__carrier-face"
+                    :src="outlet.avatar"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width="16"
+                    height="16"
+                  />
+                  <span class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
+                  <span class="rdp-topic-map__carrier-tally">{{ count(outlet.articles) }}</span>
+                </span>
               </span>
             </th>
             <td v-for="cell in countsOf(row)" :key="cell.key">
@@ -135,7 +154,7 @@ type Row = {
   articles: number;
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
-  outlets: string[];
+  outlets: { handle: string; articles: number; avatar?: string }[];
   delta: number;
   share: number;
 };
