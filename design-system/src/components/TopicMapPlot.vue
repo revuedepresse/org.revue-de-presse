@@ -22,6 +22,26 @@
       aria-hidden="true"
       focusable="false"
     >
+      <g
+        v-for="family in halos"
+        :key="family.id"
+        data-test="family"
+        class="rdp-topic-map__family"
+      >
+        <title>{{ family.label }} — {{ count(family.articles) }}</title>
+        <circle
+          class="rdp-topic-map__family-ground"
+          :cx="family.x"
+          :cy="family.y"
+          :r="family.r"
+        ></circle>
+        <text
+          class="rdp-topic-map__family-label"
+          :x="family.x"
+          :y="family.y - family.r - 1.2"
+          text-anchor="middle"
+        >{{ family.label }}</text>
+      </g>
       <line
         v-for="tie in laidOutTies"
         :key="`${tie.handle}-${tie.to}`"
@@ -129,11 +149,24 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { enclosing } from '../utils/family-ring';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount, formatExactCount } from '../utils/intl';
 
-type Dot = { id: number; label: string; cx: number; cy: number; r: number; articles: number };
+type Dot = {
+  id: number;
+  label: string;
+  cx: number;
+  cy: number;
+  r: number;
+  articles: number;
+  family?: number;
+};
+
+// A family of subjects: the level above a dot. It has no place of its own —
+// it is drawn around wherever its subjects are at this moment.
+type Family = { id: number; label: string; articles: number };
 
 type Link = { from: number; to: number; x1: number; y1: number; x2: number; y2: number };
 
@@ -157,6 +190,7 @@ const props = defineProps<{
   links: Link[];
   marks?: Mark[];
   ties?: Tie[];
+  families?: Family[];
   locale?: Locale;
 }>();
 
@@ -202,6 +236,20 @@ const laidOutTies = computed(() =>
     const to = whereDot(tie.to);
     if (!from || !to) return [];
     return [{ ...tie, x1: from.cx, y1: from.cy, x2: to.cx, y2: to.cy }];
+  }),
+);
+
+// Room between the outermost subject and its family's ring, so the ring
+// reads as holding the subjects rather than touching them.
+const FAMILY_ROOM = 2.4;
+
+const halos = computed(() =>
+  (props.families ?? []).flatMap((family) => {
+    const members = laidOutDots.value
+      .filter((dot) => dot.family === family.id)
+      .map((dot) => ({ x: dot.cx, y: dot.cy, r: dot.r }));
+    const ring = enclosing(members, FAMILY_ROOM);
+    return ring ? [{ ...family, ...ring }] : [];
   }),
 );
 

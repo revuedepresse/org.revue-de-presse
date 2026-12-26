@@ -76,6 +76,7 @@ const caption = computed(() => {
     :links="model.links"
     :marks="model.marks"
     :ties="model.ties"
+    :families="model.groups"
   />
   <TopicMapTable
     v-else-if="!!model"
@@ -83,6 +84,7 @@ const caption = computed(() => {
     :caption="caption"
     :years="model.years"
     :rows="model.rows"
+    :groups="model.groups"
     :publications="opened"
     :pending="pending"
     @open="openSubject"

@@ -30,6 +30,8 @@ export type TopicMapDot = {
   cy: number;
   r: number;
   articles: number;
+  // The family this subject sits in, which the drawing rings behind it.
+  family?: number;
 };
 
 export type TopicMapLink = {
@@ -72,6 +74,18 @@ export type TopicMapRow = {
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
   outlets: string[];
+  family?: number;
+};
+
+// A family and the subjects under it: the same table read one level up, so a
+// reader sees the shape of the year before its fifty-three details.
+export type TopicMapGroup = {
+  id: number;
+  label: string;
+  articles: number;
+  years: { year: number; articles: number }[];
+  direction: TopicMapRow['direction'];
+  rows: TopicMapRow[];
 };
 
 export type TopicMapView = {
@@ -83,6 +97,7 @@ export type TopicMapView = {
   marks: TopicMapMark[];
   ties: TopicMapTie[];
   rows: TopicMapRow[];
+  groups: TopicMapGroup[];
 };
 
 const radiusOf = (articles: number, widest: number): number => {
@@ -121,6 +136,7 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       cy: r + region.y * span.y,
       r,
       articles: region.articles,
+      ...(region.family !== undefined ? { family: region.family } : {}),
     };
   });
 
@@ -189,7 +205,42 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       years: region.years ?? [],
       direction: directionOf(region.years, region.articles),
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
+      ...(region.family !== undefined ? { family: region.family } : {}),
     }));
+
+  const groups: TopicMapGroup[] = (map.families ?? [])
+    .map((family) => {
+      const held = rows.filter((row) => row.family === family.id);
+      const articles = held.reduce((sum, row) => sum + row.articles, 0);
+      return {
+        id: family.id,
+        label: family.label,
+        articles,
+        years: years.map((year) => ({
+          year,
+          articles: held.reduce(
+            (sum, row) =>
+              sum + (row.years.find((entry) => entry.year === year)?.articles ?? 0),
+            0,
+          ),
+        })),
+        direction: directionOf(
+          years.map((year) => ({
+            year,
+            engagement: 0,
+            articles: held.reduce(
+              (sum, row) =>
+                sum + (row.years.find((entry) => entry.year === year)?.articles ?? 0),
+              0,
+            ),
+          })),
+          articles,
+        ),
+        rows: held,
+      };
+    })
+    .filter((group) => group.rows.length > 0)
+    .sort((a, b) => b.articles - a.articles || a.id - b.id);
 
   return {
     articles: map.articles,
@@ -200,5 +251,6 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
     marks,
     ties,
     rows,
+    groups,
   };
 };

@@ -99,7 +99,7 @@ export const bareWord = (term: string): string => {
 
 // Plurals and feminines folded onto one key, so a word and its own plural
 // are one candidate rather than two.
-const stemOf = (word: string): string =>
+export const stemOf = (word: string): string =>
   word
     .replace(/(?:aux|eaux)$/, 'al')
     .replace(/eux$/, 'eu')
@@ -351,5 +351,9 @@ export const namesOf = (docs: string[]): Set<string> => {
   return names;
 };
 
+const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+// A name written in parts takes a capital on each of them: the corpus writes
+// États-Unis, not États-unis.
 export const titled = (word: string, names: Set<string>): string =>
-  names.has(word) ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+  names.has(word) ? word.split('-').map(capital).join('-') : word;

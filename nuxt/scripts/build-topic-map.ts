@@ -18,6 +18,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { kmeans, distinctiveTerms, vocabularyOf } from '../utils/clustering';
 import {
+  FAMILY_COUNT,
+  familyLabels,
+  familyOfRegion,
+  regionCentres,
+} from '../utils/topic-families';
+import {
   fallbackTerms,
   labelRegions,
   namesOf,
@@ -142,6 +148,36 @@ console.log(
     `left out ${unnamed} articles no word could name`,
 );
 
+// The level above a subject, grouped by where the subjects landed and named
+// with a word none of them carries.
+const regions = named.labels.length;
+const familyOf = familyOfRegion(regionCentres(positions, assignment, regions), FAMILY_COUNT);
+const familyAssignment = assignment.map((region) =>
+  region < 0 ? -1 : (familyOf[region] ?? -1),
+);
+const families = Math.max(0, ...familyOf) + 1;
+const familyRaw = distinctiveTerms(texts, familyAssignment, families, { take: 25 });
+const widestOf = Array.from({ length: families }, (_, id) => {
+  const held = named.labels
+    .map((label, region) => ({ label, region }))
+    .filter((entry) => familyOf[entry.region] === id)
+    .sort(
+      (a, b) =>
+        assignment.filter((region) => region === b.region).length -
+        assignment.filter((region) => region === a.region).length,
+    );
+  return held[0]?.label ?? '';
+});
+const familyNames = familyLabels(vettedTerms(familyRaw, { handles, vocabulary }), {
+  taken: names.filter((label): label is string => label !== undefined),
+  owned: Array.from({ length: families }, (_, id) =>
+    names.filter((label, region): label is string => label !== undefined && familyOf[region] === id),
+  ),
+  fallback: widestOf,
+}).map((label) => titled(label, properNames));
+
+console.log(`grouped ${regions} subjects into ${families} families: ${familyNames.join(', ')}`);
+
 const artifact = buildTopicMapArtifact({
   articles,
   assignment,
@@ -149,6 +185,7 @@ const artifact = buildTopicMapArtifact({
   positions,
   years: [first, second],
   names,
+  families: { of: familyOf, labels: familyNames },
 });
 
 writeFileSync(out, JSON.stringify(artifact));

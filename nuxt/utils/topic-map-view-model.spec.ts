@@ -184,3 +184,40 @@ describe('topicMapViewModel places the press among the subjects', () => {
     expect(view.rows[0]?.outlets).toEqual(['mediapart.fr', 'afp.com']);
   });
 });
+
+describe('topicMapViewModel — families of subjects', () => {
+  const grouped: TopicMap = {
+    ...map,
+    regions: [
+      { ...region(0, 0, 0, 200, 'Gaza'), family: 0 },
+      { ...region(1, 1, 1, 100, 'grève'), family: 1 },
+      { ...region(2, 0.5, 0.5, 4, 'météo'), family: 0 },
+    ],
+    families: [
+      { id: 0, label: 'guerre', articles: 204, subjects: [0, 2] },
+      { id: 1, label: 'social', articles: 100, subjects: [1] },
+    ],
+  };
+  const view = topicMapViewModel(grouped, [2025, 2026]);
+
+  it('tells each dot which family it belongs to, so the drawing can ring them', () => {
+    expect(view.dots.map((dot) => dot.family)).toEqual([0, 1, 0]);
+  });
+
+  it('gathers the rows under their family, widest family first', () => {
+    expect(view.groups.map((group) => group.label)).toEqual(['guerre', 'social']);
+    expect(view.groups[0]?.rows.map((row) => row.label)).toEqual(['Gaza', 'météo']);
+  });
+
+  it('adds up a family year by year, as the subjects under it read', () => {
+    const [first, second] = view.groups[0]?.years ?? [];
+    expect(first).toEqual({ year: 2025, articles: 51 });
+    expect(second).toEqual({ year: 2026, articles: 153 });
+    expect(view.groups[0]?.articles).toBe(204);
+    expect(view.groups[0]?.direction).toBe('up');
+  });
+
+  it('leaves the groups empty when the map has no families', () => {
+    expect(topicMapViewModel(map, [2025, 2026]).groups).toEqual([]);
+  });
+});

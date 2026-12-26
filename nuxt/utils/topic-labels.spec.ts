@@ -180,3 +180,13 @@ describe('titled', () => {
     expect(titled('police', names)).toBe('police');
   });
 });
+
+describe('titled — names written in parts', () => {
+  it('capitalises every part of a hyphenated name', () => {
+    expect(titled('états-unis', new Set(['états-unis']))).toBe('États-Unis');
+  });
+
+  it('leaves a hyphenated common noun alone', () => {
+    expect(titled('cessez-le-feu', new Set(['gaza']))).toBe('cessez-le-feu');
+  });
+});
