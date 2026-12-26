@@ -239,8 +239,8 @@ describe('TopicMapTable — a publication reads on the review’s own ground', (
     expect(block).toMatch(/\.rdp-topic-map__table (thead th|th):first-child \{[^}]*(inline-size|width)/);
   });
 
-  it('keeps the arrow off the word it repeats', () => {
-    expect(block).toMatch(/\.rdp-topic-map__move \{[^}]*gap/);
+  it('lines the figure up with the bar beside it', () => {
+    expect(block).toMatch(/\.rdp-topic-map__move-box \{[^}]*gap/);
   });
 });
 

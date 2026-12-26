@@ -75,6 +75,11 @@ export type TopicMapRow = {
   direction: 'up' | 'down' | 'steady';
   outlets: string[];
   family?: number;
+  // What the second year gained or lost on the first, and that move against
+  // the widest move on the page: a column of bars is read in one pass, where
+  // a column of pairs of figures is read subject by subject.
+  delta: number;
+  share: number;
 };
 
 // A family and the subjects under it: the same table read one level up, so a
@@ -85,6 +90,8 @@ export type TopicMapGroup = {
   articles: number;
   years: { year: number; articles: number }[];
   direction: TopicMapRow['direction'];
+  delta: number;
+  share: number;
   rows: TopicMapRow[];
 };
 
@@ -109,6 +116,14 @@ const radiusOf = (articles: number, widest: number): number => {
   const proportional = MAX_RADIUS * Math.sqrt(Math.max(articles, 0) / widest);
   return Math.max(MIN_RADIUS, proportional);
 };
+
+const movedBy = (years: { articles: number }[] | undefined): number =>
+  (years?.[1]?.articles ?? 0) - (years?.[0]?.articles ?? 0);
+
+// Every bar on the page is drawn to the same scale, so two of them can be
+// compared by eye. The widest move fills its cell and the rest follow.
+const shareOf = (moved: number, widest: number): number =>
+  widest <= 0 ? 0 : Math.abs(moved) / widest;
 
 const directionOf = (years: RegionYear[] | undefined, articles: number): TopicMapRow['direction'] => {
   const first = years?.[0]?.articles ?? 0;
@@ -195,6 +210,11 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
     });
   });
 
+  const widestMove = map.regions.reduce(
+    (most, region) => Math.max(most, Math.abs(movedBy(region.years))),
+    0,
+  );
+
   const rows: TopicMapRow[] = [...map.regions]
     .sort((a, b) => b.articles - a.articles || a.id - b.id)
     .map((region) => ({
@@ -206,6 +226,8 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       direction: directionOf(region.years, region.articles),
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
       ...(region.family !== undefined ? { family: region.family } : {}),
+      delta: movedBy(region.years),
+      share: shareOf(movedBy(region.years), widestMove),
     }));
 
   const groups: TopicMapGroup[] = (map.families ?? [])
@@ -240,7 +262,14 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       };
     })
     .filter((group) => group.rows.length > 0)
-    .sort((a, b) => b.articles - a.articles || a.id - b.id);
+    .sort((a, b) => b.articles - a.articles || a.id - b.id)
+    .map((group) => ({ ...group, delta: movedBy(group.years), share: 0 }));
+
+  // A family is read against the other families, a subject against the other
+  // subjects: each level has its own scale, or the subjects' bars would all
+  // be stubs beside the families'.
+  const widestFamily = groups.reduce((most, group) => Math.max(most, Math.abs(group.delta)), 0);
+  for (const group of groups) group.share = shareOf(group.delta, widestFamily);
 
   return {
     articles: map.articles,

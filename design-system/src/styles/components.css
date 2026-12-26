@@ -1329,15 +1329,69 @@
         .rdp-topic-map__move {
           white-space: nowrap;
         }
-        .rdp-topic-map__move > * + * {
-          margin-inline-start: 0.3rem;
-        }
-        .rdp-topic-map__move {
-          gap: 0.3rem;
+        .rdp-topic-map__move-box {
+          /* The figure, then the bar: both line up down the column, so a
+             reader compares moves by eye instead of subtracting years. The
+             box carries the layout because a cell made a flex container
+             stops being a cell and slides over its neighbour. */
+          display: inline-flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 0.4rem;
         }
         .rdp-topic-map__move-word {
-          font-size: var(--font-size-status-text);
-          opacity: 0.75;
+          /* The sign and the bar say it; the word is for a reader who hears
+             the table rather than sees it. */
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .rdp-topic-map__delta {
+          font-variant-numeric: tabular-nums;
+          font-weight: 600;
+          min-inline-size: 3.5ch;
+          text-align: end;
+        }
+        .rdp-topic-map__scale {
+          position: relative;
+          display: block;
+          inline-size: 3rem;
+          block-size: 0.6rem;
+          flex: none;
+          /* A rail the width of the widest move on the page, with nought
+             marked at its middle: a bar to the right of it is a subject the
+             second year carried more of, to the left one it carried less. */
+          background:
+            linear-gradient(
+                to right,
+                color-mix(in srgb, currentColor 12%, transparent) 0 100%
+              )
+              center / 100% 1px no-repeat,
+            linear-gradient(
+                to right,
+                color-mix(in srgb, currentColor 40%, transparent) 0 100%
+              )
+              center / 1px 100% no-repeat;
+        }
+        .rdp-topic-map__bar {
+          position: absolute;
+          inset-block: 0.1rem;
+          border-radius: 1px;
+          background: currentColor;
+        }
+        .rdp-topic-map__move--up .rdp-topic-map__bar,
+        .rdp-topic-map__move--up .rdp-topic-map__delta {
+          color: var(--press-left, #0f9d7a);
+        }
+        .rdp-topic-map__move--down .rdp-topic-map__bar,
+        .rdp-topic-map__move--down .rdp-topic-map__delta {
+          color: var(--press-right, #c75d1e);
+        }
+        .rdp-topic-map__move--steady .rdp-topic-map__delta {
+          opacity: 0.6;
         }
         @container (max-width: 30rem) {
           .rdp-topic-map__table {
@@ -1355,17 +1409,19 @@
           .rdp-topic-map__row-outlets {
             display: none;
           }
-          /* Narrow: five columns cannot hold "en hausse" beside the figures —
-             measured at 320px, the wording pushed the document 36px wider than
-             the screen. The glyph carries it visually and the word stays for
-             anyone listening. */
-          .rdp-topic-map__move-word {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
+          /* Narrow: five columns need 459 points where a phone offers 350,
+             and the one that goes is the total — it is the two years beside
+             it added up, where the move is what the column is for. */
+          .rdp-topic-map__table thead th:nth-child(4),
+          .rdp-topic-map__table tr > td:nth-child(4) {
+            display: none;
+          }
+          .rdp-topic-map__table th,
+          .rdp-topic-map__table td {
+            padding-inline: 0.3rem;
+          }
+          .rdp-topic-map__scale {
+            inline-size: 2.2rem;
           }
         }
         @media (prefers-reduced-motion: reduce) {

@@ -30,6 +30,12 @@ export function formatExactCount(n: number, locale: Locale): string {
   return new Intl.NumberFormat(locale).format(n);
 }
 
+// A move, with the sign that says which way it went: a column of "+54" and
+// "-46" is read at a glance, where "147" beside "101" has to be subtracted.
+export function formatSigned(n: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale, { signDisplay: 'exceptZero' }).format(n);
+}
+
 export function formatTime(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, {
     hour: '2-digit',

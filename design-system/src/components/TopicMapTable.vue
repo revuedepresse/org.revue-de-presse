@@ -22,11 +22,20 @@
               {{ t('topic-map.family.subjects', { count: count(section.rows.length) }) }}
             </span>
           </th>
-          <td v-for="cell in section.counts" :key="cell.key">{{ count(cell.articles) }}</td>
+          <td v-for="cell in section.counts" :key="cell.key">{{ whole(cell.articles) }}</td>
           <td :class="`rdp-topic-map__move rdp-topic-map__move--${section.direction}`">
-            <span aria-hidden="true">{{ glyph(section.direction) }}</span>
-            <span class="rdp-topic-map__move-word">
-              {{ t(`topic-map.move.${section.direction}`) }}
+            <span class="rdp-topic-map__move-box">
+              <span class="rdp-topic-map__delta">{{ signed(section.delta) }}</span>
+              <span class="rdp-topic-map__scale" aria-hidden="true">
+                <span
+                  data-test="move-bar"
+                  class="rdp-topic-map__bar"
+                  :style="barOf(section.delta, section.share)"
+                ></span>
+              </span>
+              <span class="rdp-topic-map__move-word">
+                {{ t(`topic-map.move.${section.direction}`) }}
+              </span>
             </span>
           </td>
         </tr>
@@ -57,8 +66,19 @@
               <template v-else>{{ count(cell.articles) }}</template>
             </td>
             <td :class="`rdp-topic-map__move rdp-topic-map__move--${row.direction}`">
-              <span aria-hidden="true">{{ glyph(row.direction) }}</span>
-              <span class="rdp-topic-map__move-word">{{ t(`topic-map.move.${row.direction}`) }}</span>
+              <span class="rdp-topic-map__move-box">
+                <span class="rdp-topic-map__delta">{{ signed(row.delta) }}</span>
+                <span class="rdp-topic-map__scale" aria-hidden="true">
+                  <span
+                    data-test="move-bar"
+                    class="rdp-topic-map__bar"
+                    :style="barOf(row.delta, row.share)"
+                  ></span>
+                </span>
+                <span class="rdp-topic-map__move-word">
+                  {{ t(`topic-map.move.${row.direction}`) }}
+                </span>
+              </span>
             </td>
           </tr>
           <tr v-if="isOpenRow(row)" class="rdp-topic-map__publications-row">
@@ -100,7 +120,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { t, type Locale } from '../utils/i18n';
-import { formatCount } from '../utils/intl';
+import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
 import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 
 type RegionYear = {
@@ -117,6 +137,8 @@ type Row = {
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
   outlets: string[];
+  delta: number;
+  share: number;
 };
 
 // The level above a subject: a family and the subjects it gathers.
@@ -126,6 +148,8 @@ type Group = {
   articles: number;
   years: { year: number; articles: number }[];
   direction: Row['direction'];
+  delta: number;
+  share: number;
   rows: Row[];
 };
 
@@ -148,6 +172,10 @@ const props = defineProps<{
 const emit = defineEmits<{ open: [{ region: number; cell: string }] }>();
 
 const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
+
+// A family runs into the thousands, where the compact form ("1,1 k") costs
+// the reader the figure.
+const whole = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
 
 // Which count a reader opened: one row, one of its cells. Only one list is
 // open at a time, as a reader comparing two subjects reads them in turn.
@@ -183,6 +211,8 @@ const sections = computed(() =>
         id: group.id,
         label: group.label,
         direction: group.direction,
+        delta: group.delta,
+        share: group.share,
         counts: [
           ...props.years.map((year, index) => ({
             key: String(year),
@@ -200,6 +230,8 @@ const sections = computed(() =>
           id: -1,
           label: '',
           direction: 'steady' as Row['direction'],
+          delta: 0,
+          share: 0,
           counts: [] as { key: string; articles: number }[],
           rows: props.rows,
         },
@@ -217,8 +249,16 @@ const cardsOf = (row: Row): BlueskyPost[] => {
   return carried.posts.filter((post) => String(post.publishedAt.getFullYear()) === cell);
 };
 
-// The glyph repeats what the word beside it says; it is marked decorative so a
-// screen reader hears the word once.
-const glyph = (direction: Row['direction']): string =>
-  direction === 'up' ? '↑' : direction === 'down' ? '↓' : '→';
+const signed = (n: number): string => formatSigned(n, props.locale ?? 'fr-FR');
+
+// The bar grows from the middle of its column: to the right for a subject
+// the second year carried more of, to the left for one it carried less. Half
+// the column each way, so the widest move on the page fills its side and the
+// rest are read against it without doing any arithmetic.
+const barOf = (delta: number, share: number): Record<string, string> => {
+  const width = `${Math.max(0, Math.min(1, share)) * 50}%`;
+  return delta < 0
+    ? { width, insetInlineEnd: '50%' }
+    : { width, insetInlineStart: '50%' };
+};
 </script>
