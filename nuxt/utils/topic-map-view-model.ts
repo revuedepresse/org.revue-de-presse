@@ -6,7 +6,7 @@
 // with edge cases — a dot must stay inside the frame whatever its radius — and
 // arithmetic is cheaper to test than a rendering.
 
-import type { RegionYear, TopicEdge, TopicMap, TopicRegion } from './topic-map';
+import type { ReadEdge, ReadMap, ReadRegion, ReadYear } from './topic-map-as-read';
 
 // A square, so the projection's two axes keep the same scale: a region twice as
 // far in x as in y must look twice as far.
@@ -78,9 +78,8 @@ export type TopicMapCarrier = { handle: string; articles: number; avatar?: strin
 export type TopicMapRow = {
   id: number;
   label: string;
-  entities: string[];
   articles: number;
-  years: RegionYear[];
+  years: ReadYear[];
   direction: 'up' | 'down' | 'steady';
   // The press that carried the subject, widest first, each with the face it
   // is known by: a name alone leaves the reader to guess which outlet on the
@@ -137,7 +136,7 @@ const movedBy = (years: { articles: number }[] | undefined): number =>
 const shareOf = (moved: number, widest: number): number =>
   widest <= 0 ? 0 : Math.abs(moved) / widest;
 
-const directionOf = (years: RegionYear[] | undefined, articles: number): TopicMapRow['direction'] => {
+const directionOf = (years: ReadYear[] | undefined, articles: number): TopicMapRow['direction'] => {
   const first = years?.[0]?.articles ?? 0;
   const second = years?.[1]?.articles ?? 0;
   const moved = second - first;
@@ -161,25 +160,25 @@ export type TopicMapOptions = {
 };
 
 export const topicMapViewModel = (
-  map: TopicMap,
+  map: ReadMap,
   years: [number, number],
   { only }: TopicMapOptions = {},
 ): TopicMapView => {
-  const carried = (region: TopicRegion): number => heldIn(region.years, only, region.articles);
+  const carried = (region: ReadRegion): number => heldIn(region.years, only, region.articles);
   const widest = map.regions.reduce((most, region) => Math.max(most, carried(region)), 0);
 
   // Each end of the link names the other: a subject says who carried it, an
   // outlet says what it covered. The drawing lights the ties between them,
   // which answers "which" only while the reader is pointing at one.
   const faces = new Map((map.outlets ?? []).map((outlet) => [outlet.handle, outlet.avatar]));
-  const carriersOf = (region: TopicRegion): TopicMapCarrier[] =>
+  const carriersOf = (region: ReadRegion): TopicMapCarrier[] =>
     (region.outlets ?? []).map((outlet) => {
       const face = faces.get(outlet.handle);
       return { handle: outlet.handle, articles: outlet.articles, ...(face ? { avatar: face } : {}) };
     });
   const named = new Map(map.regions.map((region) => [region.id, region.label]));
 
-  const dots: TopicMapDot[] = map.regions.map((region: TopicRegion) => {
+  const dots: TopicMapDot[] = map.regions.map((region: ReadRegion) => {
     const r = radiusOf(carried(region), widest);
     // The coordinates arrive in a unit square. Inset by the radius so a region
     // at an extreme is drawn whole rather than half outside the frame — the
@@ -200,7 +199,7 @@ export const topicMapViewModel = (
 
   const places = new Map(dots.map((dot) => [dot.id, dot]));
 
-  const links: TopicMapLink[] = map.edges.flatMap((edge: TopicEdge) => {
+  const links: TopicMapLink[] = map.edges.flatMap((edge: ReadEdge) => {
     const from = places.get(edge.from);
     const to = places.get(edge.to);
     if (!from || !to) return [];
@@ -271,9 +270,11 @@ export const topicMapViewModel = (
     .map((region) => ({
       id: region.id,
       label: region.label,
-      entities: region.entities,
       articles: carried(region),
-      years: region.years ?? [],
+      years: (region.years ?? []).map((entry) => ({
+        year: entry.year,
+        articles: entry.articles,
+      })),
       direction: directionOf(region.years, region.articles),
       outlets: carriersOf(region),
       ...(region.family !== undefined ? { family: region.family } : {}),
