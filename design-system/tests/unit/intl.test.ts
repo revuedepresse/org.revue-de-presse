@@ -59,3 +59,16 @@ describe('formatExactCount', () => {
     expect(formatExactCount(248, 'fr-FR')).toBe('248');
   });
 });
+
+describe('formatSigned', () => {
+  it('says which way a figure moved, sign and all', async () => {
+    const { formatSigned } = await import('../../src/utils/intl');
+    expect(formatSigned(54, 'fr-FR')).toBe('+54');
+    expect(formatSigned(-46, 'fr-FR')).toMatch(/^[-−]46$/);
+  });
+
+  it('writes a year that did not move as a nought, without a sign', async () => {
+    const { formatSigned } = await import('../../src/utils/intl');
+    expect(formatSigned(0, 'fr-FR')).toBe('0');
+  });
+});

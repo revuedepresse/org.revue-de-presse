@@ -217,7 +217,65 @@ describe('topicMapViewModel — families of subjects', () => {
     expect(view.groups[0]?.direction).toBe('up');
   });
 
+  it('measures a family\u2019s move on the scale of the other families', () => {
+    expect(view.groups[0]?.delta).toBe(102);
+    expect(view.groups[0]?.share).toBe(1);
+    expect(view.groups[1]?.delta).toBe(50);
+    expect(view.groups[1]?.share).toBeCloseTo(50 / 102);
+  });
+
   it('leaves the groups empty when the map has no families', () => {
     expect(topicMapViewModel(map, [2025, 2026]).groups).toEqual([]);
+  });
+});
+
+describe('topicMapViewModel — how a subject moved, at a glance', () => {
+  const moved: TopicMap = {
+    ...map,
+    regions: [
+      { ...region(0, 0, 0, 200, 'Gaza'), years: [
+        { year: 2025, articles: 150, engagement: 1 },
+        { year: 2026, articles: 50, engagement: 1 },
+      ] },
+      { ...region(1, 1, 1, 100, 'grève'), years: [
+        { year: 2025, articles: 25, engagement: 1 },
+        { year: 2026, articles: 75, engagement: 1 },
+      ] },
+      { ...region(2, 0.5, 0.5, 4, 'météo'), years: [
+        { year: 2025, articles: 2, engagement: 1 },
+        { year: 2026, articles: 2, engagement: 1 },
+      ] },
+    ],
+  };
+  const view = topicMapViewModel(moved, [2025, 2026]);
+  const row = (label: string) => view.rows.find((entry) => entry.label === label);
+
+  it('states what a subject gained or lost between the two years', () => {
+    expect(row('Gaza')?.delta).toBe(-100);
+    expect(row('grève')?.delta).toBe(50);
+    expect(row('météo')?.delta).toBe(0);
+  });
+
+  it('measures each move against the widest move on the page', () => {
+    expect(row('Gaza')?.share).toBe(1);
+    expect(row('grève')?.share).toBe(0.5);
+    expect(row('météo')?.share).toBe(0);
+  });
+
+  it('reads a year of silence as a whole loss rather than a division by nothing', () => {
+    const gone = topicMapViewModel(
+      {
+        ...map,
+        regions: [
+          { ...region(0, 0, 0, 10, 'mémoire'), years: [
+            { year: 2025, articles: 10, engagement: 1 },
+            { year: 2026, articles: 0, engagement: 1 },
+          ] },
+        ],
+      },
+      [2025, 2026],
+    );
+    expect(gone.rows[0]?.delta).toBe(-10);
+    expect(gone.rows[0]?.share).toBe(1);
   });
 });

@@ -143,13 +143,14 @@ describe('TopicMap — families of subjects', () => {
 describe('TopicMap — the figure fits a 320-pixel screen', () => {
   const sheet = join(root, 'src/styles/components.css');
 
-  it('keeps the direction wording out of the way when the column cannot hold it', async () => {
+  it('keeps the direction wording out of the way at every width', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(sheet, 'utf-8');
-    const narrow = css.slice(css.indexOf('/* Topic map */'), css.indexOf('/* Checkbox */'));
     // Measured in a browser at 320px: the words "en hausse" and "en baisse"
-    // in a fifth column pushed the document to 356px wide.
-    expect(narrow).toMatch(/@container[^{]*\{[\s\S]*rdp-topic-map__move-word[\s\S]*clip-path/);
+    // in a fifth column pushed the document to 356px wide. The signed figure
+    // and its bar now say it, and the word is left for anyone listening.
+    const rule = /\.rdp-topic-map__move-word \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/clip-path/);
   });
 
   it('never breaks a subject across two lines', async () => {

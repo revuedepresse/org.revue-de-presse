@@ -76,6 +76,80 @@ describe('TopicMapTable — the figures, stated', () => {
   });
 });
 
+describe('TopicMapTable — how a subject moved, read at a glance', () => {
+  const componentPath = join(root, 'src/components/TopicMapTable.vue');
+
+  const rows = [
+    {
+      id: 0,
+      label: 'Gaza',
+      entities: [],
+      articles: 248,
+      direction: 'down',
+      outlets: [],
+      delta: -46,
+      share: 1,
+      years: [
+        { year: 2025, articles: 147, engagement: 1 },
+        { year: 2026, articles: 101, engagement: 1 },
+      ],
+    },
+    {
+      id: 1,
+      label: 'grève',
+      entities: [],
+      articles: 100,
+      direction: 'up',
+      outlets: [],
+      delta: 20,
+      share: 0.5,
+      years: [
+        { year: 2025, articles: 40, engagement: 1 },
+        { year: 2026, articles: 60, engagement: 1 },
+      ],
+    },
+  ];
+
+  async function render(): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    return renderToString(
+      createSSRApp({
+        render: () =>
+          h(component, {
+            figureId: 'carte-des-sujets',
+            caption: 'Carte des sujets',
+            years: [2025, 2026],
+            rows,
+          }),
+      }),
+    );
+  }
+
+  it('states the move itself, signed, rather than leaving it to be subtracted', async () => {
+    const html = await render();
+    expect(html).toContain('+20');
+    expect(html).toMatch(/[-−]46/);
+  });
+
+  it('draws each move to the same scale, from the middle of the column', async () => {
+    const html = await render();
+    const bars = [...html.matchAll(/data-test="move-bar"[^>]*style="([^"]*)"/g)].map(
+      (match) => match[1],
+    );
+    expect(bars).toHaveLength(2);
+    expect(bars[0]).toContain('50%');
+    expect(bars[1]).toContain('25%');
+  });
+
+  it('keeps the direction in words for a reader who hears the table', async () => {
+    const html = await render();
+    expect(html).toContain('en hausse');
+    expect(html).toContain('en baisse');
+  });
+});
+
 describe('TopicMapTable — subjects under their family', () => {
   const componentPath = join(root, 'src/components/TopicMapTable.vue');
 
