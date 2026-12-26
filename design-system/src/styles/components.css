@@ -3453,10 +3453,12 @@
 .rdp-presses {
   --press-left: #0f9d7a;
   --press-right: #c75d1e;
+  --color-vanity-metric-like: var(--color-vanity-metric-like-on-dark);
+  --color-vanity-metric-retweet: var(--color-vanity-metric-retweet-on-dark);
   min-block-size: 100dvh;
   margin: 0;
   padding: clamp(1.25rem, 4vw, 3rem);
-  background: #10201f;
+  background: var(--color-review-background);
   color: #e8efed;
   font-family: system-ui, -apple-system, sans-serif;
 }
@@ -3465,6 +3467,22 @@
   outline: none;
 }
 
+.rdp-review-frame {
+  display: flow-root;
+}
+.rdp-review-frame__offline {
+  margin: 0.75rem 1rem 0;
+}
+.rdp-review-frame__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1.5rem 1rem 2rem;
+  font-size: var(--font-size-status-text);
+}
+.rdp-review-frame__foot a {
+  color: inherit;
+}
 .rdp-presses__head {
   display: flex;
   flex-wrap: wrap;
@@ -3578,11 +3596,11 @@
 }
 
 .rdp-presses__side--0 .rdp-presses__side-label {
-  color: var(--press-left);
+  color: var(--press-left-text);
 }
 
 .rdp-presses__side--1 .rdp-presses__side-label {
-  color: var(--press-right);
+  color: var(--press-right-text);
 }
 
 .rdp-presses__tally {

@@ -65,7 +65,7 @@ const onKey = (event: KeyboardEvent): void => {
 </script>
 
 <template>
-  <main class="rdp-presses" data-test="weeks" tabindex="-1" @keydown="onKey">
+  <main id="contenu-principal" class="rdp-presses" data-test="weeks" tabindex="-1" @keydown="onKey">
     <header class="rdp-presses__head">
       <h1 class="rdp-presses__title">{{ heading }}</h1>
       <p class="rdp-presses__note">{{ note }}</p>

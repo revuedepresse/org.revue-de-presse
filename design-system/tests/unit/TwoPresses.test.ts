@@ -79,6 +79,11 @@ const props = {
 };
 
 describe('TwoPresses', () => {
+  it('names its main region what the skip link aims at', () => {
+    const page = mount(TwoPresses, { props });
+    expect(page.find('main').attributes('id')).toBe('contenu-principal');
+  });
+
   it('opens on the reading the page names, and tells it when the reader moves', async () => {
     const page = mount(TwoPresses, { props: { ...props, reading: 'carte' } });
     const buttons = page.findAll('[role="tab"]');
