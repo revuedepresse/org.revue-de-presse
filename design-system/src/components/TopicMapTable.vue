@@ -8,8 +8,7 @@
       <thead>
         <tr>
           <th scope="col">{{ t('topic-map.heading.subject') }}</th>
-          <th scope="col">{{ years[0] }}</th>
-          <th scope="col">{{ years[1] }}</th>
+          <th v-for="year in shown" :key="year" scope="col">{{ year }}</th>
           <th scope="col">{{ t('topic-map.heading.total') }}</th>
           <th scope="col">{{ t('topic-map.heading.move') }}</th>
         </tr>
@@ -82,7 +81,7 @@
             </td>
           </tr>
           <tr v-if="isOpenRow(row)" class="rdp-topic-map__publications-row">
-            <td colspan="5">
+            <td :colspan="shown.length + 2">
               <p
                 v-if="pending && cardsOf(row).length === 0"
                 data-test="publications-pending"
@@ -158,6 +157,8 @@ const props = defineProps<{
   caption: string;
   years: [number, number] | number[];
   rows: Row[];
+  // One of the two years, when the reader asked to read it alone.
+  only?: number;
   // The subjects gathered one level up. Without them the table is the flat
   // list it has always been.
   groups?: Group[];
@@ -193,12 +194,15 @@ const toggle = (row: number, cell: string): void => {
   emit('open', { region: row, cell });
 };
 
-// The three counts of a row: each year's own and the region's whole read.
+// The years the table states: both of them, or the one a reader asked for.
+const shown = computed(() => (props.only === undefined ? props.years : [props.only]));
+
+// The counts of a row: each year on screen, then the region read whole.
 const countsOf = (row: Row) => {
-  const years = props.years.map((year, index) => {
-    const held = row.years.find((entry) => entry.year === year) ?? row.years[index];
-    return { key: String(year), articles: held?.articles ?? 0 };
-  });
+  const years = shown.value.map((year) => ({
+    key: String(year),
+    articles: row.years.find((entry) => entry.year === year)?.articles ?? 0,
+  }));
   return [...years, { key: 'total', articles: row.articles }];
 };
 
@@ -214,12 +218,9 @@ const sections = computed(() =>
         delta: group.delta,
         share: group.share,
         counts: [
-          ...props.years.map((year, index) => ({
+          ...shown.value.map((year) => ({
             key: String(year),
-            articles:
-              group.years.find((entry) => entry.year === year)?.articles ??
-              group.years[index]?.articles ??
-              0,
+            articles: group.years.find((entry) => entry.year === year)?.articles ?? 0,
           })),
           { key: 'total', articles: group.articles },
         ],

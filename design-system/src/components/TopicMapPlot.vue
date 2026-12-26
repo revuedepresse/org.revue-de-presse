@@ -67,7 +67,10 @@
         :key="dot.id"
         data-test="dot"
         class="rdp-topic-map__dot"
-        :class="named !== undefined && named !== dot.id ? 'rdp-topic-map__dot--aside' : ''"
+        :class="[
+          named !== undefined && named !== dot.id ? 'rdp-topic-map__dot--aside' : '',
+          dot.absent ? 'rdp-topic-map__dot--absent' : '',
+        ]"
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
@@ -162,6 +165,8 @@ type Dot = {
   r: number;
   articles: number;
   family?: number;
+  // The year on screen never carried this subject.
+  absent?: boolean;
 };
 
 // A family of subjects: the level above a dot. It has no place of its own —

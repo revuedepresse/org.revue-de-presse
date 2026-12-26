@@ -32,6 +32,9 @@ export type TopicMapDot = {
   articles: number;
   // The family this subject sits in, which the drawing rings behind it.
   family?: number;
+  // True when the year on screen never carried this subject: it keeps its
+  // place, faint, rather than leaving a hole where the reader learnt it was.
+  absent: boolean;
 };
 
 export type TopicMapLink = {
@@ -135,11 +138,29 @@ const directionOf = (years: RegionYear[] | undefined, articles: number): TopicMa
   return 'steady';
 };
 
-export const topicMapViewModel = (map: TopicMap, years: [number, number]): TopicMapView => {
-  const widest = map.regions.reduce((most, region) => Math.max(most, region.articles), 0);
+// How much of a region, or of an outlet, belongs to the year on screen. With
+// no year asked for, the whole of it.
+const heldIn = (
+  years: { year: number; articles: number }[] | undefined,
+  only: number | undefined,
+  whole: number,
+): number => (only === undefined ? whole : (years?.find((entry) => entry.year === only)?.articles ?? 0));
+
+export type TopicMapOptions = {
+  // One of the two years, when the reader has asked to see it alone.
+  only?: number;
+};
+
+export const topicMapViewModel = (
+  map: TopicMap,
+  years: [number, number],
+  { only }: TopicMapOptions = {},
+): TopicMapView => {
+  const carried = (region: TopicRegion): number => heldIn(region.years, only, region.articles);
+  const widest = map.regions.reduce((most, region) => Math.max(most, carried(region)), 0);
 
   const dots: TopicMapDot[] = map.regions.map((region: TopicRegion) => {
-    const r = radiusOf(region.articles, widest);
+    const r = radiusOf(carried(region), widest);
     // The coordinates arrive in a unit square. Inset by the radius so a region
     // at an extreme is drawn whole rather than half outside the frame — the
     // fault the constellation shipped once and was caught rendering.
@@ -150,8 +171,9 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       cx: r + region.x * span.x,
       cy: r + region.y * span.y,
       r,
-      articles: region.articles,
+      articles: carried(region),
       ...(region.family !== undefined ? { family: region.family } : {}),
+      absent: carried(region) === 0,
     };
   });
 
@@ -174,8 +196,11 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
     ];
   });
 
+  const held = (outlet: { years?: { year: number; articles: number }[]; articles: number }) =>
+    heldIn(outlet.years, only, outlet.articles);
+
   const loudestOutlet = (map.outlets ?? []).reduce(
-    (most, outlet) => Math.max(most, outlet.articles),
+    (most, outlet) => Math.max(most, held(outlet)),
     0,
   );
 
@@ -185,7 +210,7 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
         ? MARK_RADIUS.min
         : Math.max(
             MARK_RADIUS.min,
-            MARK_RADIUS.max * Math.sqrt(Math.max(outlet.articles, 0) / loudestOutlet),
+            MARK_RADIUS.max * Math.sqrt(Math.max(held(outlet), 0) / loudestOutlet),
           );
     const span = { x: TOPIC_MAP_VIEWBOX.width - 2 * r, y: TOPIC_MAP_VIEWBOX.height - 2 * r };
     return {
@@ -194,7 +219,7 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
       cx: r + outlet.x * span.x,
       cy: r + outlet.y * span.y,
       r,
-      articles: outlet.articles,
+      articles: held(outlet),
     };
   });
 
@@ -216,12 +241,12 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
   );
 
   const rows: TopicMapRow[] = [...map.regions]
-    .sort((a, b) => b.articles - a.articles || a.id - b.id)
+    .sort((a, b) => carried(b) - carried(a) || a.id - b.id)
     .map((region) => ({
       id: region.id,
       label: region.label,
       entities: region.entities,
-      articles: region.articles,
+      articles: carried(region),
       years: region.years ?? [],
       direction: directionOf(region.years, region.articles),
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
@@ -271,9 +296,17 @@ export const topicMapViewModel = (map: TopicMap, years: [number, number]): Topic
   const widestFamily = groups.reduce((most, group) => Math.max(most, Math.abs(group.delta)), 0);
   for (const group of groups) group.share = shareOf(group.delta, widestFamily);
 
+  // The figure states the year it is showing: the articles that year held,
+  // and the subjects it carried at all.
   return {
-    articles: map.articles,
-    regions: map.regions.length,
+    articles:
+      only === undefined
+        ? map.articles
+        : map.regions.reduce((sum, region) => sum + carried(region), 0),
+    regions:
+      only === undefined
+        ? map.regions.length
+        : map.regions.filter((region) => carried(region) > 0).length,
     years,
     dots,
     links,
