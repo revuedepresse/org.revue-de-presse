@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { kmeans, distinctiveTerms } from '../utils/clustering';
 import { buildTopicMapArtifact } from '../utils/topic-map-artifact';
+import { buildTopicPublications, type PublicationArticle } from '../utils/topic-publications';
 import type { MapArticle } from '../utils/topic-map';
 import { YEAR_REVIEW_YEARS } from '../utils/year-reviews';
 import type { PublisherListId } from '../utils/publisher-lists';
@@ -38,10 +39,13 @@ if (!vectorsPath || !positionsPath) {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, '..', 'server', 'assets', 'revue-de-l-annee', 'topic-map.json');
+const assets = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
+const out = join(assets, 'topic-map.json');
+const outPublications = join(assets, 'topic-map-publications.json');
 
 const vectors: number[][] = [];
 const articles: MapArticle[] = [];
+const publications: PublicationArticle[] = [];
 const texts: string[] = [];
 
 const reader = createInterface({
@@ -52,6 +56,9 @@ for await (const line of reader) {
   if (!line.trim()) continue;
   const row = JSON.parse(line) as {
     day: string;
+    at?: string;
+    likes?: number;
+    reposts?: number;
     lists: PublisherListId[];
     handle: string;
     text: string;
@@ -62,6 +69,18 @@ for await (const line of reader) {
   };
   vectors.push(row.v);
   texts.push(row.text);
+  publications.push({
+    day: row.day,
+    at: row.at ?? `${row.day}T00:00:00`,
+    lists: row.lists,
+    handle: row.handle,
+    text: row.text,
+    likes: row.likes ?? 0,
+    reposts: row.reposts ?? 0,
+    engagement: row.engagement,
+    ...(row.uri ? { uri: row.uri } : {}),
+    ...(row.avatar ? { avatar: row.avatar } : {}),
+  });
   articles.push({
     day: row.day,
     lists: row.lists,
@@ -101,6 +120,10 @@ const artifact = buildTopicMapArtifact({
 });
 
 writeFileSync(out, JSON.stringify(artifact));
+writeFileSync(
+  outPublications,
+  JSON.stringify(buildTopicPublications({ articles: publications, assignment, years: [first, second] })),
+);
 
 for (const entry of artifact.lists) {
   console.log(
@@ -109,3 +132,4 @@ for (const entry of artifact.lists) {
   );
 }
 console.log(`\n✓ ${out}`);
+console.log(`✓ ${outPublications}`);

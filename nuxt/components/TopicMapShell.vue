@@ -5,6 +5,9 @@ import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
 import { topicMapViewModel } from '~/utils/topic-map-view-model';
+import { publicationCards } from '~/utils/topic-publications-view-model';
+import type { PublicationRecord } from '~/utils/topic-publications';
+import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 
 const props = defineProps<{ part: 'plot' | 'table' }>();
 
@@ -34,6 +37,27 @@ const model = computed(() => {
   return topicMapViewModel(entry.map, data.years);
 });
 
+// What a reader opened, fetched when they open it: the whole subject, every
+// article of it, from a file the page never downloads whole.
+const opened = ref<{ region: number; posts: BlueskyPost[] } | undefined>(undefined);
+const pending = ref(false);
+
+const openSubject = async ({ region }: { region: number; cell: string }): Promise<void> => {
+  if (opened.value?.region === region || !variant.value) return;
+  pending.value = true;
+  try {
+    const answer = await $fetch<{ posts: PublicationRecord[] }>(
+      '/api/revue-de-l-annee/carte/publications',
+      { query: { liste: variant.value.list, sujet: region } },
+    );
+    opened.value = { region, posts: publicationCards(answer.posts) };
+  } catch {
+    opened.value = { region, posts: [] };
+  } finally {
+    pending.value = false;
+  }
+};
+
 const caption = computed(() => {
   const data = topics.value;
   if (!data) return '';
@@ -59,5 +83,8 @@ const caption = computed(() => {
     :caption="caption"
     :years="model.years"
     :rows="model.rows"
+    :publications="opened"
+    :pending="pending"
+    @open="openSubject"
   />
 </template>

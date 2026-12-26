@@ -117,7 +117,14 @@ export default defineNuxtConfig({
     tiktokClientSecret: '',
     tiktokRefreshToken: '',
     tiktokRenderDir: '',
+    // Where the page reports its own faults (NUXT_ISSUE_LOG): a file the
+    // collector tails. Unset, nothing is written and the route 404s.
+    issueLog: process.env.NUXT_ISSUE_LOG ?? '',
     public: {
+      // On, the page reports its errors and warnings to /api/_issues
+      // (NUXT_PUBLIC_ISSUE_COLLECTOR=1). Off everywhere it is not set: a
+      // reader's browser reports nothing to anyone.
+      issueCollector: process.env.NUXT_PUBLIC_ISSUE_COLLECTOR ?? '',
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
       // it as selected.

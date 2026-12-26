@@ -31,16 +31,11 @@ export type MapHeadline = { quote: string; handle: string; day: string; href: st
 // One year of a region: what it carried, and the sentence it carried it with.
 // A year the region was silent in is present and empty, because the page puts
 // the two years side by side and an absent entry would shift the comparison.
-// How many publications a region keeps per year. The artifact ships to every
-// reader, so the list is the few that carried the year, not the whole region.
-const PUBLICATIONS_PER_YEAR = 5;
-
 export type RegionYear = {
   year: number;
   articles: number;
   engagement: number;
   headline?: MapHeadline;
-  publications?: MapHeadline[];
 };
 
 export type TopicRegion = {
@@ -187,20 +182,10 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
       const widest = [...held].sort((a, b) => b.engagement - a.engagement);
       const top = widest[0];
       const headline = top ? cleanQuote(top.text) : '';
-      const publications = widest
-        .slice(0, PUBLICATIONS_PER_YEAR)
-        .map((article) => ({
-          quote: cleanQuote(article.text),
-          handle: article.handle,
-          day: article.day,
-          href: bskyPostUrl(article.uri) ?? datedPath(article.day),
-        }))
-        .filter((publication) => publication.quote !== '');
       return {
         year,
         articles: held.length,
         engagement: held.reduce((sum, article) => sum + article.engagement, 0),
-        ...(publications.length > 0 ? { publications } : {}),
         ...(top && headline
           ? {
               headline: {

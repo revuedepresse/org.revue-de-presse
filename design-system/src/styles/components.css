@@ -1116,6 +1116,32 @@
           stroke-linejoin: round;
           pointer-events: none;
         }
+        .rdp-topic-map__plot--dragging {
+          cursor: grabbing;
+        }
+        .rdp-topic-map__dot,
+        .rdp-topic-map__outlet {
+          cursor: grab;
+          /* Only the marks take the gesture: a finger anywhere else on the
+             map still scrolls the page past it. */
+          touch-action: none;
+        }
+        .rdp-topic-map__actions {
+          margin: 0 0 var(--separation-1);
+        }
+        .rdp-topic-map__replace {
+          font: inherit;
+          font-size: var(--font-size-status-text);
+          color: inherit;
+          background: none;
+          border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+          border-radius: 0.4rem;
+          padding: 0.35rem 0.8rem;
+          cursor: pointer;
+        }
+        .rdp-topic-map__replace:hover {
+          border-color: currentColor;
+        }
         .rdp-topic-map__outlet {
           /* The press wears its own face: an outlet is recognised before it
              is read, which a bare shape never manages among sixty dots. */
@@ -1166,6 +1192,13 @@
           stroke: currentColor;
           stroke-opacity: 0.25;
           stroke-width: 0.3;
+        }
+        .rdp-topic-map__scroller {
+          position: relative;
+          /* Columns that size themselves can out-grow a narrow screen: the
+             table scrolls here rather than widening the page under it. */
+          overflow-x: auto;
+          max-inline-size: 100%;
         }
         .rdp-topic-map__table {
           width: 100%;
@@ -1237,23 +1270,21 @@
           padding: 0;
           list-style: none;
         }
+        .rdp-topic-map__publication {
+          /* A subject can hold two hundred cards: the ones out of view are
+             not laid out until a reader scrolls near them. */
+          content-visibility: auto;
+          contain-intrinsic-size: auto 14rem;
+        }
         .rdp-topic-map__publication + .rdp-topic-map__publication {
           margin-block-start: var(--separation-1);
           padding-block-start: var(--separation-1);
           border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent);
         }
-        .rdp-topic-map__quote {
-          margin: 0 0 0.3rem;
-          font-size: var(--font-size-content);
-          line-height: 1.5;
-        }
-        .rdp-topic-map__source {
-          /* The review paints its own dark ground, where the site's link
-             colour is unreadable. */
-          color: inherit;
+        .rdp-topic-map__publications-state {
+          margin: 0 0 var(--separation-1);
           font-size: var(--font-size-status-text);
           opacity: 0.75;
-          text-underline-offset: 0.2em;
         }
         .rdp-topic-map__subject {
           font-weight: 600;
@@ -1278,6 +1309,18 @@
           opacity: 0.75;
         }
         @container (max-width: 30rem) {
+          .rdp-topic-map__table {
+            table-layout: auto;
+            font-size: var(--font-size-status-text);
+          }
+          .rdp-topic-map__table th:first-child {
+            inline-size: auto;
+          }
+          .rdp-topic-map__table thead th {
+            overflow-wrap: normal;
+            hyphens: none;
+            white-space: nowrap;
+          }
           .rdp-topic-map__row-outlets {
             display: none;
           }
