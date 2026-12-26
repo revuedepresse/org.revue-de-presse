@@ -8,7 +8,15 @@ const side = (label: string, handle: string, quote: string, width = 100) => ({
   tally: '70 articles, 10\u202f685 relais',
   width,
   articles: [
-    { handle, quote, href: `/2026-11-05/actualites-du-jeudi-5-novembre-2026`, day: '2026-11-05' },
+    {
+      handle,
+      quote,
+      href: `/2026-11-05/actualites-du-jeudi-5-novembre-2026`,
+      day: '2026-11-05',
+      avatar: `https://cdn.bsky.app/img/avatar/plain/${handle}/x@jpeg`,
+      reposts: 441,
+      likes: 1000,
+    },
   ],
 });
 
@@ -71,6 +79,27 @@ const props = {
 };
 
 describe('TwoPresses', () => {
+  it('opens on the reading the page names, and tells it when the reader moves', async () => {
+    const page = mount(TwoPresses, { props: { ...props, reading: 'carte' } });
+    const buttons = page.findAll('[role="tab"]');
+    expect(buttons[1]?.attributes('aria-selected')).toBe('true');
+    await buttons[2]?.trigger('click');
+    expect(page.emitted('read')?.[0]).toEqual(['sujets']);
+  });
+
+  it('shows the face of the outlet that filed each quote, and what it carried', () => {
+    const page = mount(TwoPresses, { props });
+    const face = page.findAll('[data-test="quote-face"]')[0];
+    expect(face?.attributes('src')).toContain('cdn.bsky.app');
+    // The outlet is named as well as pictured: a face alone identifies nobody
+    // to a reader who does not know the logo.
+    expect(page.findAll('.rdp-presses__source')[0]?.text()).toContain('humanite.fr');
+    // Shares and likes, in the bar the daily review uses.
+    const metrics = page.findAll('.rdp-metrics-bar')[0]?.text() ?? '';
+    expect(metrics).toContain('441');
+    expect(metrics).toContain('1');
+  });
+
   it('shows the heading and the note', () => {
     const page = mount(TwoPresses, { props });
     expect(page.text()).toContain('Deux presses, côte à côte');

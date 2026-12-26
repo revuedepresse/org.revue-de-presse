@@ -117,3 +117,29 @@ describe('Tabs', () => {
     expect(mountTabs().findAll('[role="tabpanel"]')[0].attributes('tabindex')).toBe('0');
   });
 });
+
+describe('Tabs — a tab that can be linked to', () => {
+  const tabs = [
+    { id: 'chronologie', label: 'Chronologie' },
+    { id: 'carte', label: 'Carte' },
+  ];
+
+  it('shows the tab it is given rather than the first one', () => {
+    const page = mount(Tabs, { props: { label: 'Lectures', tabs, chosen: 'carte' } });
+    const buttons = page.findAll('[role="tab"]');
+    expect(buttons[1]?.attributes('aria-selected')).toBe('true');
+    expect(buttons[0]?.attributes('aria-selected')).toBe('false');
+  });
+
+  it('announces the reader’s choice, so the page can put it in the address', async () => {
+    const page = mount(Tabs, { props: { label: 'Lectures', tabs, chosen: 'chronologie' } });
+    await page.findAll('[role="tab"]')[1]?.trigger('click');
+    expect(page.emitted('choose')?.[0]).toEqual(['carte']);
+  });
+
+  it('keeps choosing for itself when no tab is given', async () => {
+    const page = mount(Tabs, { props: { label: 'Lectures', tabs } });
+    await page.findAll('[role="tab"]')[1]?.trigger('click');
+    expect(page.findAll('[role="tab"]')[1]?.attributes('aria-selected')).toBe('true');
+  });
+});

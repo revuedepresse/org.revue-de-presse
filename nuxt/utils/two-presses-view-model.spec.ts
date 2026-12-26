@@ -23,6 +23,9 @@ const artifact: TwoPressesArtifact = {
               text: 'Cnews expulsée',
               day: '2026-11-05',
               engagement: 1441,
+              reposts: 441,
+              likes: 1000,
+              avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:h/x@jpeg',
               uri: 'at://did:plc:abc/app.bsky.feed.post/3xyz',
             },
           ],
@@ -31,7 +34,14 @@ const artifact: TwoPressesArtifact = {
         },
         {
           articles: [
-            { handle: 'bonpote.com', text: 'La pétition', day: '2026-11-05', engagement: 831 },
+            {
+              handle: 'bonpote.com',
+              text: 'La pétition',
+              day: '2026-11-05',
+              engagement: 831,
+              reposts: 231,
+              likes: 600,
+            },
           ],
           articles_count: 70,
           engagement: 7931,
@@ -46,7 +56,14 @@ const artifact: TwoPressesArtifact = {
       sides: [
         {
           articles: [
-            { handle: 'afp.com', text: 'Un an plus tôt', day: '2025-11-05', engagement: 300 },
+            {
+              handle: 'afp.com',
+              text: 'Un an plus tôt',
+              day: '2025-11-05',
+              engagement: 300,
+              reposts: 100,
+              likes: 200,
+            },
           ],
           articles_count: 70,
           engagement: 5000,
@@ -58,6 +75,13 @@ const artifact: TwoPressesArtifact = {
 };
 
 describe('twoPressesViewModel', () => {
+  it('hands each quote the face of the outlet and the two counts', () => {
+    const quote = twoPressesViewModel(artifact).views[0]?.periods[0]?.sides[0]?.articles[0];
+    expect(quote?.avatar).toBe('https://cdn.bsky.app/img/avatar/plain/did:plc:h/x@jpeg');
+    expect(quote?.reposts).toBe(441);
+    expect(quote?.likes).toBe(1000);
+  });
+
   const model = twoPressesViewModel(artifact);
   const weeks = model.views[0]!.periods;
 

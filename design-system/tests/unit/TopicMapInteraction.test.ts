@@ -228,7 +228,7 @@ describe('TopicMap — opening what a count is made of', () => {
   it('states what each publication carried: its shares, then its likes', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="open-publications"]')[2].trigger('click');
-    const travel = page.findAll('[data-test="travel"]')[0]?.text() ?? '';
+    const travel = page.findAll('.rdp-metrics-bar')[0]?.text() ?? '';
     const card = carried.posts[0];
     // A share carries a post to readers who do not follow its author, which
     // a like does not: it leads, and the list is ranked by it.

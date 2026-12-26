@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 type Tab = { id: string; label: string };
 
@@ -44,11 +44,31 @@ const props = withDefaults(
     label: string;
     tabs: Tab[];
     idPrefix?: string;
+    // Given one, the page owns which tab is open — it holds it in the
+    // address, so a reader can share the reading they are looking at.
+    chosen?: string;
   }>(),
   { idPrefix: 'rdp-tabs' },
 );
 
-const at = ref(props.tabs[0]?.id ?? '');
+const emit = defineEmits<{ choose: [string] }>();
+
+const held = ref(props.tabs[0]?.id ?? '');
+
+const at = computed({
+  get: () => props.chosen ?? held.value,
+  set: (id: string) => {
+    held.value = id;
+    emit('choose', id);
+  },
+});
+
+watch(
+  () => props.chosen,
+  (id) => {
+    if (id !== undefined) held.value = id;
+  },
+);
 
 const idOf = (id: string): string => `${props.idPrefix}-${id}`;
 
