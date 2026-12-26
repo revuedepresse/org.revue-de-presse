@@ -109,6 +109,8 @@ export const stemOf = (word: string): string =>
     .replace(/[sx]$/, '');
 
 export type VettingOptions = {
+  // How far down a list of terms a name may be taken from.
+  horizon?: number;
   // Publisher handles, so a label never names who published rather than
   // what was published about.
   handles?: string[];
@@ -177,7 +179,7 @@ export const fallbackTerms = (
 // everything that names no subject gone.
 export const vettedTerms = (
   terms: string[][],
-  { handles = [], vocabulary = new Map() }: VettingOptions = {},
+  { handles = [], vocabulary = new Map(), horizon = HORIZON }: VettingOptions = {},
 ): string[][] => {
   const forbidden = handleWords(handles);
 
@@ -190,7 +192,7 @@ export const vettedTerms = (
       const stem = stemOf(word);
       // Past the horizon a term is no longer what the region is about: a
       // region whose leading terms are all housekeeping has no subject.
-      if (rank >= HORIZON) return;
+      if (rank >= horizon) return;
       const weight = list.length - rank;
       const describes = ADJECTIVE.test(word);
       const held = byStem.get(stem);

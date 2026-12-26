@@ -61,33 +61,22 @@ describe('familyOfRegion', () => {
 });
 
 describe('familyLabels', () => {
-  it('names a family with the leading word of its own subjects', () => {
+  it('refuses the word of a subject, its own subjects included', () => {
     const labels = familyLabels([['gaza', 'israël', 'guerre']], {
       taken: ['Gaza', 'Iran'],
-      owned: [['Gaza', 'Iran']],
-      fallback: ['Gaza'],
+      leading: ['Gaza'],
     });
-    expect(labels[0]).toBe('gaza');
-  });
-
-  it('refuses the word of a subject that belongs to another family', () => {
-    const labels = familyLabels([['climat', 'pluies', 'chaleur']], {
-      taken: ['Climat', 'Chaleur'],
-      owned: [['Chaleur']],
-      fallback: ['Chaleur'],
-    });
-    // "climat" is another family's subject: taking it would point the reader
-    // at a family this one does not hold.
-    expect(labels[0]).toBe('pluies');
+    // "Gaza" names a subject inside this family: a heading that repeats one
+    // of its own rows tells the reader nothing about the other seven.
+    expect(labels[0]).toBe('israël');
   });
 
   it('puts a thing before the adjective made from it', () => {
-    const labels = familyLabels([['russe', 'prison']], {
+    const labels = familyLabels([['russe', 'poutine']], {
       taken: [],
-      owned: [[]],
-      fallback: ['Russie'],
+      leading: ['Russie'],
     });
-    expect(labels[0]).toBe('prison');
+    expect(labels[0]).toBe('poutine');
   });
 
   it('never gives two families the same name', () => {
@@ -96,18 +85,17 @@ describe('familyLabels', () => {
         ['guerre', 'frappes'],
         ['guerre', 'climat'],
       ],
-      { taken: [], owned: [[], []], fallback: ['Gaza', 'Climat'] },
+      { taken: [], leading: ['Gaza', 'Climat'] },
     );
     expect(labels[0]).toBe('guerre');
     expect(labels[1]).toBe('climat');
   });
 
-  it('falls back on the subject that carried the family when no word is left', () => {
-    const labels = familyLabels([['iran']], {
-      taken: ['Iran'],
-      owned: [[]],
-      fallback: ['Gaza'],
+  it('falls back on the subject that carried the family when every word is spoken for', () => {
+    const labels = familyLabels([['droite', 'paris']], {
+      taken: ['droite', 'Paris'],
+      leading: ['droite'],
     });
-    expect(labels[0]).toBe('Gaza');
+    expect(labels[0]).toBe('droite');
   });
 });

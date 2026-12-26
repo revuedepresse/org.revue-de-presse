@@ -168,13 +168,14 @@ const widestOf = Array.from({ length: families }, (_, id) => {
     );
   return held[0]?.label ?? '';
 });
-const familyNames = familyLabels(vettedTerms(familyRaw, { handles, vocabulary }), {
-  taken: names.filter((label): label is string => label !== undefined),
-  owned: Array.from({ length: families }, (_, id) =>
-    names.filter((label, region): label is string => label !== undefined && familyOf[region] === id),
-  ),
-  fallback: widestOf,
-}).map((label) => titled(label, properNames));
+const FAMILY_HORIZON = 16;
+const familyNames = familyLabels(
+  vettedTerms(familyRaw, { handles, vocabulary, horizon: FAMILY_HORIZON }),
+  {
+    taken: names.filter((label): label is string => label !== undefined),
+    leading: widestOf,
+  },
+).map((label) => titled(label, properNames));
 
 console.log(`grouped ${regions} subjects into ${families} families: ${familyNames.join(', ')}`);
 

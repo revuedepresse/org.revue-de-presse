@@ -60,53 +60,36 @@ export const familyOfRegion = (places: [number, number][], count: number): numbe
 };
 
 export type FamilyNaming = {
-  // Every word the subjects carry. A family named after a subject of
-  // another family would send the reader to the wrong place.
+  // Every word the subjects carry, the family's own included. A family
+  // named after one of its subjects repeats a row of its own table and
+  // says nothing about the seven others under it; named after another
+  // family's subject, it sends the reader to the wrong place.
   taken: string[];
-  // The subjects of each family, which it may be named after: the leading
-  // subject of a family is the clearest name it has — a reader knows where
-  // "Gaza" sits, where "guerre" could be anything.
-  owned: string[][];
-  // The subject that carried most of each family, for a family whose every
-  // word is spoken for elsewhere.
-  fallback: string[];
+  // The subject that carried most of each family, for a family whose
+  // every word is spoken for: better a name read twice than none.
+  leading: string[];
 };
 
 // A word made from a thing rather than the thing: "russe" names no family
-// that "Russie" or "prison" would not name better.
-const ADJECTIVE = /(?:ique|ale|aux|ien|ienne|ais|aise|ois|oise|usse|elle|if|ive|eur|euse|al|el)$/;
+// that "Russie" or "Poutine" would not name better.
+const ADJECTIVE = /(?:ique|ale|aux|ien|ienne|ais|aise|ois|oise|usse|elle|if|ive|eur|euse|ème|al|el)$/;
 
 export const familyLabels = (
   vetted: string[][],
-  { taken, owned, fallback }: FamilyNaming,
+  { taken, leading }: FamilyNaming,
 ): string[] => {
-  const spoken = new Map<string, Set<string>>();
-  taken.forEach((word) => {
-    const stem = stemOf(word.toLowerCase());
-    if (!spoken.has(stem)) spoken.set(stem, new Set());
-  });
-  owned.forEach((words, id) =>
-    words.forEach((word) => {
-      const stem = stemOf(word.toLowerCase());
-      const held = spoken.get(stem) ?? new Set<string>();
-      held.add(String(id));
-      spoken.set(stem, held);
-    }),
-  );
-
+  const spoken = new Set(taken.map((word) => stemOf(word.toLowerCase())));
   const used = new Set<string>();
 
   return vetted.map((words, id) => {
     const open = words.filter((word) => {
       const stem = stemOf(word.toLowerCase());
-      if (used.has(stem)) return false;
-      const subject = spoken.get(stem);
-      return subject === undefined || subject.has(String(id));
+      return !used.has(stem) && !spoken.has(stem);
     });
     // Things before the words made from them, each keeping its own rank.
-    const word =
-      open.find((entry) => !ADJECTIVE.test(entry)) ?? open[0] ?? fallback[id] ?? '';
+    const word = open.find((entry) => !ADJECTIVE.test(entry)) ?? open[0] ?? leading[id] ?? '';
     used.add(stemOf(word.toLowerCase()));
     return word;
   });
 };
+
