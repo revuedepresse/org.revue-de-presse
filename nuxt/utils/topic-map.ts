@@ -290,11 +290,17 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     ]),
   );
 
+  type OutletSpot = { xs: number[]; ys: number[] };
+
   const perOutlet = new Map<
     string,
     {
       xs: number[];
       ys: number[];
+      // Where it filed, subject by subject: the mean of everything it wrote
+      // is the middle of the map for an outlet that writes about everything,
+      // and the middle of the map is about nothing.
+      spots: Map<number, OutletSpot>;
       regions: Set<number>;
       years: Map<number, number>;
       avatar?: string;
@@ -307,25 +313,50 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
     const entry = perOutlet.get(held.handle) ?? {
       xs: [],
       ys: [],
+      spots: new Map<number, OutletSpot>(),
       regions: new Set<number>(),
       years: new Map<number, number>(),
     };
     entry.avatar = entry.avatar ?? avatarThumbnail(held.avatar);
     entry.xs.push(scaleX(point[0]));
     entry.ys.push(scaleY(point[1]));
+    const spot = entry.spots.get(region) ?? { xs: [], ys: [] };
+    spot.xs.push(scaleX(point[0]));
+    spot.ys.push(scaleY(point[1]));
+    entry.spots.set(region, spot);
     if (leads.get(region)?.has(held.handle) === true) entry.regions.add(region);
     const year = Number(held.day.slice(0, 4));
     entry.years.set(year, (entry.years.get(year) ?? 0) + 1);
     perOutlet.set(held.handle, entry);
   });
 
+  // Where an outlet stands: on the subject it holds the largest share of.
+  // Averaging over everything it filed sends every wide outlet to the same
+  // spot — the centre of the cloud — where they cover one another and say
+  // nothing about what each is for. Share, not count, so a subject one
+  // outlet almost alone carried outweighs a big one it carried a tenth of.
+  const held = new Map(regions.map((region) => [region.id, region.articles]));
+  const stands = (spots: Map<number, OutletSpot>): { x: number; y: number } => {
+    const weighed = [...spots.entries()]
+      .map(([region, spot]) => ({
+        region,
+        spot,
+        share: spot.xs.length / Math.max(1, held.get(region) ?? spot.xs.length),
+      }))
+      .sort(
+        (a, b) =>
+          b.share - a.share || b.spot.xs.length - a.spot.xs.length || a.region - b.region,
+      );
+    const home = weighed[0]?.spot;
+    return home ? { x: mean(home.xs), y: mean(home.ys) } : { x: 0.5, y: 0.5 };
+  };
+
   const outlets: MapOutlet[] = [...perOutlet.entries()]
     .map(([handle, entry]) => ({
       handle,
       articles: entry.xs.length,
       ...(entry.avatar ? { avatar: entry.avatar } : {}),
-      x: mean(entry.xs),
-      y: mean(entry.ys),
+      ...stands(entry.spots),
       regions: [...entry.regions].sort((a, b) => a - b),
       ...(input.years
         ? { years: input.years.map((year) => ({ year, articles: entry.years.get(year) ?? 0 })) }
