@@ -139,3 +139,11 @@ describe('twoPressesViewModel', () => {
     expect(weeks[0]?.title).toBe('semaine du 2 novembre 2026 — 18\u202f616 relais');
   });
 });
+
+describe('the note under the heading says what a link does', () => {
+  it('promises the post, since that is where a source line now goes', () => {
+    const note = twoPressesViewModel(artifact).note;
+    expect(note).toContain('Chaque citation renvoie au message d’origine');
+    expect(note).not.toContain('renvoie au jour');
+  });
+});

@@ -17,8 +17,11 @@ const model = computed(() => (presses.value ? twoPressesViewModel(presses.value)
     :note="model.note"
     :views="model.views"
   >
-    <template #after>
-      <slot name="after" />
+    <template #map>
+      <slot name="map" />
+    </template>
+    <template #topics>
+      <slot name="topics" />
     </template>
   </TwoPresses>
   <p v-else class="two-presses-missing">La revue n’est pas disponible.</p>

@@ -962,13 +962,50 @@
           }
         }
 
+/* Tabs */
+.rdp-tabs__list {
+          display: flex;
+          gap: 0.25rem;
+          /* One row, scrolled when it does not fit: wrapped rows make the
+             order and the selected tab hard to follow. */
+          overflow-x: auto;
+          scrollbar-width: none;
+          margin-block-end: var(--separation-2);
+          border-block-end: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+        }
+        .rdp-tabs__tab {
+          position: relative;
+          flex: none;
+          font: inherit;
+          font-weight: 600;
+          color: inherit;
+          background: none;
+          border: 0;
+          padding: 0.6rem 1rem;
+          cursor: pointer;
+          opacity: 0.65;
+        }
+        .rdp-tabs__tab[aria-selected='true'] {
+          opacity: 1;
+        }
+        .rdp-tabs__tab[aria-selected='true']::after {
+          /* A shape, not colour alone, and on a pseudo-element so forced
+             colours keeps it and the tab never changes size. */
+          content: '';
+          position: absolute;
+          inset: auto 0 -1px;
+          border-block-end: 3px solid currentColor;
+        }
+        .rdp-tabs__panel:focus-visible {
+          outline: 2px solid currentColor;
+          outline-offset: 2px;
+        }
+
 /* Topic map */
 .rdp-topic-map {
-          /* It follows the last week of the scrubber, so it needs a gap the
-             reader reads as a new section rather than as more of the week. */
-          margin: clamp(2.5rem, 6vw, 5rem) 0 var(--separation-3);
-          padding-block-start: clamp(1.5rem, 4vw, 3rem);
-          border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+          /* Each reading has a tab of its own now, so the figure no longer
+             needs a rule to separate it from the weeks above. */
+          margin: 0 0 var(--separation-3);
           /* Sized by its container, like the other figures: the same map sits
              in one column on a phone and in two on a desktop. */
           container-type: inline-size;
@@ -980,6 +1017,11 @@
         .rdp-topic-map__ground,
         .rdp-topic-map__note {
           margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+        }
+        .rdp-topic-map__elsewhere {
+          margin: 0;
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
@@ -1069,6 +1111,11 @@
           clip-path: inset(50%);
           white-space: nowrap;
         }
+        .rdp-topic-map__table th:first-child {
+          /* Subjects are phrases and the counts are three digits: an even
+             split stacks every subject three lines deep. */
+          inline-size: 42%;
+        }
         .rdp-topic-map__table thead th + th {
           /* The counts are end-aligned; a start-aligned heading above them
              floats off over the previous column. */
@@ -1124,8 +1171,12 @@
           line-height: 1.5;
         }
         .rdp-topic-map__source {
+          /* The review paints its own dark ground, where the site's link
+             colour is unreadable. */
+          color: inherit;
           font-size: var(--font-size-status-text);
           opacity: 0.75;
+          text-underline-offset: 0.2em;
         }
         .rdp-topic-map__subject {
           font-weight: 600;
@@ -1138,6 +1189,12 @@
         }
         .rdp-topic-map__move {
           white-space: nowrap;
+        }
+        .rdp-topic-map__move > * + * {
+          margin-inline-start: 0.3rem;
+        }
+        .rdp-topic-map__move {
+          gap: 0.3rem;
         }
         .rdp-topic-map__move-word {
           font-size: var(--font-size-status-text);

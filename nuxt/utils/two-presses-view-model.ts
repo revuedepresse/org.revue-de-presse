@@ -176,7 +176,7 @@ export const twoPressesViewModel = (artifact: TwoPressesArtifact): TwoPressesVie
     heading: 'Deux presses, côte à côte',
     note:
       `${spanInWords(artifact.span)}. Deux listes qui ne partagent aucun titre. ` +
-      'Chaque article renvoie au jour où il a paru.',
+      'Chaque citation renvoie au message d’origine.',
     views: [
       viewOf(artifact.weeks, 'week', labels),
       viewOf(artifact.months, 'month', labels),

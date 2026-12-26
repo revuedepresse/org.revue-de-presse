@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Tabs from './Tabs.vue';
+import { t } from '../utils/i18n';
 import { computed, ref } from 'vue';
 
 type Article = { handle: string; quote: string; href: string; day: string };
@@ -49,91 +51,82 @@ const onKey = (event: KeyboardEvent): void => {
     <header class="rdp-presses__head">
       <h1 class="rdp-presses__title">{{ heading }}</h1>
       <p class="rdp-presses__note">{{ note }}</p>
-      <fieldset class="rdp-presses__grains">
-        <legend class="rdp-presses__grains-legend">Regrouper par</legend>
-        <label v-for="option in views" :key="option.grain" class="rdp-presses__grain">
-          <input
-            type="radio"
-            name="rdp-presses-grain"
-            :value="option.grain"
-            :checked="option.grain === grain"
-            @change="chooseGrain(option.grain)"
-          />
-          <span>{{ option.label }}</span>
-        </label>
-      </fieldset>
-      <p class="rdp-presses__position">{{ at + 1 }} / {{ periods.length }}</p>
     </header>
 
-    <p class="rdp-presses__live" role="status">{{ current?.label }}</p>
+    <Tabs
+      :label="t('year-review.readings')"
+      :tabs="[
+        { id: 'chronologie', label: t('year-review.timeline') },
+        { id: 'carte', label: t('year-review.map') },
+        { id: 'sujets', label: t('year-review.topics') },
+      ]"
+      id-prefix="revue"
+    >
+      <template #chronologie>
+        <p class="rdp-presses__position">{{ at + 1 }} / {{ periods.length }}</p>
+        <fieldset class="rdp-presses__grains">
+          <legend class="rdp-presses__grains-legend">Regrouper par</legend>
+          <label v-for="option in views" :key="option.grain" class="rdp-presses__grain">
+            <input
+              type="radio"
+              name="rdp-presses-grain"
+              :value="option.grain"
+              :checked="option.grain === grain"
+              @change="chooseGrain(option.grain)"
+            />
+            <span>{{ option.label }}</span>
+          </label>
+        </fieldset>
+      <p class="rdp-presses__live" role="status">{{ current?.label }}</p>
 
-    <div class="rdp-presses__strip">
-      <ol class="rdp-presses__sparks">
-        <li v-for="(period, index) in periods" :key="period.title" class="rdp-presses__spark-slot">
-          <button
-            type="button"
-            data-test="spark"
-            tabindex="-1"
-            class="rdp-presses__spark"
-            :class="[
-              period.leader === undefined ? '' : `rdp-presses__spark--${period.leader}`,
-              index === at ? 'rdp-presses__spark--at' : '',
-            ]"
-            :style="{ blockSize: `${Math.max(period.height, 2)}%` }"
-            :aria-current="index === at ? 'true' : undefined"
-            :title="period.title"
-            @click="go(index)"
-          >
-            <span class="rdp-presses__spark-name">{{ period.title }}</span>
-          </button>
-        </li>
-      </ol>
-      <input
-        class="rdp-presses__slider"
-        type="range"
-        min="0"
-        :max="periods.length - 1"
-        :value="at"
-        :aria-label="`${view?.label ?? ''} : ${current?.label ?? ''}`"
-        @input="go(Number(($event.target as HTMLInputElement).value))"
-      />
-    </div>
-
-    <section v-if="current" class="rdp-presses__week">
-      <h2 class="rdp-presses__week-label">{{ current.label }}</h2>
-      <p class="rdp-presses__verdict">{{ current.verdict }}</p>
-
-      <div class="rdp-presses__columns">
-        <article
-          v-for="(side, index) in current.sides"
-          :key="side.label"
-          class="rdp-presses__side"
-          :class="`rdp-presses__side--${index}`"
-        >
-          <h3 class="rdp-presses__side-label">{{ side.label }}</h3>
-          <p class="rdp-presses__tally">{{ side.tally }}</p>
-          <div class="rdp-presses__track">
-            <div class="rdp-presses__bar" data-test="bar" :style="{ inlineSize: `${side.width}%` }" />
-          </div>
-          <ol class="rdp-presses__articles">
-            <li v-for="article in side.articles" :key="article.href + article.quote">
-              <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
-              <a class="rdp-presses__source" :href="article.href">— {{ article.handle }}</a>
-            </li>
-          </ol>
-        </article>
+      <div class="rdp-presses__strip">
+        <ol class="rdp-presses__sparks">
+          <li v-for="(period, index) in periods" :key="period.title" class="rdp-presses__spark-slot">
+            <button
+              type="button"
+              data-test="spark"
+              tabindex="-1"
+              class="rdp-presses__spark"
+              :class="[
+                period.leader === undefined ? '' : `rdp-presses__spark--${period.leader}`,
+                index === at ? 'rdp-presses__spark--at' : '',
+              ]"
+              :style="{ blockSize: `${Math.max(period.height, 2)}%` }"
+              :aria-current="index === at ? 'true' : undefined"
+              :title="period.title"
+              @click="go(index)"
+            >
+              <span class="rdp-presses__spark-name">{{ period.title }}</span>
+            </button>
+          </li>
+        </ol>
+        <input
+          class="rdp-presses__slider"
+          type="range"
+          min="0"
+          :max="periods.length - 1"
+          :value="at"
+          :aria-label="`${view?.label ?? ''} : ${current?.label ?? ''}`"
+          @input="go(Number(($event.target as HTMLInputElement).value))"
+        />
       </div>
 
-      <details v-if="current.echo" class="rdp-presses__echo" data-test="echo">
-        <summary class="rdp-presses__echo-label">{{ current.echo.label }}</summary>
+      <section v-if="current" class="rdp-presses__week">
+        <h2 class="rdp-presses__week-label">{{ current.label }}</h2>
+        <p class="rdp-presses__verdict">{{ current.verdict }}</p>
+
         <div class="rdp-presses__columns">
           <article
-            v-for="side in current.echo.sides"
+            v-for="(side, index) in current.sides"
             :key="side.label"
-            class="rdp-presses__side rdp-presses__side--echo"
+            class="rdp-presses__side"
+            :class="`rdp-presses__side--${index}`"
           >
-            <h4 class="rdp-presses__side-label">{{ side.label }}</h4>
+            <h3 class="rdp-presses__side-label">{{ side.label }}</h3>
             <p class="rdp-presses__tally">{{ side.tally }}</p>
+            <div class="rdp-presses__track">
+              <div class="rdp-presses__bar" data-test="bar" :style="{ inlineSize: `${side.width}%` }" />
+            </div>
             <ol class="rdp-presses__articles">
               <li v-for="article in side.articles" :key="article.href + article.quote">
                 <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
@@ -142,29 +135,59 @@ const onKey = (event: KeyboardEvent): void => {
             </ol>
           </article>
         </div>
-      </details>
-    </section>
 
-    <nav class="rdp-presses__nav">
-      <button
-        type="button"
-        class="rdp-presses__step"
-        data-test="previous"
-        :disabled="at === 0"
-        @click="go(at - 1)"
-      >
-        {{ view?.grain === 'month' ? 'Mois précédent' : 'Semaine précédente' }}
-      </button>
-      <button
-        type="button"
-        class="rdp-presses__step"
-        data-test="next"
-        :disabled="at === periods.length - 1"
-        @click="go(at + 1)"
-      >
-        {{ view?.grain === 'month' ? 'Mois suivant' : 'Semaine suivante' }}
-      </button>
-    </nav>
+        <details v-if="current.echo" class="rdp-presses__echo" data-test="echo">
+          <summary class="rdp-presses__echo-label">{{ current.echo.label }}</summary>
+          <div class="rdp-presses__columns">
+            <article
+              v-for="side in current.echo.sides"
+              :key="side.label"
+              class="rdp-presses__side rdp-presses__side--echo"
+            >
+              <h4 class="rdp-presses__side-label">{{ side.label }}</h4>
+              <p class="rdp-presses__tally">{{ side.tally }}</p>
+              <ol class="rdp-presses__articles">
+                <li v-for="article in side.articles" :key="article.href + article.quote">
+                  <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
+                  <a class="rdp-presses__source" :href="article.href">— {{ article.handle }}</a>
+                </li>
+              </ol>
+            </article>
+          </div>
+        </details>
+      </section>
+
+      <nav class="rdp-presses__nav">
+        <button
+          type="button"
+          class="rdp-presses__step"
+          data-test="previous"
+          :disabled="at === 0"
+          @click="go(at - 1)"
+        >
+          {{ view?.grain === 'month' ? 'Mois précédent' : 'Semaine précédente' }}
+        </button>
+        <button
+          type="button"
+          class="rdp-presses__step"
+          data-test="next"
+          :disabled="at === periods.length - 1"
+          @click="go(at + 1)"
+        >
+          {{ view?.grain === 'month' ? 'Mois suivant' : 'Semaine suivante' }}
+        </button>
+      </nav>
+      </template>
+
+      <template #carte>
+        <slot name="map" />
+      </template>
+
+      <template #sujets>
+        <slot name="topics" />
+      </template>
+    </Tabs>
+
     <slot name="after" />
   </main>
 </template>

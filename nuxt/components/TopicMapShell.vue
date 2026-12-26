@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import TopicMap from '@design-system/components/TopicMap.vue';
+import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
+import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
 import { topicMapViewModel } from '~/utils/topic-map-view-model';
+
+const props = defineProps<{ part: 'plot' | 'table' }>();
 
 const route = useRoute();
 
@@ -39,15 +42,20 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <TopicMap
-    v-if="!!model"
+  <TopicMapPlot
+    v-if="!!model && props.part === 'plot'"
     figure-id="carte-des-sujets"
     :caption="caption"
-    :years="model.years"
     :articles="model.articles"
     :regions="model.regions"
     :dots="model.dots"
     :links="model.links"
+  />
+  <TopicMapTable
+    v-else-if="!!model"
+    figure-id="carte-des-sujets"
+    :caption="caption"
+    :years="model.years"
     :rows="model.rows"
   />
 </template>

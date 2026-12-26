@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import TopicMap from '../../src/components/TopicMap.vue';
+import TopicMapPlot from '../../src/components/TopicMapPlot.vue';
+import TopicMapTable from '../../src/components/TopicMapTable.vue';
 
 const props = {
   figureId: 'carte-des-sujets',
@@ -57,12 +58,12 @@ const block = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* Ch
 
 describe('TopicMap — naming a region on the drawing', () => {
   it('names no region until one is pointed at', () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapPlot, { props });
     expect(page.find('[data-test="dot-label"]').exists()).toBe(false);
   });
 
   it('names the region the pointer rests on', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
     const label = page.find('[data-test="dot-label"]');
     expect(label.exists()).toBe(true);
@@ -70,13 +71,13 @@ describe('TopicMap — naming a region on the drawing', () => {
   });
 
   it('says how much that region carried, so the dot’s size has a number', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
     expect(page.find('[data-test="dot-label"]').text()).toMatch(/248/);
   });
 
   it('forgets the region once the pointer leaves', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapPlot, { props });
     const dot = page.findAll('[data-test="dot"]')[0];
     await dot.trigger('mouseenter');
     await dot.trigger('mouseleave');
@@ -84,7 +85,7 @@ describe('TopicMap — naming a region on the drawing', () => {
   });
 
   it('gives every dot a native tooltip, for a pointer that never hovers long', () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapPlot, { props });
     expect(page.findAll('title').map((node) => node.text())).toEqual([
       expect.stringContaining('gaza, israël'),
       expect.stringContaining('grève, syndicats'),
@@ -113,19 +114,19 @@ describe('TopicMap — the table reads straight down its columns', () => {
 
 describe('TopicMap — opening what a count is made of', () => {
   it('offers each count as something to open, the way the weeks offer their articles', () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapTable, { props });
     const opener = page.findAll('[data-test="open-publications"]');
     expect(opener.length).toBeGreaterThan(0);
     expect(opener[0].attributes('aria-expanded')).toBe('false');
   });
 
   it('lists no publication until a count is opened', () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapTable, { props });
     expect(page.find('[data-test="publications"]').exists()).toBe(false);
   });
 
   it('lists that year’s publications when its count is opened', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapTable, { props });
     await page.findAll('[data-test="open-publications"]')[0].trigger('click');
     const list = page.find('[data-test="publications"]');
     expect(list.exists()).toBe(true);
@@ -135,13 +136,13 @@ describe('TopicMap — opening what a count is made of', () => {
   });
 
   it('links each publication to the day it ran, as the weeks do', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapTable, { props });
     await page.findAll('[data-test="open-publications"]')[0].trigger('click');
     expect(page.find('[data-test="publications"] a').attributes('href')).toBe('/2025-03-03/a');
   });
 
   it('opens the whole region when the total is the count that was clicked', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapTable, { props });
     const openers = page.findAll('[data-test="open-publications"]');
     await openers[2].trigger('click');
     const list = page.find('[data-test="publications"]');
@@ -150,7 +151,7 @@ describe('TopicMap — opening what a count is made of', () => {
   });
 
   it('closes the list when its count is clicked again', async () => {
-    const page = mount(TopicMap, { props });
+    const page = mount(TopicMapTable, { props });
     const opener = page.findAll('[data-test="open-publications"]')[0];
     await opener.trigger('click');
     await opener.trigger('click');
@@ -162,8 +163,22 @@ describe('TopicMap — opening what a count is made of', () => {
       ...props,
       rows: [{ ...props.rows[1], years: [{ year: 2025, articles: 40, engagement: 500 }] }],
     };
-    const page = mount(TopicMap, { props: bare });
+    const page = mount(TopicMapTable, { props: bare });
     expect(page.findAll('[data-test="open-publications"]')).toHaveLength(0);
     expect(page.text()).toContain('40');
+  });
+});
+
+describe('TopicMapTable — a publication reads on the review’s own ground', () => {
+  it('takes its link colour from the review, not from the light-theme link', () => {
+    expect(block).toMatch(/\.rdp-topic-map__source \{[^}]*color: inherit/);
+  });
+
+  it('gives the subject the room it needs, and the counts what is left', () => {
+    expect(block).toMatch(/\.rdp-topic-map__table (thead th|th):first-child \{[^}]*(inline-size|width)/);
+  });
+
+  it('keeps the arrow off the word it repeats', () => {
+    expect(block).toMatch(/\.rdp-topic-map__move \{[^}]*gap/);
   });
 });

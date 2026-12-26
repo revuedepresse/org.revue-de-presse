@@ -242,16 +242,52 @@ describe('TwoPresses', () => {
   });
 });
 
-describe('TwoPresses — what follows the weeks', () => {
-  it('takes a figure after the weeks, inside the review’s own main', () => {
-    // The review is the page's only main landmark and carries its own dark
-    // ground. A figure rendered as a sibling of this component would sit
-    // outside both.
-    const page = mount(TwoPresses, {
+describe('TwoPresses — the review’s three readings', () => {
+  const withReadings = () =>
+    mount(TwoPresses, {
       props,
-      slots: { after: '<figure class="a-figure">placed</figure>' },
+      slots: {
+        map: '<figure class="a-map">la carte</figure>',
+        topics: '<table class="a-table"><caption>les sujets</caption></table>',
+      },
     });
-    const main = page.find('main.rdp-presses');
-    expect(main.find('figure.a-figure').exists()).toBe(true);
+
+  it('offers the three readings as tabs', () => {
+    expect(withReadings().findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
+      'Chronologie',
+      'Carte',
+      'Sujets',
+    ]);
+  });
+
+  it('opens on the weeks, which is the reading the page is named for', () => {
+    const page = withReadings();
+    expect(page.findAll('[role="tab"]')[0].attributes('aria-selected')).toBe('true');
+    expect(page.find('[data-test="spark"]').exists()).toBe(true);
+  });
+
+  it('holds each reading inside the review’s own main, which has the ground', () => {
+    const main = withReadings().find('main.rdp-presses');
+    expect(main.find('.a-map').exists()).toBe(true);
+    expect(main.find('.a-table').exists()).toBe(true);
+  });
+
+  it('shows the map when its tab is chosen', async () => {
+    const page = withReadings();
+    await page.findAll('[role="tab"]')[1].trigger('click');
+    const panels = page.findAll('[role="tabpanel"]');
+    expect(panels[1].attributes('hidden')).toBeUndefined();
+    expect(panels[0].attributes('hidden')).toBe('until-found');
+  });
+
+  it('keeps the position counter with the weeks it counts', () => {
+    const timeline = withReadings().findAll('[role="tabpanel"]')[0];
+    expect(timeline.find('.rdp-presses__position').exists()).toBe(true);
+  });
+
+  it('keeps the grain beside the weeks it regroups, not above the map', () => {
+    const page = withReadings();
+    const timeline = page.findAll('[role="tabpanel"]')[0];
+    expect(timeline.find('.rdp-presses__grains').exists()).toBe(true);
   });
 });
