@@ -1041,6 +1041,8 @@
         .rdp-topic-map__tip {
           position: absolute;
           z-index: 2;
+          inset-inline-start: var(--tip-left, 50%);
+          inset-block-start: var(--tip-top, 50%);
           /* The card belongs to the thing it names: it stands over it, and
              the pointer goes through it to the drawing underneath. */
           transform: translate(-50%, calc(-100% - 0.9rem));
@@ -1099,6 +1101,7 @@
           transform-box: fill-box;
           transform-origin: center;
           animation: rdp-topic-map-dot 420ms ease-out backwards;
+          animation-delay: var(--dot-delay, 0ms);
           transition: fill-opacity 150ms ease-out;
           /* The review paints its own ground rather than the app's, so the
              map takes its colours from the press it sits under rather than
@@ -1166,9 +1169,37 @@
         .rdp-choice-bar {
           display: inline-flex;
           flex: none;
+          margin: 0;
+          padding: 0;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: 999px;
           overflow: hidden;
+        }
+        .rdp-choice-bar__legend {
+          /* The group is named for anyone who hears it; the bar reads as one
+             row of choices on screen, where a printed name would repeat what
+             the chosen value already says. */
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .rdp-choice-bar__input {
+          position: absolute;
+          opacity: 0;
+          inline-size: 1px;
+          block-size: 1px;
+          margin: 0;
+        }
+        /* The ring goes on the label, since the radio it belongs to is the
+           one thing on the bar a reader cannot see. */
+        .rdp-choice-bar__input:focus-visible + span {
+          outline: 2px solid currentColor;
+          outline-offset: 2px;
         }
         .rdp-choice-bar__choice {
           font: inherit;
@@ -1519,6 +1550,9 @@
         .rdp-topic-map__bar {
           position: absolute;
           inset-block: 0.1rem;
+          inset-inline-start: var(--move-start, auto);
+          inset-inline-end: var(--move-end, auto);
+          inline-size: var(--move-width, 0);
           border-radius: 1px;
           background: currentColor;
         }
@@ -3504,6 +3538,7 @@
 
 .rdp-presses__bar {
   block-size: 100%;
+  inline-size: var(--bar-width, 0);
   border-radius: 3px;
   background: var(--press-left);
 }
@@ -3618,6 +3653,7 @@
 
 .rdp-presses__spark {
   inline-size: 100%;
+  block-size: var(--spark-height, 2%);
   padding: 0;
   border: 0;
   border-radius: 1px;

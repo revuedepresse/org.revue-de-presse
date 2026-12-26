@@ -111,7 +111,7 @@ const onKey = (event: KeyboardEvent): void => {
                 period.leader === undefined ? '' : `rdp-presses__spark--${period.leader}`,
                 index === at ? 'rdp-presses__spark--at' : '',
               ]"
-              :style="{ blockSize: `${Math.max(period.height, 2)}%` }"
+              :style="{ '--spark-height': `${Math.max(period.height, 2)}%` }"
               :aria-current="index === at ? 'true' : undefined"
               :title="period.title"
               @click="go(index)"
@@ -145,12 +145,12 @@ const onKey = (event: KeyboardEvent): void => {
             <h3 class="rdp-presses__side-label">{{ side.label }}</h3>
             <p class="rdp-presses__tally">{{ side.tally }}</p>
             <div class="rdp-presses__track">
-              <div class="rdp-presses__bar" data-test="bar" :style="{ inlineSize: `${side.width}%` }" />
+              <div class="rdp-presses__bar" data-test="bar" :style="{ '--bar-width': `${side.width}%` }" />
             </div>
             <ol class="rdp-presses__articles">
               <li v-for="article in side.articles" :key="article.href + article.quote">
                 <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
-                <p class="rdp-presses__filed">
+                <div class="rdp-presses__filed">
                   <a class="rdp-presses__source" :href="article.href">
                     <img
                       v-if="article.avatar"
@@ -166,7 +166,7 @@ const onKey = (event: KeyboardEvent): void => {
                     <span>{{ article.handle }}</span>
                   </a>
                   <MetricsBar :replies="0" :reposts="article.reposts" :likes="article.likes" />
-                </p>
+                </div>
               </li>
             </ol>
           </article>
@@ -185,7 +185,7 @@ const onKey = (event: KeyboardEvent): void => {
               <ol class="rdp-presses__articles">
                 <li v-for="article in side.articles" :key="article.href + article.quote">
                   <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
-                  <p class="rdp-presses__filed">
+                  <div class="rdp-presses__filed">
                     <a class="rdp-presses__source" :href="article.href">
                       <img
                         v-if="article.avatar"
@@ -201,7 +201,7 @@ const onKey = (event: KeyboardEvent): void => {
                       <span>{{ article.handle }}</span>
                     </a>
                     <MetricsBar :replies="0" :reposts="article.reposts" :likes="article.likes" />
-                  </p>
+                  </div>
                 </li>
               </ol>
             </article>

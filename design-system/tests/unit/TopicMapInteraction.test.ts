@@ -118,8 +118,8 @@ describe('TopicMap — naming a region on the drawing', () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
     const style = page.find('[data-test="tip"]').attributes('style') ?? '';
-    expect(style).toMatch(/inset-inline-start:\s*80%/);
-    expect(style).toMatch(/inset-block-start:\s*70%/);
+    expect(style).toMatch(/--tip-left:\s*80%/);
+    expect(style).toMatch(/--tip-top:\s*70%/);
   });
 
   it('hangs the card under a subject at the top, where above there is no room', async () => {

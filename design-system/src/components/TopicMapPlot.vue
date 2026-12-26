@@ -73,7 +73,7 @@
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
-        :style="{ animationDelay: `${(order % 12) * 60}ms` }"
+        :style="{ '--dot-delay': `${(order % 12) * 60}ms` }"
         @mouseenter="named = dot.id"
         @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
@@ -123,7 +123,7 @@
       data-test="tip"
       class="rdp-topic-map__tip"
       :class="tip.under ? 'rdp-topic-map__tip--under' : ''"
-      :style="{ insetInlineStart: `${tip.left}%`, insetBlockStart: `${tip.top}%` }"
+      :style="{ '--tip-left': `${tip.left}%`, '--tip-top': `${tip.top}%` }"
     >
       <span class="rdp-topic-map__tip-name">{{ tip.name }}</span>
       <span class="rdp-topic-map__tip-tally">{{
