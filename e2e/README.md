@@ -44,6 +44,20 @@ Seed override for calendar traversal:
 E2E_SEED=99 pnpm test:functional
 ```
 
+## Against a deployment
+
+`csp-check.mjs` reports whatever a deployed page's own Content-Security-Policy
+refuses, and exits non-zero if anything is refused under enforcement:
+
+```bash
+pnpm csp:check                                    # the production origin
+BASE_URL=https://<deploy-preview> pnpm csp:check  # a preview, or given paths
+```
+
+It needs a deployment rather than `make preview`: the platform adds its metrics
+beacon to the HTML at the edge, so the one script element no server-minted
+nonce can reach is absent from a local build.
+
 ## Env vars
 
 The mock intercepts `/api/highlights` in the browser before the apps reach
