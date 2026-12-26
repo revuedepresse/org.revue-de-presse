@@ -312,3 +312,44 @@ export const regroupByLabel = (
 ): { assignment: number[] } => ({
   assignment: assignment.map((id) => (id < 0 ? -1 : (group[id] ?? -1))),
 });
+
+// Enough occurrences for a capital to be a habit rather than an accident,
+// and the share of them that has to carry it.
+const NAME_EVIDENCE = 3;
+const NAME_SHARE = 0.6;
+
+const WORD = /[\p{L}][\p{L}'’-]*/gu;
+
+// A capital says nothing where a sentence begins: only the ones a writer
+// chose mid-sentence tell a name from a common noun.
+const opensASentence = (text: string, at: number): boolean => {
+  const before = text.slice(0, at).replace(/[\s"'“”«»(\[]+$/u, '');
+  return before === '' || /[.!?:;…\n•–—-]$/u.test(before);
+};
+
+// The names the corpus itself writes with a capital: no list of places and
+// people to keep, and a word the corpus treats as common stays common.
+export const namesOf = (docs: string[]): Set<string> => {
+  const census = new Map<string, { free: number; capital: number }>();
+  for (const doc of docs) {
+    for (const match of doc.matchAll(WORD)) {
+      const written = match[0];
+      if (written.length < 3) continue;
+      if (opensASentence(doc, match.index ?? 0)) continue;
+      const word = written.toLowerCase();
+      const seen = census.get(word) ?? { free: 0, capital: 0 };
+      seen.free += 1;
+      if (written[0] !== word[0]) seen.capital += 1;
+      census.set(word, seen);
+    }
+  }
+
+  const names = new Set<string>();
+  for (const [word, { free, capital }] of census) {
+    if (free >= NAME_EVIDENCE && capital >= free * NAME_SHARE) names.add(word);
+  }
+  return names;
+};
+
+export const titled = (word: string, names: Set<string>): string =>
+  names.has(word) ? word.charAt(0).toUpperCase() + word.slice(1) : word;

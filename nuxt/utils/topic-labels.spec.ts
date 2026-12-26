@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bareWord, labelRegions, regroupByLabel, vettedTerms } from './topic-labels';
+import { bareWord, labelRegions, namesOf, regroupByLabel, titled, vettedTerms } from './topic-labels';
 
 const handles = ['bonpote.com', 'streetpress.com', 'arte.tv'];
 const vocabulary = new Map([
@@ -137,5 +137,46 @@ describe('labelRegions — a region with nothing of its own', () => {
     const named = labelRegions([['décès', 'victime'], []], [], [[], ['mort']]);
     expect(named.labels).toEqual(['décès']);
     expect(named.group).toEqual([0, 0]);
+  });
+});
+
+describe('namesOf', () => {
+  it('reads a word the corpus capitalises mid-sentence as a name', () => {
+    const docs = [
+      'les frappes sur Gaza continuent',
+      'un convoi est entré dans Gaza ce matin',
+      'la famine à Gaza selon l’ONU',
+      'Gaza attend toujours une trêve',
+    ];
+    expect(namesOf(docs).has('gaza')).toBe(true);
+  });
+
+  it('leaves a word only capitalised where a sentence starts a common noun', () => {
+    const docs = [
+      'Police partout, justice nulle part',
+      'la police a chargé le cortège',
+      'une charge de la police devant la gare. Police et gendarmes mêlés',
+      'des violences de la police',
+      'la police municipale',
+    ];
+    expect(namesOf(docs).has('police')).toBe(false);
+  });
+
+  it('refuses to name a word on a single shout', () => {
+    const docs = ['il faut sauver le CLIMAT', 'le climat se dérègle'];
+    expect(namesOf(docs).has('climat')).toBe(false);
+  });
+});
+
+describe('titled', () => {
+  const names = new Set(['gaza', 'bolloré']);
+
+  it('capitalises a name', () => {
+    expect(titled('gaza', names)).toBe('Gaza');
+    expect(titled('bolloré', names)).toBe('Bolloré');
+  });
+
+  it('leaves a common noun as the corpus writes it', () => {
+    expect(titled('police', names)).toBe('police');
   });
 });
