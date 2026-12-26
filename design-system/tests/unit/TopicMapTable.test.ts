@@ -75,3 +75,103 @@ describe('TopicMapTable — the figures, stated', () => {
     expect(html).toContain('en baisse');
   });
 });
+
+describe('TopicMapTable — subjects under their family', () => {
+  const componentPath = join(root, 'src/components/TopicMapTable.vue');
+
+  const rows = [
+    {
+      id: 0,
+      label: 'Gaza',
+      entities: ['Gaza'],
+      articles: 248,
+      direction: 'down',
+      outlets: ['afp.com'],
+      years: [
+        { year: 2025, articles: 147, engagement: 2000 },
+        { year: 2026, articles: 101, engagement: 1500 },
+      ],
+    },
+    {
+      id: 1,
+      label: 'grève',
+      entities: ['CGT'],
+      articles: 100,
+      direction: 'up',
+      outlets: ['humanite.fr'],
+      years: [
+        { year: 2025, articles: 40, engagement: 500 },
+        { year: 2026, articles: 60, engagement: 900 },
+      ],
+    },
+  ];
+
+  const groups = [
+    {
+      id: 0,
+      label: 'guerre',
+      articles: 248,
+      direction: 'down',
+      years: [
+        { year: 2025, articles: 147 },
+        { year: 2026, articles: 101 },
+      ],
+      rows: [rows[0]],
+    },
+    {
+      id: 1,
+      label: 'social',
+      articles: 100,
+      direction: 'up',
+      years: [
+        { year: 2025, articles: 40 },
+        { year: 2026, articles: 60 },
+      ],
+      rows: [rows[1]],
+    },
+  ];
+
+  async function render(overrides: Record<string, unknown> = {}): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    return renderToString(
+      createSSRApp({
+        render: () =>
+          h(component, {
+            figureId: 'carte-des-sujets',
+            caption: 'Carte des sujets — 2025 / 2026',
+            years: [2025, 2026],
+            rows,
+            ...overrides,
+          }),
+      }),
+    );
+  }
+
+  it('heads each family with its own name and total', async () => {
+    const html = await render({ groups });
+    expect(html.match(/data-test="family-row"/g)).toHaveLength(2);
+    expect(html).toContain('guerre');
+    expect(html).toContain('social');
+  });
+
+  it('keeps every subject, under the family it belongs to', async () => {
+    const html = await render({ groups });
+    expect(html.indexOf('guerre')).toBeLessThan(html.indexOf('Gaza'));
+    expect(html.indexOf('Gaza')).toBeLessThan(html.indexOf('social'));
+    expect(html.indexOf('social')).toBeLessThan(html.indexOf('grève'));
+  });
+
+  it('states a family as a heading for the rows beneath it', async () => {
+    const html = await render({ groups });
+    expect(html).toContain('scope="rowgroup"');
+  });
+
+  it('reads as one list of subjects when there are no families', async () => {
+    const html = await render();
+    expect(html).not.toContain('data-test="family-row"');
+    expect(html).toContain('Gaza');
+    expect(html).toContain('grève');
+  });
+});

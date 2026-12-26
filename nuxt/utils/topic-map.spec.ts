@@ -324,3 +324,34 @@ describe('buildTopicMap counts what it placed', () => {
     expect(map.articles).toBe(1);
   });
 });
+
+describe('buildTopicMap — families of subjects', () => {
+  const grouped = buildTopicMap({
+    ...input,
+    families: { of: [0, 0], labels: ['actualité'] },
+  });
+
+  it('tells each region which family it belongs to', () => {
+    expect(grouped.regions.map((region) => region.family)).toEqual([0, 0]);
+  });
+
+  it('counts a family over the subjects it holds', () => {
+    expect(grouped.families).toEqual([
+      { id: 0, label: 'actualité', articles: 4, subjects: [0, 1] },
+    ]);
+  });
+
+  it('leaves out a family no article of this list reached', () => {
+    const narrow = buildTopicMap({
+      ...input,
+      articles: input.articles.slice(0, 2),
+      assignment: [0, 0],
+      families: { of: [0, 1], labels: ['guerre', 'social'] },
+    });
+    expect(narrow.families?.map((family) => family.label)).toEqual(['guerre']);
+  });
+
+  it('says nothing about families when none were asked for', () => {
+    expect(buildTopicMap(input).families).toBeUndefined();
+  });
+});

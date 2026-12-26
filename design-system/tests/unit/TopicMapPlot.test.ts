@@ -89,6 +89,57 @@ describe('TopicMap — the drawing is decoration, the table is the data', () => 
   });
 });
 
+describe('TopicMap — families of subjects', () => {
+  const componentPath = join(root, 'src/components/TopicMapPlot.vue');
+
+  async function render(overrides: Record<string, unknown>): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    return renderToString(
+      createSSRApp({
+        render: () =>
+          h(component, {
+            figureId: 'carte-des-sujets',
+            caption: 'Carte des sujets',
+            articles: 348,
+            regions: 3,
+            links: [],
+            ...overrides,
+          }),
+      }),
+    );
+  }
+
+  const dots = [
+    { id: 0, label: 'Gaza', cx: 10, cy: 10, r: 7, articles: 248, family: 0 },
+    { id: 1, label: 'Iran', cx: 20, cy: 14, r: 4, articles: 60, family: 0 },
+    { id: 2, label: 'grève', cx: 80, cy: 70, r: 4, articles: 40, family: 1 },
+  ];
+  const families = [
+    { id: 0, label: 'guerre', articles: 308 },
+    { id: 1, label: 'social', articles: 40 },
+  ];
+
+  it('draws one ring per family, named, around the subjects it holds', async () => {
+    const html = await render({ dots, families });
+    expect(html.match(/data-test="family"/g)).toHaveLength(2);
+    expect(html).toContain('guerre');
+    expect(html).toContain('social');
+  });
+
+  it('rings nothing when the map has no families', async () => {
+    const html = await render({ dots: dots.map(({ family: _f, ...dot }) => dot) });
+    expect(html).not.toContain('data-test="family"');
+  });
+
+  it('leaves a family whose subjects this list never carried undrawn', async () => {
+    const html = await render({ dots: dots.slice(0, 2), families });
+    expect(html.match(/data-test="family"/g)).toHaveLength(1);
+    expect(html).not.toContain('social');
+  });
+});
+
 describe('TopicMap — the figure fits a 320-pixel screen', () => {
   const sheet = join(root, 'src/styles/components.css');
 

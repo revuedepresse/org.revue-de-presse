@@ -14,8 +14,23 @@
           <th scope="col">{{ t('topic-map.heading.move') }}</th>
         </tr>
       </thead>
-      <tbody>
-        <template v-for="row in rows" :key="row.id">
+      <tbody v-for="section in sections" :key="section.id">
+        <tr v-if="section.label" data-test="family-row" class="rdp-topic-map__family-row">
+          <th scope="rowgroup" class="rdp-topic-map__family-head">
+            {{ section.label }}
+            <span class="rdp-topic-map__family-tally">
+              {{ t('topic-map.family.subjects', { count: count(section.rows.length) }) }}
+            </span>
+          </th>
+          <td v-for="cell in section.counts" :key="cell.key">{{ count(cell.articles) }}</td>
+          <td :class="`rdp-topic-map__move rdp-topic-map__move--${section.direction}`">
+            <span aria-hidden="true">{{ glyph(section.direction) }}</span>
+            <span class="rdp-topic-map__move-word">
+              {{ t(`topic-map.move.${section.direction}`) }}
+            </span>
+          </td>
+        </tr>
+        <template v-for="row in section.rows" :key="row.id">
           <tr>
             <th scope="row" class="rdp-topic-map__subject">
               {{ row.label }}
@@ -76,7 +91,7 @@
             </td>
           </tr>
         </template>
-        </tbody>
+      </tbody>
       </table>
     </div>
   </div>
@@ -104,11 +119,24 @@ type Row = {
   outlets: string[];
 };
 
+// The level above a subject: a family and the subjects it gathers.
+type Group = {
+  id: number;
+  label: string;
+  articles: number;
+  years: { year: number; articles: number }[];
+  direction: Row['direction'];
+  rows: Row[];
+};
+
 const props = defineProps<{
   figureId: string;
   caption: string;
   years: [number, number] | number[];
   rows: Row[];
+  // The subjects gathered one level up. Without them the table is the flat
+  // list it has always been.
+  groups?: Group[];
   // The articles behind the subject a reader opened, fetched by the page:
   // all of them, since a count that opens a sample answers a question nobody
   // asked. The table holds none of its own.
@@ -147,6 +175,36 @@ const countsOf = (row: Row) => {
 };
 
 const isOpenRow = (row: Row): boolean => open.value?.row === row.id;
+
+// One section per family, or the one section the table has always been.
+const sections = computed(() =>
+  (props.groups ?? []).length > 0
+    ? (props.groups ?? []).map((group) => ({
+        id: group.id,
+        label: group.label,
+        direction: group.direction,
+        counts: [
+          ...props.years.map((year, index) => ({
+            key: String(year),
+            articles:
+              group.years.find((entry) => entry.year === year)?.articles ??
+              group.years[index]?.articles ??
+              0,
+          })),
+          { key: 'total', articles: group.articles },
+        ],
+        rows: group.rows,
+      }))
+    : [
+        {
+          id: -1,
+          label: '',
+          direction: 'steady' as Row['direction'],
+          counts: [] as { key: string; articles: number }[],
+          rows: props.rows,
+        },
+      ],
+);
 
 // The posts the page fetched, narrowed to the cell that was clicked: a year
 // cell reads that year, the total reads the subject whole.

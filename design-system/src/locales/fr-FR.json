@@ -404,6 +404,8 @@
   "topic-map.carried-by": "Porté par {outlets}",
   "topic-map.dot-tally": "{articles} articles",
   "topic-map.elsewhere": "Le détail de chaque sujet se lit dans l’onglet Sujets.",
+  "topic-map.families": "{families} familles de sujets, {regions} sujets.",
+  "topic-map.family.subjects": "{count} sujets",
   "topic-map.ground": "{articles} articles répartis en {regions} sujets.",
   "topic-map.heading.move": "Évolution",
   "topic-map.heading.subject": "Sujet",

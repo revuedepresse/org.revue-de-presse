@@ -50,6 +50,8 @@ export type TopicRegion = {
   from: string;
   to: string;
   headline?: MapHeadline;
+  // The family this subject belongs to, when the map has families.
+  family?: number;
   // The press that carried this region, widest first.
   outlets?: { handle: string; articles: number }[];
   // Present only when the input asked for a comparison.
@@ -75,11 +77,22 @@ export type MapOutlet = {
 // Two regions are joined when articles in both name the same subject.
 export type TopicEdge = { from: number; to: number; shared: string[]; weight: number };
 
+// The level above a subject: the neighbourhood of subjects a reader takes in
+// at once. Its place on the drawing is not stored, because it is wherever its
+// subjects are — including after a reader has dragged one of them.
+export type TopicFamily = {
+  id: number;
+  label: string;
+  articles: number;
+  subjects: number[];
+};
+
 export type TopicMap = {
   articles: number;
   regions: TopicRegion[];
   edges: TopicEdge[];
   outlets?: MapOutlet[];
+  families?: TopicFamily[];
 };
 
 export type TopicMapInput = {
@@ -89,6 +102,8 @@ export type TopicMapInput = {
   positions: [number, number][];
   // Supplied once the model has named the regions; until then the terms do.
   names?: (string | undefined)[];
+  // Which family each region belongs to, and what each family is called.
+  families?: { of: number[]; labels: string[] };
   // The two years to compare, when the page compares them.
   years?: [number, number];
 };
@@ -220,6 +235,7 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
       y: ys[id] ?? 0.5,
       from: days[0] ?? '',
       to: days[days.length - 1] ?? '',
+      ...(input.families?.of[id] !== undefined ? { family: input.families.of[id] } : {}),
       ...(carriedBy.length > 0 ? { outlets: carriedBy } : {}),
       ...(years ? { years } : {}),
       ...(loudest && quote
@@ -321,7 +337,26 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
   // word could name is in no subject, and the figure must not count it.
   const placed = regions.reduce((sum, region) => sum + region.articles, 0);
 
-  return { articles: placed, regions, edges, outlets };
+  // A family holds whatever its subjects hold here: the grouping is the same
+  // in every list, the weight is each list's own. One a list never reached is
+  // left out rather than drawn empty.
+  const families = input.families
+    ? input.families.labels
+        .map((label, id) => {
+          const subjects = regions.filter(
+            (region) => region.family === id && region.articles > 0,
+          );
+          return {
+            id,
+            label,
+            articles: subjects.reduce((sum, region) => sum + region.articles, 0),
+            subjects: subjects.map((region) => region.id),
+          };
+        })
+        .filter((family) => family.subjects.length > 0)
+    : undefined;
+
+  return { articles: placed, regions, edges, outlets, ...(families ? { families } : {}) };
 };
 
 export { entitiesOf };

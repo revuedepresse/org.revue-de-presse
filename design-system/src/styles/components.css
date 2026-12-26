@@ -1165,6 +1165,63 @@
           stroke-opacity: 0.25;
           stroke-width: 0.3;
         }
+        .rdp-topic-map__family-ground {
+          /* The family is the ground the subjects stand on, never a shape
+             competing with them: barely there until it is pointed at. */
+          fill: currentColor;
+          /* Twelve rings overlap: each one has to be faint enough that three
+             of them stacked still read as ground rather than as a shape. */
+          fill-opacity: 0.03;
+          stroke: currentColor;
+          stroke-opacity: 0.16;
+          stroke-width: 0.22;
+          stroke-dasharray: 1.6 1.4;
+          transition: fill-opacity 150ms ease-out, stroke-opacity 150ms ease-out;
+        }
+        .rdp-topic-map__family:hover .rdp-topic-map__family-ground {
+          fill-opacity: 0.1;
+          stroke-opacity: 0.45;
+        }
+        .rdp-topic-map__family-label {
+          fill: currentColor;
+          fill-opacity: 0.55;
+          font-size: 3.1px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          /* The name crosses dots and other rings: it carries its own ground
+             behind the glyphs, like the name of a subject does. */
+          paint-order: stroke;
+          stroke: var(--topic-map-ground, #10201f);
+          stroke-width: 1px;
+          stroke-linejoin: round;
+          pointer-events: none;
+        }
+        .rdp-topic-map__family:hover .rdp-topic-map__family-label {
+          fill-opacity: 0.9;
+        }
+        .rdp-topic-map__family-row th,
+        .rdp-topic-map__family-row td {
+          /* A family reads as the heading of the rows under it: its own line
+             above them, not a subject among them. */
+          border-block-end-color: color-mix(in srgb, currentColor 45%, transparent);
+          padding-block-start: var(--separation-2);
+        }
+        .rdp-topic-map__family-head {
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .rdp-topic-map__family-tally {
+          display: block;
+          font-weight: 400;
+          letter-spacing: normal;
+          text-transform: none;
+          font-size: var(--font-size-status-text);
+          opacity: 0.6;
+          white-space: normal;
+        }
         .rdp-topic-map__scroller {
           position: relative;
           /* Columns that size themselves can out-grow a narrow screen: the

@@ -404,6 +404,8 @@
   "topic-map.carried-by": "Carried by {outlets}",
   "topic-map.dot-tally": "{articles} articles",
   "topic-map.elsewhere": "Each subject is set out in the Subjects tab.",
+  "topic-map.families": "{families} families of subjects, {regions} subjects.",
+  "topic-map.family.subjects": "{count} subjects",
   "topic-map.ground": "{articles} articles across {regions} subjects.",
   "topic-map.heading.move": "Change",
   "topic-map.heading.subject": "Subject",
