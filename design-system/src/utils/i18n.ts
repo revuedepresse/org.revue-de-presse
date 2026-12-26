@@ -16,28 +16,48 @@ let currentLocale: Locale = 'fr-FR';
 
 // Scoped to one rendering, since a server process renders many at once;
 // currentLocale is only the fallback. Held on globalThis so every bundle
-// that carries a copy of this module shares the one store.
+// that carries a copy of this module shares the one store. A browser has one
+// page and one reader and no async_hooks to build it with, so there it stays
+// absent and currentLocale answers on its own.
 const STORE = Symbol.for('revue-de-presse.i18n.per-rendering');
-const globals = globalThis as unknown as Record<symbol, AsyncLocalStorage<Locale>>;
-const perRendering: AsyncLocalStorage<Locale> =
-  globals[STORE] ?? (globals[STORE] = new AsyncLocalStorage<Locale>());
+const globals = globalThis as unknown as Record<symbol, AsyncLocalStorage<Locale> | undefined>;
+
+export function perRenderingStore(): AsyncLocalStorage<Locale> | undefined {
+  if (typeof AsyncLocalStorage !== 'function') return undefined;
+
+  return globals[STORE] ?? (globals[STORE] = new AsyncLocalStorage<Locale>());
+}
 
 export function setLocale(locale: Locale): void {
   currentLocale = locale;
 }
 
 export function getLocale(): Locale {
-  return perRendering.getStore() ?? currentLocale;
+  return perRenderingStore()?.getStore() ?? currentLocale;
 }
 
 export function withLocale<T>(locale: Locale, run: () => T): T {
-  return perRendering.run(locale, run);
+  const store = perRenderingStore();
+  if (store === undefined) {
+    const was = currentLocale;
+    currentLocale = locale;
+    try {
+      return run();
+    } finally {
+      currentLocale = was;
+    }
+  }
+
+  return store.run(locale, run);
 }
 
 // withLocale for a caller holding no function to wrap: binds the store to the
 // context already running, which everything it awaits inherits.
 export function enterLocale(locale: Locale): void {
-  perRendering.enterWith(locale);
+  const store = perRenderingStore();
+  if (store === undefined) return setLocale(locale);
+
+  store.enterWith(locale);
 }
 
 function interpolate(template: string, vars: Record<string, string | number>): string {
