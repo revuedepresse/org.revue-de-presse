@@ -9,14 +9,15 @@ import { gzipSync } from 'node:zlib';
 // A budget nobody measures passes every build, so each number here is the
 // measured weight with room above it, not a round figure.
 const BUDGETS = {
-  // The document as a host sends it, compressed: measured at 72 KiB.
-  packed: 90_000,
-  // The data the page is hydrated from: measured at 117 KiB, which is the
-  // map of subjects, the comparison grid, the themes and the index of the
-  // year's 117 periods — all of it drawn or tabulated on the page. The
-  // quotes of the periods nobody is looking at used to be in here too, and
-  // tripled it.
-  payload: 135_000,
+  // The document as a host sends it, compressed: measured at 53 KiB.
+  packed: 65_000,
+  // The data the page is hydrated from: measured at 69 KiB — the comparison
+  // grid, the map of subjects, the themes and the index of the year's 117
+  // periods, every piece of it drawn or tabulated on the page. It was 367 KiB
+  // when the page carried a year of quotes to show one week, and 117 KiB
+  // while the map carried the terms it was clustered on and a headline per
+  // subject per year that nothing rendered.
+  payload: 85_000,
 };
 
 const WEIGHED = ['/revue-de-l-annee-2026', '/revue-de-l-annee-2025'] as const;

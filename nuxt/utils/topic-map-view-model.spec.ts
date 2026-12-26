@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { topicMapViewModel, TOPIC_MAP_VIEWBOX } from './topic-map-view-model';
-import type { TopicMap } from './topic-map';
+import type { ReadMap } from './topic-map-as-read';
 
 const region = (id: number, x: number, y: number, articles: number, label: string) => ({
   id,
   label,
-  terms: [label],
-  entities: ['Gaza'],
   articles,
   x,
   y,
@@ -18,14 +16,14 @@ const region = (id: number, x: number, y: number, articles: number, label: strin
   ],
 });
 
-const map: TopicMap = {
+const map: ReadMap = {
   articles: 300,
   regions: [
     region(0, 0, 0, 200, 'gaza, israël'),
     region(1, 1, 1, 100, 'grève, syndicats'),
     region(2, 0.5, 0.5, 4, 'météo'),
   ],
-  edges: [{ from: 0, to: 1, shared: ['Gaza', 'Israël'], weight: 2 }],
+  edges: [{ from: 0, to: 1, shared: ['Gaza', 'Israël'] }],
 };
 
 describe('topicMapViewModel', () => {
@@ -76,8 +74,8 @@ describe('topicMapViewModel', () => {
           {
             ...region(0, 0, 0, 100, 'gaza'),
             years: [
-              { year: 2025, articles: 50, engagement: 10 },
-              { year: 2026, articles: 52, engagement: 10 },
+              { year: 2025, articles: 50 },
+              { year: 2026, articles: 52 },
             ],
           },
         ],
@@ -112,8 +110,8 @@ describe('topicMapViewModel places the press among the subjects', () => {
           { handle: 'afp.com', articles: 1 },
         ],
         years: [
-          { year: 2025, articles: 3, engagement: 1200 },
-          { year: 2026, articles: 0, engagement: 0 },
+          { year: 2025, articles: 3 },
+          { year: 2026, articles: 0 },
         ],
       },
       {
@@ -128,8 +126,8 @@ describe('topicMapViewModel places the press among the subjects', () => {
         to: '2026-05-06',
         outlets: [{ handle: 'humanite.fr', articles: 2 }],
         years: [
-          { year: 2025, articles: 0, engagement: 0 },
-          { year: 2026, articles: 3, engagement: 600 },
+          { year: 2025, articles: 0 },
+          { year: 2026, articles: 3 },
         ],
       },
     ],
@@ -204,7 +202,7 @@ describe('topicMapViewModel places the press among the subjects', () => {
 });
 
 describe('topicMapViewModel — families of subjects', () => {
-  const grouped: TopicMap = {
+  const grouped: ReadMap = {
     ...map,
     regions: [
       { ...region(0, 0, 0, 200, 'Gaza'), family: 0 },
@@ -248,20 +246,20 @@ describe('topicMapViewModel — families of subjects', () => {
 });
 
 describe('topicMapViewModel — how a subject moved, at a glance', () => {
-  const moved: TopicMap = {
+  const moved: ReadMap = {
     ...map,
     regions: [
       { ...region(0, 0, 0, 200, 'Gaza'), years: [
-        { year: 2025, articles: 150, engagement: 1 },
-        { year: 2026, articles: 50, engagement: 1 },
+        { year: 2025, articles: 150 },
+        { year: 2026, articles: 50 },
       ] },
       { ...region(1, 1, 1, 100, 'grève'), years: [
-        { year: 2025, articles: 25, engagement: 1 },
-        { year: 2026, articles: 75, engagement: 1 },
+        { year: 2025, articles: 25 },
+        { year: 2026, articles: 75 },
       ] },
       { ...region(2, 0.5, 0.5, 4, 'météo'), years: [
-        { year: 2025, articles: 2, engagement: 1 },
-        { year: 2026, articles: 2, engagement: 1 },
+        { year: 2025, articles: 2 },
+        { year: 2026, articles: 2 },
       ] },
     ],
   };
@@ -286,8 +284,8 @@ describe('topicMapViewModel — how a subject moved, at a glance', () => {
         ...map,
         regions: [
           { ...region(0, 0, 0, 10, 'mémoire'), years: [
-            { year: 2025, articles: 10, engagement: 1 },
-            { year: 2026, articles: 0, engagement: 1 },
+            { year: 2025, articles: 10 },
+            { year: 2026, articles: 0 },
           ] },
         ],
       },
@@ -299,20 +297,20 @@ describe('topicMapViewModel — how a subject moved, at a glance', () => {
 });
 
 describe('topicMapViewModel — one year at a time', () => {
-  const twoYears: TopicMap = {
+  const twoYears: ReadMap = {
     articles: 304,
     regions: [
       { ...region(0, 0, 0, 200, 'Gaza'), years: [
-        { year: 2025, articles: 150, engagement: 1 },
-        { year: 2026, articles: 50, engagement: 1 },
+        { year: 2025, articles: 150 },
+        { year: 2026, articles: 50 },
       ] },
       { ...region(1, 1, 1, 100, 'grève'), years: [
-        { year: 2025, articles: 0, engagement: 0 },
-        { year: 2026, articles: 100, engagement: 1 },
+        { year: 2025, articles: 0 },
+        { year: 2026, articles: 100 },
       ] },
       { ...region(2, 0.5, 0.5, 4, 'météo'), years: [
-        { year: 2025, articles: 2, engagement: 1 },
-        { year: 2026, articles: 2, engagement: 1 },
+        { year: 2025, articles: 2 },
+        { year: 2026, articles: 2 },
       ] },
     ],
     edges: [],

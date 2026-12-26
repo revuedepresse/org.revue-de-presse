@@ -144,13 +144,11 @@ import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 type RegionYear = {
   year: number;
   articles: number;
-  engagement: number;
 };
 
 type Row = {
   id: number;
   label: string;
-  entities: string[];
   articles: number;
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
