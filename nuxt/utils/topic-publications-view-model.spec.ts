@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { publicationCards, publicationsOfRegion } from './topic-publications-view-model';
+import type { TopicPublicationsArtifact } from './topic-publications';
+
+const artifact: TopicPublicationsArtifact = {
+  years: [2025, 2026],
+  posts: [
+    {
+      handle: 'lemonde.fr',
+      text: 'Gaza : une trêve',
+      at: '2025-03-05T08:12:00',
+      likes: 300,
+      reposts: 40,
+      avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:a/x@jpeg',
+      url: 'https://bsky.app/profile/did:plc:a/post/one',
+    },
+    { handle: 'rfi.fr', text: 'Gaza : les otages', at: '2026-01-02T19:00:00', likes: 5, reposts: 1 },
+  ],
+  lists: [{ list: 'fr', regions: { '0': [0, 1], '1': [1] } }],
+};
+
+describe('publicationsOfRegion', () => {
+  it('answers with every post of the subject the reader opened', () => {
+    expect(publicationsOfRegion(artifact, 'fr', 0)).toHaveLength(2);
+  });
+
+  it('answers nothing for a subject no article of that list fell into', () => {
+    expect(publicationsOfRegion(artifact, 'fr', 7)).toEqual([]);
+  });
+
+  it('answers nothing for a list the artifact does not carry', () => {
+    expect(publicationsOfRegion(artifact, 'coop-medias', 0)).toEqual([]);
+  });
+});
+
+describe('publicationCards', () => {
+  const cards = publicationCards(publicationsOfRegion(artifact, 'fr', 0));
+
+  it('reads each post as the daily review reads one', () => {
+    expect(cards[0]).toMatchObject({
+      authorName: 'Lemonde',
+      authorHandle: 'lemonde.fr',
+      authorAvatarUrl: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:a/x@jpeg',
+      publicationUrl: 'https://bsky.app/profile/did:plc:a/post/one',
+    });
+    expect(cards[0]?.body).toContain('Gaza');
+  });
+
+  it('dates a post to the hour the collector saw it', () => {
+    expect(cards[0]?.publishedAt.toISOString()).toBe(new Date('2025-03-05T08:12:00').toISOString());
+  });
+
+  it('states the reach the snapshots recorded, and claims no reply count', () => {
+    expect(cards[0]?.metrics).toEqual({ replies: 0, reposts: 40, likes: 300 });
+  });
+
+  it('gives each card an id of its own, so a long list keys cleanly', () => {
+    expect(new Set(cards.map((card) => card.id)).size).toBe(2);
+  });
+});

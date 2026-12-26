@@ -10,14 +10,20 @@
 
     <svg
       v-if="dots.length > 0"
+      ref="plot"
       class="rdp-topic-map__plot"
+      :class="dragging !== undefined ? 'rdp-topic-map__plot--dragging' : ''"
+      @pointermove="carry"
+      @pointerup="letGo"
+      @pointercancel="letGo"
+      @pointerleave="named = undefined"
       viewBox="0 0 100 100"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
       focusable="false"
     >
       <line
-        v-for="tie in ties"
+        v-for="tie in laidOutTies"
         :key="`${tie.handle}-${tie.to}`"
         data-test="tie"
         class="rdp-topic-map__tie"
@@ -28,7 +34,7 @@
         :y2="tie.y2"
       ></line>
       <line
-        v-for="link in links"
+        v-for="link in laidOutLinks"
         :key="`${link.from}-${link.to}`"
         class="rdp-topic-map__link"
         :x1="link.x1"
@@ -37,7 +43,7 @@
         :y2="link.y2"
       ></line>
       <circle
-        v-for="(dot, order) in dots"
+        v-for="(dot, order) in laidOutDots"
         :key="dot.id"
         data-test="dot"
         class="rdp-topic-map__dot"
@@ -48,18 +54,20 @@
         :style="{ animationDelay: `${(order % 12) * 60}ms` }"
         @mouseenter="named = dot.id"
         @mouseleave="named = undefined"
+        @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
         <title>{{ dot.label }} — {{ count(dot.articles) }}</title>
       </circle>
 
       <g
-        v-for="mark in marks"
+        v-for="mark in laidOutMarks"
         :key="mark.handle"
         data-test="outlet"
         class="rdp-topic-map__outlet"
         :class="named !== undefined && named !== mark.handle ? 'rdp-topic-map__outlet--aside' : ''"
         @mouseenter="named = mark.handle"
         @mouseleave="named = undefined"
+        @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
         <title>{{ mark.handle }} — {{ count(mark.articles) }}</title>
         <image
@@ -105,12 +113,23 @@
     </svg>
 
     <p class="rdp-topic-map__note">{{ t('topic-map.note') }}</p>
+    <p class="rdp-topic-map__actions">
+      <button
+        type="button"
+        data-test="replace"
+        class="rdp-topic-map__replace"
+        @click="replace"
+      >
+        {{ t('topic-map.replace') }}
+      </button>
+    </p>
     <p class="rdp-topic-map__elsewhere">{{ t('topic-map.elsewhere') }}</p>
   </figure>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { settle, step, type ForceNode } from '../utils/force-layout';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount, formatExactCount } from '../utils/intl';
 
@@ -141,6 +160,189 @@ const props = defineProps<{
   locale?: Locale;
 }>();
 
+// The drawing the reader sees: the projection's own coordinates, relaxed so
+// that marks stop covering one another, and moved by hand when a reader
+// drags one. The projection remains the home every mark is sprung to.
+const live = ref(new Map<string, { x: number; y: number }>());
+
+const keyOfDot = (id: number): string => `s${id}`;
+const keyOfMark = (handle: string): string => `o${handle}`;
+
+const placed = (key: string, fallback: { cx: number; cy: number }) =>
+  live.value.get(key) ?? { x: fallback.cx, y: fallback.cy };
+
+const laidOutDots = computed(() =>
+  props.dots.map((dot) => {
+    const at = placed(keyOfDot(dot.id), dot);
+    return { ...dot, cx: at.x, cy: at.y };
+  }),
+);
+
+const laidOutMarks = computed(() =>
+  (props.marks ?? []).map((mark) => {
+    const at = placed(keyOfMark(mark.handle), mark);
+    return { ...mark, cx: at.x, cy: at.y };
+  }),
+);
+
+const whereDot = (id: number) => laidOutDots.value.find((dot) => dot.id === id);
+
+const laidOutLinks = computed(() =>
+  props.links.flatMap((link) => {
+    const from = whereDot(link.from);
+    const to = whereDot(link.to);
+    if (!from || !to) return [];
+    return [{ ...link, x1: from.cx, y1: from.cy, x2: to.cx, y2: to.cy }];
+  }),
+);
+
+const laidOutTies = computed(() =>
+  (props.ties ?? []).flatMap((tie) => {
+    const from = laidOutMarks.value.find((mark) => mark.handle === tie.handle);
+    const to = whereDot(tie.to);
+    if (!from || !to) return [];
+    return [{ ...tie, x1: from.cx, y1: from.cy, x2: to.cx, y2: to.cy }];
+  }),
+);
+
+// The bodies the simulation moves, and the ties between them.
+let bodies: ForceNode[] = [];
+let springs: { a: string; b: string }[] = [];
+let frame = 0;
+let heat = 0;
+
+const publish = (): void => {
+  live.value = new Map(bodies.map((body) => [body.id, { x: body.x, y: body.y }]));
+};
+
+const build = (): void => {
+  bodies = [
+    ...props.dots.map((dot) => ({
+      id: keyOfDot(dot.id),
+      x: dot.cx,
+      y: dot.cy,
+      homeX: dot.cx,
+      homeY: dot.cy,
+      r: dot.r,
+    })),
+    ...(props.marks ?? []).map((mark) => ({
+      id: keyOfMark(mark.handle),
+      x: mark.cx,
+      y: mark.cy,
+      homeX: mark.cx,
+      homeY: mark.cy,
+      r: mark.r,
+    })),
+  ];
+  springs = [
+    ...props.links.map((link) => ({ a: keyOfDot(link.from), b: keyOfDot(link.to) })),
+    ...(props.ties ?? []).map((tie) => ({ a: keyOfMark(tie.handle), b: keyOfDot(tie.to) })),
+  ];
+  publish();
+};
+
+const stillness = (): boolean =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const run = (): void => {
+  if (typeof requestAnimationFrame !== 'function') return;
+  cancelAnimationFrame(frame);
+  const tick = (): void => {
+    step(bodies, springs, heat);
+    publish();
+    heat = Math.max(0, heat - 0.004);
+    if (heat > 0.02) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+};
+
+const warm = (): void => {
+  heat = 1;
+  if (stillness()) {
+    // No animation for a reader who asked for less movement: the layout
+    // arrives already settled.
+    settle(bodies, springs, 160);
+    publish();
+    heat = 0;
+    return;
+  }
+  run();
+};
+
+onMounted(() => {
+  build();
+  warm();
+});
+
+watch(
+  () => [props.dots, props.marks, props.ties, props.links],
+  () => {
+    build();
+    warm();
+  },
+);
+
+onBeforeUnmount(() => {
+  if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+});
+
+// Dragging. The viewBox is 100×100 whatever room the figure has, so a client
+// coordinate becomes a user one through the drawing's own box.
+const plot = ref<SVGSVGElement | undefined>(undefined);
+const dragging = ref<string | undefined>(undefined);
+
+const toUser = (event: PointerEvent): { x: number; y: number } | undefined => {
+  const box = plot.value?.getBoundingClientRect();
+  if (!box || box.width === 0 || box.height === 0) return undefined;
+  return {
+    x: ((event.clientX - box.left) / box.width) * 100,
+    y: ((event.clientY - box.top) / box.height) * 100,
+  };
+};
+
+const takeHold = (key: string, event: PointerEvent): void => {
+  if (bodies.length === 0) build();
+  const body = bodies.find((entry) => entry.id === key);
+  if (!body) return;
+  dragging.value = key;
+  // A touch screen never hovers: the press that starts a drag is also what
+  // names the mark, and the name stays until the next press elsewhere.
+  named.value = key.startsWith('s') ? Number(key.slice(1)) : key.slice(1);
+  body.held = true;
+  body.pinned = true;
+  (event.target as Element | null)?.setPointerCapture?.(event.pointerId);
+};
+
+const carry = (event: PointerEvent): void => {
+  const key = dragging.value;
+  if (key === undefined) return;
+  const at = toUser(event);
+  const body = bodies.find((entry) => entry.id === key);
+  if (!at || !body) return;
+  body.x = Math.min(Math.max(at.x, body.r), 100 - body.r);
+  body.y = Math.min(Math.max(at.y, body.r), 100 - body.r);
+  publish();
+  heat = Math.max(heat, 0.6);
+  run();
+};
+
+const letGo = (): void => {
+  const key = dragging.value;
+  if (key === undefined) return;
+  const body = bodies.find((entry) => entry.id === key);
+  if (body) body.held = false;
+  dragging.value = undefined;
+  warm();
+};
+
+// Everything a reader moved goes home, which is where the projection put it.
+const replace = (): void => {
+  build();
+  warm();
+};
+
 const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 const exact = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
 
@@ -156,9 +358,9 @@ const broken = reactive(new Set<string>());
 // A subject or an outlet: both are named the same way, and the drawing holds
 // one name at a time.
 const pointed = computed(() => {
-  const dot = props.dots.find((entry) => entry.id === named.value);
+  const dot = laidOutDots.value.find((entry) => entry.id === named.value);
   if (dot) return { name: dot.label, articles: dot.articles, cx: dot.cx, cy: dot.cy, r: dot.r };
-  const mark = (props.marks ?? []).find((entry) => entry.handle === named.value);
+  const mark = laidOutMarks.value.find((entry) => entry.handle === named.value);
   if (mark)
     return { name: mark.handle, articles: mark.articles, cx: mark.cx, cy: mark.cy, r: mark.r };
   return undefined;

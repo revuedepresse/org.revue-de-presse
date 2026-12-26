@@ -41,18 +41,8 @@ const props = {
       direction: 'down' as const,
       outlets: ['mediapart.fr', 'afp.com'],
       years: [
-        { year: 2025, articles: 147, engagement: 2000, publications: [
-        { quote: 'Gaza, deuxième jour', handle: 'afp.com', day: '2025-03-03', href: '/2025-03-03/a' },
-        { quote: 'Une trêve fragile', handle: 'mediapart.fr', day: '2025-03-05', href: '/2025-03-05/b' },
-      ] },
-        {
-          year: 2026,
-          articles: 101,
-          engagement: 1500,
-          publications: [
-            { quote: 'Les hôpitaux à bout', handle: 'humanite.fr', day: '2026-01-09', href: '/2026-01-09/c' },
-          ],
-        },
+        { year: 2025, articles: 147, engagement: 2000 },
+        { year: 2026, articles: 101, engagement: 1500 },
       ],
     },
     {
@@ -133,6 +123,25 @@ describe('TopicMap — the table reads straight down its columns', () => {
   });
 });
 
+const post = (handle: string, body: string, at: string) => ({
+  id: `${handle}-${at}`,
+  authorName: handle,
+  authorHandle: handle,
+  body,
+  publishedAt: new Date(at),
+  metrics: { replies: 0, reposts: 2, likes: 10 },
+  publicationUrl: `https://bsky.app/profile/${handle}/post/x`,
+});
+
+const carried = {
+  region: 0,
+  posts: [
+    post('afp.com', 'Gaza, deuxième jour', '2025-03-03T09:00:00'),
+    post('mediapart.fr', 'Une trêve fragile', '2025-03-05T09:00:00'),
+    post('humanite.fr', 'Les hôpitaux à bout', '2026-01-09T09:00:00'),
+  ],
+};
+
 describe('TopicMap — opening what a count is made of', () => {
   it('offers each count as something to open, the way the weeks offer their articles', () => {
     const page = mount(TopicMapTable, { props });
@@ -141,58 +150,79 @@ describe('TopicMap — opening what a count is made of', () => {
     expect(opener[0].attributes('aria-expanded')).toBe('false');
   });
 
-  it('lists no publication until a count is opened', () => {
+  it('asks its page for the subject’s articles when a count is opened', async () => {
     const page = mount(TopicMapTable, { props });
+    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    expect(page.emitted('open')?.[0]).toEqual([{ region: 0, cell: '2025' }]);
+  });
+
+  it('lists no publication until a count is opened', () => {
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
     expect(page.find('[data-test="publications"]').exists()).toBe(false);
   });
 
-  it('lists that year’s publications when its count is opened', async () => {
-    const page = mount(TopicMapTable, { props });
+  it('says it is fetching while the articles are on their way', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, pending: true } });
     await page.findAll('[data-test="open-publications"]')[0].trigger('click');
-    const list = page.find('[data-test="publications"]');
-    expect(list.exists()).toBe(true);
-    expect(list.text()).toContain('Gaza, deuxième jour');
-    expect(list.text()).toContain('afp.com');
-    expect(list.text()).toContain('Une trêve fragile');
+    expect(page.find('[data-test="publications-pending"]').exists()).toBe(true);
   });
 
-  it('links each publication to the day it ran, as the weeks do', async () => {
-    const page = mount(TopicMapTable, { props });
+  it('lists every article of that year, not a sample of them', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="open-publications"]')[0].trigger('click');
-    expect(page.find('[data-test="publications"] a').attributes('href')).toBe('/2025-03-03/a');
+    const list = page.find('[data-test="publications"]');
+    expect(list.findAll('[data-testid="post-card"]')).toHaveLength(2);
+    expect(list.text()).toContain('Gaza, deuxième jour');
+    expect(list.text()).toContain('Une trêve fragile');
+    expect(list.text()).not.toContain('Les hôpitaux à bout');
+  });
+
+  it('reads each article on the card the daily review reads it on', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
+    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    expect(page.find('[data-test="publications"] [data-testid="post-card"]').exists()).toBe(true);
   });
 
   it('opens the whole region when the total is the count that was clicked', async () => {
-    const page = mount(TopicMapTable, { props });
-    const openers = page.findAll('[data-test="open-publications"]');
-    await openers[2].trigger('click');
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
+    await page.findAll('[data-test="open-publications"]')[2].trigger('click');
     const list = page.find('[data-test="publications"]');
-    expect(list.text()).toContain('Gaza, deuxième jour');
-    expect(list.text()).toContain('Les hôpitaux à bout');
+    expect(list.findAll('[data-testid="post-card"]')).toHaveLength(3);
+  });
+
+  it('states how many it is showing, so a long list is read knowingly', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
+    await page.findAll('[data-test="open-publications"]')[2].trigger('click');
+    expect(page.find('[data-test="publications-tally"]').text()).toContain('3');
   });
 
   it('closes the list when its count is clicked again', async () => {
-    const page = mount(TopicMapTable, { props });
+    const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
     const opener = page.findAll('[data-test="open-publications"]')[0];
     await opener.trigger('click');
     await opener.trigger('click');
     expect(page.find('[data-test="publications"]').exists()).toBe(false);
   });
 
+  it('holds the articles of the subject that was asked for, and no other', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, publications: { region: 1, posts: carried.posts } } });
+    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    expect(page.find('[data-test="publications"]').exists()).toBe(false);
+  });
+
   it('leaves a count with nothing behind it as plain text', () => {
     const bare = {
       ...props,
-      rows: [{ ...props.rows[1], years: [{ year: 2025, articles: 40, engagement: 500 }] }],
+      rows: [{ ...props.rows[1], articles: 0, years: [{ year: 2025, articles: 0, engagement: 0 }] }],
     };
     const page = mount(TopicMapTable, { props: bare });
     expect(page.findAll('[data-test="open-publications"]')).toHaveLength(0);
-    expect(page.text()).toContain('40');
   });
 });
 
 describe('TopicMapTable — a publication reads on the review’s own ground', () => {
-  it('takes its link colour from the review, not from the light-theme link', () => {
-    expect(block).toMatch(/\.rdp-topic-map__source \{[^}]*color: inherit/);
+  it('reads a card on the review’s dark ground, not on the site’s light one', () => {
+    expect(block).toMatch(/\.rdp-topic-map__publications-row td \{[^}]*text-align: start/);
   });
 
   it('gives the subject the room it needs, and the counts what is left', () => {

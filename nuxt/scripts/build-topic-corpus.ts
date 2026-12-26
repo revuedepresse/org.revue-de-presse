@@ -37,7 +37,10 @@ const lists = new Set<string>(PUBLISHER_LIST_IDS);
 
 type Post = {
   day: string;
+  at: string;
   handle: string;
+  likes: number;
+  reposts: number;
   engagement: number;
   text: string;
   uri?: string;
@@ -69,12 +72,20 @@ for (const file of readdirSync(snapshots).sort()) {
       held.lists.push(list as PublisherListId);
       // The lists disagree on a post's reach only by when they read it; the
       // widest reading is the one to keep.
-      held.engagement = Math.max(held.engagement, (record.likes ?? 0) + (record.reposts ?? 0));
+      const engagement = (record.likes ?? 0) + (record.reposts ?? 0);
+      if (engagement > held.engagement) {
+        held.engagement = engagement;
+        held.likes = record.likes ?? 0;
+        held.reposts = record.reposts ?? 0;
+      }
       continue;
     }
     posts.set(id, {
       day,
+      at: record.date,
       handle: record.screen_name,
+      likes: record.likes ?? 0,
+      reposts: record.reposts ?? 0,
       engagement: (record.likes ?? 0) + (record.reposts ?? 0),
       text,
       ...(record.publication_id ? { uri: record.publication_id } : {}),

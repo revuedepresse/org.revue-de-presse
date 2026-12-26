@@ -19,6 +19,7 @@ import type { YearReviewBundle } from '../../utils/year-review-bundle';
 import type { TwoPressesArtifact } from '../../utils/two-presses-artifact';
 import type { YearThemes } from '../../utils/year-themes-artifact';
 import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
+import type { TopicPublicationsArtifact } from '../../utils/topic-publications';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
@@ -104,6 +105,22 @@ export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
     if (asset === null || asset === undefined) return undefined;
     if (typeof asset === 'string') return JSON.parse(asset) as TopicMapArtifact;
     return asset as TopicMapArtifact;
+  } catch {
+    return undefined;
+  }
+};
+
+// The articles behind every subject, in their own asset: seven megabytes no
+// page should ever download whole, read server-side so a route can answer
+// with one subject's worth.
+export const TOPIC_PUBLICATIONS_ASSET_KEY = 'revue-de-l-annee/topic-map-publications.json';
+
+export const readTopicPublications = async (): Promise<TopicPublicationsArtifact | undefined> => {
+  try {
+    const asset = await useStorage('assets:server').getItem(TOPIC_PUBLICATIONS_ASSET_KEY);
+    if (asset === null || asset === undefined) return undefined;
+    if (typeof asset === 'string') return JSON.parse(asset) as TopicPublicationsArtifact;
+    return asset as TopicPublicationsArtifact;
   } catch {
     return undefined;
   }

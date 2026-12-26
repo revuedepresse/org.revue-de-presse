@@ -1,6 +1,7 @@
 <template>
   <div class="rdp-topic-map rdp-topic-map--table">
-    <table class="rdp-topic-map__table">
+    <div class="rdp-topic-map__scroller" role="region" tabindex="0" :aria-label="caption">
+      <table class="rdp-topic-map__table">
       <caption class="rdp-topic-map__table-caption">
         {{ caption }}
       </caption>
@@ -31,7 +32,7 @@
             </th>
             <td v-for="cell in countsOf(row)" :key="cell.key">
               <button
-                v-if="cell.publications.length > 0"
+                v-if="cell.articles > 0"
                 type="button"
                 data-test="open-publications"
                 class="rdp-topic-map__count"
@@ -48,44 +49,52 @@
               <span class="rdp-topic-map__move-word">{{ t(`topic-map.move.${row.direction}`) }}</span>
             </td>
           </tr>
-          <tr v-if="openOf(row) !== undefined" class="rdp-topic-map__publications-row">
+          <tr v-if="isOpenRow(row)" class="rdp-topic-map__publications-row">
             <td colspan="5">
-              <ol
-                data-test="publications"
-                class="rdp-topic-map__publications"
-                :id="`${figureId}-${row.id}-${open?.cell}`"
+              <p
+                v-if="pending && cardsOf(row).length === 0"
+                data-test="publications-pending"
+                class="rdp-topic-map__publications-state"
               >
-                <li
-                  v-for="publication in openOf(row)"
-                  :key="publication.href + publication.quote"
-                  class="rdp-topic-map__publication"
+                {{ t('topic-map.publications.pending') }}
+              </p>
+              <template v-else-if="cardsOf(row).length > 0">
+                <p data-test="publications-tally" class="rdp-topic-map__publications-state">
+                  {{ t('topic-map.publications.tally', { count: count(cardsOf(row).length) }) }}
+                </p>
+                <ol
+                  :id="`${figureId}-${row.id}-${open?.cell}`"
+                  data-test="publications"
+                  class="rdp-topic-map__publications"
                 >
-                  <blockquote class="rdp-topic-map__quote">« {{ publication.quote }} »</blockquote>
-                  <a class="rdp-topic-map__source" :href="publication.href">
-                    — {{ publication.handle }}
-                  </a>
-                </li>
-              </ol>
+                  <li
+                    v-for="card in cardsOf(row)"
+                    :key="card.id"
+                    class="rdp-topic-map__publication"
+                  >
+                    <BlueskyPostCard :post="card" :locale="locale" hide-metrics />
+                  </li>
+                </ol>
+              </template>
             </td>
           </tr>
         </template>
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount } from '../utils/intl';
-
-type Publication = { quote: string; handle: string; day: string; href: string };
+import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 
 type RegionYear = {
   year: number;
   articles: number;
   engagement: number;
-  publications?: Publication[];
 };
 
 type Row = {
@@ -103,8 +112,15 @@ const props = defineProps<{
   caption: string;
   years: [number, number] | number[];
   rows: Row[];
+  // The articles behind the subject a reader opened, fetched by the page:
+  // all of them, since a count that opens a sample answers a question nobody
+  // asked. The table holds none of its own.
+  publications?: { region: number; posts: BlueskyPost[] };
+  pending?: boolean;
   locale?: Locale;
 }>();
+
+const emit = defineEmits<{ open: [{ region: number; cell: string }] }>();
 
 const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 
@@ -116,34 +132,34 @@ const isOpen = (row: number, cell: string): boolean =>
   open.value?.row === row && open.value.cell === cell;
 
 const toggle = (row: number, cell: string): void => {
-  open.value = isOpen(row, cell) ? undefined : { row, cell };
+  if (isOpen(row, cell)) {
+    open.value = undefined;
+    return;
+  }
+  open.value = { row, cell };
+  emit('open', { region: row, cell });
 };
 
-// The three counts of a row, each with the publications behind it: a year's
-// own, and for the total the region's whole read, earliest year first.
+// The three counts of a row: each year's own and the region's whole read.
 const countsOf = (row: Row) => {
   const years = props.years.map((year, index) => {
     const held = row.years.find((entry) => entry.year === year) ?? row.years[index];
-    return {
-      key: String(year),
-      articles: held?.articles ?? 0,
-      publications: held?.publications ?? [],
-    };
+    return { key: String(year), articles: held?.articles ?? 0 };
   });
-  return [
-    ...years,
-    {
-      key: 'total',
-      articles: row.articles,
-      publications: years.flatMap((year) => year.publications),
-    },
-  ];
+  return [...years, { key: 'total', articles: row.articles }];
 };
 
-const openOf = (row: Row): Publication[] | undefined => {
-  if (open.value?.row !== row.id) return undefined;
-  const cell = countsOf(row).find((entry) => entry.key === open.value?.cell);
-  return cell && cell.publications.length > 0 ? cell.publications : undefined;
+const isOpenRow = (row: Row): boolean => open.value?.row === row.id;
+
+// The posts the page fetched, narrowed to the cell that was clicked: a year
+// cell reads that year, the total reads the subject whole.
+const cardsOf = (row: Row): BlueskyPost[] => {
+  if (!isOpenRow(row)) return [];
+  const carried = props.publications;
+  if (!carried || carried.region !== row.id) return [];
+  const cell = open.value?.cell;
+  if (cell === undefined || cell === 'total') return carried.posts;
+  return carried.posts.filter((post) => String(post.publishedAt.getFullYear()) === cell);
 };
 
 // The glyph repeats what the word beside it says; it is marked decorative so a
