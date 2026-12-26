@@ -1115,6 +1115,13 @@
              map still scrolls the page past it. */
           touch-action: none;
         }
+        .rdp-topic-map__lists {
+          margin-block-end: var(--separation-1);
+          max-inline-size: 100%;
+          /* Three list names do not fit a phone in one row: the bar scrolls
+             rather than pushing the figure sideways. */
+          overflow-x: auto;
+        }
         .rdp-year-filter {
           display: flex;
           flex-wrap: wrap;
@@ -1122,13 +1129,13 @@
           gap: var(--separation-1) var(--separation-2);
           margin-block-end: var(--separation-1);
         }
-        .rdp-year-filter__choices {
+        .rdp-choice-bar {
           display: inline-flex;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: 999px;
           overflow: hidden;
         }
-        .rdp-year-filter__choice {
+        .rdp-choice-bar__choice {
           font: inherit;
           font-variant-numeric: tabular-nums;
           color: inherit;
@@ -1138,12 +1145,12 @@
           cursor: pointer;
           opacity: 0.7;
         }
-        .rdp-year-filter__choice + .rdp-year-filter__choice {
+        .rdp-choice-bar__choice + .rdp-choice-bar__choice {
           border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
         }
-        .rdp-year-filter__choice--on {
-          /* The chosen year is marked by its ground as well as its weight, so
-             it reads as chosen under forced colours too. */
+        .rdp-choice-bar__choice--on {
+          /* The choice on screen is marked by its ground as well as by its
+             weight, so it reads as chosen under forced colours too. */
           background: color-mix(in srgb, currentColor 18%, transparent);
           font-weight: 700;
           opacity: 1;

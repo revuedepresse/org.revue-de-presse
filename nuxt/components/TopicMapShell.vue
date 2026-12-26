@@ -2,7 +2,8 @@
 import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import YearFilter from '@design-system/components/YearFilter.vue';
-import { publisherListFromQuery } from '~/utils/publisher-lists';
+import ChoiceBar from '@design-system/components/ChoiceBar.vue';
+import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
 import { topicMapViewModel } from '~/utils/topic-map-view-model';
@@ -13,6 +14,7 @@ import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue'
 const props = defineProps<{ part: 'plot' | 'table' }>();
 
 const route = useRoute();
+const router = useRouter();
 
 const variant = computed(() => {
   const year = yearReviewFromParam(route.params.year);
@@ -69,6 +71,17 @@ const openSubject = async ({ region }: { region: number; cell: string }): Promis
 };
 
 const legend = 'Année lue';
+const listLegend = 'Liste lue';
+
+// The list is read from the address, as it is everywhere else on the site, so
+// a reader who picks one can send the page to someone and have them land on
+// the same reading. Both tabs read the same address, so they never disagree.
+const listChoices = PUBLISHER_LISTS.map((list) => ({ key: list.id, label: list.label }));
+const chosenList = computed(() => publisherListFromQuery(route.query.liste));
+
+const chooseList = (id: string): void => {
+  router.replace({ query: { ...route.query, liste: id } });
+};
 
 const caption = computed(() => {
   const data = topics.value;
@@ -79,6 +92,14 @@ const caption = computed(() => {
 </script>
 
 <template>
+  <ChoiceBar
+    v-if="!!model"
+    class="rdp-topic-map__lists"
+    :legend="listLegend"
+    :chosen="chosenList"
+    :choices="listChoices"
+    @choose="chooseList"
+  />
   <YearFilter
     v-if="!!model"
     :years="model.years"

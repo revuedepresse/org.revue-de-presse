@@ -194,6 +194,12 @@ describe('TopicMapTable — one year at a time', () => {
     expect(html).not.toContain('>2025<');
   });
 
+  it('drops the total beside a single year, which would state it twice', async () => {
+    const html = await render({ only: 2026 });
+    expect(html).not.toContain('Articles');
+    expect((html.match(/101/g) ?? []).length).toBe(1);
+  });
+
   it('keeps both years when the reader asked for both', async () => {
     const html = await render();
     expect(html).toContain('>2025<');

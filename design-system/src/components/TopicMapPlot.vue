@@ -37,8 +37,8 @@
         ></circle>
         <text
           class="rdp-topic-map__family-label"
-          :x="family.x"
-          :y="family.y - family.r - 1.2"
+          :x="family.name.x"
+          :y="family.name.y"
           text-anchor="middle"
         >{{ family.label }}</text>
       </g>
@@ -152,7 +152,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { enclosing } from '../utils/family-ring';
+import { enclosing, nameAt } from '../utils/family-ring';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount, formatExactCount } from '../utils/intl';
@@ -254,7 +254,7 @@ const halos = computed(() =>
       .filter((dot) => dot.family === family.id)
       .map((dot) => ({ x: dot.cx, y: dot.cy, r: dot.r }));
     const ring = enclosing(members, FAMILY_ROOM);
-    return ring ? [{ ...family, ...ring }] : [];
+    return ring ? [{ ...family, ...ring, name: nameAt(ring) }] : [];
   }),
 );
 

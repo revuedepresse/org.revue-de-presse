@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enclosing } from '../../src/utils/family-ring';
+import { enclosing, nameAt } from '../../src/utils/family-ring';
 
 describe('enclosing', () => {
   it('covers every subject it is drawn around', () => {
@@ -33,5 +33,20 @@ describe('enclosing', () => {
 
   it('has nothing to draw for a family with no subject on screen', () => {
     expect(enclosing([])).toBeUndefined();
+  });
+});
+
+describe('nameAt', () => {
+  it('writes the name just above the ring', () => {
+    expect(nameAt({ x: 50, y: 50, r: 10 })).toEqual({ x: 50, y: 38.8 });
+  });
+
+  it('keeps the name inside the drawing when the ring reaches the top', () => {
+    expect(nameAt({ x: 50, y: 6, r: 10 }).y).toBe(3);
+  });
+
+  it('keeps the name inside the drawing at either edge', () => {
+    expect(nameAt({ x: 1, y: 50, r: 10 }).x).toBe(8);
+    expect(nameAt({ x: 99, y: 50, r: 10 }).x).toBe(92);
   });
 });
