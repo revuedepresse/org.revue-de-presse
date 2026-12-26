@@ -13,13 +13,22 @@ const props = {
   articles: 6543,
   regions: 60,
   dots: [
-    { id: 0, label: 'gaza, israël', cx: 10, cy: 10, r: 7, articles: 248 },
+    {
+      id: 0,
+      label: 'gaza, israël',
+      cx: 10,
+      cy: 10,
+      r: 7,
+      articles: 248,
+      outlets: ['mediapart.fr'],
+    },
     { id: 1, label: 'grève, syndicats', cx: 80, cy: 70, r: 4, articles: 100 },
   ],
   links: [{ from: 0, to: 1, x1: 10, y1: 10, x2: 80, y2: 70, shared: ['Gaza'] }],
   marks: [
     {
       handle: 'mediapart.fr',
+      subjects: ['gaza, israël'],
       cx: 20,
       cy: 20,
       r: 3,
@@ -39,7 +48,10 @@ const props = {
       entities: ['Gaza', 'Israël'],
       articles: 248,
       direction: 'down' as const,
-      outlets: ['mediapart.fr', 'afp.com'],
+      outlets: [
+        { handle: 'mediapart.fr', articles: 2, avatar: 'https://cdn.example/m.jpg' },
+        { handle: 'afp.com', articles: 1 },
+      ],
       years: [
         { year: 2025, articles: 147, engagement: 2000 },
         { year: 2026, articles: 101, engagement: 1500 },
@@ -51,7 +63,7 @@ const props = {
       entities: ['CGT'],
       articles: 100,
       direction: 'up' as const,
-      outlets: ['humanite.fr'],
+      outlets: [{ handle: 'humanite.fr', articles: 2 }],
       years: [
         { year: 2025, articles: 40, engagement: 500 },
         { year: 2026, articles: 60, engagement: 900 },
@@ -283,9 +295,26 @@ describe('TopicMapPlot — the press on the map', () => {
 });
 
 describe('TopicMapTable — who carried each subject', () => {
-  it('names the press beside the subject it carried', () => {
+  it('names the press beside the subject it carried, with its face', () => {
     const page = mount(TopicMapTable, { props });
     expect(page.find('[data-test="row-outlets"]').text()).toContain('mediapart.fr');
+    expect(page.find('[data-test="carrier"] img').attributes('src')).toBe(
+      'https://cdn.example/m.jpg',
+    );
+  });
+});
+
+describe('TopicMapPlot — each end of a tie names the other', () => {
+  it('says, on a subject, which press carried it', () => {
+    const page = mount(TopicMapPlot, { props });
+    const dot = page.findAll('[data-test="dot"]')[0];
+    expect(dot?.find('title').text()).toContain('mediapart.fr');
+  });
+
+  it('says, on a face, what that outlet covered', () => {
+    const page = mount(TopicMapPlot, { props });
+    const outlet = page.findAll('[data-test="outlet"]')[0];
+    expect(outlet?.find('title').text()).toContain('gaza');
   });
 });
 

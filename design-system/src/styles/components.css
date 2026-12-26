@@ -1255,6 +1255,36 @@
           stroke-opacity: 0.9;
           stroke-width: 0.4;
         }
+        .rdp-topic-map__carrier {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+          margin-inline-end: 0.75rem;
+          /* An outlet's face, name and tally are one thing and never break
+             apart; the list of them wraps between outlets. */
+          white-space: nowrap;
+        }
+        .rdp-topic-map__carrier-face {
+          inline-size: 1rem;
+          block-size: 1rem;
+          border-radius: 50%;
+          object-fit: cover;
+          /* The ring the drawing puts around a face, so the two read as the
+             same outlet. */
+          box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+        }
+        .rdp-topic-map__carrier-tally {
+          font-variant-numeric: tabular-nums;
+          opacity: 0.8;
+        }
+        .rdp-topic-map__carrier-tally::before {
+          content: '·';
+          margin-inline-end: 0.3rem;
+          opacity: 0.7;
+        }
+        .rdp-topic-map__carried {
+          margin-inline-end: 0.4rem;
+        }
         .rdp-topic-map__row-outlets {
           display: block;
           /* The subject above holds one line; the outlets that carried it are a

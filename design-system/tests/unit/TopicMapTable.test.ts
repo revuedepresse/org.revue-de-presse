@@ -19,7 +19,10 @@ describe('TopicMapTable — the figures, stated', () => {
         entities: ['Gaza', 'Israël'],
         articles: 248,
         direction: 'down',
-        outlets: ['mediapart.fr', 'afp.com'],
+        outlets: [
+          { handle: 'mediapart.fr', articles: 2, avatar: 'https://cdn.example/m.jpg' },
+          { handle: 'afp.com', articles: 1 },
+        ],
         years: [
           { year: 2025, articles: 147, engagement: 2000 },
           { year: 2026, articles: 101, engagement: 1500 },
@@ -31,7 +34,7 @@ describe('TopicMapTable — the figures, stated', () => {
         entities: ['CGT'],
         articles: 100,
         direction: 'up',
-        outlets: ['humanite.fr'],
+        outlets: [{ handle: 'humanite.fr', articles: 2 }],
         years: [
           { year: 2025, articles: 40, engagement: 500 },
           { year: 2026, articles: 60, engagement: 900 },
@@ -73,6 +76,20 @@ describe('TopicMapTable — the figures, stated', () => {
     // The direction is a glyph in the cell and a word for the screen reader.
     expect(html).toContain('en hausse');
     expect(html).toContain('en baisse');
+  });
+  it('shows the face of each outlet beside its name, and what it carried', async () => {
+    const html = await render({});
+    expect(html).toContain('https://cdn.example/m.jpg');
+    expect(html).toContain('mediapart.fr');
+    // The tally says how much of the subject that outlet carried, so the
+    // reader is not left weighing two names as if they were equal.
+    expect(html).toMatch(/mediapart\.fr[\s\S]{0,200}>2</);
+  });
+
+  it('drops the total beside a single year, which would state it twice', async () => {
+    const html = await render({ only: 2026 });
+    expect(html).not.toContain('Articles');
+    expect((html.match(/101/g) ?? []).length).toBe(1);
   });
 });
 
@@ -217,7 +234,7 @@ describe('TopicMapTable — subjects under their family', () => {
       entities: ['Gaza'],
       articles: 248,
       direction: 'down',
-      outlets: ['afp.com'],
+      outlets: [{ handle: 'afp.com', articles: 1 }],
       years: [
         { year: 2025, articles: 147, engagement: 2000 },
         { year: 2026, articles: 101, engagement: 1500 },
@@ -229,7 +246,7 @@ describe('TopicMapTable — subjects under their family', () => {
       entities: ['CGT'],
       articles: 100,
       direction: 'up',
-      outlets: ['humanite.fr'],
+      outlets: [{ handle: 'humanite.fr', articles: 2 }],
       years: [
         { year: 2025, articles: 40, engagement: 500 },
         { year: 2026, articles: 60, engagement: 900 },
