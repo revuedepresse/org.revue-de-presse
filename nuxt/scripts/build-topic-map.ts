@@ -55,6 +55,7 @@ for await (const line of reader) {
     lists: PublisherListId[];
     handle: string;
     text: string;
+    uri?: string;
     engagement: number;
     v: number[];
   };
@@ -65,6 +66,7 @@ for await (const line of reader) {
     lists: row.lists,
     handle: row.handle,
     text: row.text,
+    ...(row.uri ? { uri: row.uri } : {}),
     engagement: row.engagement,
   });
 }

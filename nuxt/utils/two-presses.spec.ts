@@ -235,3 +235,36 @@ describe('twoPressesOf, by month', () => {
     expect(weeks[0]?.grain).toBe('week');
   });
 });
+
+describe('twoPressesOf keeps what a reader needs to go and read the post', () => {
+  const long = `Une phrase qui continue. ${'mot '.repeat(80)}fin.`;
+
+  const input = {
+    established: [
+      day('2026-06-15', [
+        {
+          ...article('lemonde.fr', long, 900),
+          publication_id: 'at://did:plc:abc/app.bsky.feed.post/3xyz',
+        },
+      ]),
+    ],
+    cooperative: [day('2026-06-15', [article('disclose.ngo', 'Enquête', 500)])],
+  };
+
+  it('quotes the post in full, where a card would have cut it', () => {
+    const quote = twoPressesOf(input)[0]?.sides[0]?.articles[0]?.text ?? '';
+    expect(quote.length).toBeGreaterThan(220);
+    expect(quote).toContain('fin.');
+    expect(quote).not.toContain('…');
+  });
+
+  it('keeps the address of the post itself', () => {
+    expect(twoPressesOf(input)[0]?.sides[0]?.articles[0]?.uri).toBe(
+      'at://did:plc:abc/app.bsky.feed.post/3xyz',
+    );
+  });
+
+  it('leaves the address out when the record carries none', () => {
+    expect(twoPressesOf(input)[0]?.sides[1]?.articles[0]?.uri).toBeUndefined();
+  });
+});

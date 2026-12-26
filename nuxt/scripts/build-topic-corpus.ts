@@ -40,6 +40,7 @@ type Post = {
   handle: string;
   engagement: number;
   text: string;
+  uri?: string;
   lists: PublisherListId[];
 };
 
@@ -75,6 +76,7 @@ for (const file of readdirSync(snapshots).sort()) {
       handle: record.screen_name,
       engagement: (record.likes ?? 0) + (record.reposts ?? 0),
       text,
+      ...(record.publication_id ? { uri: record.publication_id } : {}),
       lists: [list as PublisherListId],
     });
   }

@@ -18,14 +18,20 @@ const artifact: TwoPressesArtifact = {
       sides: [
         {
           articles: [
-            { handle: 'humanite.fr', text: 'Cnews expulsée', day: '2026-11-05', engagement: 1441 },
+            {
+              handle: 'humanite.fr',
+              text: 'Cnews expulsée',
+              day: '2026-11-05',
+              engagement: 1441,
+              uri: 'at://did:plc:abc/app.bsky.feed.post/3xyz',
+            },
           ],
           articles_count: 70,
           engagement: 10685,
         },
         {
           articles: [
-            { handle: 'bonpote.com', text: 'La pétition', day: '2026-11-04', engagement: 831 },
+            { handle: 'bonpote.com', text: 'La pétition', day: '2026-11-05', engagement: 831 },
           ],
           articles_count: 70,
           engagement: 7931,
@@ -78,8 +84,14 @@ describe('twoPressesViewModel', () => {
     expect(weeks[0]?.index).toBe(45);
   });
 
-  it('links each article to the day it ran', () => {
+  it('links each article to the post itself, where a reader can see the thread', () => {
     expect(weeks[0]?.sides[0]?.articles[0]?.href).toBe(
+      'https://bsky.app/profile/did:plc:abc/post/3xyz',
+    );
+  });
+
+  it('falls back to the day it ran when the post has no address of its own', () => {
+    expect(weeks[0]?.sides[1]?.articles[0]?.href).toBe(
       '/2026-11-05/actualites-du-jeudi-5-novembre-2026',
     );
   });
