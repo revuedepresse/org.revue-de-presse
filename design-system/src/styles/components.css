@@ -996,12 +996,52 @@
              another down. */
           aspect-ratio: 1;
         }
+        @keyframes rdp-topic-map-dot {
+          from {
+            opacity: 0;
+            transform: scale(0.4);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
         .rdp-topic-map__dot {
+          /* Each dot grows from its own centre, so the drawing settles into
+             place instead of being there all at once. */
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: rdp-topic-map-dot 420ms ease-out backwards;
+          transition: fill-opacity 150ms ease-out;
           /* The review paints its own ground rather than the app's, so the
              map takes its colours from the press it sits under rather than
              from the light-theme tokens. */
           fill: var(--press-left, #0f9d7a);
           fill-opacity: 0.7;
+        }
+        .rdp-topic-map__dot:hover {
+          fill-opacity: 1;
+        }
+        .rdp-topic-map__dot--aside {
+          fill-opacity: 0.3;
+        }
+        .rdp-topic-map__dot-name {
+          font-size: 3.4px;
+          font-weight: 600;
+        }
+        .rdp-topic-map__dot-tally {
+          font-size: 2.8px;
+          opacity: 0.8;
+        }
+        .rdp-topic-map__dot-label text {
+          fill: currentColor;
+          /* The name crosses dots and links, so it is drawn with its own
+             ground behind the glyphs rather than over whatever it lands on. */
+          paint-order: stroke;
+          stroke: var(--topic-map-ground, #10201f);
+          stroke-width: 0.9px;
+          stroke-linejoin: round;
+          pointer-events: none;
         }
         .rdp-topic-map__link {
           stroke: currentColor;
@@ -1029,6 +1069,11 @@
           clip-path: inset(50%);
           white-space: nowrap;
         }
+        .rdp-topic-map__table thead th + th {
+          /* The counts are end-aligned; a start-aligned heading above them
+             floats off over the previous column. */
+          text-align: end;
+        }
         .rdp-topic-map__table th,
         .rdp-topic-map__table td {
           border-block-end: 1px solid currentColor;
@@ -1040,6 +1085,47 @@
         }
         .rdp-topic-map__table td {
           text-align: end;
+        }
+        .rdp-topic-map__count {
+          /* A count that opens something must look like it does, without
+             turning the column into a row of buttons. */
+          font: inherit;
+          color: inherit;
+          background: none;
+          border: 0;
+          padding: 0.1rem 0.2rem;
+          cursor: pointer;
+          text-decoration: underline;
+          text-decoration-style: dotted;
+          text-underline-offset: 0.2em;
+          font-variant-numeric: tabular-nums;
+        }
+        .rdp-topic-map__count:hover,
+        .rdp-topic-map__count[aria-expanded='true'] {
+          text-decoration-style: solid;
+        }
+        .rdp-topic-map__publications-row td {
+          text-align: start;
+          padding-block: var(--separation-1) var(--separation-2);
+        }
+        .rdp-topic-map__publications {
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .rdp-topic-map__publication + .rdp-topic-map__publication {
+          margin-block-start: var(--separation-1);
+          padding-block-start: var(--separation-1);
+          border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+        }
+        .rdp-topic-map__quote {
+          margin: 0 0 0.3rem;
+          font-size: var(--font-size-content);
+          line-height: 1.5;
+        }
+        .rdp-topic-map__source {
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
         }
         .rdp-topic-map__subject {
           font-weight: 600;
@@ -1074,11 +1160,56 @@
             white-space: nowrap;
           }
         }
-        @media (forced-colors: active) {
+        @media (prefers-reduced-motion: reduce) {
           .rdp-topic-map__dot {
+            animation: none;
+          }
+        }
+        @media (forced-colors: active) {
+          @keyframes rdp-topic-map-dot {
+          from {
+            opacity: 0;
+            transform: scale(0.4);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+        .rdp-topic-map__dot {
+          /* Each dot grows from its own centre, so the drawing settles into
+             place instead of being there all at once. */
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: rdp-topic-map-dot 420ms ease-out backwards;
+          transition: fill-opacity 150ms ease-out;
             fill: CanvasText;
           }
-          .rdp-topic-map__link {
+          .rdp-topic-map__dot:hover {
+          fill-opacity: 1;
+        }
+        .rdp-topic-map__dot--aside {
+          fill-opacity: 0.3;
+        }
+        .rdp-topic-map__dot-name {
+          font-size: 3.4px;
+          font-weight: 600;
+        }
+        .rdp-topic-map__dot-tally {
+          font-size: 2.8px;
+          opacity: 0.8;
+        }
+        .rdp-topic-map__dot-label text {
+          fill: currentColor;
+          /* The name crosses dots and links, so it is drawn with its own
+             ground behind the glyphs rather than over whatever it lands on. */
+          paint-order: stroke;
+          stroke: var(--topic-map-ground, #10201f);
+          stroke-width: 0.9px;
+          stroke-linejoin: round;
+          pointer-events: none;
+        }
+        .rdp-topic-map__link {
             stroke: CanvasText;
           }
         }

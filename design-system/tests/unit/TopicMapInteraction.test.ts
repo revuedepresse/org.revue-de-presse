@@ -1,0 +1,169 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import TopicMap from '../../src/components/TopicMap.vue';
+
+const props = {
+  figureId: 'carte-des-sujets',
+  caption: 'Carte des sujets — 2025 / 2026',
+  years: [2025, 2026],
+  articles: 6543,
+  regions: 60,
+  dots: [
+    { id: 0, label: 'gaza, israël', cx: 10, cy: 10, r: 7, articles: 248 },
+    { id: 1, label: 'grève, syndicats', cx: 80, cy: 70, r: 4, articles: 100 },
+  ],
+  links: [{ from: 0, to: 1, x1: 10, y1: 10, x2: 80, y2: 70, shared: ['Gaza'] }],
+  rows: [
+    {
+      id: 0,
+      label: 'gaza, israël',
+      entities: ['Gaza', 'Israël'],
+      articles: 248,
+      direction: 'down' as const,
+      years: [
+        { year: 2025, articles: 147, engagement: 2000, publications: [
+        { quote: 'Gaza, deuxième jour', handle: 'afp.com', day: '2025-03-03', href: '/2025-03-03/a' },
+        { quote: 'Une trêve fragile', handle: 'mediapart.fr', day: '2025-03-05', href: '/2025-03-05/b' },
+      ] },
+        {
+          year: 2026,
+          articles: 101,
+          engagement: 1500,
+          publications: [
+            { quote: 'Les hôpitaux à bout', handle: 'humanite.fr', day: '2026-01-09', href: '/2026-01-09/c' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 1,
+      label: 'grève, syndicats',
+      entities: ['CGT'],
+      articles: 100,
+      direction: 'up' as const,
+      years: [
+        { year: 2025, articles: 40, engagement: 500 },
+        { year: 2026, articles: 60, engagement: 900 },
+      ],
+    },
+  ],
+};
+
+const sheet = readFileSync(join(process.cwd(), 'src/styles/components.css'), 'utf-8');
+const block = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* Checkbox */'));
+
+describe('TopicMap — naming a region on the drawing', () => {
+  it('names no region until one is pointed at', () => {
+    const page = mount(TopicMap, { props });
+    expect(page.find('[data-test="dot-label"]').exists()).toBe(false);
+  });
+
+  it('names the region the pointer rests on', async () => {
+    const page = mount(TopicMap, { props });
+    await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
+    const label = page.find('[data-test="dot-label"]');
+    expect(label.exists()).toBe(true);
+    expect(label.text()).toContain('grève, syndicats');
+  });
+
+  it('says how much that region carried, so the dot’s size has a number', async () => {
+    const page = mount(TopicMap, { props });
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    expect(page.find('[data-test="dot-label"]').text()).toMatch(/248/);
+  });
+
+  it('forgets the region once the pointer leaves', async () => {
+    const page = mount(TopicMap, { props });
+    const dot = page.findAll('[data-test="dot"]')[0];
+    await dot.trigger('mouseenter');
+    await dot.trigger('mouseleave');
+    expect(page.find('[data-test="dot-label"]').exists()).toBe(false);
+  });
+
+  it('gives every dot a native tooltip, for a pointer that never hovers long', () => {
+    const page = mount(TopicMap, { props });
+    expect(page.findAll('title').map((node) => node.text())).toEqual([
+      expect.stringContaining('gaza, israël'),
+      expect.stringContaining('grève, syndicats'),
+    ]);
+  });
+});
+
+describe('TopicMap — the drawing arrives rather than appearing', () => {
+  it('stands the dots up one after another', () => {
+    expect(block).toMatch(/@keyframes rdp-topic-map-dot/);
+    expect(block).toMatch(/\.rdp-topic-map__dot \{[^}]*animation:/);
+  });
+
+  it('holds still for a reader who asked for less movement', () => {
+    expect(block).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?rdp-topic-map__dot[\s\S]*?animation: none/);
+  });
+});
+
+describe('TopicMap — the table reads straight down its columns', () => {
+  it('sets each figure’s heading over the figures, not over the gap beside them', () => {
+    // The counts are end-aligned; a start-aligned heading above them floats
+    // off over the previous column.
+    expect(block).toMatch(/thead th \+ th \{[^}]*text-align: end/);
+  });
+});
+
+describe('TopicMap — opening what a count is made of', () => {
+  it('offers each count as something to open, the way the weeks offer their articles', () => {
+    const page = mount(TopicMap, { props });
+    const opener = page.findAll('[data-test="open-publications"]');
+    expect(opener.length).toBeGreaterThan(0);
+    expect(opener[0].attributes('aria-expanded')).toBe('false');
+  });
+
+  it('lists no publication until a count is opened', () => {
+    const page = mount(TopicMap, { props });
+    expect(page.find('[data-test="publications"]').exists()).toBe(false);
+  });
+
+  it('lists that year’s publications when its count is opened', async () => {
+    const page = mount(TopicMap, { props });
+    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    const list = page.find('[data-test="publications"]');
+    expect(list.exists()).toBe(true);
+    expect(list.text()).toContain('Gaza, deuxième jour');
+    expect(list.text()).toContain('afp.com');
+    expect(list.text()).toContain('Une trêve fragile');
+  });
+
+  it('links each publication to the day it ran, as the weeks do', async () => {
+    const page = mount(TopicMap, { props });
+    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    expect(page.find('[data-test="publications"] a').attributes('href')).toBe('/2025-03-03/a');
+  });
+
+  it('opens the whole region when the total is the count that was clicked', async () => {
+    const page = mount(TopicMap, { props });
+    const openers = page.findAll('[data-test="open-publications"]');
+    await openers[2].trigger('click');
+    const list = page.find('[data-test="publications"]');
+    expect(list.text()).toContain('Gaza, deuxième jour');
+    expect(list.text()).toContain('Les hôpitaux à bout');
+  });
+
+  it('closes the list when its count is clicked again', async () => {
+    const page = mount(TopicMap, { props });
+    const opener = page.findAll('[data-test="open-publications"]')[0];
+    await opener.trigger('click');
+    await opener.trigger('click');
+    expect(page.find('[data-test="publications"]').exists()).toBe(false);
+  });
+
+  it('leaves a count with nothing behind it as plain text', () => {
+    const bare = {
+      ...props,
+      rows: [{ ...props.rows[1], years: [{ year: 2025, articles: 40, engagement: 500 }] }],
+    };
+    const page = mount(TopicMap, { props: bare });
+    expect(page.findAll('[data-test="open-publications"]')).toHaveLength(0);
+    expect(page.text()).toContain('40');
+  });
+});
