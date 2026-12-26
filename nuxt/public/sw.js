@@ -1,4 +1,4 @@
-const BUILD = 'v1';
+const BUILD = new URL(self.location.href).searchParams.get('build') ?? 'unstamped';
 
 const PAGES = `rdp-pages-${BUILD}`;
 const ASSETS = `rdp-assets-${BUILD}`;

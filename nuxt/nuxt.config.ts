@@ -138,6 +138,7 @@ export default defineNuxtConfig({
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
       offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
+      buildCommit,
     },
   },
 

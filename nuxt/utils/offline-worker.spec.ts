@@ -3,19 +3,19 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
-import { cachesToDiscard, mayReload, mayTakeOver, retireOfflineWorker } from './offline-worker';
+import { cachesToDiscard, mayReload, mayTakeOver, retireOfflineWorker, workerAddress } from './offline-worker';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const worker = readFileSync(join(here, '..', 'public/sw.js'), 'utf8');
 
 describe('knowing which stored things are ours', () => {
   it('claims every store the worker fills', () => {
-    const build = /^const BUILD = '([^']+)';$/m.exec(worker)?.[1];
+    // Any build will do: what is checked is that a store named after one is
+    // claimed, and the build itself now comes from the worker's address.
     const declared = [...worker.matchAll(/^const (?:PAGES|ASSETS|AVATARS|SHELL) = `([^`]+)`;$/gm)].map(
-      (match) => match[1]!.replace('${BUILD}', build ?? ''),
+      (match) => match[1]!.replace('${BUILD}', 'a937cd09'),
     );
 
-    expect(build).toBeDefined();
     expect(declared).toHaveLength(4);
     expect(cachesToDiscard(declared).sort()).toEqual([...declared].sort());
   });
@@ -92,5 +92,26 @@ describe('when a newer version may have the page', () => {
     expect(mayReload('hidden', false)).toBe(true);
     expect(mayReload('hidden', true)).toBe(false);
     expect(mayReload('visible', false)).toBe(false);
+  });
+});
+
+describe('the address the worker is registered from', () => {
+  it('carries the build, so a deploy is a different script', () => {
+    expect(workerAddress('a937cd09e0b8bc6c18bdaf905887ff7268c71725')).toBe(
+      '/sw.js?build=a937cd09e0b8bc6c18bdaf905887ff7268c71725',
+    );
+  });
+
+  it('is a different address for a different build', () => {
+    expect(workerAddress('aaaaaaa')).not.toBe(workerAddress('bbbbbbb'));
+  });
+
+  it('asks for the plain script when there is no build to name', () => {
+    expect(workerAddress('')).toBe('/sw.js');
+    expect(workerAddress('   ')).toBe('/sw.js');
+  });
+
+  it('escapes what it puts in the query', () => {
+    expect(workerAddress('a b&c')).toBe('/sw.js?build=a%20b%26c');
   });
 });

@@ -71,6 +71,14 @@ describe('what the worker keeps of our own build', () => {
     expect(worker).toMatch(/if \(navigating\)/);
   });
 
+  // A cache version nothing rewrites is a cache nothing can retire: with BUILD
+  // a constant, staleStores() never matched anything and a reader with no
+  // network kept whatever shell was cached, however old.
+  it('takes the build from its own address, so each deploy gets its own stores', () => {
+    expect(worker).toMatch(/BUILD\s*=\s*new URL\(self\.location\.href\)\.searchParams\.get\('build'\)/);
+    expect(worker, 'the build is hard-coded').not.toMatch(/^const BUILD = '[^']*';$/m);
+  });
+
   it('names every store after the build, and drops the ones that are not this build', () => {
     const stores = [...worker.matchAll(/^const (?:PAGES|ASSETS|AVATARS|SHELL) = `([^`]+)`;$/gm)].map(
       (match) => match[1]!,
