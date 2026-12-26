@@ -1,4 +1,4 @@
-import { cleanQuote } from './quotes';
+import { plainText } from './quotes';
 import type { SnapshotRecord } from './year-review';
 import { dateOfYmd, isoWeekOf, isoWeekYearOf, mondayOf, ymdOf } from './weeks';
 
@@ -9,6 +9,7 @@ export const TOP_PER_PRESS = 3;
 
 export type PressArticle = {
   handle: string;
+  uri?: string;
   text: string;
   day: string;
   engagement: number;
@@ -124,13 +125,14 @@ export const twoPressesOf = (
       for (const record of records) {
         bucket.count += 1;
         bucket.engagement += engagementOf(record);
-        const text = cleanQuote(record.text ?? '');
+        const text = plainText(record.text ?? '');
         if (text.length === 0) continue;
         bucket.articles.push({
           handle: record.screen_name,
           text,
           day,
           engagement: engagementOf(record),
+          ...(record.publication_id ? { uri: record.publication_id } : {}),
         });
       }
       periods.set(key, entry);

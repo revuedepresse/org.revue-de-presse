@@ -1,4 +1,5 @@
 import { datedPath } from './addresses';
+import { bskyPostUrl } from './bluesky-posts';
 import type { TwoPressesArtifact } from './two-presses-artifact';
 import type { Grain, PressPeriod, PressSide } from './two-presses';
 import { dateOfYmd } from './weeks';
@@ -83,7 +84,7 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
   articles: side.articles.map((article) => ({
     handle: article.handle,
     quote: article.text,
-    href: datedPath(article.day),
+    href: bskyPostUrl(article.uri) ?? datedPath(article.day),
     day: article.day,
   })),
   width: loudest > 0 ? Math.round((side.engagement / loudest) * 100) : 0,
