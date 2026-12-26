@@ -27,7 +27,10 @@ export const enclosing = (members: Disc[], padding = 0): Disc | undefined => {
 const ABOVE = 1.2;
 const EDGE = { x: 8, y: 3 } as const;
 
-export const nameAt = (ring: Disc, frame = 100): { x: number; y: number } => ({
-  x: Math.min(Math.max(ring.x, EDGE.x), frame - EDGE.x),
-  y: Math.max(ring.y - ring.r - ABOVE, EDGE.y),
-});
+// `width` is how much room the name takes, in the drawing's own units: the
+// word is centred on the ring, so half of it must fit on either side.
+export const nameAt = (ring: Disc, frame = 100, width = 0): { x: number; y: number } => {
+  const room = Math.max(EDGE.x, width / 2);
+  const x = Math.min(Math.max(ring.x, room), frame - room);
+  return { x, y: Math.max(ring.y - ring.r - ABOVE, EDGE.y) };
+};

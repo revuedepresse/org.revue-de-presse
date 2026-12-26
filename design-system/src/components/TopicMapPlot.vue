@@ -17,7 +17,7 @@
       @pointerup="letGo"
       @pointercancel="letGo"
       @pointerleave="named = undefined"
-      viewBox="0 0 100 100"
+      :viewBox="`0 0 ${field.width} ${field.height}`"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
       focusable="false"
@@ -153,6 +153,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { enclosing, nameAt } from '../utils/family-ring';
+import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount, formatExactCount } from '../utils/intl';
@@ -208,6 +209,19 @@ const props = defineProps<{
 // drags one. The projection remains the home every mark is sprung to.
 const live = ref(new Map<string, { x: number; y: number }>());
 
+// The box the figure holds, measured rather than assumed: the drawing is
+// laid across whatever room the page gives it, and relaid when that changes.
+const box = ref({ width: 0, height: 0 });
+const field = computed<Field>(() => fieldOf(box.value.width, box.value.height));
+
+// The projection's coordinates, spread over that room. Radii are left alone:
+// a wider field means more space between the subjects, not bigger ones.
+const across = (cx: number): number => spreadAcross(cx, field.value);
+const spreadDots = computed(() => props.dots.map((dot) => ({ ...dot, cx: across(dot.cx) })));
+const spreadMarks = computed(() =>
+  (props.marks ?? []).map((mark) => ({ ...mark, cx: across(mark.cx) })),
+);
+
 const keyOfDot = (id: number): string => `s${id}`;
 const keyOfMark = (handle: string): string => `o${handle}`;
 
@@ -215,14 +229,14 @@ const placed = (key: string, fallback: { cx: number; cy: number }) =>
   live.value.get(key) ?? { x: fallback.cx, y: fallback.cy };
 
 const laidOutDots = computed(() =>
-  props.dots.map((dot) => {
+  spreadDots.value.map((dot) => {
     const at = placed(keyOfDot(dot.id), dot);
     return { ...dot, cx: at.x, cy: at.y };
   }),
 );
 
 const laidOutMarks = computed(() =>
-  (props.marks ?? []).map((mark) => {
+  spreadMarks.value.map((mark) => {
     const at = placed(keyOfMark(mark.handle), mark);
     return { ...mark, cx: at.x, cy: at.y };
   }),
@@ -252,13 +266,24 @@ const laidOutTies = computed(() =>
 // reads as holding the subjects rather than touching them.
 const FAMILY_ROOM = 2.4;
 
+// How wide a family's name is in the drawing's units. Measured from the
+// rendered labels: at 3.4px bold with its letter-spacing, a glyph averages
+// 1.9 units, which is enough to keep a long name off the frame's edge.
+const PER_GLYPH = 2.1;
+// The name is drawn with a stroke behind it, which stands outside the
+// glyphs on either side.
+const GROUND = 1.5;
+const roomFor = (label: string): number => label.length * PER_GLYPH + GROUND;
+
 const halos = computed(() =>
   (props.families ?? []).flatMap((family) => {
     const members = laidOutDots.value
       .filter((dot) => dot.family === family.id)
       .map((dot) => ({ x: dot.cx, y: dot.cy, r: dot.r }));
     const ring = enclosing(members, FAMILY_ROOM);
-    return ring ? [{ ...family, ...ring, name: nameAt(ring) }] : [];
+    return ring
+      ? [{ ...family, ...ring, name: nameAt(ring, field.value.width, roomFor(family.label)) }]
+      : [];
   }),
 );
 
@@ -274,7 +299,7 @@ const publish = (): void => {
 
 const build = (): void => {
   bodies = [
-    ...props.dots.map((dot) => ({
+    ...spreadDots.value.map((dot) => ({
       id: keyOfDot(dot.id),
       x: dot.cx,
       y: dot.cy,
@@ -282,7 +307,7 @@ const build = (): void => {
       homeY: dot.cy,
       r: dot.r,
     })),
-    ...(props.marks ?? []).map((mark) => ({
+    ...spreadMarks.value.map((mark) => ({
       id: keyOfMark(mark.handle),
       x: mark.cx,
       y: mark.cy,
@@ -307,7 +332,7 @@ const run = (): void => {
   if (typeof requestAnimationFrame !== 'function') return;
   cancelAnimationFrame(frame);
   const tick = (): void => {
-    step(bodies, springs, heat);
+    step(bodies, springs, heat, field.value);
     publish();
     heat = Math.max(0, heat - 0.004);
     if (heat > 0.02) frame = requestAnimationFrame(tick);
@@ -320,7 +345,7 @@ const warm = (): void => {
   if (stillness()) {
     // No animation for a reader who asked for less movement: the layout
     // arrives already settled.
-    settle(bodies, springs, 160);
+    settle(bodies, springs, 160, field.value);
     publish();
     heat = 0;
     return;
@@ -328,7 +353,25 @@ const warm = (): void => {
   run();
 };
 
+let watcher: ResizeObserver | undefined;
+
 onMounted(() => {
+  const held = plot.value;
+  if (held && typeof ResizeObserver === 'function') {
+    watcher = new ResizeObserver(([entry]) => {
+      const seen = entry?.contentRect;
+      if (!seen || seen.width === 0 || seen.height === 0) return;
+      box.value = { width: seen.width, height: seen.height };
+    });
+    watcher.observe(held);
+  }
+  build();
+  warm();
+});
+
+// A reader who widens the window is given the room, not a stretched picture:
+// the subjects are laid out again across the field the new box stands for.
+watch(field, () => {
   build();
   warm();
 });
@@ -342,11 +385,12 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  watcher?.disconnect();
   if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
 });
 
-// Dragging. The viewBox is 100×100 whatever room the figure has, so a client
-// coordinate becomes a user one through the drawing's own box.
+// Dragging. The viewBox follows the figure's own box, so a client coordinate
+// becomes a user one through that box and the field it stands for.
 const plot = ref<SVGSVGElement | undefined>(undefined);
 const dragging = ref<string | undefined>(undefined);
 
@@ -354,8 +398,8 @@ const toUser = (event: PointerEvent): { x: number; y: number } | undefined => {
   const box = plot.value?.getBoundingClientRect();
   if (!box || box.width === 0 || box.height === 0) return undefined;
   return {
-    x: ((event.clientX - box.left) / box.width) * 100,
-    y: ((event.clientY - box.top) / box.height) * 100,
+    x: ((event.clientX - box.left) / box.width) * field.value.width,
+    y: ((event.clientY - box.top) / box.height) * field.value.height,
   };
 };
 
@@ -378,8 +422,8 @@ const carry = (event: PointerEvent): void => {
   const at = toUser(event);
   const body = bodies.find((entry) => entry.id === key);
   if (!at || !body) return;
-  body.x = Math.min(Math.max(at.x, body.r), 100 - body.r);
-  body.y = Math.min(Math.max(at.y, body.r), 100 - body.r);
+  body.x = Math.min(Math.max(at.x, body.r), field.value.width - body.r);
+  body.y = Math.min(Math.max(at.y, body.r), field.value.height - body.r);
   publish();
   heat = Math.max(heat, 0.6);
   run();

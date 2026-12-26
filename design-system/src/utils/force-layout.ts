@@ -25,7 +25,12 @@ export type ForceNode = {
 
 export type ForceLink = { a: string; b: string };
 
-const FRAME = { width: 100, height: 100 } as const;
+// The field the bodies are held in. The drawing is laid across whatever room
+// the page gives it, so the walls are told to the simulation rather than
+// assumed square: assumed, they pile a wide drawing into its left third.
+export type Frame = { width: number; height: number };
+
+const FRAME: Frame = { width: 100, height: 100 };
 
 // Marks keep a gap of their own radii plus this, so two logos never touch.
 const BREATHING = 0.6;
@@ -41,7 +46,12 @@ const TIE_REST = 14;
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(Math.max(value, low), high);
 
-export const step = (nodes: ForceNode[], links: ForceLink[], heat: number): void => {
+export const step = (
+  nodes: ForceNode[],
+  links: ForceLink[],
+  heat: number,
+  frame: Frame = FRAME,
+): void => {
   const by = new Map(nodes.map((node) => [node.id, node]));
 
   // Ties first: a spring that only pulls, so a tie never pushes two marks
@@ -102,16 +112,21 @@ export const step = (nodes: ForceNode[], links: ForceLink[], heat: number): void
         node.y += (node.homeY - node.y) * HOME * heat;
       }
     }
-    node.x = clamp(node.x, node.r, FRAME.width - node.r);
-    node.y = clamp(node.y, node.r, FRAME.height - node.r);
+    node.x = clamp(node.x, node.r, frame.width - node.r);
+    node.y = clamp(node.y, node.r, frame.height - node.r);
   }
 };
 
 // The layout the page opens on: the same every time, since nothing here is
 // random and the order of the marks is the order the artifact gives them.
-export const settle = (nodes: ForceNode[], links: ForceLink[], ticks: number): void => {
+export const settle = (
+  nodes: ForceNode[],
+  links: ForceLink[],
+  ticks: number,
+  frame: Frame = FRAME,
+): void => {
   for (let tick = 0; tick < ticks; tick += 1) {
     // Cooling, so the last ticks only polish.
-    step(nodes, links, Math.max(0.05, 1 - tick / ticks));
+    step(nodes, links, Math.max(0.05, 1 - tick / ticks), frame);
   }
 };

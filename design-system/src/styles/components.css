@@ -1058,16 +1058,12 @@
         }
         .rdp-topic-map__plot {
           display: block;
-          width: 100%;
-          height: auto;
-          /* Square and full-width, a wide screen would give the drawing a
-             thousand pixels of height and push the table under the fold. */
-          max-inline-size: 34rem;
+          inline-size: 100%;
+          /* As tall as the screen can spare without pushing the table under
+             the fold, and as wide as the page is: the drawing takes the room
+             it is given, and its viewBox is measured from this box. */
+          block-size: clamp(20rem, 68vh, 46rem);
           margin-inline: auto;
-          /* The projection's two axes share a scale, so the frame must stay
-             square: stretched, a distance would mean one thing across and
-             another down. */
-          aspect-ratio: 1;
         }
         @keyframes rdp-topic-map-dot {
           from {
