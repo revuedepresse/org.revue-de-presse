@@ -12,6 +12,7 @@ import {
 import { yearReviewDescriptionFor, yearReviewTitleFor } from '~/utils/page-meta-text';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
+import ReviewFrame from '@design-system/components/ReviewFrame.vue';
 
 const route = useRoute();
 
@@ -49,5 +50,7 @@ useHead(() => {
 </script>
 
 <template>
-  <slot />
+  <ReviewFrame>
+    <slot />
+  </ReviewFrame>
 </template>

@@ -38,6 +38,13 @@
      dark colour above on top of these light backgrounds. */
   --color-vanity-metric-like-bg: #fac5d2;
   --color-vanity-metric-retweet-bg: #c5e9d5;
+  /* The year review prints the same counts with no pill under them, on its
+     own dark ground, where the dark foregrounds above are unreadable. */
+  --color-review-background: #10201f;
+  --color-vanity-metric-like-on-dark: #f58ea4;
+  --color-vanity-metric-retweet-on-dark: #5fd3b2;
+  --press-left-text: #5fd3b2;
+  --press-right-text: #e8833f;
 
   /* Foundation — spacing. */
   --separation-0: 6px;
