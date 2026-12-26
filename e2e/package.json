@@ -9,6 +9,7 @@
     "test:perf": "playwright test --project='*-perf'",
     "typecheck": "tsc --noEmit",
     "parity:capture": "playwright test --project=nuxt-desktop-parity",
+  "csp:check": "node csp-check.mjs",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "install-browsers": "playwright install --with-deps chromium",
