@@ -1009,12 +1009,25 @@
           /* Sized by its container, like the other figures: the same map sits
              in one column on a phone and in two on a desktop. */
           container-type: inline-size;
+          /* The card that names what the pointer rests on is placed against
+             this figure. */
+          position: relative;
         }
         .rdp-topic-map__caption {
           font-weight: 600;
-          margin-bottom: var(--separation-1);
+          /* The caption and the tally share one line between the controls
+             and the drawing: every line above the figure is a line the
+             figure does not get. */
+          display: inline;
+          margin: 0;
+          font-size: var(--font-size-status-text);
         }
-        .rdp-topic-map__ground,
+        .rdp-topic-map__ground {
+          display: inline;
+          margin: 0 0 0 0.6rem;
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+        }
         .rdp-topic-map__note {
           margin: 0 0 var(--separation-1);
           font-size: var(--font-size-status-text);
@@ -1025,13 +1038,49 @@
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
+        .rdp-topic-map__tip {
+          position: absolute;
+          z-index: 2;
+          /* The card belongs to the thing it names: it stands over it, and
+             the pointer goes through it to the drawing underneath. */
+          transform: translate(-50%, calc(-100% - 0.9rem));
+          pointer-events: none;
+          display: grid;
+          gap: 0.1rem;
+          max-inline-size: 16rem;
+          padding: 0.4rem 0.6rem;
+          border-radius: 0.6rem;
+          border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+          background: color-mix(in srgb, var(--topic-map-ground, #10201f) 88%, transparent);
+          -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+          box-shadow: 0 0.5rem 1.2rem rgb(0 0 0 / 0.35);
+          font-size: var(--font-size-status-text);
+          line-height: 1.3;
+        }
+        .rdp-topic-map__tip--under {
+          transform: translate(-50%, 0.9rem);
+        }
+        .rdp-topic-map__tip-name {
+          font-weight: 700;
+        }
+        .rdp-topic-map__tip-tally {
+          font-variant-numeric: tabular-nums;
+          opacity: 0.75;
+        }
+        .rdp-topic-map__tip-about {
+          opacity: 0.75;
+          /* Three outlets or three subjects: the line wraps rather than
+             stretching the card across the drawing. */
+          overflow-wrap: anywhere;
+        }
         .rdp-topic-map__plot {
           display: block;
           inline-size: 100%;
           /* As tall as the screen can spare without pushing the table under
              the fold, and as wide as the page is: the drawing takes the room
              it is given, and its viewBox is measured from this box. */
-          block-size: clamp(20rem, 68vh, 46rem);
+          block-size: clamp(20rem, 78vh, 54rem);
           margin-inline: auto;
         }
         @keyframes rdp-topic-map-dot {
@@ -1083,24 +1132,6 @@
         .rdp-topic-map__dot--aside {
           fill-opacity: 0.3;
         }
-        .rdp-topic-map__dot-name {
-          font-size: 3.4px;
-          font-weight: 600;
-        }
-        .rdp-topic-map__dot-tally {
-          font-size: 2.8px;
-          opacity: 0.8;
-        }
-        .rdp-topic-map__dot-label text {
-          fill: currentColor;
-          /* The name crosses dots and links, so it is drawn with its own
-             ground behind the glyphs rather than over whatever it lands on. */
-          paint-order: stroke;
-          stroke: var(--topic-map-ground, #10201f);
-          stroke-width: 0.9px;
-          stroke-linejoin: round;
-          pointer-events: none;
-        }
         .rdp-topic-map__plot--dragging {
           cursor: grabbing;
         }
@@ -1111,8 +1142,16 @@
              map still scrolls the page past it. */
           touch-action: none;
         }
+        .rdp-topic-map__controls {
+          /* Lists and years on one row where there is room for both, and the
+             drawing a row closer to the top. */
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.4rem 0.75rem;
+          margin-block-end: 0.4rem;
+        }
         .rdp-topic-map__lists {
-          margin-block-end: var(--separation-1);
           max-inline-size: 100%;
           /* Three list names do not fit a phone in one row: the bar scrolls
              rather than pushing the figure sideways. */
@@ -1122,17 +1161,20 @@
           display: flex;
           flex-wrap: wrap;
           align-items: center;
-          gap: var(--separation-1) var(--separation-2);
-          margin-block-end: var(--separation-1);
+          gap: 0.4rem 0.6rem;
         }
         .rdp-choice-bar {
           display: inline-flex;
+          flex: none;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: 999px;
           overflow: hidden;
         }
         .rdp-choice-bar__choice {
           font: inherit;
+          /* A choice is one line: wrapped, "Médias français + Coop-médias"
+             made the bar three rows deep and pushed the drawing down. */
+          white-space: nowrap;
           font-variant-numeric: tabular-nums;
           color: inherit;
           background: none;
@@ -3312,13 +3354,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  margin-block-end: 2.5rem;
+  gap: 0.25rem 1.25rem;
+  margin-block-end: 0.75rem;
 }
 
 .rdp-presses__title {
   margin: 0;
-  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-size: clamp(1.2rem, 2.2vw, 1.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -3327,7 +3369,56 @@
   flex: 1 1 18rem;
   margin: 0;
   color: #9aa8a5;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
+}
+
+/* The page is a drawing to play with, so everything around it is a rail:
+   one thin row of tabs, one thin row of controls, and the room left over
+   goes to the field. */
+.rdp-presses .rdp-tabs__list {
+  margin-block-end: 0.5rem;
+}
+
+.rdp-presses .rdp-tabs__tab {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 40rem) {
+  /* On a phone each bar keeps its own row and scrolls sideways within it:
+     one row of everything would have hidden the years off the screen, and
+     wrapping the choices made the controls three rows deep. */
+  .rdp-topic-map__lists,
+  .rdp-presses .rdp-year-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-inline-size: 100%;
+  }
+
+  .rdp-year-filter__play {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .rdp-presses__note {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* The drawing is the page here: its caption states the figure in a line
+     rather than a headline. */
+  .rdp-topic-map__caption,
+  .rdp-topic-map__ground {
+    font-size: 0.8rem;
+  }
+
+  .rdp-topic-map__tip {
+    max-inline-size: 60cqw;
+    font-size: 0.75rem;
+  }
 }
 
 .rdp-presses__position {

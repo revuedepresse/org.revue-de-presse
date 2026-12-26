@@ -78,13 +78,13 @@ const block = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* Ch
 describe('TopicMap — naming a region on the drawing', () => {
   it('names no region until one is pointed at', () => {
     const page = mount(TopicMapPlot, { props });
-    expect(page.find('[data-test="dot-label"]').exists()).toBe(false);
+    expect(page.find('[data-test="tip"]').exists()).toBe(false);
   });
 
   it('names the region the pointer rests on', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
-    const label = page.find('[data-test="dot-label"]');
+    const label = page.find('[data-test="tip"]');
     expect(label.exists()).toBe(true);
     expect(label.text()).toContain('grève, syndicats');
   });
@@ -92,7 +92,7 @@ describe('TopicMap — naming a region on the drawing', () => {
   it('says how much that region carried, so the dot’s size has a number', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
-    expect(page.find('[data-test="dot-label"]').text()).toMatch(/248/);
+    expect(page.find('[data-test="tip"]').text()).toMatch(/248/);
   });
 
   it('forgets the region once the pointer leaves', async () => {
@@ -100,19 +100,32 @@ describe('TopicMap — naming a region on the drawing', () => {
     const dot = page.findAll('[data-test="dot"]')[0];
     await dot.trigger('mouseenter');
     await dot.trigger('mouseleave');
-    expect(page.find('[data-test="dot-label"]').exists()).toBe(false);
+    expect(page.find('[data-test="tip"]').exists()).toBe(false);
   });
 
-  it('gives every mark a native tooltip, for a pointer that never hovers long', () => {
+  it('writes the name in a card of its own, not in the browser’s tooltip', async () => {
     const page = mount(TopicMapPlot, { props });
-    expect(page.findAll('[data-test="dot"] title').map((node) => node.text())).toEqual([
-      expect.stringContaining('gaza, israël'),
-      expect.stringContaining('grève, syndicats'),
-    ]);
-    expect(page.findAll('[data-test="outlet"] title').map((node) => node.text())).toEqual([
-      expect.stringContaining('mediapart.fr'),
-      expect.stringContaining('afp.com'),
-    ]);
+    // The native tooltip is the browser's: it arrives after a second, in a
+    // font and a colour the page has no say over, and never on a touch.
+    expect(page.findAll('title')).toHaveLength(0);
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    const tip = page.find('[data-test="tip"]');
+    expect(tip.exists()).toBe(true);
+    expect(tip.classes()).toContain('rdp-topic-map__tip');
+  });
+
+  it('puts the card where the thing it names is', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
+    const style = page.find('[data-test="tip"]').attributes('style') ?? '';
+    expect(style).toMatch(/inset-inline-start:\s*80%/);
+    expect(style).toMatch(/inset-block-start:\s*70%/);
+  });
+
+  it('hangs the card under a subject at the top, where above there is no room', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    expect(page.find('[data-test="tip"]').classes()).toContain('rdp-topic-map__tip--under');
   });
 });
 
@@ -270,7 +283,7 @@ describe('TopicMapPlot — the press on the map', () => {
   it('names the outlet the pointer rests on, and says how much it carried', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
-    const label = page.find('[data-test="dot-label"]');
+    const label = page.find('[data-test="tip"]');
     expect(label.text()).toContain('mediapart.fr');
     expect(label.text()).toMatch(/120/);
   });
@@ -305,16 +318,16 @@ describe('TopicMapTable — who carried each subject', () => {
 });
 
 describe('TopicMapPlot — each end of a tie names the other', () => {
-  it('says, on a subject, which press carried it', () => {
+  it('says, on a subject, which press carried it', async () => {
     const page = mount(TopicMapPlot, { props });
-    const dot = page.findAll('[data-test="dot"]')[0];
-    expect(dot?.find('title').text()).toContain('mediapart.fr');
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    expect(page.find('[data-test="tip"]').text()).toContain('mediapart.fr');
   });
 
-  it('says, on a face, what that outlet covered', () => {
+  it('says, on a face, what that outlet covered', async () => {
     const page = mount(TopicMapPlot, { props });
-    const outlet = page.findAll('[data-test="outlet"]')[0];
-    expect(outlet?.find('title').text()).toContain('gaza');
+    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    expect(page.find('[data-test="tip"]').text()).toContain('gaza');
   });
 });
 
