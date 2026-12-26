@@ -20,7 +20,9 @@ import { kmeans, distinctiveTerms, vocabularyOf } from '../utils/clustering';
 import {
   fallbackTerms,
   labelRegions,
+  namesOf,
   regroupByLabel,
+  titled,
   vettedTerms,
 } from '../utils/topic-labels';
 import { buildTopicMapArtifact } from '../utils/topic-map-artifact';
@@ -129,9 +131,10 @@ const named = labelRegions(
 );
 const { assignment } = regroupByLabel(clustered, named.group);
 const terms = distinctiveTerms(texts, assignment, named.labels.length, { take: 5 });
+const properNames = namesOf(texts);
 const names = namesPath
   ? (JSON.parse(readFileSync(namesPath, 'utf-8')) as (string | undefined)[])
-  : named.labels;
+  : named.labels.map((label) => titled(label, properNames));
 
 const unnamed = clustered.filter((id, index) => id >= 0 && assignment[index] === -1).length;
 console.log(
