@@ -9,6 +9,13 @@ import { renderPostBody } from './clean-text';
 import type { PublisherListId } from './publisher-lists';
 import type { PublicationRecord, TopicPublicationsArtifact } from './topic-publications';
 
+// What a subject's posts are ranked by: how far each travelled. A share
+// carries a post to readers who do not follow its author, which a like does
+// not, so shares lead and likes break their ties; the day breaks the rest,
+// newest first, so the order never depends on how the file was written.
+const byTravel = (a: PublicationRecord, b: PublicationRecord): number =>
+  b.reposts - a.reposts || b.likes - a.likes || b.at.localeCompare(a.at);
+
 export const publicationsOfRegion = (
   artifact: TopicPublicationsArtifact,
   list: PublisherListId,
@@ -19,7 +26,8 @@ export const publicationsOfRegion = (
   if (!held) return [];
   return held
     .map((at) => artifact.posts[at])
-    .filter((post): post is PublicationRecord => post !== undefined);
+    .filter((post): post is PublicationRecord => post !== undefined)
+    .sort(byTravel);
 };
 
 // "franceculture.fr" → "France culture": the same rough reading the daily

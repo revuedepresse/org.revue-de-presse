@@ -123,6 +123,20 @@
                     class="rdp-topic-map__publication"
                   >
                     <BlueskyPostCard :post="card" :locale="locale" hide-metrics />
+                    <p data-test="travel" class="rdp-topic-map__travel">
+                      <span class="rdp-topic-map__travel-part">
+                        <span class="rdp-topic-map__travel-count">{{
+                          count(card.metrics.reposts)
+                        }}</span>
+                        {{ t(card.metrics.reposts === 1 ? 'topic-map.share' : 'topic-map.shares') }}
+                      </span>
+                      <span class="rdp-topic-map__travel-part">
+                        <span class="rdp-topic-map__travel-count">{{
+                          count(card.metrics.likes)
+                        }}</span>
+                        {{ t(card.metrics.likes === 1 ? 'topic-map.like' : 'topic-map.likes') }}
+                      </span>
+                    </p>
                   </li>
                 </ol>
               </template>
