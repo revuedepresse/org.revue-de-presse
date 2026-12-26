@@ -279,3 +279,70 @@ describe('topicMapViewModel — how a subject moved, at a glance', () => {
     expect(gone.rows[0]?.share).toBe(1);
   });
 });
+
+describe('topicMapViewModel — one year at a time', () => {
+  const twoYears: TopicMap = {
+    articles: 304,
+    regions: [
+      { ...region(0, 0, 0, 200, 'Gaza'), years: [
+        { year: 2025, articles: 150, engagement: 1 },
+        { year: 2026, articles: 50, engagement: 1 },
+      ] },
+      { ...region(1, 1, 1, 100, 'grève'), years: [
+        { year: 2025, articles: 0, engagement: 0 },
+        { year: 2026, articles: 100, engagement: 1 },
+      ] },
+      { ...region(2, 0.5, 0.5, 4, 'météo'), years: [
+        { year: 2025, articles: 2, engagement: 1 },
+        { year: 2026, articles: 2, engagement: 1 },
+      ] },
+    ],
+    edges: [],
+    outlets: [
+      {
+        handle: 'afp.com',
+        articles: 300,
+        x: 0.2,
+        y: 0.2,
+        regions: [0],
+        years: [
+          { year: 2025, articles: 120 },
+          { year: 2026, articles: 180 },
+        ],
+      },
+    ],
+  };
+
+  const only2025 = topicMapViewModel(twoYears, [2025, 2026], { only: 2025 });
+
+  it('counts each subject on the year the reader asked for', () => {
+    expect(only2025.dots.find((dot) => dot.label === 'Gaza')?.articles).toBe(150);
+    expect(only2025.rows.find((row) => row.label === 'Gaza')?.articles).toBe(150);
+  });
+
+  it('marks a subject the year never carried, rather than drawing it as a subject', () => {
+    expect(only2025.dots.find((dot) => dot.label === 'grève')?.absent).toBe(true);
+    expect(only2025.dots.find((dot) => dot.label === 'Gaza')?.absent).toBe(false);
+  });
+
+  it('orders the rows by the year on screen', () => {
+    expect(topicMapViewModel(twoYears, [2025, 2026], { only: 2026 }).rows.map((row) => row.label))
+      .toEqual(['grève', 'Gaza', 'météo']);
+  });
+
+  it('states what that year held, not what both years held', () => {
+    expect(only2025.articles).toBe(152);
+    expect(only2025.regions).toBe(2);
+  });
+
+  it('sizes a press mark on its own year', () => {
+    expect(only2025.marks[0]?.articles).toBe(120);
+  });
+
+  it('reads both years when no year is asked for', () => {
+    const both = topicMapViewModel(twoYears, [2025, 2026]);
+    expect(both.articles).toBe(304);
+    expect(both.rows[0]?.articles).toBe(200);
+    expect(both.dots.every((dot) => dot.absent === false)).toBe(true);
+  });
+});

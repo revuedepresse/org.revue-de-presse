@@ -150,6 +150,57 @@ describe('TopicMapTable — how a subject moved, read at a glance', () => {
   });
 });
 
+describe('TopicMapTable — one year at a time', () => {
+  const componentPath = join(root, 'src/components/TopicMapTable.vue');
+
+  const rows = [
+    {
+      id: 0,
+      label: 'Gaza',
+      entities: [],
+      articles: 101,
+      direction: 'down',
+      outlets: [],
+      delta: -46,
+      share: 1,
+      years: [
+        { year: 2025, articles: 147, engagement: 1 },
+        { year: 2026, articles: 101, engagement: 1 },
+      ],
+    },
+  ];
+
+  async function render(overrides: Record<string, unknown> = {}): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    return renderToString(
+      createSSRApp({
+        render: () =>
+          h(component, {
+            figureId: 'carte-des-sujets',
+            caption: 'Carte des sujets',
+            years: [2025, 2026],
+            rows,
+            ...overrides,
+          }),
+      }),
+    );
+  }
+
+  it('heads the table with the year on screen alone', async () => {
+    const html = await render({ only: 2026 });
+    expect(html).toContain('2026');
+    expect(html).not.toContain('>2025<');
+  });
+
+  it('keeps both years when the reader asked for both', async () => {
+    const html = await render();
+    expect(html).toContain('>2025<');
+    expect(html).toContain('>2026<');
+  });
+});
+
 describe('TopicMapTable — subjects under their family', () => {
   const componentPath = join(root, 'src/components/TopicMapTable.vue');
 

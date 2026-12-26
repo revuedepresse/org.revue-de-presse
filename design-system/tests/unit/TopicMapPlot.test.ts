@@ -128,6 +128,16 @@ describe('TopicMap — families of subjects', () => {
     expect(html).toContain('social');
   });
 
+  it('marks a subject the year on screen never carried', async () => {
+    const html = await render({
+      dots: [
+        { id: 0, label: 'Gaza', cx: 10, cy: 10, r: 7, articles: 248, absent: false },
+        { id: 1, label: 'grève', cx: 20, cy: 14, r: 1.6, articles: 0, absent: true },
+      ],
+    });
+    expect(html.match(/rdp-topic-map__dot--absent/g)).toHaveLength(1);
+  });
+
   it('rings nothing when the map has no families', async () => {
     const html = await render({ dots: dots.map(({ family: _f, ...dot }) => dot) });
     expect(html).not.toContain('data-test="family"');

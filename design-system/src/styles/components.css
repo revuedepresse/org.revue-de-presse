@@ -1095,6 +1095,26 @@
         .rdp-topic-map__dot:hover {
           fill-opacity: 1;
         }
+        .rdp-topic-map__dot,
+        .rdp-topic-map__outlet .rdp-topic-map__face,
+        .rdp-topic-map__outlet .rdp-topic-map__faceless,
+        .rdp-topic-map__outlet .rdp-topic-map__ring {
+          /* Switching years resizes every mark: the change is a movement the
+             reader can follow rather than a redrawn picture. */
+          transition:
+            r 420ms ease-out,
+            x 420ms ease-out,
+            y 420ms ease-out,
+            width 420ms ease-out,
+            height 420ms ease-out,
+            fill-opacity 300ms ease-out;
+        }
+        .rdp-topic-map__dot--absent {
+          /* The year on screen never carried this subject. It keeps its place
+             — the map is learnt by where things are — and says so by fading
+             almost out. */
+          fill-opacity: 0.12;
+        }
         .rdp-topic-map__dot--aside {
           fill-opacity: 0.3;
         }
@@ -1125,6 +1145,52 @@
           /* Only the marks take the gesture: a finger anywhere else on the
              map still scrolls the page past it. */
           touch-action: none;
+        }
+        .rdp-year-filter {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: var(--separation-1) var(--separation-2);
+          margin-block-end: var(--separation-1);
+        }
+        .rdp-year-filter__choices {
+          display: inline-flex;
+          border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+          border-radius: 999px;
+          overflow: hidden;
+        }
+        .rdp-year-filter__choice {
+          font: inherit;
+          font-variant-numeric: tabular-nums;
+          color: inherit;
+          background: none;
+          border: 0;
+          padding: 0.35rem 0.9rem;
+          cursor: pointer;
+          opacity: 0.7;
+        }
+        .rdp-year-filter__choice + .rdp-year-filter__choice {
+          border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+        }
+        .rdp-year-filter__choice--on {
+          /* The chosen year is marked by its ground as well as its weight, so
+             it reads as chosen under forced colours too. */
+          background: color-mix(in srgb, currentColor 18%, transparent);
+          font-weight: 700;
+          opacity: 1;
+        }
+        .rdp-year-filter__play {
+          font: inherit;
+          color: inherit;
+          background: none;
+          border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+          border-radius: 999px;
+          padding: 0.35rem 0.9rem;
+          cursor: pointer;
+        }
+        .rdp-year-filter__play[aria-pressed='true'] {
+          background: color-mix(in srgb, currentColor 18%, transparent);
+          font-weight: 700;
         }
         .rdp-topic-map__actions {
           margin: 0 0 var(--separation-1);
@@ -1456,8 +1522,14 @@
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .rdp-topic-map__dot {
+          .rdp-topic-map__dot,
+          .rdp-topic-map__outlet .rdp-topic-map__face,
+          .rdp-topic-map__outlet .rdp-topic-map__faceless,
+          .rdp-topic-map__outlet .rdp-topic-map__ring {
             animation: none;
+            /* A reader who asked for less movement gets the year itself,
+               arriving at once rather than growing into place. */
+            transition: none;
           }
         }
         @media (forced-colors: active) {
