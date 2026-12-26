@@ -13,7 +13,7 @@ describe('knowing which stored things are ours', () => {
     // Any build will do: what is checked is that a store named after one is
     // claimed, and the build itself now comes from the worker's address.
     const declared = [...worker.matchAll(/^const (?:PAGES|ASSETS|AVATARS|SHELL) = `([^`]+)`;$/gm)].map(
-      (match) => match[1]!.replace('${BUILD}', 'a937cd09'),
+      (match) => match[1]!.replace('${BUILD}', '0123456789'),
     );
 
     expect(declared).toHaveLength(4);
@@ -97,8 +97,8 @@ describe('when a newer version may have the page', () => {
 
 describe('the address the worker is registered from', () => {
   it('carries the build, so a deploy is a different script', () => {
-    expect(workerAddress('a937cd09e0b8bc6c18bdaf905887ff7268c71725')).toBe(
-      '/sw.js?build=a937cd09e0b8bc6c18bdaf905887ff7268c71725',
+    expect(workerAddress('0123456789abcdef0123456789abcdef01234567')).toBe(
+      '/sw.js?build=0123456789abcdef0123456789abcdef01234567',
     );
   });
 
