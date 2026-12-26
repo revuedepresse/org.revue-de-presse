@@ -1,11 +1,11 @@
-import { cachesToDiscard, mayReload, mayTakeOver, retireOfflineWorker } from '~/utils/offline-worker';
+import { cachesToDiscard, mayReload, mayTakeOver, retireOfflineWorker, workerAddress } from '~/utils/offline-worker';
 
 const ASK_EVERY = 30 * 60 * 1000;
 
 export default defineNuxtPlugin(() => {
   if (!('serviceWorker' in navigator)) return;
 
-  const { offlineMode } = useRuntimeConfig().public;
+  const { offlineMode, buildCommit } = useRuntimeConfig().public;
   const caches = 'caches' in window ? window.caches : undefined;
 
   if (offlineMode !== true) {
@@ -17,7 +17,7 @@ export default defineNuxtPlugin(() => {
 
   const register = (): void => {
     void navigator.serviceWorker
-      .register('/sw.js')
+      .register(workerAddress(String(buildCommit ?? '')))
       .then((registration) => {
         watch(registration);
       })

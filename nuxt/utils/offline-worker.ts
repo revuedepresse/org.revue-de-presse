@@ -1,5 +1,14 @@
 const OURS = [/^rdp-/, /^workbox-precache/];
 
+const WORKER = '/sw.js';
+
+/** The worker's address for one build: a new build is a new script to register. */
+export function workerAddress(build: string): string {
+  const named = build.trim();
+
+  return named === '' ? WORKER : `${WORKER}?build=${encodeURIComponent(named)}`;
+}
+
 export function cachesToDiscard(names: readonly string[]): string[] {
   return names.filter((name) => OURS.some((ours) => ours.test(name)));
 }
