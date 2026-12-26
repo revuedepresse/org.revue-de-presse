@@ -101,6 +101,18 @@ describe('TopicMap — the figure fits a 320-pixel screen', () => {
     expect(narrow).toMatch(/@container[^{]*\{[\s\S]*rdp-topic-map__move-word[\s\S]*clip-path/);
   });
 
+  it('never breaks a subject across two lines', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(sheet, 'utf-8');
+    const subject = /\.rdp-topic-map__subject \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    // A name broken by a narrow screen reads as two words that are not
+    // words: "agricu / lture". The table scrolls in its own box instead.
+    expect(subject).toMatch(/white-space:\s*nowrap/);
+    const cells = /\.rdp-topic-map__table th,\s*\.rdp-topic-map__table td \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(cells).not.toMatch(/overflow-wrap:\s*anywhere/);
+    expect(cells).toMatch(/hyphens:\s*none/);
+  });
+
   it('keeps the drawing from growing without bound on a wide screen', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(sheet, 'utf-8');
