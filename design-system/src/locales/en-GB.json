@@ -413,7 +413,7 @@
   "topic-map.move.down": "falling",
   "topic-map.move.steady": "steady",
   "topic-map.move.up": "rising",
-  "topic-map.note": "Each subject is a dot and each outlet its logo, set among the subjects it carried. Two dots near each other cover related subjects: the placement comes from reading the articles, not from a drawing. Point at a dot or a logo to name it and see what it joins.",
+  "topic-map.note": "Each subject is a node and each outlet its logo, set among the subjects it carried. Two nodes near each other cover related subjects: the placement comes from reading the articles, not from a drawing. Point at a node or a logo to name it and see what it joins, or drag it to rearrange the map.",
   "topic-map.publications.pending": "Loading the publications…",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.replace": "Put the map back",
