@@ -4,8 +4,12 @@ import { handleToHashtag } from './handleToHashtag.ts';
 import { websiteFor } from './websiteFor.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
 import { htmlUrlFor } from './siteAddresses.ts';
+import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-presse/social-shared/publisherLocale';
 
-const STATIC_HASHTAGS = ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'];
+const STATIC_HASHTAGS: Record<Locale, string[]> = {
+  'fr-FR': ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'],
+  'en-US': ['#PressReview', '#Media', '#Bluesky', '#News', '#Press', '#Journalism'],
+};
 const WEBSITE_URL = 'revue-de-presse.org';
 const COOP_MEMBERS_URL = 'coop-medias.org/les-medias-independants/';
 
@@ -28,23 +32,25 @@ function uniqueInOrder<T>(xs: T[]): T[] {
 
 export type { PublisherList };
 
-const WHOSE_PUBLICATIONS: Record<PublisherList, string> = {
-  'fr': 'de presse',
-  'coop-medias': 'des médias de Coop-médias',
+// The headline, and the words that introduce the outlets, in the language the
+// list publishes in. An edition is a publication of its own rather than a
+// translation, so each sentence is written for its own readers instead of
+// assembled from fragments that have to agree across languages.
+const HEADLINE: Record<PublisherList, (count: number, day: string) => string> = {
+  'fr': (count, day) =>
+    `Top ${count} des publications de presse parmi les plus relayées sur Bluesky le ${day}.`,
+  'coop-medias': (count, day) =>
+    `Top ${count} des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day}.`,
+  'us-media': (count, day) =>
+    `Top ${count} of the most shared posts from US media outlets on Bluesky on ${day}.`,
 };
 
-function longDateFr(isoDate: string): string {
-  const day = Number(isoDate.split('-')[2]);
-  const written = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${isoDate}T12:00:00Z`));
-
-  return day === 1 ? written.replace(/\b1\b/, '1er') : written;
-}
+// The colon belongs to the phrase, not to the template: French puts a space
+// before it and English does not.
+const LINE_UP: Record<Locale, string> = {
+  'fr-FR': 'Au programme :',
+  'en-US': "Today's line-up:",
+};
 
 export function buildCaption(
   highlights: Highlight[],
@@ -63,14 +69,15 @@ export function buildCaption(
         mentionFor(handle, accounts, asOf) ?? websiteFor(handle) ?? handleToDisplayName(handle),
     )
     .join(' · ');
+  const locale = localeForPublisherList(list);
   const sourceHashtags = uniqueInOrder(sources.map(handleToHashtag));
-  const staticTags = STATIC_HASHTAGS.filter((t) => !sourceHashtags.includes(t));
+  const staticTags = STATIC_HASHTAGS[locale].filter((t) => !sourceHashtags.includes(t));
   const hashtags = [...sourceHashtags, ...staticTags].join(' ');
 
   const caption = [
-    `Top ${highlights.length} des publications ${WHOSE_PUBLICATIONS[list]} parmi les plus relayées sur Bluesky le ${longDateFr(isoDate)}.`,
+    HEADLINE[list](highlights.length, longDateIn(locale, isoDate, { weekday: true })),
     '',
-    `Au programme : ${sourceList}`,
+    `${LINE_UP[locale]} ${sourceList}`,
     '',
     `🔗 ${dayUrl(isoDate, list)}`,
     ...(list === 'coop-medias' ? [`📰 ${COOP_MEMBERS_URL}`] : []),

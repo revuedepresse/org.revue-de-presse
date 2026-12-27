@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./cleanText": "./src/cleanText.ts",
     "./logger": "./src/logger.ts",
-    "./revueDePresseClient": "./src/revueDePresseClient.ts"
+    "./revueDePresseClient": "./src/revueDePresseClient.ts",
+    "./publisherLocale": "./src/publisherLocale.ts"
   },
   "scripts": {
     "test": "vitest",

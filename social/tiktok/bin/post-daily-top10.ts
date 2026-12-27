@@ -12,6 +12,10 @@ import {
   RenderArtifactError,
 } from '../src/render/recordScroll.ts';
 import { captureColumn } from '../src/render/captureColumn.ts';
+import {
+  EditionNotPublishedError,
+  assertEditionPublished,
+} from '../src/render/editionPublished.ts';
 import { planPan } from '../src/render/panPlan.ts';
 import { renderPan, RenderPanError } from '../src/render/renderPan.ts';
 import { createRevueDePresseClient } from '@revue-de-presse/social-shared/revueDePresseClient';
@@ -78,6 +82,10 @@ async function main(): Promise<number> {
   const mp4Path = resolve(OUT_DIR, `${fileBase}.mp4`);
 
   try {
+    // Before the browser: a list whose page the site does not serve yet has
+    // nothing to record, and that is a turn not come rather than a failure.
+    await assertEditionPublished(env.NUXT_CAPTURE_URL, date, list);
+
     const column = await captureColumn({
       baseUrl: env.NUXT_CAPTURE_URL,
       date,
@@ -198,6 +206,10 @@ async function main(): Promise<number> {
     );
     return 0;
   } catch (e) {
+    if (e instanceof EditionNotPublishedError) {
+      logger.warn({ err: e.message, list }, 'edition not published yet');
+      return 21;
+    }
     if (e instanceof TikTokInitError) { logger.error({ err: e.message }, 'init'); return 22; }
     if (e instanceof TikTokUploadError) { logger.error({ err: e.message }, 'upload'); return 23; }
     if (e instanceof TikTokPublishFailedError) { logger.error({ err: e.message }, 'publish FAILED'); return 24; }

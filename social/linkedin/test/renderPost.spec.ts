@@ -253,5 +253,34 @@ describe('renderPost', () => {
       expect(out).toContain(' 1. Rue89 \\(Bordeaux\\)\n');
     });
   });
-});
 
+  it('writes the US list in English, newsletter line and footer included', () => {
+    const post = renderPost(
+      [{ screenName: 'propublica.org', text: 'a story', url: 'https://x/1' }] as never,
+      '2026-12-26',
+      {
+        list: 'us-media',
+        newsletterUrl: 'https://revue-de-presse.org/en-US/newsletter',
+        footerUrl: 'https://revue-de-presse.org/en-US/2026-12-26/news-of-saturday-december-26-2026',
+      },
+    );
+
+    expect(post).toContain('Top 10 of the most shared posts from US media outlets on Bluesky on December 26, 2026:');
+    expect(post).toContain('To get this top 10 every morning, subscribe to');
+    expect(post).toContain('Read the full press review:');
+    expect(post).not.toContain('Pour recevoir');
+    expect(post).not.toContain('Retrouvez');
+  });
+
+  it('leaves a French post written exactly as it was', () => {
+    const post = renderPost(
+      [{ screenName: 'lemediatv', text: 'un sujet', url: 'https://x/1' }] as never,
+      '2026-12-26',
+      { list: 'fr', newsletterUrl: 'https://n', footerUrl: 'https://f' },
+    );
+
+    expect(post).toContain('Top 10 des publications de presse parmi les plus relayées sur Bluesky le 26 décembre 2026 :');
+    expect(post).toContain("Pour recevoir ce top 10 chaque matin, inscrivez-vous à la lettre d'information des médias français : https://n");
+    expect(post).toContain('Retrouvez la revue de presse complète : https://f');
+  });
+});
