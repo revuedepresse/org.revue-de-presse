@@ -78,6 +78,11 @@ make build-twa            # compile + sign the APK
 `app/build.gradle` after every `bubblewrap update`, because Bubblewrap's
 template still emits older values than Play accepts.
 
+`make build-twa` then reads `targetSdkVersion` back out of the bundle it just
+produced and fails when it is below `MIN_TARGET_SDK_VERSION` (36), so a build
+that lost the pin stops here rather than at upload. Running `bubblewrap build`
+by hand skips both the pin and the check.
+
 ## Deploying to Netlify
 
 The root `netlify.toml` configures Netlify to build via `make build` and

@@ -37,6 +37,10 @@ ABH_VERSION="2.7.2"
 # compileSdkVersion is already 36 in the template — only the target lags.
 TARGET_SDK_VERSION="36"
 
+# What _verify_artefacts holds the built bundle to, so a build that lost the
+# pin above fails here instead of at upload.
+MIN_TARGET_SDK_VERSION="36"
+
 _pin_gradle_overrides() {
   local gradle="app/build.gradle"
   [ -f "$gradle" ] || return 0
@@ -119,6 +123,85 @@ _load_signing_env() {
   done
 }
 
+# Read an android: manifest attribute out of an .aab. The bundle's
+# AndroidManifest.xml is aapt2 protobuf, not binary XML, so aapt2 cannot dump
+# it; XmlAttribute.value (field 3) follows the attribute name.
+_aab_attribute() {
+  python3 -I - "$1" "$2" <<'PY'
+import re
+import sys
+import zipfile
+
+bundle, name = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(bundle) as archive:
+    blob = archive.read("base/manifest/AndroidManifest.xml")
+for found in re.finditer(re.escape(name.encode()), blob):
+    value = re.match(rb"\x1a(.)", blob[found.end():])
+    if value:
+        start = found.end() + 2
+        print(blob[start:start + value.group(1)[0]].decode("utf-8", "replace"))
+        break
+PY
+}
+
+# Refuse to hand over a bundle Play would reject for its target API level.
+_verify_artefacts() {
+  local bundle apk aapt2 target code apk_target manifest_code
+  bundle="$(pwd)/app-release-bundle.aab"
+  apk="$(pwd)/app-release-signed.apk"
+
+  if [ ! -f "$bundle" ]; then
+    printf '\n✗ No bundle at %s — the build produced nothing to upload.\n' "$bundle" >&2
+    return 1
+  fi
+
+  target="$(_aab_attribute "$bundle" targetSdkVersion || true)"
+  code="$(_aab_attribute "$bundle" versionCode || true)"
+
+  case "$target" in
+    '' | *[!0-9]*)
+      printf '\n✗ Could not read targetSdkVersion from %s. Refusing to call this build good.\n' \
+        "$bundle" >&2
+      return 1
+      ;;
+  esac
+
+  if [ "$target" -lt "$MIN_TARGET_SDK_VERSION" ]; then
+    printf '\n✗ %s targets API %s; Play requires %s or higher.\n' \
+      "$bundle" "$target" "$MIN_TARGET_SDK_VERSION" >&2
+    printf '  The targetSdkVersion pin did not reach app/build.gradle. Run `make build-twa`\n' >&2
+    printf '  rather than `bubblewrap build`, then check the file:\n' >&2
+    printf '    grep targetSdkVersion app/build.gradle\n' >&2
+    return 1
+  fi
+
+  aapt2="$(ls -d "${HOME}"/.bubblewrap/android_sdk/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)"
+  if [ -n "$aapt2" ] && [ -f "$apk" ]; then
+    apk_target="$("$aapt2" dump badging "$apk" 2>/dev/null |
+      sed -nE "s/.*targetSdkVersion:'([0-9]+)'.*/\1/p" | head -1 || true)"
+    case "$apk_target" in
+      '' | *[!0-9]*) : ;;
+      *)
+        if [ "$apk_target" -lt "$MIN_TARGET_SDK_VERSION" ]; then
+          printf '\n✗ %s targets API %s; Play requires %s or higher.\n' \
+            "$apk" "$apk_target" "$MIN_TARGET_SDK_VERSION" >&2
+          return 1
+        fi
+        ;;
+    esac
+  fi
+
+  manifest_code="$(grep -oE '"appVersionCode": *[0-9]+' twa-manifest.json | head -1 |
+    sed -E 's/[^0-9]+//' || true)"
+  if [ -n "$code" ] && [ -n "$manifest_code" ] && [ "$code" != "$manifest_code" ]; then
+    printf '\n! Bundle version code %s, twa-manifest.json %s. One of the two is stale;\n' \
+      "$code" "$manifest_code" >&2
+    printf '  commit the manifest the build wrote, or rebuild before uploading.\n' >&2
+  fi
+
+  printf '\n✓ bundle targets API %s, version code %s\n' "$target" "${code:-unknown}"
+}
+
 # Say which file was built and what version Play reads from it. Two bundles
 # of the same name, one stale, is an upload rejected for a version code
 # already used.
@@ -161,6 +244,7 @@ build_twa() {
     # Decline the 'twa-manifest.json changed' prompt — update just synced.
     printf 'n\n' | bubblewrap build --skipPwaValidation
   "
+  _verify_artefacts
   _report_artefacts
 }
 
