@@ -41,6 +41,10 @@ TARGET_SDK_VERSION="36"
 # pin above fails here instead of at upload.
 MIN_TARGET_SDK_VERSION="36"
 
+# AGP's default rules file carries `-dontoptimize`; only the -optimize variant
+# lets R8 do more than shrink and obfuscate.
+R8_PROGUARD_FILE="proguard-android-optimize.txt"
+
 _pin_gradle_overrides() {
   local gradle="app/build.gradle"
   [ -f "$gradle" ] || return 0
@@ -53,6 +57,27 @@ _pin_gradle_overrides() {
     sed -i.tmp -E "s|(targetSdkVersion )[0-9]+|\\1${TARGET_SDK_VERSION}|" "$gradle"
     rm -f "${gradle}.tmp"
     printf '✓ pinned targetSdkVersion to %s in %s\n' "${TARGET_SDK_VERSION}" "$gradle"
+  fi
+  if ! grep -q "getDefaultProguardFile" "$gradle"; then
+    python3 -I - "$gradle" "$R8_PROGUARD_FILE" <<'PY'
+import sys
+
+path, rules = sys.argv[1], sys.argv[2]
+if not rules:
+    sys.exit("  R8_PROGUARD_FILE is empty; refusing to write an unnamed rules file")
+source = open(path).read()
+before = "        release {\n            minifyEnabled true\n        }\n"
+after = (
+    "        release {\n"
+    "            minifyEnabled true\n"
+    "            proguardFiles getDefaultProguardFile('%s')\n"
+    "        }\n" % rules
+)
+if before not in source:
+    sys.exit("  the release build type is not the shape this expects; R8 left unoptimised")
+open(path, "w").write(source.replace(before, after, 1))
+PY
+    printf '✓ pinned %s into the release build type of %s\n' "${R8_PROGUARD_FILE}" "$gradle"
   fi
 }
 
@@ -144,6 +169,23 @@ for found in re.finditer(re.escape(name.encode()), blob):
 PY
 }
 
+# Say whether R8 optimised the bundle, from the metadata R8 itself wrote.
+# Empty output means the question could not be answered.
+_aab_r8_optimised() {
+  python3 -I - "$1" <<'PY'
+import json
+import sys
+import zipfile
+
+try:
+    with zipfile.ZipFile(sys.argv[1]) as archive:
+        report = json.loads(archive.read("BUNDLE-METADATA/com.android.tools/r8.json"))
+    print(str(report["options"]["isOptimizationsEnabled"]).lower())
+except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+    pass
+PY
+}
+
 # Refuse to hand over a bundle Play would reject for its target API level.
 _verify_artefacts() {
   local bundle apk aapt2 target code apk_target manifest_code
@@ -199,6 +241,13 @@ _verify_artefacts() {
     printf '  commit the manifest the build wrote, or rebuild before uploading.\n' >&2
   fi
 
+  if [ "$(_aab_r8_optimised "$bundle")" = "false" ]; then
+    printf '\n! R8 shrank and obfuscated this bundle but did not optimise it, which is\n' >&2
+    printf '  the Play Console recommendation on memory and performance. Check that\n' >&2
+    printf '  app/build.gradle still names %s:\n' "$R8_PROGUARD_FILE" >&2
+    printf '    grep -A3 "release {" app/build.gradle\n' >&2
+  fi
+
   printf '\n✓ bundle targets API %s, version code %s\n' "$target" "${code:-unknown}"
 }
 
@@ -240,7 +289,8 @@ build_twa() {
     set -e
     bubblewrap update
     $(declare -f _pin_gradle_overrides)
-    ABH_VERSION='${ABH_VERSION}' TARGET_SDK_VERSION='${TARGET_SDK_VERSION}' _pin_gradle_overrides
+    ABH_VERSION='${ABH_VERSION}' TARGET_SDK_VERSION='${TARGET_SDK_VERSION}' \
+      R8_PROGUARD_FILE='${R8_PROGUARD_FILE}' _pin_gradle_overrides
     # Decline the 'twa-manifest.json changed' prompt — update just synced.
     printf 'n\n' | bubblewrap build --skipPwaValidation
   "
