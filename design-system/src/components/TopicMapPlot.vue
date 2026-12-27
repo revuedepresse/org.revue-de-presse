@@ -194,7 +194,12 @@ import { t, type Locale } from '../utils/i18n';
 import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
-import { ARRANGEMENTS, homesOf, type Arrangement } from '../utils/topic-map-arrangements';
+import {
+  ARRANGEMENTS,
+  centredOn,
+  homesOf,
+  type Arrangement,
+} from '../utils/topic-map-arrangements';
 import { shadeOf, type Measure } from '../utils/topic-map-shades';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
 import { formatCount, formatExactCount } from '../utils/intl';
@@ -419,7 +424,11 @@ const arrange = (key: string): void => {
 };
 
 const build = (): void => {
-  const homes = homesOf(spreadDots.value, field.value, how.value);
+  const homes = centredOn(
+    homesOf(spreadDots.value, field.value, how.value),
+    field.value,
+    typeof chosen.value === 'number' ? chosen.value : undefined,
+  );
   const homeOf = (dot: { id: number; cx: number; cy: number }) =>
     homes.get(dot.id) ?? { x: dot.cx, y: dot.cy };
 
@@ -612,6 +621,10 @@ const point = (id: number | string): void => {
 const read = (id: number | string): void => {
   named.value = id;
   chosen.value = id;
+  // The drawing settles around what was picked, so a reader keeps their
+  // place: the relaxation carries it to the middle rather than jumping.
+  build();
+  warm();
   openPointed();
 };
 
