@@ -2,7 +2,7 @@
 //
 // Curated, not an enumeration. The specification is explicit about the failure
 // mode: "Treating it like a sitemap and listing every URL. The point is
-// curation." So this names the three lists, their feeds, yesterday's Markdown
+// curation." So this names the published lists, their feeds, yesterday's Markdown
 // digest for each, and the address pattern for the archive — not the ~650 days
 // the sitemap already carries.
 //
@@ -11,15 +11,31 @@
 
 import { defineEventHandler, setResponseHeader } from 'h3';
 import { SITE_ORIGIN, markdownPathFor } from '../../utils/addresses';
-import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
+import {
+  DEFAULT_LOCALE,
+  editionRoot,
+  listsForLocale,
+  pathForPage,
+  publishedLists,
+} from '@revue-de-presse/addresses';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
 
 // The ranking an address omits, from the configured default, never restated.
 const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
-import { FEED_SOURCES } from '../../utils/feeds';
+import { publishedFeedSources } from '../../utils/feeds';
 
 export const renderLlmsTxt = (day: string): string => {
+  // Only what the site publishes: an edition still behind its flag answers at
+  // its own addresses, and naming them here would hand a crawler the very
+  // index the sitemap and robots.txt withhold.
+  const lists = publishedLists();
+  const feeds = publishedFeedSources();
+  const french = editionRoot(DEFAULT_LOCALE);
+  // The archive grammar below is the French edition's: its own words, its own
+  // list segments. Another edition spells all three differently.
+  const frenchLists = listsForLocale(DEFAULT_LOCALE);
+  const frenchDefault = frenchLists.find((list) => list.slug === '');
   const lines: string[] = [
     '# Revue de presse',
     '',
@@ -33,8 +49,8 @@ export const renderLlmsTxt = (day: string): string => {
     '',
   ];
 
-  for (const list of PUBLISHER_LISTS) {
-    const feed = FEED_SOURCES.find((f) => f.list === list.id);
+  for (const list of lists) {
+    const feed = feeds.find((f) => f.list === list.id);
     lines.push(`## ${list.label}`, '');
     for (const choice of RANKING_CHOICES) {
       const path = markdownPathFor({ day, list: list.id, ranking: choice.id });
@@ -50,23 +66,23 @@ export const renderLlmsTxt = (day: string): string => {
     '## Archives',
     '',
     '- [Plan du site](/sitemap.xml): toutes les journées, HTML et Markdown, depuis mars 2025.',
-    '- Motif des adresses : `/{AAAA-MM-JJ}/actualites-du-{date-en-francais}[/{liste}][/{classement}][.md]`',
-    `- Listes : \`${PUBLISHER_LISTS.filter((l) => l.slug !== '').map((l) => l.slug).join('|')}\`, omise pour ${PUBLISHER_LISTS[0].label}`,
+    `- Motif des adresses : \`${french}/{AAAA-MM-JJ}/actualites-du-{date-en-francais}[/{liste}][/{classement}][.md]\``,
+    `- Listes : \`${frenchLists.filter((l) => l.slug !== '').map((l) => l.slug).join('|')}\`, omise pour ${frenchDefault?.label ?? ''}`,
     `- Classements : \`${RANKING_CHOICES.filter((c) => c.id !== DEFAULT_SLUG).map((c) => c.id).join('|')}\`, omis pour ${(RANKING_CHOICES.find((c) => c.id === DEFAULT_SLUG) ?? RANKING_CHOICES[0]).label.toLowerCase()}`,
     '- Un segment inconnu répond 404 ; les anciennes adresses `?liste=`/`?classement=` redirigent en 301.',
     '',
     '## À propos',
     '',
-    '- [Sources des brèves](/sources): les comptes Bluesky suivis pour chaque liste.',
-    '- Motif des adresses : `/sources[/{liste}]`, mêmes segments de liste que les journées, sans classement.',
-    '- [Politique de confidentialité](/mentions-legales): les données collectées, celles reçues des plateformes tierces, et comment en demander la suppression.',
-    "- [Conditions d'utilisation](/conditions-utilisation): le texte des publications appartient aux médias qui les ont publiées.",
+    `- [Sources des brèves](${pathForPage('sources', DEFAULT_LOCALE)}): les comptes Bluesky suivis pour chaque liste.`,
+    `- Motif des adresses : \`${pathForPage('sources', DEFAULT_LOCALE)}[/{liste}]\`, mêmes segments de liste que les journées, sans classement.`,
+    `- [Politique de confidentialité](${pathForPage('legal', DEFAULT_LOCALE)}): les données collectées, celles reçues des plateformes tierces, et comment en demander la suppression.`,
+    `- [Conditions d'utilisation](${pathForPage('terms', DEFAULT_LOCALE)}): le texte des publications appartient aux médias qui les ont publiées.`,
     '',
     '## Réutilisation',
     '',
     "- La consultation, la citation et les usages non commerciaux sont libres : c'est à cela que servent ces fichiers.",
     '- La fouille de textes et de données à des fins commerciales, entraînement de modèles compris, est réservée sur la sélection quotidienne (son choix, son classement, ses mesures).',
-    '- [Réservation lisible par machine](/.well-known/tdmrep.json) (TDM Reservation Protocol) et [conditions complètes](/conditions-utilisation).',
+    `- [Réservation lisible par machine](/.well-known/tdmrep.json) (TDM Reservation Protocol) et [conditions complètes](${pathForPage('terms', DEFAULT_LOCALE)}).`,
     "- L'éditeur ne peut rien autoriser sur le texte des publications citées : ces droits sont ceux des médias qui les ont publiées.",
     '',
   );
