@@ -13,133 +13,154 @@
           <th scope="col">{{ t('topic-map.heading.move') }}</th>
         </tr>
       </thead>
-      <tbody v-for="section in sections" :key="section.id">
-        <tr v-if="section.label" data-test="family-row" class="rdp-topic-map__family-row">
-          <th scope="rowgroup" class="rdp-topic-map__family-head">
-            {{ section.label }}
-            <span class="rdp-topic-map__family-tally">
-              {{ t('topic-map.family.subjects', { count: count(section.rows.length) }) }}
-            </span>
-          </th>
-          <td v-for="cell in section.counts" :key="cell.key">{{ whole(cell.articles) }}</td>
-          <td :class="`rdp-topic-map__move rdp-topic-map__move--${section.direction}`">
-            <span class="rdp-topic-map__move-box">
-              <span class="rdp-topic-map__delta">{{ signed(section.delta) }}</span>
-              <span class="rdp-topic-map__scale" aria-hidden="true">
-                <span
-                  data-test="move-bar"
-                  class="rdp-topic-map__bar"
-                  :style="barOf(section.delta, section.share)"
-                ></span>
-              </span>
-              <span class="rdp-topic-map__move-word">
-                {{ t(`topic-map.move.${section.direction}`) }}
-              </span>
-            </span>
-          </td>
-        </tr>
-        <template v-for="row in section.rows" :key="row.id">
-          <tr>
-            <th scope="row" class="rdp-topic-map__subject">
-              {{ row.label }}
-              <span
-                v-if="row.outlets.length > 0"
-                data-test="row-outlets"
-                class="rdp-topic-map__row-outlets"
+      <template v-for="section in sections" :key="section.id">
+        <tbody v-if="section.label">
+          <tr data-test="family-row" class="rdp-topic-map__family-row">
+            <th scope="rowgroup" class="rdp-topic-map__family-head">
+              <button
+                type="button"
+                data-test="fold-family"
+                class="rdp-topic-map__fold"
+                :aria-expanded="folded.has(section.id) ? 'false' : 'true'"
+                :aria-controls="`${figureId}-famille-${section.id}`"
+                @click="fold(section.id)"
               >
-                <span class="rdp-topic-map__carried">{{ t('topic-map.carried-by-label') }}</span>
-                <span
-                  v-for="outlet in row.outlets.slice(0, 3)"
-                  :key="outlet.handle"
-                  data-test="carrier"
-                  class="rdp-topic-map__carrier"
-                >
-                  <img
-                    v-if="outlet.avatar"
-                    class="rdp-topic-map__carrier-face"
-                    :src="outlet.avatar"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width="16"
-                    height="16"
-                  />
-                  <span class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
-                  <span class="rdp-topic-map__carrier-tally">{{ count(outlet.articles) }}</span>
+                <span class="rdp-topic-map__fold-mark" aria-hidden="true"></span>
+                <span>
+                  {{ section.label }}
+                  <span class="rdp-topic-map__family-tally">
+                    {{ t('topic-map.family.subjects', { count: count(section.rows.length) }) }}
+                  </span>
                 </span>
-              </span>
+              </button>
             </th>
-            <td v-for="cell in countsOf(row)" :key="cell.key">
+            <td v-for="cell in section.counts" :key="cell.key">
               <button
                 v-if="cell.articles > 0"
                 type="button"
                 data-test="open-publications"
                 class="rdp-topic-map__count"
-                :aria-expanded="isOpen(row.id, cell.key) ? 'true' : 'false'"
-                :aria-controls="`${figureId}-${row.id}-${cell.key}`"
-                @click="toggle(row.id, cell.key)"
+                :aria-expanded="isOpen(section.key, cell.key) ? 'true' : 'false'"
+                :aria-controls="`${figureId}-${section.key}-${cell.key}`"
+                @click="toggle(section.key, section.subjects, cell.key)"
               >
-                {{ count(cell.articles) }}
+                {{ whole(cell.articles) }}
               </button>
-              <template v-else>{{ count(cell.articles) }}</template>
+              <template v-else>{{ whole(cell.articles) }}</template>
             </td>
-            <td :class="`rdp-topic-map__move rdp-topic-map__move--${row.direction}`">
+            <td :class="`rdp-topic-map__move rdp-topic-map__move--${section.direction}`">
               <span class="rdp-topic-map__move-box">
-                <span class="rdp-topic-map__delta">{{ signed(row.delta) }}</span>
+                <span class="rdp-topic-map__delta">{{ signed(section.delta) }}</span>
                 <span class="rdp-topic-map__scale" aria-hidden="true">
                   <span
                     data-test="move-bar"
                     class="rdp-topic-map__bar"
-                    :style="barOf(row.delta, row.share)"
+                    :style="barOf(section.delta, section.share)"
                   ></span>
                 </span>
                 <span class="rdp-topic-map__move-word">
-                  {{ t(`topic-map.move.${row.direction}`) }}
+                  {{ t(`topic-map.move.${section.direction}`) }}
                 </span>
               </span>
             </td>
           </tr>
-          <tr v-if="isOpenRow(row)" class="rdp-topic-map__publications-row">
-            <td :colspan="shown.length + (only === undefined ? 2 : 1)">
-              <p
-                v-if="pending && cardsOf(row).length === 0"
-                data-test="publications-pending"
-                class="rdp-topic-map__publications-state"
-              >
-                {{ t('topic-map.publications.pending') }}
-              </p>
-              <template v-else-if="cardsOf(row).length > 0">
-                <p data-test="publications-tally" class="rdp-topic-map__publications-state">
-                  {{ t('topic-map.publications.tally', { count: count(cardsOf(row).length) }) }}
-                </p>
-                <ol
-                  :id="`${figureId}-${row.id}-${open?.cell}`"
-                  data-test="publications"
-                  class="rdp-topic-map__publications"
-                >
-                  <li
-                    v-for="card in cardsOf(row)"
-                    :key="card.id"
-                    class="rdp-topic-map__publication"
-                  >
-                    <BlueskyPostCard :post="card" :locale="locale" />
-                  </li>
-                </ol>
-              </template>
-            </td>
+          <tr v-if="open?.key === section.key" class="rdp-topic-map__publications-row">
+            <TopicPublicationsCell
+              :list-id="`${figureId}-${section.key}-${open?.cell}`"
+              :colspan="span"
+              :cards="cardsOf(section.key)"
+              :pending="pending"
+              :locale="locale"
+            />
           </tr>
-        </template>
-      </tbody>
+        </tbody>
+        <tbody :id="`${figureId}-famille-${section.id}`">
+          <template v-if="!folded.has(section.id)">
+            <template v-for="row in section.rows" :key="row.id">
+              <tr data-test="subject-row">
+                <th scope="row" class="rdp-topic-map__subject">
+                  {{ row.label }}
+                  <span
+                    v-if="row.outlets.length > 0"
+                    data-test="row-outlets"
+                    class="rdp-topic-map__row-outlets"
+                  >
+                    <span class="rdp-topic-map__carried">{{ t('topic-map.carried-by-label') }}</span>
+                    <span
+                      v-for="outlet in row.outlets.slice(0, 3)"
+                      :key="outlet.handle"
+                      data-test="carrier"
+                      class="rdp-topic-map__carrier"
+                    >
+                      <img
+                        v-if="outlet.avatar"
+                        class="rdp-topic-map__carrier-face"
+                        :src="outlet.avatar"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width="16"
+                        height="16"
+                      />
+                      <span class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
+                      <span class="rdp-topic-map__carrier-tally">{{ count(outlet.articles) }}</span>
+                    </span>
+                  </span>
+                </th>
+                <td v-for="cell in countsOf(row)" :key="cell.key">
+                  <button
+                    v-if="cell.articles > 0"
+                    type="button"
+                    data-test="open-publications"
+                    class="rdp-topic-map__count"
+                    :aria-expanded="isOpen(subjectKey(row.id), cell.key) ? 'true' : 'false'"
+                    :aria-controls="`${figureId}-${subjectKey(row.id)}-${cell.key}`"
+                    @click="toggle(subjectKey(row.id), [row.id], cell.key)"
+                  >
+                    {{ count(cell.articles) }}
+                  </button>
+                  <template v-else>{{ count(cell.articles) }}</template>
+                </td>
+                <td :class="`rdp-topic-map__move rdp-topic-map__move--${row.direction}`">
+                  <span class="rdp-topic-map__move-box">
+                    <span class="rdp-topic-map__delta">{{ signed(row.delta) }}</span>
+                    <span class="rdp-topic-map__scale" aria-hidden="true">
+                      <span
+                        data-test="move-bar"
+                        class="rdp-topic-map__bar"
+                        :style="barOf(row.delta, row.share)"
+                      ></span>
+                    </span>
+                    <span class="rdp-topic-map__move-word">
+                      {{ t(`topic-map.move.${row.direction}`) }}
+                    </span>
+                  </span>
+                </td>
+              </tr>
+              <tr v-if="open?.key === subjectKey(row.id)" class="rdp-topic-map__publications-row">
+                <TopicPublicationsCell
+                  :list-id="`${figureId}-${subjectKey(row.id)}-${open?.cell}`"
+                  :colspan="span"
+                  :cards="cardsOf(subjectKey(row.id))"
+                  :pending="pending"
+                  :locale="locale"
+                />
+              </tr>
+            </template>
+          </template>
+        </tbody>
+      </template>
       </table>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
-import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
+import TopicPublicationsCell from './TopicPublicationsCell.vue';
+import type { BlueskyPost } from './BlueskyPostCard.vue';
 
 type RegionYear = {
   year: number;
@@ -179,15 +200,15 @@ const props = defineProps<{
   // The subjects gathered one level up. Without them the table is the flat
   // list it has always been.
   groups?: Group[];
-  // The articles behind the subject a reader opened, fetched by the page:
-  // all of them, since a count that opens a sample answers a question nobody
-  // asked. The table holds none of its own.
-  publications?: { region: number; posts: BlueskyPost[] };
+  // The articles behind what a reader opened, fetched by the page: all of
+  // them, since a count that opens a sample answers a question nobody asked.
+  // The table holds none of its own.
+  publications?: { key: string; posts: BlueskyPost[] };
   pending?: boolean;
   locale?: Locale;
 }>();
 
-const emit = defineEmits<{ open: [{ region: number; cell: string }] }>();
+const emit = defineEmits<{ open: [{ key: string; subjects: number[]; cell: string }] }>();
 
 const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 
@@ -195,24 +216,40 @@ const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 // the reader the figure.
 const whole = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
 
-// Which count a reader opened: one row, one of its cells. Only one list is
-// open at a time, as a reader comparing two subjects reads them in turn.
-const open = ref<{ row: number; cell: string } | undefined>(undefined);
+const subjectKey = (id: number): string => `sujet-${id}`;
 
-const isOpen = (row: number, cell: string): boolean =>
-  open.value?.row === row && open.value.cell === cell;
+// What a reader opened: one subject or one family, one of its cells. Only one
+// list is open at a time, as a reader comparing two subjects reads them in
+// turn.
+const open = ref<{ key: string; cell: string } | undefined>(undefined);
 
-const toggle = (row: number, cell: string): void => {
-  if (isOpen(row, cell)) {
+const isOpen = (key: string, cell: string): boolean =>
+  open.value?.key === key && open.value.cell === cell;
+
+const toggle = (key: string, subjects: number[], cell: string): void => {
+  if (isOpen(key, cell)) {
     open.value = undefined;
     return;
   }
-  open.value = { row, cell };
-  emit('open', { region: row, cell });
+  open.value = { key, cell };
+  emit('open', { key, subjects, cell });
+};
+
+// The families a reader has folded away. Everything is open to begin with:
+// a table that hides its subjects until they are asked for states less than
+// the one it replaces.
+const folded = ref(new Set<number>());
+
+const fold = (id: number): void => {
+  const next = new Set(folded.value);
+  if (!next.delete(id)) next.add(id);
+  folded.value = next;
 };
 
 // The years the table states: both of them, or the one a reader asked for.
 const shown = computed(() => (props.only === undefined ? props.years : [props.only]));
+
+const span = computed(() => shown.value.length + (props.only === undefined ? 2 : 1));
 
 // The counts of a row: each year on screen, and — where both are — the
 // region read whole. Beside a single year the total is that same figure
@@ -225,17 +262,17 @@ const countsOf = (row: Row) => {
   return props.only === undefined ? [...years, { key: 'total', articles: row.articles }] : years;
 };
 
-const isOpenRow = (row: Row): boolean => open.value?.row === row.id;
-
 // One section per family, or the one section the table has always been.
 const sections = computed(() =>
   (props.groups ?? []).length > 0
     ? (props.groups ?? []).map((group) => ({
         id: group.id,
+        key: `famille-${group.id}`,
         label: group.label,
         direction: group.direction,
         delta: group.delta,
         share: group.share,
+        subjects: group.rows.map((row) => row.id),
         counts: [
           ...shown.value.map((year) => ({
             key: String(year),
@@ -248,10 +285,12 @@ const sections = computed(() =>
     : [
         {
           id: -1,
+          key: 'tous',
           label: '',
           direction: 'steady' as Row['direction'],
           delta: 0,
           share: 0,
+          subjects: props.rows.map((row) => row.id),
           counts: [] as { key: string; articles: number }[],
           rows: props.rows,
         },
@@ -259,11 +298,11 @@ const sections = computed(() =>
 );
 
 // The posts the page fetched, narrowed to the cell that was clicked: a year
-// cell reads that year, the total reads the subject whole.
-const cardsOf = (row: Row): BlueskyPost[] => {
-  if (!isOpenRow(row)) return [];
+// cell reads that year, the total reads the subject or the family whole.
+const cardsOf = (key: string): BlueskyPost[] => {
+  if (open.value?.key !== key) return [];
   const carried = props.publications;
-  if (!carried || carried.region !== row.id) return [];
+  if (!carried || carried.key !== key) return [];
   const cell = open.value?.cell;
   if (cell === undefined || cell === 'total') return carried.posts;
   return carried.posts.filter((post) => String(post.publishedAt.getFullYear()) === cell);

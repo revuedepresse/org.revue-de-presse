@@ -49,22 +49,30 @@ const model = computed(() => {
   return topicMapViewModel(entry.map, data.years, only.value ? { only: only.value } : {});
 });
 
-// What a reader opened, fetched when they open it: the whole subject, every
-// article of it, from a file the page never downloads whole.
-const opened = ref<{ region: number; posts: BlueskyPost[] } | undefined>(undefined);
+// What a reader opened, fetched when they open it: every article of that
+// subject, or of every subject the family gathers, from a file the page never
+// downloads whole.
+const opened = ref<{ key: string; posts: BlueskyPost[] } | undefined>(undefined);
 const pending = ref(false);
 
-const openSubject = async ({ region }: { region: number; cell: string }): Promise<void> => {
-  if (opened.value?.region === region || !variant.value) return;
+const openSubject = async ({
+  key,
+  subjects,
+}: {
+  key: string;
+  subjects: number[];
+  cell: string;
+}): Promise<void> => {
+  if (opened.value?.key === key || !variant.value || subjects.length === 0) return;
   pending.value = true;
   try {
     const answer = await $fetch<{ posts: PublicationRecord[] }>(
       '/api/revue-de-l-annee/carte/publications',
-      { query: { liste: variant.value.list, sujet: region } },
+      { query: { liste: variant.value.list, sujets: subjects.join(',') } },
     );
-    opened.value = { region, posts: publicationCards(answer.posts) };
+    opened.value = { key, posts: publicationCards(answer.posts) };
   } catch {
-    opened.value = { region, posts: [] };
+    opened.value = { key, posts: [] };
   } finally {
     pending.value = false;
   }

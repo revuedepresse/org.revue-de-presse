@@ -30,6 +30,23 @@ export const publicationsOfRegion = (
     .sort(byTravel);
 };
 
+export const publicationsOfRegions = (
+  artifact: TopicPublicationsArtifact,
+  list: PublisherListId,
+  regions: number[],
+): PublicationRecord[] => {
+  const entry = artifact.lists.find((candidate) => candidate.list === list);
+  if (!entry) return [];
+  const held = new Set<number>();
+  for (const region of regions) {
+    for (const at of entry.regions[String(region)] ?? []) held.add(at);
+  }
+  return [...held]
+    .map((at) => artifact.posts[at])
+    .filter((post): post is PublicationRecord => post !== undefined)
+    .sort(byTravel);
+};
+
 // "franceculture.fr" → "France culture": the same rough reading the daily
 // review gives a handle, since the snapshots store no display name.
 export const deriveAuthorName = (handle: string): string => {
