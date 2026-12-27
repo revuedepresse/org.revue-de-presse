@@ -80,7 +80,7 @@
               class="rdp-app__back"
               @click="async (event) => goTo('main')"
             >
-              ← Retour aux publications
+              {{ t("nav.back-to-publications") }}
             </button>
           </template>
 
@@ -227,7 +227,7 @@
             class="rdp-app__back"
             @click="async (event) => goTo('main')"
           >
-            ← Retour aux publications
+            {{ t("nav.back-to-publications") }}
           </button>
         </template>
 

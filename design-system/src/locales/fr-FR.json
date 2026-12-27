@@ -353,6 +353,7 @@
   "sitemap.publications.by-day.after": "Le calendrier de la barre latérale ouvre n'importe quelle journée depuis le 4 mars 2025.",
   "sitemap.publications.recent": "Les dernières journées, directement",
   "sitemap.publications.lists": "Trois listes sont proposées pour chaque journée : médias français, Coop-médias, et les deux réunies. Le sélecteur de listes se trouve sous le calendrier — et, sur un téléphone, derrière le bouton des filtres, qu'un script ouvre. Les voici donc en clair :",
+  "sitemap.publications.lists.sole": "L'édition américaine suit une seule liste. Le sélecteur de listes se trouve sous le calendrier — et, sur un téléphone, derrière le bouton des filtres, qu'un script ouvre. La voici donc en clair :",
   "sitemap.about.heading": "À propos du site",
   "sitemap.about.sources.label": "Sources des brèves",
   "sitemap.about.sources.text": "les comptes suivis et d'où vient chaque liste.",
@@ -367,5 +368,6 @@
   "sitemap.legal.terms": "Conditions d'utilisation",
   "sitemap.legal.accessibility.label": "Accessibilité",
   "sitemap.legal.accessibility.text": "état de conformité, fonctionnalités disponibles et comment signaler un problème.",
-  "intro-card.body": "Revue-de-presse.org est un projet citoyen indépendant qui s'adresse à toute personne curieuse de l'actualité et de l'influence des médias sur l'opinion."
+  "intro-card.body": "Revue-de-presse.org est un projet citoyen indépendant qui s'adresse à toute personne curieuse de l'actualité et de l'influence des médias sur l'opinion.",
+  "nav.back-to-publications": "← Retour aux publications"
 }

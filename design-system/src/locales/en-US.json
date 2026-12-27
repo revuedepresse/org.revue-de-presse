@@ -353,6 +353,7 @@
   "sitemap.publications.by-day.after": "The sidebar calendar opens any day from 4 March 2025 onwards.",
   "sitemap.publications.recent": "The most recent days, directly",
   "sitemap.publications.lists": "Three lists are offered for each day: French media, Coop-médias, and the two together. The list picker sits below the calendar — and, on a phone, behind the filters button, which a script opens. So here they are in plain sight:",
+  "sitemap.publications.lists.sole": "The US edition follows a single list. The list picker sits below the calendar — and, on a phone, behind the filters button, which a script opens. So here it is in plain sight:",
   "sitemap.about.heading": "About the site",
   "sitemap.about.sources.label": "Where the dispatches come from",
   "sitemap.about.sources.text": "the accounts followed, and where each list comes from.",
@@ -367,5 +368,6 @@
   "sitemap.legal.terms": "Terms of use",
   "sitemap.legal.accessibility.label": "Accessibility",
   "sitemap.legal.accessibility.text": "compliance status, the features available, and how to report a problem.",
-  "intro-card.body": "Revue-de-presse.org is an independent civic project, for anyone curious about the news and about how the media shape opinion."
+  "intro-card.body": "Revue-de-presse.org is an independent civic project, for anyone curious about the news and about how the media shape opinion.",
+  "nav.back-to-publications": "← Back to the publications"
 }

@@ -25,7 +25,13 @@
         </ul>
       </li>
       <li>
-        {{ t("sitemap.publications.lists") }}
+        {{
+          t(
+            (lists?.length ?? 0) === 1
+              ? "sitemap.publications.lists.sole"
+              : "sitemap.publications.lists"
+          )
+        }}
         <ul class="rdp-sitemap-page__days">
           <template v-if="lists">
             <template :key="list.href" v-for="(list, index) in lists">

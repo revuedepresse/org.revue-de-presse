@@ -183,7 +183,7 @@ const recentDays = computed(() => {
     const d = new Date(start);
     d.setDate(d.getDate() - i);
     if (d < minDate.value) break;
-    out.push({ href: datedUrlFor(d), label: readableDate(ymd(d)) });
+    out.push({ href: datedUrlFor(d), label: readableDate(ymd(d), editionLocale.value) });
   }
   return out;
 });
