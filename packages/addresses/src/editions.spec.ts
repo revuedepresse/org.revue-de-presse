@@ -30,17 +30,17 @@ describe('editions', () => {
 
   it('gives each edition its own default list', () => {
     expect(defaultListForLocale('fr-FR')).toBe('presse-francaise');
-    expect(defaultListForLocale('en-US')).toBe('us-media');
+    expect(defaultListForLocale('en-US')).toBe('us');
   });
 
   it('keeps the editions apart: a reader of one is never offered the other', () => {
-    expect(listsForLocale('en-US').map((list) => list.id)).toEqual(['us-media']);
-    expect(listsForLocale('fr-FR').map((list) => list.id)).not.toContain('us-media');
+    expect(listsForLocale('en-US').map((list) => list.id)).toEqual(['us']);
+    expect(listsForLocale('fr-FR').map((list) => list.id)).not.toContain('us');
     expect(listsForLocale('fr-FR')).toHaveLength(3);
   });
 
   it('knows which edition a list belongs to', () => {
-    expect(localeForList('us-media')).toBe('en-US');
+    expect(localeForList('us')).toBe('en-US');
     expect(localeForList('presse-francaise')).toBe('fr-FR');
   });
 });

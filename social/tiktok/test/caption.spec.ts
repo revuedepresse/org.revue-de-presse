@@ -223,7 +223,7 @@ describe('buildCaption — the count must be the real one', () => {
         { screenName: 'npr.org', title: 'b', url: 'https://x/2' },
       ] as never,
       '2026-12-26',
-      'us-media',
+      'us',
     );
 
     expect(caption).toContain('Top 2 of the most shared posts from US media outlets on Bluesky');
@@ -252,7 +252,7 @@ describe('buildCaption — the count must be the real one', () => {
     const us = buildCaption(
       [{ screenName: 'npr.org', title: 'a', url: 'https://x/1' }] as never,
       '2026-12-26',
-      'us-media',
+      'us',
     );
 
     expect(us).not.toContain('coop-medias.org/les-medias-independants/');

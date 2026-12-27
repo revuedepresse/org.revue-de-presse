@@ -8,7 +8,7 @@ export type PublisherListId =
   | 'presse-francaise'
   | 'medias-societaires-coop-medias'
   | 'presse-francaise-et-medias-societaires-coop-medias'
-  | 'us-media';
+  | 'us';
 
 // What a list was called before it was named after its address. Accepted
 // wherever a value arrives from outside — a published link, a cron job's
@@ -74,7 +74,7 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
   // The US edition, read under /en-US/. Its members share none of the French
   // lists', so nothing it collects is counted twice.
   {
-    id: 'us-media',
+    id: 'us',
     label: 'US media',
     slug: '',
     apiId: 'us',

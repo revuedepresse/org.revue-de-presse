@@ -175,7 +175,7 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
   },
   // The US edition reads in English: its pages are not translations of the
   // French ones, they are the same work done for another press.
-  'us-media': {
+  'us': {
     title: 'The newsrooms we follow — US press review',
     description:
       'The US news organisations whose Bluesky posts are counted each day, and the ' +

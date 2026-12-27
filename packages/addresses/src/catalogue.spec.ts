@@ -21,7 +21,7 @@ describe('parseCatalogue', () => {
       'presse-francaise': 'uid-fr',
       'medias-societaires-coop-medias': 'uid-coop',
       'presse-francaise-et-medias-societaires-coop-medias': 'uid-both',
-      'us-media': 'uid-us',
+      'us': 'uid-us',
     });
   });
 

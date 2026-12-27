@@ -3,7 +3,7 @@ import { listForEdition } from './editions';
 
 describe('the list an edition reads when its address names none', () => {
   it('reads the US list under the US edition', () => {
-    expect(listForEdition('en-US', undefined)).toBe('us-media');
+    expect(listForEdition('en-US', undefined)).toBe('us');
   });
 
   it('reads the French media under the French edition', () => {
@@ -16,7 +16,7 @@ describe('the list an edition reads when its address names none', () => {
   });
 
   it('falls back to its own default when the list belongs to the other edition', () => {
-    expect(listForEdition('en-US', 'medias-societaires-coop-medias')).toBe('us-media');
-    expect(listForEdition('fr-FR', 'us-media')).toBe('presse-francaise');
+    expect(listForEdition('en-US', 'medias-societaires-coop-medias')).toBe('us');
+    expect(listForEdition('fr-FR', 'us')).toBe('presse-francaise');
   });
 });

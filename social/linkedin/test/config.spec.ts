@@ -58,7 +58,7 @@ describe('loadConfig', () => {
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://revue-de-presse.org/lettre-quotidienne',
       'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
-      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
+      'us': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
   });
 
@@ -93,7 +93,7 @@ describe('loadConfig', () => {
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://example.org/fr',
       'coop-medias': 'https://example.org/coop',
-      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
+      'us': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
   });
 

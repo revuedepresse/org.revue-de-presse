@@ -69,8 +69,8 @@ export function loadConfig(): Config {
       'coop-medias':
         process.env.NEWSLETTER_URL_COOP_MEDIAS ??
         'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
-      'us-media':
-        process.env.NEWSLETTER_URL_US_MEDIA ?? 'https://revue-de-presse.org/en-US/daily-newsletter',
+      'us':
+        process.env.NEWSLETTER_URL_US ?? 'https://revue-de-presse.org/en-US/daily-newsletter',
     },
   };
 }

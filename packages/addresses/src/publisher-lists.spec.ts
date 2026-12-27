@@ -18,7 +18,7 @@ const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
 describe('publisher lists', () => {
   it('offers French media first, then Coop-médias, then both lists together, then the US edition', () => {
-    expect(PUBLISHER_LISTS.map((l) => l.id)).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias', 'us-media']);
+    expect(PUBLISHER_LISTS.map((l) => l.id)).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias', 'us']);
     expect(PUBLISHER_LISTS[2]?.label).toBe('Médias français + Coop-médias');
   });
 

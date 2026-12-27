@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { descriptionFor, titleFor } from './page-meta-text';
 import { readableDate } from './markdown-digest';
 
-const US = { day: '2026-12-26', list: 'us-media' as const, ranking: undefined };
+const US = { day: '2026-12-26', list: 'us' as const, ranking: undefined };
 const FR = { day: '2026-12-26', list: 'presse-francaise' as const, ranking: undefined };
 
 describe('a page describes itself in its edition\'s language', () => {

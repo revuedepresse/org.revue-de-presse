@@ -19,7 +19,7 @@ const LEAD: Record<PublisherList, (day: string) => string> = {
     `Top 3 des publications de presse parmi les plus relayées sur Bluesky le ${day} :`,
   'coop-medias': (day) =>
     `Top 3 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
-  'us-media': (day) =>
+  'us': (day) =>
     `Top 3 of the most shared posts from US media outlets on Bluesky on ${day}:`,
 };
 
@@ -33,7 +33,7 @@ const SUBSCRIBE: Record<PublisherList, (url: string) => string> = {
     `Pour recevoir chaque matin le top 10 des médias français par e-mail, inscrivez-vous à la lettre d'information : ${url}`,
   'coop-medias': (url) =>
     `Pour recevoir chaque matin le top 10 des médias de Coop-médias par e-mail, inscrivez-vous à la lettre d'information : ${url}`,
-  'us-media': (url) =>
+  'us': (url) =>
     `To get the top 10 US media posts by e-mail every morning, subscribe to the newsletter: ${url}`,
 };
 

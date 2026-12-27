@@ -46,7 +46,7 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
   },
   {
     path: '/feed-us.xml',
-    list: 'us-media',
+    list: 'us',
     title: 'Revue de presse — US media',
     description:
       'Ten posts from US news organisations that were among the most shared the day before.',
