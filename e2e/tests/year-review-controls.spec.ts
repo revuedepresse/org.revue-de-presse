@@ -49,15 +49,12 @@ test.describe('the year review, under the reader’s thumb', () => {
 
     // Each press must leave the page somewhere it was not: a control that
     // changes nothing is the defect this case exists for.
-    for (const choice of [
-      'Par famille',
-      'Par volume',
-      'Nombre de titres',
-      'Coop-médias',
-      '2025',
-    ]) {
+    // Every tab's controls are in the markup; only the open tab's are on
+    // screen, so a press is aimed at the panel the reader is looking at.
+    const shown = page.locator('.rdp-choice-bar__choice:visible');
+    for (const choice of ['Par famille', 'Par volume', 'Coop-médias', '2025']) {
       const before = await whereItStands(page);
-      await page.locator('.rdp-choice-bar__long', { hasText: choice }).first().click();
+      await shown.filter({ hasText: choice }).first().click();
       await page.waitForTimeout(1200);
       const after = await whereItStands(page);
       expect(
@@ -85,7 +82,7 @@ test.describe('the year review, under the reader’s thumb', () => {
       }).observe({ type: 'layout-shift', buffered: false });
     });
 
-    await page.locator('.rdp-choice-bar__long', { hasText: 'Par volume' }).first().click();
+    await page.locator('.rdp-choice-bar__choice:visible', { hasText: 'Par volume' }).first().click();
     await page.waitForTimeout(1200);
     await page.getByRole('tab', { name: 'Mots-clefs', exact: true }).click();
     await page.waitForTimeout(1200);

@@ -364,7 +364,7 @@ test.describe('the year review, as it was asked for', () => {
 
     const bar = page.locator('[data-test="year-switch"]');
     await expect(bar).toBeVisible();
-    await bar.getByText('2025', { exact: true }).click();
+    await bar.locator('.rdp-choice-bar__choice:visible', { hasText: '2025' }).click();
 
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
     // The tab a reader was on travels with the year, and so does the figure.
@@ -383,7 +383,9 @@ test.describe('the year review, as it was asked for', () => {
     page,
   }) => {
     await open(page);
-    await page.locator('[data-test="year-switch"]').getByText('2025', { exact: true }).click();
+    await page
+      .locator('[data-test="year-switch"] .rdp-choice-bar__choice:visible', { hasText: '2025' })
+      .click();
 
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
     await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');

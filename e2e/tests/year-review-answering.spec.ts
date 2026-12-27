@@ -256,7 +256,10 @@ test.describe('the year review, changing the list under an open keyword', () => 
     expect(under, 'the keyword lists something under the first list').toBeGreaterThan(0);
 
     // The same keyword, read against another list of titles.
-    await page.getByRole('radio', { name: /coop-m/i }).first().click();
+    await page
+      .locator('.rdp-choice-bar__choice:visible', { hasText: /^Coop-médias$/ })
+      .first()
+      .click();
     await page.waitForTimeout(3000);
 
     const row = page.locator('[data-test="subject-row"]').first();
