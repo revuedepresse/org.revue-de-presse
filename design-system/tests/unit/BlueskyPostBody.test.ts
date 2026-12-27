@@ -23,6 +23,21 @@ describe('a reproduced post body keeps the author’s spacing', () => {
     expect(read).toContain('et @anttonrouget.bsky.social');
   });
 
+  it('makes a bare address in the text a link one can follow', () => {
+    const page = mount(BlueskyPostCard, {
+      props: {
+        post: post(
+          'Lire l’article : reporterre.net/Ce-sont-nos-dividendes-cette-usine-de-laine',
+        ),
+      },
+    });
+    const link = page.find('.rdp-bsky-post__body a');
+    expect(link.exists()).toBe(true);
+    expect(link.attributes('href')).toBe(
+      'https://reporterre.net/Ce-sont-nos-dividendes-cette-usine-de-laine',
+    );
+  });
+
   it('keeps the space before a link, too', () => {
     const page = mount(BlueskyPostCard, {
       props: { post: post('À lire ici https://example.org/papier et nulle part ailleurs') },

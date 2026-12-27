@@ -69,6 +69,7 @@
               :list-id="`${figureId}-${section.key}-${open?.cell}`"
               :colspan="span"
               :cards="cardsOf(section.key)"
+              :words="[section.label]"
               :pending="pending"
               :locale="locale"
             />
@@ -142,6 +143,7 @@
                   :list-id="`${figureId}-${subjectKey(row.id)}-${open?.cell}`"
                   :colspan="span"
                   :cards="cardsOf(subjectKey(row.id))"
+                  :words="[row.label]"
                   :pending="pending"
                   :locale="locale"
                 />

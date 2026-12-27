@@ -433,6 +433,7 @@
   "topic-map.reading": "What the map is showing",
   "topic-map.reading.hint": "Point at a node to read it here.",
   "topic-map.publications.pending": "Loading the publications…",
+  "topic-map.publications.others": "Other publications on the same subject, which do not say \u201c{word}\u201d",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.replace": "Put the map back",
   "topic-map.share": "share",

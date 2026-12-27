@@ -3,6 +3,7 @@
     <TopicPublicationsList
       :list-id="listId"
       :cards="cards"
+      :words="words"
       :pending="pending"
       :locale="locale"
     />
@@ -18,6 +19,7 @@ defineProps<{
   listId: string;
   colspan: number;
   cards: BlueskyPost[];
+  words?: string[];
   pending?: boolean;
   locale?: Locale;
 }>();
