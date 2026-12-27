@@ -50,3 +50,41 @@ test.describe('the year review, week by week', () => {
     expect(asked.filter((url) => !url.includes('ouverture'))).toHaveLength(1);
   });
 });
+
+test.describe('the year review, family by family', () => {
+  const openTopics = async (page: import('@playwright/test').Page): Promise<void> => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+    await page.getByRole('tab', { name: /sujets/i }).click();
+    await expect(page.locator('[data-test="family-row"]').first()).toBeVisible();
+  };
+
+  test('opens the publications a family gathers, from the family’s own count', async ({ page }) => {
+    await openTopics(page);
+
+    const family = page.locator('[data-test="family-row"]').first();
+    await family.locator('[data-test="open-publications"]').last().click();
+
+    const cards = page.locator('[data-test="publications"] [data-testid="post-card"]');
+    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
+    expect(await cards.count()).toBeGreaterThan(1);
+  });
+
+  test('folds a family away and opens it again', async ({ page }) => {
+    await openTopics(page);
+
+    const subjects = page.locator('[data-test="subject-row"]');
+    const whole = await subjects.count();
+    expect(whole).toBeGreaterThan(1);
+
+    const fold = page.locator('[data-test="fold-family"]').first();
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    const folded = await subjects.count();
+    expect(folded).toBeLessThan(whole);
+
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    expect(await subjects.count()).toBe(whole);
+  });
+});

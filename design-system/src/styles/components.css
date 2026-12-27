@@ -1387,6 +1387,36 @@
           font-size: 1.05em;
           white-space: nowrap;
         }
+        .rdp-topic-map__fold {
+          display: flex;
+          align-items: baseline;
+          gap: 0.4rem;
+          inline-size: 100%;
+          font: inherit;
+          color: inherit;
+          background: none;
+          border: 0;
+          padding: 0;
+          cursor: pointer;
+          text-align: start;
+        }
+        .rdp-topic-map__fold-mark {
+          flex: none;
+          inline-size: 0;
+          block-size: 0;
+          border-inline-start: 0.4rem solid currentColor;
+          border-block: 0.32rem solid transparent;
+          transform: rotate(90deg);
+          transform-origin: 40% 50%;
+        }
+        .rdp-topic-map__fold[aria-expanded='false'] .rdp-topic-map__fold-mark {
+          transform: none;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .rdp-topic-map__fold-mark {
+            transition: transform 120ms ease;
+          }
+        }
         .rdp-topic-map__family-tally {
           display: block;
           font-weight: 400;

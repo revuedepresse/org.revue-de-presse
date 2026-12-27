@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { publicationCards, publicationsOfRegion } from './topic-publications-view-model';
+import {
+  publicationCards,
+  publicationsOfRegion,
+  publicationsOfRegions,
+} from './topic-publications-view-model';
 import type { TopicPublicationsArtifact } from './topic-publications';
 
 const artifact: TopicPublicationsArtifact = {
@@ -44,6 +48,35 @@ describe('publicationsOfRegion', () => {
     };
     const held = publicationsOfRegion(shared, 'fr', 0);
     expect(held.map((post) => post.handle)).toEqual(['c.fr', 'b.fr', 'a.fr']);
+  });
+});
+
+describe('publicationsOfRegions', () => {
+  it('answers with the posts of every subject a family gathers', () => {
+    expect(publicationsOfRegions(artifact, 'fr', [0, 1])).toHaveLength(2);
+  });
+
+  it('counts a post once, however many of the family’s subjects hold it', () => {
+    const handles = publicationsOfRegions(artifact, 'fr', [0, 1]).map((post) => post.handle);
+    expect(handles).toEqual(['lemonde.fr', 'rfi.fr']);
+  });
+
+  it('ranks the family as a subject is ranked, by how far each post travelled', () => {
+    const shared: TopicPublicationsArtifact = {
+      ...artifact,
+      posts: [
+        { handle: 'a.fr', text: 'un', at: '2026-01-01T08:00:00', likes: 900, reposts: 2 },
+        { handle: 'b.fr', text: 'deux', at: '2026-01-02T08:00:00', likes: 10, reposts: 50 },
+        { handle: 'c.fr', text: 'trois', at: '2026-01-03T08:00:00', likes: 10, reposts: 80 },
+      ],
+      lists: [{ list: 'fr', regions: { '0': [0, 1], '1': [2] } }],
+    };
+    const held = publicationsOfRegions(shared, 'fr', [0, 1]);
+    expect(held.map((post) => post.handle)).toEqual(['c.fr', 'b.fr', 'a.fr']);
+  });
+
+  it('answers nothing for a family whose subjects no article of that list fell into', () => {
+    expect(publicationsOfRegions(artifact, 'fr', [7, 8])).toEqual([]);
   });
 });
 
