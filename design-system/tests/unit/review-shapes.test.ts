@@ -444,3 +444,29 @@ describe('the search field belongs to the row of controls', () => {
     expect(field).toMatch(/flex:\s*1 1 auto/);
   });
 });
+
+
+describe('a label too long for its share of the bar', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('wraps inside its choice rather than running past its end', () => {
+    // The base rule, the one that centres a choice in its cell — not the
+    // narrow-screen rule that comes first in the sheet.
+    const at = sheet.indexOf('place-items: center');
+    const choice = sheet.slice(sheet.lastIndexOf('.rdp-choice-bar__choice {', at), sheet.indexOf('}', at) + 1);
+    expect(choice).toMatch(/white-space:\s*normal/);
+    expect(choice).toMatch(/overflow-wrap:\s*break-word/);
+  });
+});
+
+describe('a note is read over the page, not under it', () => {
+  it('raises the whole bar above what follows it', () => {
+    const start = sheet.indexOf('.rdp-choice-bar {');
+    const bar = sheet.slice(start, sheet.indexOf('}', start) + 1);
+    expect(bar).toMatch(/position:\s*relative/);
+    expect(bar).toMatch(/z-index:\s*30/);
+  });
+});

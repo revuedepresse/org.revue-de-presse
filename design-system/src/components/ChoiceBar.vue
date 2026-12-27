@@ -31,6 +31,7 @@
         class="rdp-choice-bar__hint"
         role="tooltip"
         :data-open="open === choice.key ? 'true' : 'false'"
+        ref="notes"
         >{{ choice.hint }}</span
       >
     </label>
@@ -38,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, useId } from 'vue';
+import { nextTick, ref, useId } from 'vue';
 
 export type Choice = { key: string; label: string; hint?: string; short?: string };
 
@@ -54,12 +55,40 @@ const hintId = (key: string): string => `${group}-${key}-hint`;
 
 const open = ref<string | undefined>(undefined);
 
+const notes = ref<HTMLElement[]>([]);
+
+// A note is centred under its choice, and slid back by whatever it overruns
+// so it never leaves the window. The shift is written to the element rather
+// than bound, so the served markup carries no style attribute.
+const EDGE = 12;
+
+const noteOf = (key: string): HTMLElement | undefined =>
+  notes.value.find((note) => note?.id === hintId(key));
+
+const place = async (key: string): Promise<void> => {
+  if (typeof window === 'undefined') return;
+  await nextTick();
+  const note = noteOf(key);
+  if (!note) return;
+  const box = note.getBoundingClientRect();
+  const past = box.right - (window.innerWidth - EDGE);
+  const short = EDGE - box.left;
+  const move = past > 0 ? -past : short > 0 ? short : 0;
+  if (move === 0) {
+    note.style.removeProperty('--rdp-choice-hint-shift');
+    return;
+  }
+  note.style.setProperty('--rdp-choice-hint-shift', `${Math.round(move)}px`);
+};
+
 const hint = (key: string): void => {
   open.value = key;
+  void place(key);
 };
 
 const unhint = (key: string): void => {
   if (open.value !== key) return;
   open.value = undefined;
+  noteOf(key)?.style.removeProperty('--rdp-choice-hint-shift');
 };
 </script>

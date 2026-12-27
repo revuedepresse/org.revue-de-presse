@@ -63,3 +63,37 @@ describe('a narrow screen gets the short name', () => {
     expect(page.find('.rdp-choice-bar__long').text()).toBe('2025');
   });
 });
+
+describe('a note never leaves the window', () => {
+  it('slides back by what it overruns, and no further', async () => {
+    const page = mount(ChoiceBar, {
+      props: { legend: 'Liste lue', chosen: 'fr', choices },
+      attachTo: document.body,
+    });
+    const note = page.findAll('[data-test="choice-hint"]')[1]!.element as HTMLElement;
+    // A note running 40 points past the right-hand edge of a 400-point window.
+    Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
+    note.getBoundingClientRect = () => ({ left: 180, right: 428, width: 248 }) as DOMRect;
+
+    await page.findAll('.rdp-choice-bar__choice')[1]!.trigger('pointerenter');
+    await page.vm.$nextTick();
+    expect(note.style.getPropertyValue('--rdp-choice-hint-shift')).toBe('-40px');
+
+    await page.findAll('.rdp-choice-bar__choice')[1]!.trigger('pointerleave');
+    expect(note.style.getPropertyValue('--rdp-choice-hint-shift')).toBe('');
+  });
+
+  it('slides forward when it would start before the edge', async () => {
+    const page = mount(ChoiceBar, {
+      props: { legend: 'Liste lue', chosen: 'fr', choices },
+      attachTo: document.body,
+    });
+    const note = page.findAll('[data-test="choice-hint"]')[0]!.element as HTMLElement;
+    Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
+    note.getBoundingClientRect = () => ({ left: -30, right: 218, width: 248 }) as DOMRect;
+
+    await page.findAll('.rdp-choice-bar__choice')[0]!.trigger('pointerenter');
+    await page.vm.$nextTick();
+    expect(note.style.getPropertyValue('--rdp-choice-hint-shift')).toBe('42px');
+  });
+});
