@@ -73,10 +73,12 @@ make build-twa            # compile + sign the APK
 ```
 
 `scripts/twa.sh` carries the `install_bubblewrap` / `update_twa` /
-`build_twa` helpers invoked by the Makefile targets above. It also re-pins
-`targetSdkVersion` and the `androidbrowserhelper` version into the generated
-`app/build.gradle` after every `bubblewrap update`, because Bubblewrap's
-template still emits older values than Play accepts.
+`build_twa` helpers invoked by the Makefile targets above. It also applies
+floors to the generated `app/build.gradle` after every `bubblewrap update`,
+which rewrites that file from Bubblewrap's own template: `targetSdkVersion`,
+the `androidbrowserhelper` version and the R8 rules file are raised only when
+the template names something lower, so a template that has moved ahead of
+them is left where it is.
 
 `make build-twa` then reads `targetSdkVersion` back out of the bundle it just
 produced and fails when it is below `MIN_TARGET_SDK_VERSION` (36), so a build

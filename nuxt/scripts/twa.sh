@@ -23,18 +23,10 @@ install_bubblewrap() {
 # and gradle aborts. Clear the legacy variable for any TWA invocation.
 unset ANDROID_SDK_ROOT
 
-# Bubblewrap 1.24.x still hard-codes androidbrowserhelper:2.6.2 in
-# FeatureManager.js, so every `bubblewrap update` rewrites app/build.gradle
-# back to that line. We need >=2.7.0 to clear the Play Console findings on
-# edge-to-edge handling and the deprecated setStatusBarColor /
-# setNavigationBarColor / getStatusBarColor APIs. Re-pin after every update.
-ABH_VERSION="2.7.2"
-
-# Same story for the target API level: bubblewrap 1.24.1 (the latest release)
-# still emits `targetSdkVersion 35` from template_project/app/build.gradle, and
-# upstream main has not bumped it. Google Play requires API 36 (Android 16) for
-# new uploads from 31 Aug 2026, so re-pin this after every update too.
-# compileSdkVersion is already 36 in the template — only the target lags.
+# Floors, not pins: `bubblewrap update` rewrites app/build.gradle from its own
+# template on every run, and these are applied afterwards only when what the
+# template wrote is lower. A template that has moved ahead is left alone.
+ABH_MIN_VERSION="2.7.2"
 TARGET_SDK_VERSION="36"
 
 # What _verify_artefacts holds the built bundle to, so a build that lost the
@@ -45,18 +37,30 @@ MIN_TARGET_SDK_VERSION="36"
 # lets R8 do more than shrink and obfuscate.
 R8_PROGUARD_FILE="proguard-android-optimize.txt"
 
+# The lower of two dotted versions; either one when they are equal.
+_lower_version() {
+  printf '%s\n%s\n' "$1" "$2" | sort -V | head -1
+}
+
 _pin_gradle_overrides() {
   local gradle="app/build.gradle"
   [ -f "$gradle" ] || return 0
-  if grep -qE "androidbrowserhelper:[0-9]+\\.[0-9]+\\.[0-9]+" "$gradle"; then
-    sed -i.tmp -E "s|(androidbrowserhelper:)[0-9]+\\.[0-9]+\\.[0-9]+|\\1${ABH_VERSION}|" "$gradle"
+  local found
+  found="$(grep -oE "androidbrowserhelper:[0-9]+\\.[0-9]+\\.[0-9]+" "$gradle" | head -1 |
+    sed -E 's|.*:||' || true)"
+  if [ -n "$found" ] && [ "$found" = "$(_lower_version "$found" "$ABH_MIN_VERSION")" ] &&
+    [ "$found" != "$ABH_MIN_VERSION" ]; then
+    sed -i.tmp -E "s|(androidbrowserhelper:)[0-9]+\\.[0-9]+\\.[0-9]+|\\1${ABH_MIN_VERSION}|" "$gradle"
     rm -f "${gradle}.tmp"
-    printf '✓ pinned androidbrowserhelper to %s in %s\n' "${ABH_VERSION}" "$gradle"
+    printf '✓ raised androidbrowserhelper from %s to %s in %s\n' \
+      "$found" "${ABH_MIN_VERSION}" "$gradle"
   fi
-  if grep -qE "targetSdkVersion [0-9]+" "$gradle"; then
+  found="$(grep -oE "targetSdkVersion [0-9]+" "$gradle" | head -1 | sed -E 's|[^0-9]||g' || true)"
+  if [ -n "$found" ] && [ "$found" -lt "$TARGET_SDK_VERSION" ]; then
     sed -i.tmp -E "s|(targetSdkVersion )[0-9]+|\\1${TARGET_SDK_VERSION}|" "$gradle"
     rm -f "${gradle}.tmp"
-    printf '✓ pinned targetSdkVersion to %s in %s\n' "${TARGET_SDK_VERSION}" "$gradle"
+    printf '✓ raised targetSdkVersion from %s to %s in %s\n' \
+      "$found" "${TARGET_SDK_VERSION}" "$gradle"
   fi
   if ! grep -q "getDefaultProguardFile" "$gradle"; then
     python3 -I - "$gradle" "$R8_PROGUARD_FILE" <<'PY'
@@ -288,8 +292,9 @@ build_twa() {
   _with_local_manifest bash -c "
     set -e
     bubblewrap update
+    $(declare -f _lower_version)
     $(declare -f _pin_gradle_overrides)
-    ABH_VERSION='${ABH_VERSION}' TARGET_SDK_VERSION='${TARGET_SDK_VERSION}' \
+    ABH_MIN_VERSION='${ABH_MIN_VERSION}' TARGET_SDK_VERSION='${TARGET_SDK_VERSION}' \
       R8_PROGUARD_FILE='${R8_PROGUARD_FILE}' _pin_gradle_overrides
     # Decline the 'twa-manifest.json changed' prompt — update just synced.
     printf 'n\n' | bubblewrap build --skipPwaValidation
