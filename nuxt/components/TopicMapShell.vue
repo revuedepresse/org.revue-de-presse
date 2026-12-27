@@ -61,7 +61,7 @@ const openSubject = async ({
 }: {
   key: string;
   subjects: number[];
-  cell: string;
+  cell?: string;
 }): Promise<void> => {
   if (opened.value?.key === key || !variant.value || subjects.length === 0) return;
   pending.value = true;
@@ -128,6 +128,9 @@ const caption = computed(() => {
     :marks="model.marks"
     :ties="model.ties"
     :families="model.groups"
+    :publications="opened"
+    :pending="pending"
+    @open="openSubject"
   />
   <TopicMapTable
     v-else-if="!!model"

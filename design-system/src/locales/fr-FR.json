@@ -423,6 +423,8 @@
   "topic-map.move.steady": "stable",
   "topic-map.move.up": "en hausse",
   "topic-map.note": "Chaque sujet est un nœud, chaque média son logo, posé parmi les sujets qu’il a portés. Deux nœuds voisins traitent de sujets proches : la place vient de la lecture des articles, pas d’un dessin. Survolez un nœud ou un logo pour le nommer et voir ce qui s’y rattache, ou tirez-le pour réarranger la carte.",
+  "topic-map.reading": "Ce que la carte donne à lire",
+  "topic-map.reading.hint": "Pointez un nœud pour le lire ici.",
   "topic-map.publications.pending": "Chargement des publications…",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.replace": "Replacer la carte",
