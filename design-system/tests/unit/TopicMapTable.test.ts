@@ -304,11 +304,10 @@ describe('TopicMapTable — subjects under their family', () => {
     expect(html).toContain('social');
   });
 
-  it('keeps every subject, under the family it belongs to', async () => {
+  it('serves the families in order, folded, with their subjects to come', async () => {
     const html = await render({ groups });
-    expect(html.indexOf('guerre')).toBeLessThan(html.indexOf('Gaza'));
-    expect(html.indexOf('Gaza')).toBeLessThan(html.indexOf('social'));
-    expect(html.indexOf('social')).toBeLessThan(html.indexOf('grève'));
+    expect(html.indexOf('guerre')).toBeLessThan(html.indexOf('social'));
+    expect(html).not.toContain('data-test="subject-row"');
   });
 
   it('states a family as a heading for the rows beneath it', async () => {

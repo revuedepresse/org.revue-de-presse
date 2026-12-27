@@ -70,21 +70,20 @@ test.describe('the year review, family by family', () => {
     expect(await cards.count()).toBeGreaterThan(1);
   });
 
-  test('folds a family away and opens it again', async ({ page }) => {
+  test('opens a family and folds it away again', async ({ page }) => {
     await openTopics(page);
 
     const subjects = page.locator('[data-test="subject-row"]');
-    const whole = await subjects.count();
-    expect(whole).toBeGreaterThan(1);
+    expect(await subjects.count()).toBe(0);
 
     const fold = page.locator('[data-test="fold-family"]').first();
     await fold.click();
-    await expect(fold).toHaveAttribute('aria-expanded', 'false');
-    const folded = await subjects.count();
-    expect(folded).toBeLessThan(whole);
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    const opened = await subjects.count();
+    expect(opened).toBeGreaterThan(1);
 
     await fold.click();
-    await expect(fold).toHaveAttribute('aria-expanded', 'true');
-    expect(await subjects.count()).toBe(whole);
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    expect(await subjects.count()).toBe(0);
   });
 });
