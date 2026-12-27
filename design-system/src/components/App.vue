@@ -30,7 +30,7 @@
     </template>
 
     <div class="rdp-app__content">
-      <div class="rdp-app__column">
+      <div v-if="desktop" class="rdp-app__column">
         <Sidebar
           :lists="lists"
           :selectedListId="selectedListId"
@@ -208,6 +208,7 @@
           ></NewsletterPage>
         </template>
         <BannerAbout
+          v-if="!desktop"
           :onLegalNoticeClick="(event) => goTo('legal')"
           :onTermsOfServiceClick="(event) => goTo('terms')"
           :onContactClick="(event) => goTo('contact')"
@@ -232,62 +233,64 @@
       </main>
     </div>
 
-    <template v-if="isFiltersOpen">
-      <FiltersSheet
-        :lists="lists"
-        :selectedListId="selectedListId"
-        :rankings="rankings ?? []"
-        :rankingsDisabled="rankingsDisabled"
-        :listsDisabled="listsDisabled"
-        :selectedRankingId="selectedRankingId"
-        :hrefForList="hrefForList"
-        :hrefForRanking="hrefForRanking"
-        :onListSelect="
-          (id) => {
-            closeFilters();
-            selectList(id);
-          }
-        "
-        :onRankingSelect="
-          (id) => {
-            closeFilters();
-            selectRanking(id);
-          }
-        "
-        :onDismiss="(event) => closeFilters()"
-      ></FiltersSheet>
-    </template>
+    <template v-if="!desktop">
+        <template v-if="isFiltersOpen">
+        <FiltersSheet
+          :lists="lists"
+          :selectedListId="selectedListId"
+          :rankings="rankings ?? []"
+          :rankingsDisabled="rankingsDisabled"
+          :listsDisabled="listsDisabled"
+          :selectedRankingId="selectedRankingId"
+          :hrefForList="hrefForList"
+          :hrefForRanking="hrefForRanking"
+          :onListSelect="
+            (id) => {
+              closeFilters();
+              selectList(id);
+            }
+          "
+          :onRankingSelect="
+            (id) => {
+              closeFilters();
+              selectRanking(id);
+            }
+          "
+          :onDismiss="(event) => closeFilters()"
+        ></FiltersSheet>
+      </template>
 
-    <template v-if="isCalendarOpen">
-      <Calendar
-        presentation="sheet"
-        :selectedDate="focusedDate"
-        :locale="locale"
-        :yearRange="yearRange"
-        :minDate="minDate"
-        :today="today"
-        :unavailableDate="unavailableDate"
-        :unavailableLabel="unavailableLabel"
-        :hrefFor="hrefFor"
-        :onSelect="(d) => pickFromCalendar(d)"
-        :onDismiss="(event) => closeCalendar()"
-      ></Calendar>
-    </template>
+      <template v-if="isCalendarOpen">
+        <Calendar
+          presentation="sheet"
+          :selectedDate="focusedDate"
+          :locale="locale"
+          :yearRange="yearRange"
+          :minDate="minDate"
+          :today="today"
+          :unavailableDate="unavailableDate"
+          :unavailableLabel="unavailableLabel"
+          :hrefFor="hrefFor"
+          :onSelect="(d) => pickFromCalendar(d)"
+          :onDismiss="(event) => closeCalendar()"
+        ></Calendar>
+      </template>
 
-    <div class="rdp-app__mobile-dock">
-      <CalendarActionBar
-        position="bottom"
-        :date="focusedDate"
-        :locale="locale"
-        :onPillClick="(event) => openCalendar()"
-        :showFilters="hasFilters"
-        :onFiltersClick="(event) => openFilters()"
-        :onPrev="(event) => prevDay()"
-        :onNext="(event) => nextDay()"
-        :prevDisabled="prevDayDisabled"
-        :nextDisabled="nextDayDisabled"
-      ></CalendarActionBar>
-    </div>
+      <div class="rdp-app__mobile-dock">
+        <CalendarActionBar
+          position="bottom"
+          :date="focusedDate"
+          :locale="locale"
+          :onPillClick="(event) => openCalendar()"
+          :showFilters="hasFilters"
+          :onFiltersClick="(event) => openFilters()"
+          :onPrev="(event) => prevDay()"
+          :onNext="(event) => nextDay()"
+          :prevDisabled="prevDayDisabled"
+          :nextDisabled="nextDayDisabled"
+        ></CalendarActionBar>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -404,6 +407,11 @@ type AppProps = {
 };
 
 const props = defineProps<AppProps>();
+
+// Which chrome is in the document follows the request's guess, so only one set
+// of landmarks is ever present; where it sits, and whether it shows, follows
+// the viewport. Presence may be wrong for 300ms; geometry never is.
+const desktop = computed(() => (props.layout ?? "desktop") === "desktop");
 
 
 // A view-transition-name must be a CSS custom-ident, so the post's own

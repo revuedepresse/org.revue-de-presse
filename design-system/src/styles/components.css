@@ -250,6 +250,15 @@
             align-items: start;
             max-width: 952px;
           }
+          /* Explicit, so main occupies the same track whether or not the
+             sidebar is beside it yet. Placed implicitly it would take the
+             first track while the request's guess said mobile, then jump to
+             the second one when the sidebar arrived. */
+          .rdp-app__main {
+            grid-column: 2;
+          }
+          /* Present only because the guess said mobile; the viewport says
+             otherwise, so they are not shown while that is corrected. */
           .rdp-app__mobile-dock,
           .rdp-banner-about {
             display: none;
