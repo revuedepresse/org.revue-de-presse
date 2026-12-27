@@ -65,6 +65,20 @@ _pin_gradle_overrides() {
   pnpm --silent exec tsx scripts/pin-release-rules.ts "$gradle" "${R8_PROGUARD_FILE}"
 }
 
+# Wait for the staged manifest to answer. Ten seconds in 100ms steps: the
+# server is node starting on loopback, so this is up in well under a second
+# and the ceiling only matters when something is wrong.
+_await_manifest_server() {
+  local attempt=0
+  while [ "$attempt" -lt 100 ]; do
+    curl -sf -o /dev/null --max-time 1 "$1" && return 0
+    attempt=$((attempt + 1))
+    sleep 0.1
+  done
+
+  return 1
+}
+
 # Bubblewrap (`update` and `build`) always fetches webManifestUrl. When the
 # production deploy lags behind the next TWA we want to ship, swap the URL
 # to a local server hosting public/manifest.webmanifest + icons for the
@@ -83,9 +97,22 @@ _with_local_manifest() {
     cp public/revue-de-presse_512x512_006663.png "$stage_dir/" 2>/dev/null || true
     cp public/revue-de-presse_512x512_monochrome.png "$stage_dir/" 2>/dev/null || true
     cp public/revue-de-presse_48x48_monochrome.png "$stage_dir/" 2>/dev/null || true
-    (cd "$stage_dir" && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) &
+    if [ ! -x node_modules/.bin/tsx ]; then
+      printf 'node_modules/.bin/tsx is missing — run `pnpm install` before building the TWA.\n' >&2
+      rm -rf "$stage_dir"
+      return 1
+    fi
+    # exec, and the runner rather than `pnpm exec`, so $! is the process that
+    # ends up holding the port: killing a wrapper leaves the server orphaned
+    # on 8765, and the next build then serves the stale staging directory.
+    (exec node_modules/.bin/tsx scripts/serve-manifest.ts "$stage_dir" 8765 >/dev/null 2>&1) &
     srv_pid=$!
-    sleep 1
+    if ! _await_manifest_server "http://127.0.0.1:8765/manifest.webmanifest"; then
+      printf 'The local manifest server did not come up on 127.0.0.1:8765.\n' >&2
+      kill "$srv_pid" 2>/dev/null || true
+      rm -rf "$stage_dir"
+      return 1
+    fi
     cp twa-manifest.json twa-manifest.json.bak
     sed -i.tmp -E "s|\"webManifestUrl\": *\"[^\"]+\"|\"webManifestUrl\": \"http://127.0.0.1:8765/manifest.webmanifest\"|" twa-manifest.json
     rm -f twa-manifest.json.tmp
