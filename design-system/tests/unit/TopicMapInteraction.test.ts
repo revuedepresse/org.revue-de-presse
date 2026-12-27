@@ -341,6 +341,18 @@ describe('TopicMap — reading a family rather than its subjects', () => {
   });
 });
 
+describe('TopicMapTable — a move is read as text, not only as a bar', () => {
+  it('writes the figure in a colour that carries text on the review’s ground', () => {
+    expect(block).toMatch(/\.rdp-topic-map__move--up \.rdp-topic-map__delta \{[^}]*--press-left-text/);
+    expect(block).toMatch(/\.rdp-topic-map__move--down \.rdp-topic-map__delta \{[^}]*--press-right-text/);
+  });
+
+  it('draws the bar in the press colour it belongs to', () => {
+    expect(block).toMatch(/\.rdp-topic-map__move--up \.rdp-topic-map__bar \{[^}]*--press-left[,)]/);
+    expect(block).toMatch(/\.rdp-topic-map__move--down \.rdp-topic-map__bar \{[^}]*--press-right[,)]/);
+  });
+});
+
 describe('TopicMapTable — a publication reads on the review’s own ground', () => {
   it('reads a card on the review’s dark ground, not on the site’s light one', () => {
     expect(block).toMatch(/\.rdp-topic-map__publications-row td \{[^}]*text-align: start/);
