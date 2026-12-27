@@ -33,7 +33,7 @@ describe('the shapes of the review', () => {
   it('reads a publication at the width the daily review reads it', () => {
     expect(sheet).toMatch(
       new RegExp(
-        `\\.rdp-topic-map__publication \\{[^}]*max-inline-size:\\s*${CARD_COLUMN}px`,
+        `\\.rdp-topic-map__publication \\{[^}]*max-inline-size:\\s*min\\(${CARD_COLUMN}px`,
       ),
     );
     expect(sheet).toMatch(
@@ -149,8 +149,11 @@ describe('the chrome of the map reads as one piece', () => {
   });
 
   it('lays the faces of one row in columns of one width', () => {
+    // Every face starts a column of the same width, so the faces of one row
+    // line up — the columns give way on a narrow screen rather than keeping
+    // their width and collapsing the figures beside them to nothing.
     expect(rule('.rdp-topic-map__row-outlets')).toMatch(
-      /grid-template-columns:\s*repeat\(3,\s*[0-9.]+rem\)/,
+      /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\([0-9.]+rem,\s*[0-9.]+rem\)\)/,
     );
   });
 });
@@ -249,5 +252,55 @@ describe('the map reads its weights as distinct greens', () => {
     for (const step of [0, 1, 2, 3, 4]) {
       expect(rule(`.rdp-topic-map__dot[data-shade='${step}']`)).toContain('--press-left');
     }
+  });
+});
+
+describe('the reading panel on a narrow screen', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('lets a card be narrower than its content rather than wider than the screen', () => {
+    // A grid item is as wide as its content unless it is told it may shrink.
+    expect(rule('.rdp-topic-map__reading > *')).toMatch(/min-inline-size:\s*0/);
+    expect(rule('.rdp-topic-map__publication')).toMatch(/max-inline-size:\s*min\(/);
+  });
+
+  it('takes the way back out of the cards’ way where there is no room beside them', () => {
+    const narrow = sheet.slice(sheet.indexOf('@media (max-width: 560px)'));
+    const back = narrow.slice(narrow.indexOf('.rdp-topic-map__reading-back {'));
+    expect(back.slice(0, back.indexOf('}') + 1)).toMatch(/position:\s*static/);
+  });
+});
+
+describe('the carriers of a keyword on a narrow screen', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('lets the row of faces wrap instead of collapsing its columns', () => {
+    // Three fixed 5.5rem columns inside a fixed-layout table left the tally
+    // with no width at all on a phone: a button nobody can press.
+    expect(rule('.rdp-topic-map__row-outlets')).toMatch(/auto-fit|wrap/);
+  });
+
+  it('lets a bar of choices be narrower than its choices', () => {
+    // A fieldset refuses to shrink below its content unless it is told it
+    // may: max-inline-size and overflow-x alone left the bar 515 points wide
+    // on a 320-point screen, so the whole review scrolled sideways.
+    expect(rule('.rdp-choice-bar')).toMatch(/min-inline-size:\s*0/);
+    // Every bar of choices behaves like the list bar did: it scrolls inside
+    // itself rather than making the page scroll.
+    expect(rule('.rdp-choice-bar')).toMatch(/max-inline-size:\s*100%/);
+    expect(rule('.rdp-choice-bar')).toMatch(/overflow-x:\s*auto/);
+    expect(rule('.rdp-choice-bar')).not.toMatch(/flex:\s*none/);
+  });
+
+  it('keeps a figure wide and tall enough for a thumb', () => {
+    const tally = rule('.rdp-topic-map__carrier-tally');
+    expect(tally).toMatch(/min-block-size:\s*(2[4-9]|[3-9][0-9])px/);
+    expect(tally).toMatch(/min-inline-size:\s*[0-9.]+(ch|rem|px)/);
   });
 });

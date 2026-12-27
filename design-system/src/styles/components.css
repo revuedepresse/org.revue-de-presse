@@ -1112,6 +1112,12 @@
         .rdp-topic-map__reading > p {
           margin: 0;
         }
+        .rdp-topic-map__reading > * {
+          /* A grid item is as wide as its widest content unless it is told it
+             may shrink: an unbroken address in one card pushed the panel past
+             the edge of a phone and the text was cut off there. */
+          min-inline-size: 0;
+        }
         .rdp-topic-map__reading-tally {
           margin-inline-start: 0.5rem;
           font-weight: 400;
@@ -1145,6 +1151,16 @@
         @media (max-width: 480px) {
           .rdp-topic-map__back {
             padding: 0.25rem 0.55rem;
+          }
+        }
+        @media (max-width: 560px) {
+          .rdp-topic-map__reading-back {
+            /* On a phone there is no margin beside the cards for it to stand
+               in: it sits above them, in the flow, rather than over the first
+               one a reader is trying to read. */
+            position: static;
+            justify-self: stretch;
+            text-align: end;
           }
         }
         .rdp-topic-map__reading-hint {
@@ -1282,17 +1298,15 @@
           gap: 0.4rem 0.75rem;
           margin-block-end: 0.4rem;
         }
-        .rdp-topic-map__lists {
-          max-inline-size: 100%;
-          /* Three list names do not fit a phone in one row: the bar scrolls
-             rather than pushing the figure sideways. */
-          overflow-x: auto;
-        }
         .rdp-choice-bar {
           display: inline-flex;
-          flex: none;
           margin: 0;
           padding: 0;
+          /* A fieldset will not go below the width of its contents unless it
+             is told it may, whatever max-inline-size or overflow says. */
+          min-inline-size: 0;
+          max-inline-size: 100%;
+          overflow-x: auto;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: var(--radius-default);
           overflow: hidden;
@@ -1452,6 +1466,8 @@
           text-underline-offset: 0.2em;
           font-variant-numeric: tabular-nums;
           min-inline-size: 2.5ch;
+          /* A thumb needs something to land on. */
+          min-block-size: 24px;
         }
         .rdp-topic-map__carrier-tally:hover,
         .rdp-topic-map__carrier-tally[aria-expanded='true'] {
@@ -1462,7 +1478,13 @@
         }
         .rdp-topic-map__row-outlets {
           display: grid;
-          grid-template-columns: repeat(3, 5.5rem);
+          /* Columns that give way rather than hold: three fixed 5.5rem tracks
+             inside a fixed-layout table left the figure beside each face with
+             no width at all on a phone, which is a button nobody can press.
+             They keep their width where there is room and wrap where there is
+             not. */
+          grid-template-columns: repeat(auto-fit, minmax(4.5rem, 5.5rem));
+          row-gap: 0.35rem;
           justify-content: start;
           align-items: center;
           column-gap: 0.75rem;
@@ -1655,8 +1677,9 @@
           content-visibility: auto;
           contain-intrinsic-size: auto 14rem;
           /* Read at the width the daily review reads a card at, centred
-             under the figure rather than stretched across it. */
-          max-inline-size: 600px;
+             under the figure rather than stretched across it — and never
+             wider than the panel it is read in. */
+          max-inline-size: min(600px, 100%);
           margin-inline: auto;
         }
         .rdp-topic-map__publication + .rdp-topic-map__publication {
@@ -3717,7 +3740,6 @@
      one row of everything would have hidden the years off the screen, and
      wrapping the choices made the controls three rows deep. */
   .rdp-topic-map__lists {
-    flex: none;
     white-space: nowrap;
   }
 

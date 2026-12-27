@@ -410,7 +410,7 @@ describe('TopicMap — reading a node is a decision, not a glance', () => {
   it('offers the way back to the drawing once a list is open', async () => {
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="dot"]')[0].trigger('click');
-    const back = page.find('[data-test="back-to-map"]');
+    const back = page.find('[data-test="back"]');
     expect(back.exists()).toBe(true);
     expect(back.attributes('href')).toBe('#carte-des-sujets-plot');
   });
@@ -442,6 +442,9 @@ describe('TopicMap — the panel reads publications, not prose', () => {
     const panel = page.find('[data-test="reading"]');
     expect(panel.text()).toContain('gaza');
     expect(panel.find('.rdp-topic-map__reading-tally').text()).toMatch(/publications/);
+    // Once a list is open it states its own count: two counts of one node,
+    // each counting something else, is how 222 and 326 came to stand together.
+    expect(page.find('[data-test="publications-tally"]').exists()).toBe(false);
     expect(page.findAll('[data-test="keyword"]')).toHaveLength(0);
     expect(panel.find('.rdp-topic-map__reading-about').exists()).toBe(false);
   });

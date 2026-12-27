@@ -6,12 +6,14 @@
     <template v-else>
       <p class="rdp-topic-map__reading-name">
         {{ at.name }}
-        <span v-if="at.articles > 0" class="rdp-topic-map__reading-tally">{{
-          t('topic-map.publications.tally', { count: tally }, locale)
-        }}</span>
+        <span
+          v-if="at.articles > 0 && cards.length === 0"
+          class="rdp-topic-map__reading-tally"
+          >{{ t('topic-map.publications.tally', { count: tally }, locale) }}</span
+        >
       </p>
       <p v-if="backTo && cards.length > 0" class="rdp-topic-map__reading-back">
-        <a data-test="back-to-map" class="rdp-topic-map__back" :href="`#${backTo}`">
+        <a data-test="back" class="rdp-topic-map__back" :href="`#${backTo}`">
           {{ t('topic-map.back', {}, locale) }}
         </a>
       </p>
