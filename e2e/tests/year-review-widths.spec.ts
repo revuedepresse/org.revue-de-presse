@@ -53,13 +53,28 @@ test.describe('the year review, at every width it claims to fit', () => {
       // nothing said about the overflow let the list pour out of its box and
       // paint over the footer, which reads as a broken page rather than as a
       // panel that is too short.
-      const box = await page.locator('[data-test="reading"]').boundingBox();
-      const listed = await page.locator('[data-test="publications"]').boundingBox();
-      if (box && listed) {
+      // Both boxes are read in one go, from a settled panel: measured one
+      // after the other, the list could land between the two reads and be
+      // compared against the panel as it stood before it arrived.
+      await page
+        .locator('[data-test="publications-tally"]')
+        .waitFor({ state: 'attached', timeout: 15_000 })
+        .catch(() => undefined);
+      const bottoms = await page.evaluate(() => {
+        const panel = document.querySelector('[data-test="reading"]');
+        const listed = panel?.querySelector('[data-test="publications"]');
+        if (!panel || !listed) return null;
+        const of = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return Math.round(box.y + box.height);
+        };
+        return { panel: of(panel), listed: of(listed) };
+      });
+      if (bottoms) {
         expect(
-          Math.round(listed.y + listed.height),
+          bottoms.listed,
           `the list stays in its panel at ${width}`,
-        ).toBeLessThanOrEqual(Math.round(box.y + box.height) + 1);
+        ).toBeLessThanOrEqual(bottoms.panel + 1);
       }
 
       // The table of keywords, which carries the widest row of all.

@@ -50,7 +50,9 @@
                 { count: tally, held: held, word: said },
                 locale,
               )
-            : t('topic-map.publications.tally', { count: tally }, locale)
+            : said
+              ? t('topic-map.publications.tally-said', { count: tally, word: said }, locale)
+              : t('topic-map.publications.tally', { count: tally }, locale)
         }}
       </p>
       <p

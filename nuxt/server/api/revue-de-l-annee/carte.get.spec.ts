@@ -69,3 +69,47 @@ describe('the map served with the breadth of each keyword', () => {
     expect(served.lists[0].map.regions[0].carriers).toBeUndefined();
   });
 });
+
+// What the drawing says a keyword holds is what pressing it lists. The map
+// artifact counts by proximity — "Gaza" held 222 articles in 2026 of which 73
+// said the word — and the figure showed one number while the panel listed the
+// other.
+describe('the map counts what says the keyword', () => {
+  const saying = {
+    years: [2025, 2026] as [number, number],
+    posts: [
+      { handle: 'a.fr', text: 'à Gaza ce matin', at: '2026-01-01T09:00:00', likes: 1, reposts: 1 },
+      { handle: 'b.fr', text: 'en Cisjordanie', at: '2026-01-02T09:00:00', likes: 1, reposts: 1 },
+      { handle: 'c.fr', text: 'Gaza, un an après', at: '2025-01-03T09:00:00', likes: 1, reposts: 1 },
+      { handle: 'd.fr', text: 'la grève des trains', at: '2026-01-04T09:00:00', likes: 1, reposts: 1 },
+    ],
+    lists: [{ list: 'fr' as const, regions: { '0': [0, 1, 2], '1': [3] } }],
+  };
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.doMock('../../utils/year-review-bundle', () => ({
+      readTopicMap: async () => map,
+      readTopicPublications: async () => saying,
+    }));
+  });
+
+  it('gives a keyword the number of publications that say it', async () => {
+    const handler = (await import('./carte.get')).default;
+    const served = await handler({ __query: { liste: 'fr' } } as any);
+    const gaza = served.lists[0]!.map.regions.find((region: any) => region.id === 0);
+
+    // Three are filed under it; the Cisjordanie one does not say the word.
+    expect(gaza.articles, 'the keyword holds what says it').toBe(2);
+    expect(gaza.years).toEqual([
+      { year: 2025, articles: 1 },
+      { year: 2026, articles: 1 },
+    ]);
+  });
+
+  it('counts the ground once per publication, not once per keyword', async () => {
+    const handler = (await import('./carte.get')).default;
+    const served = await handler({ __query: { liste: 'fr' } } as any);
+    expect(served.lists[0]!.map.articles, 'three publications say a keyword').toBe(3);
+  });
+});
