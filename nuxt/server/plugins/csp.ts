@@ -21,8 +21,14 @@ export function withNonce(markup: string, nonce: string): string {
 /**
  * The enforced policy for a rendered page.
  *
- * Only script-src is nonce-carrying: every script element Nitro emits is
- * stamped by withNonce above, and 'strict-dynamic' covers what they load.
+ * Every script element Nitro emits is stamped by withNonce above, and
+ * 'strict-dynamic' on script-src covers what those scripts go on to load.
+ *
+ * script-src-elem states the element rule separately and without
+ * 'strict-dynamic', which in one directive makes 'self' inert. The platform
+ * adds its metrics beacon to the HTML at the edge, after this plugin has run,
+ * so no nonce can reach it: under one directive carrying both the nonce and
+ * 'strict-dynamic' it was refused in every visitor's browser.
  *
  * style-src is deliberately absent, and stays in REPORT_ONLY_CSP. The icon
  * sprite holds fifteen <style> elements and is injected client-side with
@@ -36,6 +42,7 @@ export function withNonce(markup: string, nonce: string): string {
  */
 export function enforcedCspFor(nonce: string): string {
   return [
+    `script-src-elem 'self' 'nonce-${nonce}' 'report-sample'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'report-sample'`,
     "worker-src 'self'",
     "object-src 'none'",

@@ -143,6 +143,7 @@ export default defineNuxtConfig({
       // took them straight back off again.
       usEditionEnabled: process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true',
       offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
+      buildCommit,
     },
   },
 

@@ -25,3 +25,46 @@ describe('BlueskyPostCard — the avatar must not compete with first paint', () 
     expect(source).toMatch(/height="48"/);
   });
 });
+
+// The text belongs to its author, and the spacing is part of it. The card
+// splits that text into runs so mentions and links can become anchors, which
+// means the space separating a word from the mention after it falls at the
+// end of a run rather than in the middle of one. It has to survive that.
+describe('BlueskyPostCard — reproduced text keeps the spacing its author wrote', () => {
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+
+  async function renderBody(body: string): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    const post = {
+      id: 'a-post',
+      authorName: 'Disclose',
+      authorHandle: 'disclose.ngo',
+      body,
+      publishedAt: new Date('2026-12-24T12:38:00Z'),
+      metrics: { replies: 0, reposts: 0, likes: 0 },
+    };
+    const html = await renderToString(
+      createSSRApp({ render: () => h(component, { post }) }),
+    );
+    return html.replace(/<!--.*?-->/g, '').replace(/<[^>]*>/g, '');
+  }
+
+  it('keeps the space between a word and the mention that follows it', async () => {
+    const text = await renderBody(
+      'En 2023, notre rédactrice en chef @arianelavrilleux.com a été placée en garde à vue.',
+    );
+    expect(text).toContain('en chef @arianelavrilleux.com');
+  });
+
+  it('keeps the space between a word and the link that follows it', async () => {
+    const text = await renderBody('Notre enquête https://example.org/papers est en ligne.');
+    expect(text).toContain('enquête ');
+  });
+
+  it('still drops spaces left dangling at the end of a line', async () => {
+    const text = await renderBody('Première ligne   \nseconde ligne');
+    expect(text).not.toContain('ligne   \n');
+  });
+});

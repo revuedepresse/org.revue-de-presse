@@ -52,8 +52,31 @@ describe('what the worker keeps of our own build', () => {
     expect(worker).toMatch(/KEPT\.includes\(path\)/);
   });
 
+  // The fallback is only ever reached with no network, so anything it draws has
+  // to be in the cache before the reader needs it. Its picture was not: it is a
+  // file of its own at the root, which no rule in planFor claims, so the page
+  // came up with a broken image where the logo belongs.
+  it('keeps everything the fallback page draws', () => {
+    const kept = /KEPT\s*=\s*\[([^\]]*)\]/.exec(worker)?.[1] ?? '';
+    const page = read('public/offline/index.html');
+    const drawn = [...page.matchAll(/(?:src|href)="(\/[^"]+)"/g)]
+      .map((mark) => mark[1]!)
+      .filter((address) => /\.(?:svg|png|jpe?g|webp|gif|ico|css|js)$/.test(address));
+
+    expect(drawn.length, 'the fallback page draws nothing').toBeGreaterThan(0);
+    expect(drawn.filter((address) => !kept.includes(`'${address}'`))).toEqual([]);
+  });
+
   it('serves that page only where the reader was going somewhere', () => {
     expect(worker).toMatch(/if \(navigating\)/);
+  });
+
+  // A cache version nothing rewrites is a cache nothing can retire: with BUILD
+  // a constant, staleStores() never matched anything and a reader with no
+  // network kept whatever shell was cached, however old.
+  it('takes the build from its own address, so each deploy gets its own stores', () => {
+    expect(worker).toMatch(/BUILD\s*=\s*new URL\(self\.location\.href\)\.searchParams\.get\('build'\)/);
+    expect(worker, 'the build is hard-coded').not.toMatch(/^const BUILD = '[^']*';$/m);
   });
 
   it('names every store after the build, and drops the ones that are not this build', () => {

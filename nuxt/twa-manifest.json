@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#006663",
   "enableNotifications": true,
-  "startUrl": "/fr-FR",
+  "startUrl": "/",
   "iconUrl": "https://revue-de-presse.org/revue-de-presse_512x512_006663.png",
   "maskableIconUrl": "https://revue-de-presse.org/revue-de-presse_512x512_006663.png",
   "monochromeIconUrl": "https://revue-de-presse.org/revue-de-presse_48x48_monochrome.png",
@@ -21,8 +21,8 @@
     "path": "./android.keystore",
     "alias": "org.revue-de-presse"
   },
-  "appVersionName": "31",
-  "appVersionCode": 31,
+  "appVersionName": "32",
+  "appVersionCode": 32,
   "shortcuts": [
     {
       "name": "Médias français",
@@ -60,5 +60,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "31"
+  "appVersion": "32"
 }

@@ -15,8 +15,8 @@ describe('withNonce', () => {
       'abc',
     );
 
-    // 'strict-dynamic' makes 'self' inert for scripts, so a src= element
-    // needs the nonce as much as an inline one.
+    // script-src still carries 'strict-dynamic', which makes 'self' inert
+    // there, so the entry script needs the nonce to load what it imports.
     expect(out.match(/nonce="abc"/g)).toHaveLength(2);
   });
 
@@ -62,6 +62,31 @@ describe('enforcedCspFor', () => {
   it('includes strict-dynamic and report-sample', () => {
     expect(csp()).toContain("'strict-dynamic'");
     expect(csp()).toContain("'report-sample'");
+  });
+
+  it('states the element rule apart from strict-dynamic', () => {
+    // A directive carrying both the nonce and 'strict-dynamic' ignores
+    // 'self', and the platform injects its metrics beacon into the markup at
+    // the edge, after the nonce has been stamped and can no longer reach it.
+    const elem = /script-src-elem ([^;]*)/.exec(csp())?.[1] ?? '';
+
+    expect(elem).toContain("'self'");
+    expect(elem).toContain("'nonce-abc'");
+    expect(elem).not.toContain("'strict-dynamic'");
+  });
+
+  it('keeps strict-dynamic for what a script loads, not for the element', () => {
+    const scriptSrc = /(?:^|; )script-src ([^;]*)/.exec(csp())?.[1] ?? '';
+
+    expect(scriptSrc).toContain("'strict-dynamic'");
+  });
+
+  it('refuses no element the nonce cannot reach, and admits nothing else', () => {
+    // Everything same-origin or nonce-carrying, and no host beyond the origin.
+    const elem = /script-src-elem ([^;]*)/.exec(csp())?.[1] ?? '';
+
+    expect(elem).not.toMatch(/https?:\/\//);
+    expect(elem).not.toContain("'unsafe-inline'");
   });
 });
 
