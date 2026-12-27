@@ -21,7 +21,7 @@ export type ReadRegion = {
   x: number;
   y: number;
   family?: number;
-  outlets?: { handle: string; articles: number }[];
+  outlets?: { handle: string; articles: number; years?: ReadYear[] }[];
   // How many distinct titles carried it, where the record can say.
   carriers?: number;
   years?: ReadYear[];
@@ -58,6 +58,7 @@ export const asRead = (map: TopicMap): ReadMap => ({
           outlets: region.outlets.map((outlet) => ({
             handle: outlet.handle,
             articles: outlet.articles,
+            ...(outlet.years ? { years: outlet.years.map(yearAsRead) } : {}),
           })),
         }
       : {}),

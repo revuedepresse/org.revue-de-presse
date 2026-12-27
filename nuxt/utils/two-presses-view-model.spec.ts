@@ -208,4 +208,12 @@ describe('the note under the heading says what a link does', () => {
     // lists, it reads as a footnote to the sentence before it.
     expect(note).toMatch(/\.\nChaque citation renvoie/);
   });
+
+  it('says the span and what a link does, and nothing else', () => {
+    const note = twoPressesViewModel(artifact).note;
+    // Neither list ever carries a title the other does, so saying they share
+    // none states the obvious.
+    expect(note).not.toContain('partagent aucun titre');
+    expect(note.split('\n')).toHaveLength(2);
+  });
 });

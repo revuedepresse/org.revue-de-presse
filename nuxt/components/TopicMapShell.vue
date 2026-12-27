@@ -67,8 +67,8 @@ const openSubject = async ({
   cell?: string;
 }): Promise<void> => {
   if (opened.value?.key === key || !variant.value || subjects.length === 0) return;
-  // The name goes up at once; what is listed below it must be its own.
-  opened.value = undefined;
+  // What is on screen stays on screen, under its own name, until the next
+  // answer is in: the name and the list it names change together.
   failed.value = false;
   lastAsked.value = { key, subjects, cell };
   pending.value = true;
@@ -84,7 +84,6 @@ const openSubject = async ({
     if (!asking.isLatest(asked)) return;
     // Not an empty year: a question that got no answer.
     failed.value = true;
-    opened.value = { key, posts: [] };
   } finally {
     if (asking.isLatest(asked)) pending.value = false;
   }
@@ -95,7 +94,9 @@ const openSubject = async ({
 const askAgain = async (): Promise<void> => {
   const again = lastAsked.value;
   if (!again) return;
-  opened.value = undefined;
+  // A second ask for the key already open would be read as a press on what
+  // is open and return early.
+  if (opened.value?.key === again.key) opened.value = undefined;
   await openSubject(again);
 };
 

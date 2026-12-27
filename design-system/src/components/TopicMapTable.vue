@@ -129,6 +129,13 @@
                         {{ count(outlet.articles) }}
                       </button>
                     </span>
+                    <span
+                      v-if="row.othersArticles > 0"
+                      data-test="carrier-others"
+                      class="rdp-topic-map__carrier-others"
+                    >
+                      {{ t('topic-map.others', { count: count(row.othersArticles) }, locale) }}
+                    </span>
                   </span>
                 </th>
                 <td v-for="cell in countsOf(row)" :key="cell.key">
@@ -205,6 +212,9 @@ type Row = {
   years: RegionYear[];
   direction: 'up' | 'down' | 'steady';
   outlets: { handle: string; articles: number; avatar?: string }[];
+  // What the faces shown do not account for, so the tallies close on the
+  // count beside them.
+  othersArticles: number;
   delta: number;
   share: number;
 };
@@ -283,6 +293,16 @@ watch(
 // list is open at a time, as a reader comparing two subjects reads them in
 // turn.
 const open = ref<{ key: string; cell: string } | undefined>(undefined);
+
+// What was opened was opened about one publisher list. Another list means
+// other publications, so the row closes rather than standing with an answer
+// about a list the reader has left.
+watch(
+  () => props.rows,
+  () => {
+    open.value = undefined;
+  },
+);
 
 const isOpen = (key: string, cell: string): boolean =>
   open.value?.key === key && open.value.cell === cell;

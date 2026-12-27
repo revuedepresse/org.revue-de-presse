@@ -962,9 +962,10 @@ describe('TopicMap — saying that a list is on its way', () => {
     expect(page.find('[data-test="publications"]').attributes('aria-busy')).toBe('true');
   });
 
-  it('does not leave the last keyword’s list under the name of the next', async () => {
-    // A list on its way is not travel: another keyword's publications are
-    // not an answer about this one.
+  it('keeps the name with the list it names while the next one is fetched', async () => {
+    // Neither half may move alone: the last keyword's list under the next
+    // one's name is a false statement, and emptying the panel to avoid it
+    // throws the page about on every press.
     const listed = {
       key: 'sujet-0',
       posts: [
@@ -985,9 +986,17 @@ describe('TopicMap — saying that a list is on its way', () => {
 
     await page.setProps({ pending: true });
     await page.findAll('[data-test="target"]')[1]!.trigger('click');
+    // Still the first keyword, still its one publication: true of what is
+    // on screen, and nothing has been taken away.
+    const naming = page.find('[data-test="reading"]').text();
+    expect(naming).toContain('gaza, israël');
+    expect(naming).not.toContain('grève');
+    expect(page.findAll('[data-testid="post-card"]').length).toBe(1);
+    expect(page.find('[data-test="publications-loading"]').exists()).toBe(true);
+
+    // Both change together when the answer is in.
+    await page.setProps({ pending: false, publications: { key: 'sujet-1', posts: [] } });
     expect(page.find('[data-test="reading"]').text()).toContain('grève, syndicats');
-    expect(page.findAll('[data-testid="post-card"]').length).toBe(0);
-    expect(page.find('[data-test="publications-pending"]').exists()).toBe(true);
   });
 
   it('stops saying so once the list has arrived', async () => {
@@ -1062,5 +1071,21 @@ describe('TopicMapTable — the list accounts for the number pressed', () => {
 
     const tally = page.find('[data-test="publications-tally"]').text();
     expect(tally, `the list states only its own count: "${tally}"`).toMatch(/\d+\s+des\s+\d+/);
+  });
+});
+
+
+describe('what a reader opened belongs to the list it was opened in', () => {
+  it('closes the open row when the list under it changes', async () => {
+    const page = mount(TopicMapTable, { props });
+    await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
+    expect(page.find('.rdp-topic-map__publications-row').exists()).toBe(true);
+
+    // Another publisher list: the same keywords, other publications. What
+    // stood open answered about a list no longer on screen.
+    await page.setProps({
+      rows: props.rows.map((row) => ({ ...row, articles: row.articles + 1 })),
+    });
+    expect(page.find('.rdp-topic-map__publications-row').exists()).toBe(false);
   });
 });

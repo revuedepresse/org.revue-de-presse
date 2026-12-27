@@ -9,12 +9,17 @@ import { carriersPerRegion } from '../../../utils/topic-map-carriers';
 import {
   articlesInAll,
   articlesPerRegion,
+  outletsPerRegion,
+  type OutletCount,
   type RegionCount,
 } from '../../../utils/topic-map-counts';
 
 // Counting walks every post of every region and the record is the same file
 // on every request: once per list.
-const counted = new Map<string, { counts: Map<number, RegionCount>; ground: number }>();
+const counted = new Map<
+  string,
+  { counts: Map<number, RegionCount>; outlets: Map<number, OutletCount[]>; ground: number }
+>();
 
 export default defineEventHandler(async (event) => {
   const topics = await readTopicMap();
@@ -49,19 +54,23 @@ export default defineEventHandler(async (event) => {
     (publications
       ? {
           counts: articlesPerRegion(publications, chosen.list, read.regions),
+          outlets: outletsPerRegion(publications, chosen.list, read.regions),
           ground: articlesInAll(publications, chosen.list, read.regions),
         }
       : undefined);
   if (said && !already) counted.set(chosen.list, said);
   const counts = said?.counts;
+  const boards = said?.outlets;
 
   const regions = read.regions.map((region) => {
     const carried = carriers?.get(region.id);
     const held = counts?.get(region.id);
+    const board = boards?.get(region.id);
     return {
       ...region,
       ...(carried === undefined ? {} : { carriers: carried }),
       ...(held === undefined ? {} : { articles: held.articles, years: held.years }),
+      ...(board === undefined ? {} : { outlets: board }),
     };
   });
 

@@ -88,6 +88,9 @@ export type TopicMapRow = {
   // is known by: a name alone leaves the reader to guess which outlet on the
   // drawing it stands for.
   outlets: TopicMapCarrier[];
+  // What the titles on screen do not account for: the count beside a row is
+  // every title, the faces are the widest few.
+  othersArticles: number;
   family?: number;
   // What the second year gained or lost on the first, and that move against
   // the widest move on the page: a column of bars is read in one pass, where
@@ -185,10 +188,25 @@ export const topicMapViewModel = (
   // which answers "which" only while the reader is pointing at one.
   const faces = new Map((map.outlets ?? []).map((outlet) => [outlet.handle, outlet.avatar]));
   const carriersOf = (region: ReadRegion): TopicMapCarrier[] =>
-    (region.outlets ?? []).map((outlet) => {
-      const face = faces.get(outlet.handle);
-      return { handle: outlet.handle, articles: outlet.articles, ...(face ? { avatar: face } : {}) };
-    });
+    (region.outlets ?? [])
+      .map((outlet) => {
+        const face = faces.get(outlet.handle);
+        return {
+          handle: outlet.handle,
+          articles: heldIn(outlet.years, only, outlet.articles),
+          ...(face ? { avatar: face } : {}),
+        };
+      })
+      .filter((outlet) => outlet.articles > 0)
+      .sort((one, other) => other.articles - one.articles);
+
+  // What the faces on screen leave out, so three tallies and this remainder
+  // add up to the count beside them.
+  const FACES = 3;
+  const othersOf = (region: ReadRegion, outlets: TopicMapCarrier[]): number => {
+    const shown = outlets.slice(0, FACES).reduce((sum, outlet) => sum + outlet.articles, 0);
+    return Math.max(carried(region) - shown, 0);
+  };
   const named = new Map(map.regions.map((region) => [region.id, region.label]));
 
   // A subject the year on screen never carried is not a subject of that year:
@@ -323,6 +341,7 @@ export const topicMapViewModel = (
       })),
       direction: directionOf(region.years, region.articles),
       outlets: carriersOf(region),
+      othersArticles: othersOf(region, carriersOf(region)),
       ...(region.family !== undefined ? { family: region.family } : {}),
       delta: movedBy(region.years),
       share: shareOf(movedBy(region.years), widestMove),

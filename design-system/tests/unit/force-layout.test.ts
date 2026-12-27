@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { settle, step, type ForceNode } from '../../src/utils/force-layout';
+import { heatAt, settle, step, type ForceNode } from '../../src/utils/force-layout';
 
 const node = (id: string, x: number, y: number, r = 4): ForceNode => ({
   id,
@@ -137,5 +137,35 @@ describe('a mark tied to many subjects', () => {
     settle(nodes, links, 120);
     const moved = (node: { x: number; homeX: number }) => Math.abs(node.x - node.homeX);
     expect(moved(wide)).toBeLessThanOrEqual(moved(narrow) + 1);
+  });
+});
+
+// The heat a switch of filters is animated with: a measure of time rather
+// than of frames, so the same movement takes the same while on a 60Hz screen
+// and a 120Hz one.
+describe('the warmth a rearrangement is carried by', () => {
+  it('starts from nothing, so the drawing is not jolted', () => {
+    expect(heatAt(0, 5000)).toBe(0);
+    expect(heatAt(40, 5000)).toBeLessThan(0.3);
+  });
+
+  it('ends at nothing, so it comes to rest rather than stopping', () => {
+    expect(heatAt(5000, 5000)).toBe(0);
+    expect(heatAt(6000, 5000)).toBe(0);
+    expect(heatAt(4800, 5000)).toBeLessThan(0.02);
+  });
+
+  it('carries its strength early, where the marks have furthest to go', () => {
+    const peak = [...Array(100).keys()]
+      .map((at) => ({ at: at / 100, heat: heatAt((at / 100) * 5000, 5000) }))
+      .reduce((most, one) => (one.heat > most.heat ? one : most));
+    expect(peak.at, 'the peak comes early').toBeGreaterThan(0.05);
+    expect(peak.at, 'the peak comes early').toBeLessThan(0.35);
+  });
+
+  it('cools without ever warming again', () => {
+    const after = [...Array(60).keys()].map((at) => heatAt(2000 + at * 50, 5000));
+    for (let at = 1; at < after.length; at += 1)
+      expect(after[at]!, 'the heat rose again').toBeLessThanOrEqual(after[at - 1]! + 1e-9);
   });
 });

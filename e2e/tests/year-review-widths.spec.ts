@@ -90,3 +90,79 @@ test.describe('the year review, at every width it claims to fit', () => {
     });
   }
 });
+
+// The review reads down a measure of its own rather than across the window:
+// two of the chronology's columns and the gap between them, which is the
+// 952px the rest of the site caps at.
+test.describe('the year review, centred on its own measure', () => {
+  const MEASURE = 952;
+
+  for (const width of [1440, 1280, 1100]) {
+    test(`stands in the middle of a ${width} point window`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/revue-de-l-annee-2026?onglet=chronologie&liste=fr');
+      await expect(page.locator('h1')).toBeVisible();
+
+      const boxes = await page.evaluate(() => {
+        // The content box: the gutters are the room either side, not part of
+        // the measure.
+        const of = (selector: string) => {
+          const node = document.querySelector(selector);
+          if (!node) return null;
+          const box = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          return {
+            left: Math.round(box.x + Number.parseFloat(style.paddingLeft)),
+            right: Math.round(box.x + box.width - Number.parseFloat(style.paddingRight)),
+          };
+        };
+        return {
+          head: of('header.rdp-presses__head'),
+          top: of('nav.rdp-review-frame__top'),
+          columns: of('.rdp-presses__columns'),
+          window: window.innerWidth,
+        };
+      });
+
+      for (const [what, box] of Object.entries(boxes)) {
+        if (what === 'window' || box === null || typeof box === 'number') continue;
+        const { left, right } = box as { left: number; right: number };
+        expect(right - left, `${what} is no wider than the measure at ${width}`).toBeLessThanOrEqual(
+          MEASURE + 1,
+        );
+        expect(
+          Math.abs(left - (boxes.window - right)),
+          `${what} has the same room either side at ${width}`,
+        ).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+});
+
+// A bar of choices reads as one control: ragged cells make the row look
+// like several.
+test.describe('the choices in a bar are cut to one width', () => {
+  for (const width of [1280, 768, 390]) {
+    test(`stand equal at ${width} points`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+      await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+
+      const bars = await page.evaluate(() =>
+        [...document.querySelectorAll('.rdp-choice-bar')].map((bar) => ({
+          choices: [...bar.querySelectorAll('.rdp-choice-bar__choice')].map((choice) =>
+            Math.round(choice.getBoundingClientRect().width),
+          ),
+          legend: bar.querySelector('.rdp-choice-bar__legend')?.textContent?.trim() ?? '',
+        })),
+      );
+
+      expect(bars.length).toBeGreaterThan(2);
+      for (const bar of bars) {
+        const widest = Math.max(...bar.choices);
+        const narrowest = Math.min(...bar.choices);
+        expect(widest - narrowest, `${bar.legend} is ragged: ${bar.choices.join(' | ')}`).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+});

@@ -4,7 +4,7 @@ import MetricsBar from './MetricsBar.vue';
 import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import { t } from '../utils/i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 type Article = {
   handle: string;
@@ -40,9 +40,13 @@ const props = defineProps<{
   // choice holds over every tab, since the whole review reads one year.
   years?: number[];
   year?: number;
+  // How the periods are grouped. Given one, the page owns it and keeps it in
+  // the address, so it survives a change of year; left out, the component
+  // keeps it to itself.
+  grain?: string;
 }>();
 
-const emit = defineEmits<{ read: [string]; moved: []; year: [number] }>();
+const emit = defineEmits<{ read: [string]; moved: []; year: [number]; grain: [string] }>();
 
 const switchable = computed(() => (props.years ?? []).length > 1);
 
@@ -56,7 +60,18 @@ const chooseYear = (id: string): void => {
   emit('year', year);
 };
 
-const grain = ref(props.views[0]?.grain ?? 'week');
+const known = (which: string | undefined): string | undefined =>
+  props.views.some((view) => view.grain === which) ? which : undefined;
+
+const grain = ref(known(props.grain) ?? props.views[0]?.grain ?? 'week');
+
+watch(
+  () => props.grain,
+  (asked) => {
+    const next = known(asked);
+    if (next !== undefined && next !== grain.value) grain.value = next;
+  },
+);
 const view = computed(() => props.views.find((v) => v.grain === grain.value) ?? props.views[0]);
 const periods = computed(() => view.value?.periods ?? []);
 
@@ -77,6 +92,7 @@ const chooseGrain = (next: string): void => {
   grain.value = next;
   const moved = periods.value.findIndex((period) => period.label === was);
   at.value = moved >= 0 ? moved : Math.min(at.value, periods.value.length - 1);
+  emit('grain', next);
 };
 
 const onKey = (event: KeyboardEvent): void => {

@@ -203,9 +203,21 @@ describe('the frame of the review lines its edges up', () => {
   it('starts the links at the foot where the link at the top starts', () => {
     const top = inlinePadding(rule('.rdp-review-frame__top'));
     const foot = inlinePadding(rule('.rdp-review-frame__foot'));
-    const edge = /clamp\(1\.25rem, 4vw, 3rem\)/;
+    const edge = /var\(--review-gutter\)/;
     expect(top).toMatch(edge);
     expect(foot).toMatch(edge);
+  });
+
+  // Top, body and foot stand on the same measure, or the links at either end
+  // of the page sit under nothing.
+  it('holds the top, the body and the foot to one measure', () => {
+    for (const selector of ['.rdp-review-frame__top', '.rdp-presses', '.rdp-review-frame__foot']) {
+      const block = rule(selector);
+      expect(block, `${selector} is not held to the measure`).toMatch(
+        /max-inline-size:\s*var\(--review-measure\)/,
+      );
+      expect(block, `${selector} is not centred`).toMatch(/margin-inline:\s*auto/);
+    }
   });
 });
 
@@ -351,5 +363,23 @@ describe('the note under the two presses', () => {
   it('keeps the line breaks the note is written with', () => {
     const rule = sheet.match(/\.rdp-presses__note \{[^}]*\}/)?.[0] ?? '';
     expect(rule, 'the note collapses its own line breaks').toMatch(/white-space:\s*pre-line/);
+  });
+});
+
+describe('the drawing has edges', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('stands on a page of its own rather than on the background', () => {
+    const plot = rule('.rdp-topic-map__plot');
+    expect(plot).toMatch(/border:\s*1px solid/);
+    expect(plot).toMatch(/border-radius:/);
+    expect(plot).toMatch(/box-shadow:/);
+  });
+
+  it('centres the title, the note and the year on one another', () => {
+    expect(rule('.rdp-presses__head')).toMatch(/align-items:\s*center/);
   });
 });

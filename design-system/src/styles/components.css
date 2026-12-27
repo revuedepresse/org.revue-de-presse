@@ -1209,6 +1209,14 @@
              it is given, and its viewBox is measured from this box. */
           block-size: clamp(20rem, 78vh, 54rem);
           margin-inline: auto;
+          /* The field has edges: a page the drawing sits on rather than
+             marks adrift on the background. */
+          background: var(--color-white);
+          border: 1px solid var(--color-border);
+          border-radius: calc(var(--radius-default) * 1.5);
+          box-shadow:
+            0 1px 2px rgb(15 23 42 / 4%),
+            0 12px 32px -16px rgb(15 23 42 / 18%);
         }
         @keyframes rdp-topic-map-dot {
           from {
@@ -1454,7 +1462,13 @@
           font-size: 0.6rem;
           line-height: 1;
         }
-        .rdp-topic-map__carrier-tally {
+        .rdp-topic-map__carrier-others {
+  align-self: center;
+  color: var(--color-light-grey);
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+.rdp-topic-map__carrier-tally {
           /* The figure beside a face opens a list, and says so the way the
              figure in a year column does. */
           font: inherit;
@@ -3728,8 +3742,11 @@
 /* Two presses, week by week ------------------------------------------- */
 
 .rdp-presses {
-  margin: 0;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  /* The background reaches both edges; what is read stands in the middle. */
+  max-inline-size: var(--review-measure);
+  margin-inline: auto;
+  margin-block: 0;
+  padding: var(--review-gutter);
   padding-block-start: var(--separation-3);
   color: var(--color-content-text);
 }
@@ -3739,6 +3756,9 @@
 }
 
 .rdp-review-frame {
+  /* The measure the review reads down, and the room either side of it. */
+  --review-measure: 952px;
+  --review-gutter: clamp(1.25rem, 4vw, 3rem);
   display: flow-root;
   min-block-size: 100dvh;
   background: var(--color-review-background);
@@ -3747,7 +3767,9 @@
 }
 .rdp-review-frame__top {
   display: flex;
-  padding: 0.75rem clamp(1.25rem, 4vw, 3rem) 0;
+  max-inline-size: var(--review-measure);
+  margin-inline: auto;
+  padding: 0.75rem var(--review-gutter) 0;
   font-size: var(--font-size-status-text);
 }
 .rdp-review-frame__back {
@@ -3759,8 +3781,10 @@
 .rdp-review-frame__foot {
   display: flex;
   flex-wrap: wrap;
+  max-inline-size: var(--review-measure);
+  margin-inline: auto;
   gap: 1.25rem;
-  padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 2rem;
+  padding: 1.5rem var(--review-gutter) 2rem;
   font-size: var(--font-size-status-text);
 }
 .rdp-review-frame__foot a {
@@ -3772,7 +3796,9 @@
 .rdp-presses__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  /* Title, note and the year beside them are one row, centred on each
+     other: on a baseline, a note of three lines hangs below the title. */
+  align-items: center;
   gap: 0.25rem 1.25rem;
   margin-block-end: 0.75rem;
 }

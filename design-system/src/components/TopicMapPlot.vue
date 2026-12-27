@@ -196,7 +196,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
-import { settle, step, type ForceNode } from '../utils/force-layout';
+import { heatAt, settle, SETTLING, step, type ForceNode } from '../utils/force-layout';
 import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
 import { wordsOfLabel } from '../utils/publications-by-words';
@@ -470,17 +470,23 @@ const stillness = (): boolean =>
 const run = (): void => {
   if (typeof requestAnimationFrame !== 'function') return;
   cancelAnimationFrame(frame);
+  const now = (): number =>
+    typeof performance === 'object' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now();
+  const began = now();
   const tick = (): void => {
+    const elapsed = now() - began;
+    heat = heatAt(elapsed, SETTLING);
     step(bodies, springs, heat, field.value);
     publish();
-    heat = Math.max(0, heat - 0.004);
-    if (heat > 0.02) frame = requestAnimationFrame(tick);
+    if (elapsed < SETTLING) frame = requestAnimationFrame(tick);
+    else heat = 0;
   };
   frame = requestAnimationFrame(tick);
 };
 
 const warm = (): void => {
-  heat = 1;
   if (stillness()) {
     // No animation for a reader who asked for less movement: the layout
     // arrives already settled.
@@ -703,13 +709,16 @@ const reading = computed(() => {
 
 const pointedDot = computed(() => laidOutDots.value.find((dot) => dot.id === named.value));
 
-// What the panel reads: the keyword whose publications are on screen, and
-// only when none are, the one under the pointer.
+// What the panel reads: the keyword whose publications are on screen —
+// never the one being fetched, or the panel names one list while showing
+// another. With none on screen, the press, and failing that the pointer.
 const readKey = computed(() => {
+  const listed = props.publications?.key;
+  if (listed !== undefined) return listed;
   const press = chosen.value;
   if (typeof press === 'number') return keyOfSubject(press);
   if (typeof press === 'string') return keyOfPress(press);
-  return props.publications?.key ?? held.value?.key;
+  return held.value?.key;
 });
 
 const readDot = computed(() => {

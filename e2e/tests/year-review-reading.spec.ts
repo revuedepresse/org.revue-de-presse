@@ -583,17 +583,18 @@ test.describe('the year review, while a list is on its way', () => {
     await expect(panel.locator('[data-testid="post-card"]').first()).toBeAttached();
     const first = await panel.locator('[data-test="publications-tally"]').textContent();
 
-    // The second keyword: its name goes up at once, and the panel says the
-    // list is coming instead of keeping the first keyword's publications.
+    // The second keyword: the name and the list it names change together.
+    // Until the answer is in, the first keyword's list stands under the
+    // first keyword's name — true while it waits, rather than emptied and
+    // redrawn, which reads as a flicker and throws the page about.
     await press(1);
-    // Not the first keyword's publications under the second one's name: a
-    // count that belongs to another keyword is a false statement, however
-    // briefly it stands.
-    await expect(panel.locator('[data-test="publications-pending"]')).toBeVisible();
-    await expect(panel.locator('[data-testid="post-card"]')).toHaveCount(0);
-    await expect(panel.locator('[data-test="publications-pending"]')).toBeHidden({
-      timeout: 10_000,
-    });
+    await expect(panel.locator('[data-testid="post-card"]').first()).toBeAttached();
+    await expect
+      .poll(
+        async () => panel.locator('[data-test="publications-tally"]').textContent(),
+        { timeout: 10_000 },
+      )
+      .not.toBe(first);
     const second = await panel.locator('[data-test="publications-tally"]').textContent();
     expect(second, 'the second keyword states its own count').not.toBe(first);
   });
@@ -647,5 +648,27 @@ test.describe('the year review, while a list is on its way', () => {
     ).toBe(settled);
     expect(await panel.locator('[data-testid="post-card"]').count()).toBe(listed);
     await expect(panel.locator('[data-test="publications-pending"]')).toBeHidden();
+  });
+});
+
+test.describe('what the reader chose outlives the year they read it in', () => {
+  test('keeps the grouping when the year changes, and the year when the grouping does', async ({
+    page,
+  }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=chronologie&liste=fr');
+    const months = page.getByRole('radio', { name: 'Mois' });
+    await months.check();
+    await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeVisible();
+    expect(new URL(page.url()).searchParams.get('par')).toBe('month');
+
+    await page.getByRole('radio', { name: '2025' }).check();
+    await expect(page).toHaveURL(/revue-de-l-annee-2025/);
+    await expect(page.getByRole('radio', { name: 'Mois' })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeVisible();
+
+    // And the other way about: grouping by week again keeps 2025.
+    await page.getByRole('radio', { name: 'Semaine' }).check();
+    await expect(page).toHaveURL(/revue-de-l-annee-2025/);
+    expect(new URL(page.url()).searchParams.get('par')).toBe('week');
   });
 });
