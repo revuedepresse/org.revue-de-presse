@@ -53,40 +53,55 @@ test.describe('the year review, week by week', () => {
   });
 });
 
-test.describe('the year review, family by family', () => {
-  const openTopics = async (page: import('@playwright/test').Page): Promise<void> => {
+test.describe('the year review, keyword by keyword', () => {
+  const openTopics = async (page: Page): Promise<void> => {
     await page.goto('/revue-de-l-annee-2026');
     await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
     await page.getByRole('tab', { name: /mots-clefs/i }).click();
-    await expect(page.locator('[data-test="family-row"]').first()).toBeVisible();
+    await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
   };
 
-  test('opens the publications a family gathers, from the family’s own count', async ({ page }) => {
+  // A keyword under a family asked the reader which of the two they were
+  // reading; the table is one list of keywords.
+  test('reads as one list of keywords, with no family above them', async ({ page }) => {
     await openTopics(page);
 
-    const family = page.locator('[data-test="family-row"]').first();
-    await family.locator('[data-test="open-publications"]').first().click();
-
-    const cards = page.locator('[data-test="publications"] [data-testid="post-card"]');
-    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
-    expect(await cards.count()).toBeGreaterThan(1);
+    expect(await page.locator('[data-test="family-row"]').count()).toBe(0);
+    expect(await page.locator('[data-test="fold-family"]').count()).toBe(0);
+    expect(await page.locator('[data-test="subject-row"]').count()).toBeGreaterThan(5);
   });
 
-  test('opens a family and folds it away again', async ({ page }) => {
+  test('opens the publications of a keyword, from its own count', async ({ page }) => {
     await openTopics(page);
 
-    const subjects = page.locator('[data-test="subject-row"]');
-    expect(await subjects.count()).toBe(0);
+    const subject = page.locator('[data-test="subject-row"]').first();
+    await subject.locator('[data-test="open-publications"]').first().click();
 
-    const fold = page.locator('[data-test="fold-family"]').first();
-    await fold.click();
-    await expect(fold).toHaveAttribute('aria-expanded', 'true');
-    const opened = await subjects.count();
-    expect(opened).toBeGreaterThan(1);
+    const cards = page.locator('[data-test="publications"] [data-testid="post-card"]');
+    const none = page.locator('[data-test="publications-none"]');
+    await expect(none.or(cards.first())).toBeVisible({ timeout: 15_000 });
+  });
 
-    await fold.click();
-    await expect(fold).toHaveAttribute('aria-expanded', 'false');
-    expect(await subjects.count()).toBe(0);
+  test('opens what one press carried of a keyword, from the tally by its face', async ({
+    page,
+  }) => {
+    await openTopics(page);
+
+    const subject = page.locator('[data-test="subject-row"]').first();
+    await subject.locator('[data-test="open-carried"]').first().click();
+
+    const cards = page.locator('[data-test="publications"] [data-testid="post-card"]');
+    const none = page.locator('[data-test="publications-none"]');
+    await expect(none.or(cards.first())).toBeVisible({ timeout: 15_000 });
+    if ((await none.count()) === 0) {
+      // Every card listed came from the press whose tally opened the list.
+      // Read through textContent: a card far down the list is skipped by
+      // content-visibility, and innerText reads empty there.
+      const handles = await page
+        .locator('[data-test="publications"] .rdp-bsky-post__handle')
+        .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''));
+      expect(new Set(handles).size).toBe(1);
+    }
   });
 });
 
@@ -331,21 +346,18 @@ test.describe('the year review, as it was asked for', () => {
     await expect(page.locator('.rdp-topic-map__outlet--aside')).toHaveCount(0);
   });
 
-  test('names a family’s members keywords, not subjects', async ({ page }) => {
+  test('calls what it lists keywords, not subjects', async ({ page }) => {
     await open(page);
     await page.getByRole('tab', { name: /mots-clefs/i }).click();
 
-    const family = page.locator('[data-test="family-row"]').first();
-    await expect(family).toContainText(/mots-clefs/);
-    await expect(family).not.toContainText(/sujets/);
+    await expect(page.locator('thead')).toContainText(/mot-clef/i);
+    await expect(page.locator('thead')).not.toContainText(/sujet/i);
   });
 
   test('lists under a keyword only the publications that say it', async ({ page }) => {
     await open(page);
     await page.getByRole('tab', { name: /mots-clefs/i }).click();
 
-    const family = page.locator('[data-test="family-row"]').first();
-    await family.locator('[data-test="fold-family"]').first().click();
     const subject = page.locator('[data-test="subject-row"]').first();
     await subject.locator('[data-test="open-publications"]').first().click();
 

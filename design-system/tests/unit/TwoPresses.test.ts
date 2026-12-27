@@ -186,22 +186,36 @@ describe('TwoPresses', () => {
     expect(page.text()).toContain('Presse établie, +35 % de relais');
   });
 
-  it('offers the year before as an echo, folded away', () => {
+  // The review reads one year: a week of the year before, folded under the
+  // week on screen, asked the reader to hold two years at once.
+  it('reads the week on screen and nothing behind it', () => {
     const page = mount(TwoPresses, { props });
-    const echo = page.find('[data-test="echo"]');
-    expect(echo.exists()).toBe(true);
-    expect(echo.text()).toContain('la même semaine en 2025');
-  });
-
-  it('leaves the echo out of a week the year before did not cover', async () => {
-    const page = mount(TwoPresses, { props });
-    await page.find('[data-test="next"]').trigger('click');
     expect(page.find('[data-test="echo"]').exists()).toBe(false);
+    expect(page.text()).not.toContain('la même semaine en 2025');
   });
 
-  it('says plainly when a world published nothing', () => {
-    const page = mount(TwoPresses, { props });
-    expect(page.find('[data-test="echo"]').text()).toContain('rien de collecté');
+  it('says plainly when a world published nothing that week', () => {
+    const week = weeks[0]!;
+    const quiet = {
+      ...props,
+      views: [
+        {
+          ...props.views[0],
+          periods: [
+            {
+              ...week,
+              sides: [
+                week.sides[0],
+                { ...week.sides[1], tally: 'rien de collecté', articles: [] },
+              ],
+            },
+          ],
+        },
+        props.views[1],
+      ],
+    };
+    const page = mount(TwoPresses, { props: quiet });
+    expect(page.text()).toContain('rien de collecté');
   });
 
   it('announces the week it moved to, for a screen reader', async () => {

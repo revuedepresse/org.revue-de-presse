@@ -24,7 +24,6 @@ type Period = {
   title: string;
   sides: [Side, Side];
   verdict: string;
-  echo?: { label: string; sides: [Side, Side] };
 };
 
 type View = { grain: string; label: string; periods: Period[] };
@@ -160,24 +159,6 @@ const onKey = (event: KeyboardEvent): void => {
           </article>
         </div>
 
-        <details v-if="current.echo" class="rdp-presses__echo" data-test="echo">
-          <summary class="rdp-presses__echo-label">{{ current.echo.label }}</summary>
-          <div class="rdp-presses__columns">
-            <article
-              v-for="side in current.echo.sides"
-              :key="side.label"
-              class="rdp-presses__side rdp-presses__side--echo"
-            >
-              <h4 class="rdp-presses__side-label">{{ side.label }}</h4>
-              <p class="rdp-presses__tally">{{ side.tally }}</p>
-              <ol class="rdp-presses__articles">
-                <li v-for="article in side.articles" :key="article.href + article.quote">
-                  <BlueskyPostCard :post="article.card" />
-                </li>
-              </ol>
-            </article>
-          </div>
-        </details>
       </section>
 
       <nav class="rdp-presses__nav" :aria-label="t('year-review.steps')">

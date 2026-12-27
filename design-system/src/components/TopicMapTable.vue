@@ -86,7 +86,6 @@
                     data-test="row-outlets"
                     class="rdp-topic-map__row-outlets"
                   >
-                    <span class="rdp-topic-map__carried">{{ t('topic-map.carried-by-label') }}</span>
                     <span
                       v-for="outlet in row.outlets.slice(0, 3)"
                       :key="outlet.handle"
@@ -101,7 +100,7 @@
                         :title="outlet.handle"
                       >
                         <img
-                          v-if="outlet.avatar"
+                          v-if="outlet.avatar && !lost.has(outlet.avatar)"
                           class="rdp-topic-map__carrier-face"
                           :src="outlet.avatar"
                           :alt="outlet.handle"
@@ -109,10 +108,21 @@
                           decoding="async"
                           width="16"
                           height="16"
+                          @error="loseFace(outlet.avatar)"
                         />
                         <span v-else class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
                       </a>
-                      <span class="rdp-topic-map__carrier-tally">{{ count(outlet.articles) }}</span>
+                      <button
+                        type="button"
+                        data-test="open-carried"
+                        class="rdp-topic-map__carrier-tally"
+                        :aria-expanded="isOpen(subjectKey(row.id), outlet.handle) ? 'true' : 'false'"
+                        :aria-controls="`${figureId}-${subjectKey(row.id)}-${outlet.handle}`"
+                        :title="t('topic-map.carried-by', { outlets: outlet.handle })"
+                        @click="toggle(subjectKey(row.id), [row.id], outlet.handle)"
+                      >
+                        {{ count(outlet.articles) }}
+                      </button>
                     </span>
                   </span>
                 </th>
@@ -166,7 +176,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
 import TopicPublicationsCell from './TopicPublicationsCell.vue';
@@ -227,6 +238,27 @@ const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 const whole = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
 
 const subjectKey = (id: number): string => `sujet-${id}`;
+
+// A face whose picture never arrived: the record keeps the address an outlet
+// had, and an outlet that has changed its picture leaves a broken one behind.
+const lost = ref(new Set<string>());
+
+const loseFace = (url: string): void => {
+  const next = new Set(lost.value);
+  next.add(url);
+  lost.value = next;
+};
+
+watch(
+  () => props.rows.map((row) => row.outlets.map((outlet) => outlet.avatar ?? '').join(',')).join('|'),
+  async () => {
+    lost.value = await facesLost(
+      props.rows.flatMap((row) => row.outlets.map((outlet) => outlet.avatar ?? '')),
+      lost.value,
+    );
+  },
+  { immediate: true },
+);
 
 // What a reader opened: one subject or one family, one of its cells. Only one
 // list is open at a time, as a reader comparing two subjects reads them in
@@ -332,6 +364,9 @@ const cardsOf = (key: string): BlueskyPost[] => {
   if (!carried || carried.key !== key) return [];
   const cell = open.value?.cell;
   if (cell === undefined || cell === 'total') return carried.posts;
+  // A cell is a year when a figure in a year column opened the list, and the
+  // handle of a press when one of the faces beside the subject did.
+  if (cell.includes('.')) return carried.posts.filter((post) => post.authorHandle === cell);
   return carried.posts.filter((post) => String(post.publishedAt.getFullYear()) === cell);
 };
 

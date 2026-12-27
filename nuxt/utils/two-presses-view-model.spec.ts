@@ -87,9 +87,9 @@ describe('twoPressesViewModel — the review of one year', () => {
     expect(asked.note).not.toContain('10 mars 2025');
   });
 
-  it('still answers the week with the same week a year earlier', () => {
-    const echo = asked.views[0]?.periods.find((period) => period.echo !== undefined);
-    expect(echo?.echo?.label).toContain('2025');
+  it('reads the year asked for and nothing beside it', () => {
+    const years = new Set(asked.views[0]?.periods.map((period) => period.label.slice(-4)));
+    expect([...years]).toEqual(['2026']);
   });
 
   it('reads every year when no year is named', () => {
@@ -178,17 +178,9 @@ describe('twoPressesViewModel', () => {
     expect(weeks[0]?.verdict).toBe('Presse établie, +35 % de relais');
   });
 
-  it('pairs a week with the same ISO week a year earlier', () => {
-    expect(weeks[0]?.echo?.label).toBe('la même semaine en 2025');
-    expect(weeks[0]?.echo?.sides[0]?.articles[0]?.handle).toBe('afp.com');
-  });
-
   it('says plainly when a world published nothing that week', () => {
-    expect(weeks[0]?.echo?.sides[1]?.tally).toBe('rien de collecté');
-  });
-
-  it('gives the earliest year no echo, there being nothing behind it', () => {
-    expect(weeks[1]?.echo).toBeUndefined();
+    const quiet = weeks.find((week) => week.sides.some((side) => side.articles.length === 0));
+    expect(quiet?.sides.map((side) => side.tally)).toContain('rien de collecté');
   });
 
   it('scales each week against the loudest in the span, for the strip', () => {

@@ -38,7 +38,6 @@ export type PressPeriodView = {
   title: string;
   sides: [PressSideView, PressSideView];
   verdict: string;
-  echo?: { label: string; sides: [PressSideView, PressSideView] };
 };
 
 // One entry per grain, so the page offers the choice without knowing what the
@@ -150,9 +149,6 @@ const viewOf = (
   labels: [string, string],
   year?: number,
 ): PressView => {
-  // The echo looks a year back, so it is read from everything collected while
-  // the strip walks the year on show alone.
-  const byKey = new Map(periods.map((period) => [`${period.year}-${period.index}`, period]));
   const walked = year === undefined ? periods : periods.filter((period) => period.year === year);
   const totalOf = (period: PressPeriod): number =>
     period.sides[0].engagement + period.sides[1].engagement;
@@ -162,9 +158,6 @@ const viewOf = (
     grain,
     label: GRAIN_LABELS[grain],
     periods: walked.map((period) => {
-      // The same week, or the same month, a year earlier: the only
-      // like-for-like comparison the calendar offers.
-      const echo = byKey.get(`${period.year - 1}-${period.index}`);
       return {
         index: period.index,
         label: periodInWords(period),
@@ -177,17 +170,6 @@ const viewOf = (
         title: `${periodInWords(period)} — ${number(totalOf(period))} relais`,
         sides: sidesOf(period, labels),
         verdict: verdictOf(period, labels),
-        ...(echo
-          ? {
-              echo: {
-                label:
-                  grain === 'month'
-                    ? `le même mois en ${echo.year}`
-                    : `la même semaine en ${echo.year}`,
-                sides: sidesOf(echo, labels),
-              },
-            }
-          : {}),
       };
     }),
   };

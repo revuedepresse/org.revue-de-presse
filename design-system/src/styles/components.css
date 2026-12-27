@@ -1042,12 +1042,12 @@
         .rdp-topic-map__controls-row {
           display: flex;
           flex-wrap: wrap;
-          align-items: center;
-          gap: 0.6rem;
-          margin-block-end: 0.4rem;
+          align-items: stretch;
+          gap: var(--separation-1);
+          margin-block: var(--separation-1) var(--separation-2);
         }
         .rdp-topic-map__arrangement {
-          margin-block-end: 0.4rem;
+          margin-block-end: 0;
         }
         .rdp-topic-map__reading {
           margin-block-start: 0.6rem;
@@ -1062,6 +1062,36 @@
         }
         .rdp-topic-map__reading > p {
           margin: 0;
+        }
+        .rdp-topic-map__reading-back {
+          /* The way back stays in view while a list is walked, to the side of
+             the cards rather than over them. */
+          position: sticky;
+          inset-block-start: var(--separation-1);
+          z-index: 1;
+          justify-self: end;
+          margin: 0;
+          inline-size: fit-content;
+        }
+        .rdp-topic-map__back {
+          display: inline-block;
+          padding: 0.3rem 0.7rem;
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius-default);
+          background: var(--color-white);
+          color: inherit;
+          text-decoration: none;
+          font-size: var(--font-size-status-text);
+          box-shadow: 0 1px 3px color-mix(in srgb, currentColor 12%, transparent);
+        }
+        .rdp-topic-map__back:hover,
+        .rdp-topic-map__back:focus-visible {
+          border-color: currentColor;
+        }
+        @media (max-width: 480px) {
+          .rdp-topic-map__back {
+            padding: 0.25rem 0.55rem;
+          }
         }
         .rdp-topic-map__reading-hint {
           opacity: 0.75;
@@ -1241,12 +1271,13 @@
         }
         .rdp-topic-map__replace {
           font: inherit;
-          font-size: var(--font-size-status-text);
+          font-size: inherit;
           color: inherit;
           background: none;
-          border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-          border-radius: 0.2rem;
-          padding: 0.35rem 0.8rem;
+          border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+          border-radius: var(--radius-default);
+          padding: 0.35rem 0.9rem;
+          white-space: nowrap;
           cursor: pointer;
         }
         .rdp-topic-map__replace:hover {
@@ -1324,7 +1355,7 @@
         }
         .rdp-topic-map__row-outlets {
           display: grid;
-          grid-template-columns: auto repeat(3, minmax(0, max-content));
+          grid-template-columns: repeat(3, 5.5rem);
           justify-content: start;
           align-items: center;
           column-gap: 0.75rem;
@@ -1538,8 +1569,7 @@
           margin-inline: auto;
         }
         .rdp-topic-map__publication + .rdp-topic-map__publication {
-          margin-block-start: var(--separation-1);
-          padding-block-start: var(--separation-1);
+          margin-block-start: var(--separation-2);
         }
         .rdp-topic-map__publications-state {
           margin: 0 0 var(--separation-1);
@@ -3434,6 +3464,7 @@
 .rdp-presses {
   margin: 0;
   padding: clamp(1.25rem, 4vw, 3rem);
+  padding-block-start: var(--separation-3);
   color: var(--color-content-text);
 }
 
@@ -3615,8 +3646,7 @@
 }
 
 .rdp-presses__articles > li + li {
-  margin-block-start: 1.5rem;
-  padding-block-start: 1.5rem;
+  margin-block-start: var(--separation-2);
 }
 
 

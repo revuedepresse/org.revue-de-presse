@@ -12,7 +12,7 @@
       </p>
       <TopicPublicationsList
         :cards="cards"
-        :words="words ?? [at.name, ...at.keywords]"
+        :words="said"
         :pending="pending"
         :locale="locale"
       />
@@ -42,4 +42,15 @@ const props = defineProps<{
 }>();
 
 const cards = computed(() => props.cards ?? []);
+
+// The words the list is matched on. A node whose keywords the record did not
+// keep is matched on its own name, never on nothing: a list matched on
+// nothing holds whatever the page sent back.
+const said = computed(() => {
+  const given = (props.words ?? []).filter((word) => word.trim() !== '');
+  if (given.length > 0) return given;
+  const at = props.at;
+  if (!at) return [];
+  return [at.name, ...at.keywords].filter((word) => word.trim() !== '');
+});
 </script>
