@@ -11,14 +11,34 @@ export type Locale = 'fr-FR' | 'en-US';
 // The edition an address belongs to when it names none.
 export const DEFAULT_LOCALE: Locale = 'fr-FR';
 
-// Every edition has a prefix, and every address built here carries it.
+// The prefix each edition is read under, once the edition work is live.
 const PREFIXES: Record<Locale, string> = {
   'fr-FR': 'fr-FR',
   'en-US': 'en-US',
 };
 
-export function prefixForLocale(locale: Locale): string {
+/**
+ * The prefix segment an address is built with, '' for none.
+ *
+ * Reading a prefix is not gated — `localeFromPrefix` knows 'fr-FR' whatever
+ * the flag says — so an address already published goes on being understood.
+ * Writing one is: until the flag is set, the French edition builds the
+ * addresses the site has always served.
+ */
+export function prefixForLocale(locale: Locale, enabled: boolean = usEditionEnabled()): string {
+  if (locale === DEFAULT_LOCALE && !enabled) return '';
   return PREFIXES[locale];
+}
+
+/** The same, ready to put in front of a path: '' or '/fr-FR'. */
+export function editionRoot(locale: Locale, enabled: boolean = usEditionEnabled()): string {
+  const prefix = prefixForLocale(locale, enabled);
+  return prefix === '' ? '' : `/${prefix}`;
+}
+
+/** The address an edition is read from the top at: '/' or '/fr-FR'. */
+export function editionHome(locale: Locale, enabled: boolean = usEditionEnabled()): string {
+  return editionRoot(locale, enabled) || '/';
 }
 
 export function localeFromPrefix(segment: string): Locale | undefined {
@@ -95,8 +115,12 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
 // would offer subscriptions that do not exist.
 export type EditionPage = keyof Omit<EditionSegments, 'highlights'>;
 
-export function pathForPage(page: EditionPage, locale: Locale): string {
-  return `/${prefixForLocale(locale)}/${SEGMENTS[locale][page]}`;
+export function pathForPage(
+  page: EditionPage,
+  locale: Locale,
+  enabled: boolean = usEditionEnabled(),
+): string {
+  return `${editionRoot(locale, enabled)}/${SEGMENTS[locale][page]}`;
 }
 
 // Which page an address names in its own edition, if any. The inverse of

@@ -1,5 +1,7 @@
-// Moves an address published before the editions had prefixes under the
-// French one, which is where it now lives.
+// Keeps one canonical spelling of every French address, whichever way the
+// edition flag is set: with it set, an address published before the editions
+// had prefixes is moved under the French one for good; with it unset, the
+// prefixed spelling is not a live surface yet and sends the reader back.
 //
 // Middleware rather than a server route: a Nitro route at these paths would
 // take precedence over the Nuxt pages.
@@ -9,6 +11,7 @@ import {
   DEFAULT_LOCALE,
   pageForSegment,
   prefixForLocale,
+  usEditionEnabled,
   type EditionPage,
 } from '@revue-de-presse/addresses';
 import { decodePath, requestPathFor } from '../utils/request-target';
@@ -27,7 +30,9 @@ const wholeQuery = (query: Record<string, unknown>): string => {
   return spelled === '' ? '' : `?${spelled}`;
 };
 
-const PREFIX = `/${prefixForLocale(DEFAULT_LOCALE)}`;
+// The prefixed spelling, which exists as a route whether or not the flag
+// publishes it: the pages live under it and answer unprefixed by alias.
+const PREFIX = `/${prefixForLocale(DEFAULT_LOCALE, true)}`;
 
 // The newsletters answer to no segment in the table: their signup names the
 // French lists, so they exist in one edition only.
@@ -59,16 +64,33 @@ const movesUnderPrefix = (segment: string): boolean => {
   return page !== undefined && !GATED.includes(page);
 };
 
+export type EditionRedirect = { to: string; status: 301 | 302 };
+
+// While the flag is unset the prefixed spelling is provisional, so it is sent
+// back temporarily: a 301 here would be cached by browsers and would then
+// fight the permanent redirect that goes the other way once the flag is set.
+const backToPlainFrench = (withoutSlash: string, query: Record<string, unknown>): EditionRedirect | undefined => {
+  if (withoutSlash === PREFIX) return { to: `/${wholeQuery(query)}`, status: 302 };
+  if (!withoutSlash.startsWith(`${PREFIX}/`)) return undefined;
+
+  return { to: `${withoutSlash.slice(PREFIX.length)}${wholeQuery(query)}`, status: 302 };
+};
+
 // The address this request should have used, or undefined when it already did
 // and when the address belongs to another gate or to no edition at all.
 export const editionPrefixRedirectFor = (
   path: string,
   query: Record<string, unknown>,
-): string | undefined => {
+  enabled: boolean = usEditionEnabled(),
+): EditionRedirect | undefined => {
   const decoded = decodePath(path);
   const withoutSlash = decoded.length > 1 && decoded.endsWith('/') ? decoded.slice(0, -1) : decoded;
 
-  if (withoutSlash === '/' || withoutSlash === '') return `${PREFIX}${wholeQuery(query)}`;
+  if (!enabled) return backToPlainFrench(withoutSlash, query);
+
+  if (withoutSlash === '/' || withoutSlash === '') {
+    return { to: `${PREFIX}${wholeQuery(query)}`, status: 301 };
+  }
 
   const [, head = '', ...rest] = withoutSlash.split('/');
 
@@ -80,7 +102,7 @@ export const editionPrefixRedirectFor = (
   // that has no gate of its own.
   if (rest.length > 0 || !movesUnderPrefix(head)) return undefined;
 
-  return `${PREFIX}/${head}${survivingQuery(query)}`;
+  return { to: `${PREFIX}/${head}${survivingQuery(query)}`, status: 301 };
 };
 
 export default defineEventHandler((event) => {
@@ -89,5 +111,5 @@ export default defineEventHandler((event) => {
     getQuery(event) as Record<string, unknown>,
   );
   if (target === undefined) return;
-  return sendRedirect(event, target, 301);
+  return sendRedirect(event, target.to, target.status);
 });

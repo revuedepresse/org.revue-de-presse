@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   type EditionPage,
@@ -12,6 +12,7 @@ import {
   publishedLists,
 } from '@revue-de-presse/addresses';
 import { htmlPathFor, livePath, sourcesPath } from '../utils/addresses';
+import { addUnprefixedAliases } from '../utils/edition-aliases';
 import { PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
 import { RANKING_CHOICES } from '../utils/rankings';
 
@@ -37,13 +38,20 @@ const pageFiles = (dir: string): string[] =>
     return entry.name.endsWith('.vue') ? [relative(PAGES_DIR, full)] : [];
   });
 
-// A page file as the route it defines: `[day]` eats one segment, `[...rest]`
-// eats the remainder, and `index` names the directory itself.
-const routePattern = (file: string): RegExp => {
+// A page file as the route it defines: `index` names the directory itself.
+const routePath = (file: string): string => {
   const segments = file.replace(/\.vue$/, '').split('/');
   if (segments[segments.length - 1] === 'index') segments.pop();
 
-  const body = segments
+  return `/${segments.join('/')}`;
+};
+
+// A route as what it matches: `[day]` eats one segment, `[...rest]` eats the
+// remainder.
+const patternFor = (route: string): RegExp => {
+  const body = route
+    .replace(/^\//, '')
+    .split('/')
     .map((segment) =>
       segment
         .replace(/\[\.\.\.[^\]]+\]/g, '\u0000CATCHALL\u0000')
@@ -56,6 +64,8 @@ const routePattern = (file: string): RegExp => {
 
   return new RegExp(`^/${body}$`);
 };
+
+const FLAG = 'NUXT_PUBLIC_US_EDITION_ENABLED';
 
 // Every address the catalogue can emit, with the US edition counted in: its
 // pages have to exist before it is switched on, not after.
@@ -90,16 +100,51 @@ const emittedAddresses = (): { what: string; path: string }[] => {
  * the catalogue happily emits, that no page answers, is a 404 nobody notices
  * until a reader or a publisher reaches it.
  */
-describe('every address the catalogue emits is answered by a page', () => {
-  const patterns = pageFiles(PAGES_DIR).map((file) => ({ file, pattern: routePattern(file) }));
+// The routes the site really defines: each page file, plus the unprefixed
+// alias nuxt.config gives the French ones through this same function.
+const routePatterns = (): { file: string; pattern: RegExp }[] => {
+  const files = pageFiles(PAGES_DIR);
+  const routes = addUnprefixedAliases(files.map((file) => ({ path: routePath(file), file })));
 
-  it.each(emittedAddresses())('$what -> $path', ({ path }) => {
-    const answering = patterns.filter(({ pattern }) => pattern.test(path));
+  return routes.flatMap((route) => {
+    const spellings = [
+      route.path,
+      ...(route.alias === undefined ? [] : Array.isArray(route.alias) ? route.alias : [route.alias]),
+    ];
 
-    expect(
-      answering.map(({ file }) => file),
-      `no page answers ${path}`,
-    ).not.toHaveLength(0);
+    return spellings.map((spelling) => ({
+      file: (route as { file: string }).file,
+      pattern: patternFor(spelling),
+    }));
+  });
+};
+
+const patterns = routePatterns();
+
+/**
+ * Both ways the flag can be set, because both ship: a merge before the flag
+ * is set must answer the addresses the site already serves, and setting it
+ * must not reach for a page that was never written.
+ */
+describe.each([
+  { state: 'unpublished', enabled: false },
+  { state: 'published', enabled: true },
+])('every address the catalogue emits is answered by a page ($state)', ({ enabled }) => {
+  beforeEach(() => {
+    if (enabled) process.env[FLAG] = 'true';
+    else delete process.env[FLAG];
+  });
+
+  afterEach(() => {
+    delete process.env[FLAG];
+  });
+
+  it('answers each of them', () => {
+    const unanswered = emittedAddresses().filter(
+      ({ path }) => !patterns.some(({ pattern }) => pattern.test(path)),
+    );
+
+    expect(unanswered.map(({ what, path }) => `${what} -> ${path}`)).toEqual([]);
   });
 
   it('reads the pages directory it means to', () => {

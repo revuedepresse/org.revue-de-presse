@@ -109,7 +109,7 @@
     <p class="rdp-newsletter-page__fine-print">
       {{
         t(soleKey("fine-print"))
-      }}&nbsp;<a :href="privacyPolicyHref ?? '/fr-FR/mentions-legales'">{{
+      }}&nbsp;<a :href="privacyPolicyHref ?? '/mentions-legales'">{{
         t("newsletter.fine-print.privacy-policy")
       }}</a
       >.

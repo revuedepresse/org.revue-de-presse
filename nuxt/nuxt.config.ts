@@ -5,6 +5,7 @@ import { DEFAULT_RANKING } from './utils/rankings';
 import { SITE_ORIGIN } from './utils/addresses';
 import { FEED_SOURCES, publishedFeedSources } from './utils/feeds';
 import { LLMS_TXT_PATH, LLMS_TXT_TITLE } from './utils/agent-surface';
+import { addUnprefixedAliases } from './utils/edition-aliases';
 import { execSync } from 'node:child_process';
 import { gitHead, resolveBuildCommit } from './utils/build-info';
 import { SECURITY_HEADERS } from './utils/security-headers';
@@ -149,6 +150,16 @@ export default defineNuxtConfig({
 
   experimental: {
     appManifest: false,
+  },
+
+  hooks: {
+    // The French pages are filed under fr-FR/ but answer unprefixed too,
+    // until the flag makes the prefix canonical. A page file cannot read an
+    // environment variable, so both spellings are always routed and the
+    // redirect middleware picks the canonical one at request time.
+    'pages:extend'(pages) {
+      addUnprefixedAliases(pages);
+    },
   },
 
   // Pre-compress public assets at build time so Nitro can serve .gz/.br

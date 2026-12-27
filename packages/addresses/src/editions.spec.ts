@@ -9,8 +9,9 @@ import {
 } from './editions';
 
 describe('editions', () => {
-  it('gives the French edition a prefix like any other', () => {
-    expect(prefixForLocale(DEFAULT_LOCALE)).toBe('fr-FR');
+  it('gives the French edition a prefix like any other, once its flag is set', () => {
+    expect(prefixForLocale(DEFAULT_LOCALE, true)).toBe('fr-FR');
+    expect(prefixForLocale(DEFAULT_LOCALE, false)).toBe('');
     expect(DEFAULT_LOCALE).toBe('fr-FR');
   });
 

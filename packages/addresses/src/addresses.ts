@@ -25,7 +25,7 @@ import {
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
 // straight back to production: navigation leaves the environment under test.
-import { DEFAULT_LOCALE, defaultListForLocale, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, prefixForLocale, segmentsFor, type Locale } from './editions';
+import { DEFAULT_LOCALE, defaultListForLocale, editionHome, editionRoot, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, segmentsFor, type Locale } from './editions';
 
 export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 
@@ -33,7 +33,7 @@ export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 // address a list appears in carries it, so two editions can each have a
 // default list without their addresses colliding.
 export const editionPrefix = (list: PublisherListId): string =>
-  `/${prefixForLocale(localeForList(list))}`;
+  editionRoot(localeForList(list));
 
 // Splits a leading edition segment off a path. A path naming no edition
 // reads as the default one.
@@ -315,7 +315,7 @@ export const counterpartPath = (path: string, target: Locale): string => {
     return path;
   }
 
-  const home = `/${prefixForLocale(target)}`;
+  const home = editionHome(target);
   const head = rest.replace(/^\//, '').split('/')[0] ?? '';
 
   if (head === '') {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { captureUrlFor } from '../src/render/captureUrl.ts';
 
 const DAY = '2026-12-15';
-const DATED = `fr-FR/${DAY}/actualites-du-mardi-15-decembre-2026`;
+const DATED = `${DAY}/actualites-du-mardi-15-decembre-2026`;
 
 describe('captureUrlFor', () => {
   it('captures the French media reading at its canonical path, with no redirect to follow', () => {

@@ -24,8 +24,10 @@ describe('the US edition addresses read in English', () => {
     expect(parseLivePath('/en-US/live')).toEqual({ list: 'us-media' });
   });
 
-  it('spells the French addresses under their own prefix', () => {
-    expect(datedPath('2026-12-26')).toBe('/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026');
-    expect(livePath()).toBe('/fr-FR/en-direct');
+  // The French addresses are the ones already published until the flag is
+  // set; edition-prefixes.spec.ts pins both sides of it.
+  it('leaves the French addresses as the site serves them', () => {
+    expect(datedPath('2026-12-26')).toBe('/2026-12-26/actualites-du-samedi-26-decembre-2026');
+    expect(livePath()).toBe('/en-direct');
   });
 });

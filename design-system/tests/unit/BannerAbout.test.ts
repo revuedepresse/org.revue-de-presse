@@ -15,7 +15,7 @@ describe('BannerAbout newsletter invitation', () => {
     const invite = src.indexOf('rdp-banner-about__newsletter-link');
     expect(badge).toBeGreaterThan(-1);
     expect(invite).toBeGreaterThan(badge);
-    expect(src).toContain("'/fr-FR/lettre-quotidienne'");
+    expect(src).toContain("'/lettre-quotidienne'");
     expect(src).toContain('footer.newsletter.label');
   });
 });
@@ -33,7 +33,7 @@ describe('BannerAbout newsletter invitation (server-rendered)', () => {
   it('shows the invitation with showNewsletter=true', async () => {
     const html = await render({ showNewsletter: true });
     expect(html).toContain('rdp-banner-about__newsletter-link');
-    expect(html).toContain('href="/fr-FR/lettre-quotidienne"');
+    expect(html).toContain('href="/lettre-quotidienne"');
     expect(html).toContain('rdp-banner-about__play-store-badge');
   });
 

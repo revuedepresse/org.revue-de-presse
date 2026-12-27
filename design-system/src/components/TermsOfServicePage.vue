@@ -47,7 +47,7 @@
       {{ t("terms.ip.free-uses.before") }}
       <a href="/llms.txt">/llms.txt</a>
       {{ t("terms.ip.free-uses.after") }}
-      <a :href="legalHref ?? '/fr-FR/mentions-legales'">{{
+      <a :href="legalHref ?? '/mentions-legales'">{{
         t("terms.ip.free-uses.legal-link")
       }}</a
       >.
@@ -56,7 +56,7 @@
     <h2>{{ t("terms.personal-data.heading") }}</h2>
     <p>
       {{ t("terms.personal-data.before") }}
-      <a :href="`${legalHref ?? '/fr-FR/mentions-legales'}#confidentialite`">{{
+      <a :href="`${legalHref ?? '/mentions-legales'}#confidentialite`">{{
         t("terms.personal-data.link")
       }}</a>
       {{ t("terms.personal-data.after") }}

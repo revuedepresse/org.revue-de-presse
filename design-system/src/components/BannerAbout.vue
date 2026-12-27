@@ -38,7 +38,7 @@
             class="rdp-banner-about__newsletter-link"
             data-testid="view-button"
             data-view="newsletter"
-            :href="newsletterHref ?? '/fr-FR/lettre-quotidienne'"
+            :href="newsletterHref ?? '/lettre-quotidienne'"
             @click="async (event) => handleNewsletterClick(event)"
             >{{ t("footer.newsletter.label") }}</a
           ></span
@@ -58,28 +58,28 @@
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="legal"
-          :href="legalNoticeHref ?? '/fr-FR/mentions-legales'"
+          :href="legalNoticeHref ?? '/mentions-legales'"
           @click="async (event) => handleLegalClick(event)"
           >{{ t("footer.about.privacy-policy") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="terms"
-          :href="termsOfServiceHref ?? '/fr-FR/conditions-utilisation'"
+          :href="termsOfServiceHref ?? '/conditions-utilisation'"
           @click="async (event) => handleTermsClick(event)"
           >{{ t("footer.about.terms-of-service") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="contact"
-          :href="contactHref ?? '/fr-FR/nous-contacter'"
+          :href="contactHref ?? '/nous-contacter'"
           @click="async (event) => handleContactClick(event)"
           >{{ t("footer.about.contact") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="support"
-          :href="supportHref ?? '/fr-FR/nous-soutenir'"
+          :href="supportHref ?? '/nous-soutenir'"
           @click="async (event) => handleSupportClick(event)"
           >{{ t("footer.about.support") }}</a
         ><br /><a
@@ -93,14 +93,14 @@
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="accessibility"
-          :href="accessibilityHref ?? '/fr-FR/accessibilite'"
+          :href="accessibilityHref ?? '/accessibilite'"
           @click="async (event) => handleAccessibilityClick(event)"
           >{{ t("footer.about.accessibility") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="sitemap"
-          :href="sitemapHref ?? '/fr-FR/plan-du-site'"
+          :href="sitemapHref ?? '/plan-du-site'"
           @click="async (event) => handleSitemapClick(event)"
           >{{ t("footer.about.sitemap") }}</a
         ><br />
