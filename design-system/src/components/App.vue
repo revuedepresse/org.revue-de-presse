@@ -29,194 +29,46 @@
       <p class="rdp-app__popular-news">{{ popularNewsLine }}</p>
     </template>
 
-    <template v-if="(layout ?? 'desktop') === 'desktop'">
-      <div class="rdp-app__content">
-        <div class="rdp-app__column">
-          <Sidebar
-            :lists="lists"
-            :selectedListId="selectedListId"
-            :selectedDate="pickedDate"
-            :yearRange="yearRange"
-            :minDate="minDate"
-            :today="today"
-            :hrefFor="hrefFor"
-            :hrefForList="hrefForList"
-            :hrefForRanking="hrefForRanking"
-            :locale="locale"
-            :onListSelect="(id) => selectList(id)"
-            :rankings="rankings"
-            :rankingsDisabled="rankingsDisabled"
-            :unavailableDate="unavailableDate"
-            :unavailableLabel="unavailableLabel"
-            :listsDisabled="listsDisabled"
-            :selectedRankingId="selectedRankingId"
-            :onRankingSelect="(id) => selectRanking(id)"
-            :onDateSelect="(d) => selectFromSidebar(d)"
-            :onLegalNoticeClick="(event) => goTo('legal')"
-            :onTermsOfServiceClick="(event) => goTo('terms')"
-            :onContactClick="(event) => goTo('contact')"
-            :onSupportClick="(event) => goTo('support')"
-            :onSourcesClick="(event) => goTo('sources')"
-            :onAccessibilityClick="(event) => goTo('accessibility')"
-            :onSitemapClick="(event) => goTo('sitemap')"
-            :onNewsletterClick="
-              (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
-            "
-            :showNewsletter="showNewsletter"
-            :pageLinks="pageLinks"
-          ></Sidebar>
-        </div>
-        <main
-          id="contenu-principal"
-          tabindex="-1"
-          class="rdp-app__main"
-          :aria-busy="loading ? 'true' : undefined"
-        >
-          <OfflineNotice :hidden="!offline" :at="offlineAt" :locale="locale" />
-
-          <template v-if="currentView !== 'main'">
-            <button
-              type="button"
-              class="rdp-app__back"
-              @click="async (event) => goTo('main')"
-            >
-              {{ t("nav.back-to-publications") }}
-            </button>
-          </template>
-
-          <template v-if="currentView === 'main'">
-            <IntroCard></IntroCard>
-          </template>
-
-          <template v-if="currentView === 'main' && !!noticeMessageKey">
-            <Alert variant="empty" :messageKey="noticeMessageKey"></Alert>
-          </template>
-
-          <template
-            v-if="
-              currentView === 'main' &&
-              !noticeMessageKey &&
-              loading === true &&
-              posts.length === 0
-            "
-          >
-            <Spinner></Spinner>
-          </template>
-
-          <template
-            v-if="
-              currentView === 'main' &&
-              !noticeMessageKey &&
-              !loading &&
-              posts.length === 0
-            "
-          >
-            <Alert
-              variant="empty"
-              :messageKey="emptyMessageKey ?? 'alert.empty.no-content-for-date'"
-            ></Alert>
-          </template>
-
-          <template
-            v-if="
-              currentView === 'main' && !noticeMessageKey && posts.length > 0
-            "
-          >
-            <ol
-              :class="
-                loading
-                  ? 'rdp-app__post-list rdp-app__post-list--stale'
-                  : 'rdp-app__post-list'
-              "
-            >
-              <template :key="index" v-for="(post, index) in posts">
-                <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
-                  <BlueskyPostCard
-                    :post="post"
-                    :locale="locale"
-                    :metricsTransitionKey="transitionKeyFor(post)"
-                  >
-                    <template v-if="animateReorder === true" #rank>
-                      <p
-                        :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
-                        :title="rankMoveText(post, index)"
-                      >
-                        <span class="rdp-app__rank-move-glyph" aria-hidden="true"
-                          ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
-                          ><RankMoveIcon :move="rankMoveOf(post)"
-                        /></span>
-                        <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
-                      </p>
-                    </template>
-                  </BlueskyPostCard>
-                </li>
-              </template>
-            </ol>
-          </template>
-
-          <template v-if="currentView === 'legal'">
-            <LegalNoticePage></LegalNoticePage>
-          </template>
-
-          <template v-if="currentView === 'terms'">
-            <TermsOfServicePage :legalHref="pageLinks?.legal"></TermsOfServicePage>
-          </template>
-
-          <template v-if="currentView === 'contact'">
-            <ContactPage></ContactPage>
-          </template>
-
-          <template v-if="currentView === 'support'">
-            <SupportPage></SupportPage>
-          </template>
-
-          <template v-if="currentView === 'sources'">
-            <SourcesPage :listId="selectedListId"></SourcesPage>
-          </template>
-
-          <template v-if="currentView === 'accessibility'">
-            <AccessibilityPage></AccessibilityPage>
-          </template>
-
-          <template v-if="currentView === 'sitemap'">
-            <SitemapPage
-              :recentDays="recentDays"
-              :lists="sitemapLists"
-              :links="pageLinks"
-            ></SitemapPage>
-          </template>
-
-          <template v-if="currentView === 'newsletter'">
-            <NewsletterPage
-              edition="both"
-              :action="newsletterSubscribeUrl"
-              :frenchMediaOnly="!showNewsletter"
-            ></NewsletterPage>
-          </template>
-
-          <template v-if="currentView === 'newsletter-us'">
-            <NewsletterPage
-              soleEdition="us"
-              :action="newsletterSubscribeUrl"
-              :privacyPolicyHref="pageLinks?.legal"
-            ></NewsletterPage>
-          </template>
-
-          <template v-if="currentView === 'newsletter-coop-medias'">
-            <NewsletterPage
-              edition="coop-medias"
-              :action="newsletterSubscribeUrl"
-            ></NewsletterPage>
-          </template>
-        </main>
+    <div class="rdp-app__content">
+      <div class="rdp-app__column">
+        <Sidebar
+          :lists="lists"
+          :selectedListId="selectedListId"
+          :selectedDate="pickedDate"
+          :yearRange="yearRange"
+          :minDate="minDate"
+          :today="today"
+          :hrefFor="hrefFor"
+          :hrefForList="hrefForList"
+          :hrefForRanking="hrefForRanking"
+          :locale="locale"
+          :onListSelect="(id) => selectList(id)"
+          :rankings="rankings"
+          :rankingsDisabled="rankingsDisabled"
+          :unavailableDate="unavailableDate"
+          :unavailableLabel="unavailableLabel"
+          :listsDisabled="listsDisabled"
+          :selectedRankingId="selectedRankingId"
+          :onRankingSelect="(id) => selectRanking(id)"
+          :onDateSelect="(d) => selectFromSidebar(d)"
+          :onLegalNoticeClick="(event) => goTo('legal')"
+          :onTermsOfServiceClick="(event) => goTo('terms')"
+          :onContactClick="(event) => goTo('contact')"
+          :onSupportClick="(event) => goTo('support')"
+          :onSourcesClick="(event) => goTo('sources')"
+          :onAccessibilityClick="(event) => goTo('accessibility')"
+          :onSitemapClick="(event) => goTo('sitemap')"
+          :onNewsletterClick="
+            (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
+          "
+          :showNewsletter="showNewsletter"
+          :pageLinks="pageLinks"
+        ></Sidebar>
       </div>
-    </template>
-
-    <template v-if="(layout ?? 'desktop') === 'mobile'">
       <main
         id="contenu-principal"
         tabindex="-1"
-        class="rdp-app__mobile-main"
+        class="rdp-app__main"
         :aria-busy="loading ? 'true' : undefined"
       >
         <OfflineNotice :hidden="!offline" :at="offlineAt" :locale="locale" />
@@ -265,7 +117,9 @@
         </template>
 
         <template
-          v-if="currentView === 'main' && !noticeMessageKey && posts.length > 0"
+          v-if="
+            currentView === 'main' && !noticeMessageKey && posts.length > 0
+          "
         >
           <ol
             :class="
@@ -353,7 +207,6 @@
             :action="newsletterSubscribeUrl"
           ></NewsletterPage>
         </template>
-
         <BannerAbout
           :onLegalNoticeClick="(event) => goTo('legal')"
           :onTermsOfServiceClick="(event) => goTo('terms')"
@@ -377,66 +230,64 @@
           :sitemapHref="pageLinks?.sitemap"
         ></BannerAbout>
       </main>
+    </div>
 
-      <template v-if="isFiltersOpen">
-        <FiltersSheet
-          :lists="lists"
-          :selectedListId="selectedListId"
-          :rankings="rankings ?? []"
-          :rankingsDisabled="rankingsDisabled"
-          :listsDisabled="listsDisabled"
-          :selectedRankingId="selectedRankingId"
-          :hrefForList="hrefForList"
-          :hrefForRanking="hrefForRanking"
-          :onListSelect="
-            (id) => {
-              closeFilters();
-              selectList(id);
-            }
-          "
-          :onRankingSelect="
-            (id) => {
-              closeFilters();
-              selectRanking(id);
-            }
-          "
-          :onDismiss="(event) => closeFilters()"
-        ></FiltersSheet>
-      </template>
-
-      <template v-if="isCalendarOpen">
-        <Calendar
-          presentation="sheet"
-          :selectedDate="focusedDate"
-          :locale="locale"
-          :yearRange="yearRange"
-          :minDate="minDate"
-          :today="today"
-          :unavailableDate="unavailableDate"
-          :unavailableLabel="unavailableLabel"
-          :hrefFor="hrefFor"
-          :onSelect="(d) => pickFromCalendar(d)"
-          :onDismiss="(event) => closeCalendar()"
-        ></Calendar>
-      </template>
-
-      <div class="rdp-app__mobile-dock">
-        <CalendarActionBar
-          position="bottom"
-          :date="focusedDate"
-          :locale="locale"
-          :onPillClick="(event) => openCalendar()"
-          :showFilters="hasFilters"
-          :onFiltersClick="(event) => openFilters()"
-          :onPrev="(event) => prevDay()"
-          :onNext="(event) => nextDay()"
-          :prevDisabled="prevDayDisabled"
-          :nextDisabled="nextDayDisabled"
-        ></CalendarActionBar>
-      </div>
+    <template v-if="isFiltersOpen">
+      <FiltersSheet
+        :lists="lists"
+        :selectedListId="selectedListId"
+        :rankings="rankings ?? []"
+        :rankingsDisabled="rankingsDisabled"
+        :listsDisabled="listsDisabled"
+        :selectedRankingId="selectedRankingId"
+        :hrefForList="hrefForList"
+        :hrefForRanking="hrefForRanking"
+        :onListSelect="
+          (id) => {
+            closeFilters();
+            selectList(id);
+          }
+        "
+        :onRankingSelect="
+          (id) => {
+            closeFilters();
+            selectRanking(id);
+          }
+        "
+        :onDismiss="(event) => closeFilters()"
+      ></FiltersSheet>
     </template>
 
-    
+    <template v-if="isCalendarOpen">
+      <Calendar
+        presentation="sheet"
+        :selectedDate="focusedDate"
+        :locale="locale"
+        :yearRange="yearRange"
+        :minDate="minDate"
+        :today="today"
+        :unavailableDate="unavailableDate"
+        :unavailableLabel="unavailableLabel"
+        :hrefFor="hrefFor"
+        :onSelect="(d) => pickFromCalendar(d)"
+        :onDismiss="(event) => closeCalendar()"
+      ></Calendar>
+    </template>
+
+    <div class="rdp-app__mobile-dock">
+      <CalendarActionBar
+        position="bottom"
+        :date="focusedDate"
+        :locale="locale"
+        :onPillClick="(event) => openCalendar()"
+        :showFilters="hasFilters"
+        :onFiltersClick="(event) => openFilters()"
+        :onPrev="(event) => prevDay()"
+        :onNext="(event) => nextDay()"
+        :prevDisabled="prevDayDisabled"
+        :nextDisabled="nextDayDisabled"
+      ></CalendarActionBar>
+    </div>
   </div>
 </template>
 
@@ -553,6 +404,7 @@ type AppProps = {
 };
 
 const props = defineProps<AppProps>();
+
 
 // A view-transition-name must be a CSS custom-ident, so the post's own
 // identifier is reduced to the characters one may contain.

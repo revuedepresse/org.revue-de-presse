@@ -128,8 +128,7 @@
         }
         /* The skip link moves focus here; the target should not then draw a
            ring of its own, having never been a control. */
-        .rdp-app__main:focus,
-        .rdp-app__mobile-main:focus { outline: none; }
+        .rdp-app__main:focus { outline: none; }
           background: var(--color-taupe-grey);
           min-height: 100dvh;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
@@ -218,9 +217,11 @@
         }
         /* Mobile: keep the ribbon full-viewport-wide, constrain the post
            list + dock to a phone-sized column instead. */
-        .rdp-app--mobile .rdp-app__mobile-main {
-          max-width: 480px;
-          margin: 0 auto;
+        @media (max-width: 600px) {
+          .rdp-app__main {
+            max-width: 480px;
+            margin: 0 auto;
+          }
         }
         .rdp-app__popular-news {
           margin: 0;
@@ -243,26 +244,44 @@
         /* Match the legacy combined sidebar (336px) + right column (600px)
            plus a 16px gap = $width-desktop = 952px. The header ribbon stays
            full-viewport-wide; everything below caps here. */
-        .rdp-app--desktop .rdp-app__content {
-          grid-template-columns: 336px 1fr;
-          align-items: start;
-          max-width: 952px;
+        @media (min-width: 601px) {
+          .rdp-app__content {
+            grid-template-columns: 336px 1fr;
+            align-items: start;
+            max-width: 952px;
+          }
+          .rdp-app__mobile-dock,
+          .rdp-banner-about {
+            display: none;
+          }
+        }
+        /* On a phone the wrapper must contribute no box of its own: main
+           carries the padding and the dock is positioned against the viewport.
+           display:contents removes the box and keeps the child. */
+        @media (max-width: 600px) {
+          .rdp-app__content {
+            display: contents;
+          }
+          .rdp-app__column {
+            display: none;
+          }
         }
         .rdp-app--desktop .rdp-app__popular-news {
           max-width: 952px;
           margin-left: auto;
           margin-right: auto;
         }
-        .rdp-app__main,
-        .rdp-app__mobile-main {
+        .rdp-app__main {
           min-width: 0;
           display: flex;
           flex-direction: column;
           gap: var(--separation-2);
         }
-        .rdp-app__mobile-main {
-          padding: var(--separation-2);
-          padding-bottom: calc(64px + var(--separation-2));
+        @media (max-width: 600px) {
+          .rdp-app__main {
+            padding: var(--separation-2);
+            padding-bottom: calc(64px + var(--separation-2));
+          }
         }
         /* Previous day's posts stay in place (dimmed) while the next day loads,
            instead of being swapped for a spinner and back. */
