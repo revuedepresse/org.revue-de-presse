@@ -178,8 +178,13 @@
       :press="shown?.press"
       :open="cards.length > 0"
       :pending="pending"
+      :asked="shown !== undefined"
+      :year="year"
+      :failed="failed"
+      :attributed="reading?.articles"
       :back-to="`${figureId}-plot`"
       :locale="locale"
+      @again="emit('again')"
     />
 
   </figure>
@@ -246,11 +251,15 @@ const props = defineProps<{
   families?: Family[];
   // The articles the page fetched for the subject whose keyword was opened.
   publications?: { key: string; posts: BlueskyPost[] };
+  // The year the review walks, and whether the last request came back empty
+  // handed: both are the panel's to say rather than the drawing's.
+  year?: number;
+  failed?: boolean;
   pending?: boolean;
   locale?: Locale;
 }>();
 
-const emit = defineEmits<{ open: [{ key: string; subjects: number[] }] }>();
+const emit = defineEmits<{ open: [{ key: string; subjects: number[] }]; again: [] }>();
 
 // The drawing the reader sees: the projection's own coordinates, relaxed so
 // that marks stop covering one another, and moved by hand when a reader

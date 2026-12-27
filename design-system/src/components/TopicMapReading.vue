@@ -27,7 +27,12 @@
         :words="said"
         :press="press"
         :pending="pending"
+        :asked="asked"
+        :year="year"
+        :failed="failed"
+        :attributed="at.articles"
         :locale="locale"
+        @again="emit('again')"
       />
     </template>
   </aside>
@@ -39,6 +44,8 @@ import { formatExactCount } from '../utils/intl';
 import { t, type Locale } from '../utils/i18n';
 import TopicPublicationsList from './TopicPublicationsList.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
+
+const emit = defineEmits<{ again: [] }>();
 
 const props = defineProps<{
   // What the reader last pointed at: a subject with the words it goes by, or
@@ -54,6 +61,11 @@ const props = defineProps<{
   press?: string;
   // The id of the drawing, so a reader deep in a list can go back to it.
   backTo?: string;
+  // A press asked for this keyword, the year the review walks, and whether
+  // the answer never came: what the list needs to say what happened.
+  asked?: boolean;
+  year?: number;
+  failed?: boolean;
   locale?: Locale;
 }>();
 

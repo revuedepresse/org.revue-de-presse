@@ -5,7 +5,12 @@
       :cards="cards"
       :words="words"
       :pending="pending"
+      :asked="true"
+      :year="year"
+      :failed="failed"
+      :attributed="attributed"
       :locale="locale"
+      @again="emit('again')"
     />
   </td>
 </template>
@@ -21,6 +26,13 @@ defineProps<{
   cards: BlueskyPost[];
   words?: string[];
   pending?: boolean;
+  // A row opens its own list, so the cell is only ever drawn once a press has
+  // asked for one. The year it walks and a request that failed travel with it.
+  year?: number;
+  failed?: boolean;
+  attributed?: number;
   locale?: Locale;
 }>();
+
+const emit = defineEmits<{ again: [] }>();
 </script>

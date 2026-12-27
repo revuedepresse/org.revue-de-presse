@@ -526,12 +526,21 @@ test.describe('the year review, read on a phone', () => {
     );
     expect(back.x + back.width, 'the way back stays on screen').toBeLessThanOrEqual(width + 1);
 
-    // One node, one count: the name line names it and the list says how many
-    // publications it holds — of the year the page is reading.
+    // One node, two counts, and the line says which is which: how many of the
+    // publications filed under the keyword say its word — of the year the
+    // page is reading. The first number is always the list on screen.
     await expect(panel.locator('.rdp-topic-map__reading-tally')).toHaveCount(0);
-    const tally = await panel.locator('[data-test="publications-tally"]').textContent();
+    const tally = (await panel.locator('[data-test="publications-tally"]').textContent()) ?? '';
     const listed = await panel.locator('[data-testid="post-card"]').count();
-    expect(Number((tally ?? '').replace(/[^0-9]/g, '')), 'the count is the list').toBe(listed);
+    const counted = (tally.match(/\d[\d\u202f\u00a0 ]*/g) ?? []).map((found) =>
+      Number(found.replace(/[^0-9]/g, '')),
+    );
+    expect(counted[0], `the count stated first is the list: "${tally}"`).toBe(listed);
+    if (counted.length > 1)
+      expect(
+        counted[1],
+        `the keyword holds fewer than it lists: "${tally}"`,
+      ).toBeGreaterThanOrEqual(listed);
     const years = await panel
       .locator('[data-testid="post-card"] .rdp-bsky-post__timestamp')
       .evaluateAll((nodes) => nodes.map((node) => node.textContent ?? ''));

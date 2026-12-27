@@ -50,6 +50,12 @@ const model = computed(() => {
 // downloads whole.
 const opened = ref<{ key: string; posts: BlueskyPost[] } | undefined>(undefined);
 const pending = ref(false);
+// A request that came back with nothing of its own to say. Kept apart from an
+// answer that holds nothing: one is worth asking again, the other is not.
+const failed = ref(false);
+// What was last asked for, so a reader who presses "try again" is asking for
+// the same keyword rather than for whatever is under the pointer.
+const lastAsked = ref<{ key: string; subjects: number[]; cell?: string } | undefined>(undefined);
 // Which request the panel is waiting on: only the one a reader last asked
 // for may write the list or end the wait.
 const asking = latestAsked();
@@ -57,6 +63,7 @@ const asking = latestAsked();
 const openSubject = async ({
   key,
   subjects,
+  cell,
 }: {
   key: string;
   subjects: number[];
@@ -67,6 +74,8 @@ const openSubject = async ({
   // own. Holding the last keyword's publications there states a count that
   // belongs to something else until the answer lands.
   opened.value = undefined;
+  failed.value = false;
+  lastAsked.value = { key, subjects, cell };
   pending.value = true;
   const asked = asking.ask();
   try {
@@ -78,10 +87,23 @@ const openSubject = async ({
     opened.value = { key, posts: publicationCards(answer.posts, only.value) };
   } catch {
     if (!asking.isLatest(asked)) return;
+    // Not an empty year: a question that got no answer. Said as such, with
+    // the way to ask it again.
+    failed.value = true;
     opened.value = { key, posts: [] };
   } finally {
     if (asking.isLatest(asked)) pending.value = false;
   }
+};
+
+// Asking again for the keyword that failed, not for a new one: the early
+// return above would otherwise take a second press for the same key as a
+// press on something already open.
+const askAgain = async (): Promise<void> => {
+  const again = lastAsked.value;
+  if (!again) return;
+  opened.value = undefined;
+  await openSubject(again);
 };
 
 const listLegend = 'Liste lue';
@@ -128,7 +150,10 @@ const caption = computed(() => {
     :families="model.groups"
     :publications="opened"
     :pending="pending"
+    :year="only"
+    :failed="failed"
     @open="openSubject"
+    @again="askAgain"
   />
   <TopicMapTable
     v-else-if="!!model"
@@ -139,6 +164,9 @@ const caption = computed(() => {
     :rows="model.rows"
     :publications="opened"
     :pending="pending"
+    :year="only"
+    :failed="failed"
     @open="openSubject"
+    @again="askAgain"
   />
 </template>
