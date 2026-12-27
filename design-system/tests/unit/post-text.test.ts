@@ -103,3 +103,30 @@ describe('the post card renders those pieces as markup', () => {
     expect(card()).toMatch(/refinePostText/);
   });
 });
+
+// The card cuts a post into segments at each mention and link, then refines
+// the plain-text ones. A segment therefore ends exactly where a mention
+// begins, which turned the single space in "with @laist.com" into a trailing
+// space at the end of a string — and it was stripped, so the card read
+// "with@laist.com". Only a space a newline follows is trailing; a space at
+// the end of a segment is the one holding two words apart.
+describe('refinePostText keeps the space before a mention', () => {
+  const textOf = (raw: string): string =>
+    refinePostText(raw)
+      .map((piece) => piece.value)
+      .join('');
+
+  it('keeps the space a segment ends on', () => {
+    expect(textOf('officials failed to stop it.\n\nwith ')).toBe(
+      'officials failed to stop it.\n\nwith ',
+    );
+  });
+
+  it('keeps it after a sentence too, as in "en chef @someone"', () => {
+    expect(textOf('en chef ')).toBe('en chef ');
+  });
+
+  it('still strips the spaces that padded a line end', () => {
+    expect(textOf('one   \ntwo\t\nthree')).toBe('one\ntwo\nthree');
+  });
+});
