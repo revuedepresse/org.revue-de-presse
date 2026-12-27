@@ -130,15 +130,16 @@ describe('TopicMapPlot — the map under a thumb', () => {
   it('names a mark on a tap, since a touch screen has no hover', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0]!.trigger('pointerdown', { clientX: 30, clientY: 30, pointerId: 1 });
-    expect(page.find('[data-test="tip"]').text()).toContain('gaza');
+    expect(page.find('[data-test="reading"]').text()).toContain('gaza');
   });
 
-  it('drops the name when the finger leaves, so the map does not keep a stale label', async () => {
+  it('keeps the name when the finger leaves, so its keywords can be tapped', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0]!.trigger('pointerdown', { clientX: 30, clientY: 30, pointerId: 1 });
     await page.find('svg').trigger('pointerup', { pointerId: 1 });
     await page.find('svg').trigger('pointerleave');
-    expect(page.find('[data-test="tip"]').exists()).toBe(false);
+    expect(page.find('[data-test="reading"]').text()).toContain('gaza');
+    expect(page.find('[data-test="keyword"]').exists()).toBe(true);
   });
 });
 

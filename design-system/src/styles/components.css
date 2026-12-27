@@ -1039,48 +1039,58 @@
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
-        .rdp-topic-map__tip {
-          --tip-half: min(8rem, 30cqw);
-          position: absolute;
-          z-index: 2;
-          inset-inline-start: clamp(
-            calc(var(--tip-half) + 0.5rem),
-            var(--tip-left, 50%),
-            calc(100% - var(--tip-half) - 0.5rem)
-          );
-          inset-block-start: var(--tip-top, 50%);
-          /* The card belongs to the thing it names: it stands over it, and
-             the pointer goes through it to the drawing underneath. */
-          transform: translate(-50%, calc(-100% - 0.9rem));
-          pointer-events: none;
+        .rdp-topic-map__reading {
+          margin-block-start: 0.6rem;
+          padding: 0.7rem 0.9rem;
+          border: 1px solid var(--color-border);
+          border-radius: 0.7rem;
+          background: color-mix(in srgb, var(--color-white) 70%, transparent);
           display: grid;
-          gap: 0.1rem;
-          max-inline-size: 16rem;
-          padding: 0.4rem 0.6rem;
-          border-radius: 0.6rem;
-          border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-          background: color-mix(in srgb, var(--topic-map-ground, var(--color-review-background)) 88%, transparent);
-          -webkit-backdrop-filter: blur(6px);
-          backdrop-filter: blur(6px);
-          box-shadow: 0 0.5rem 1.2rem rgb(0 0 0 / 0.15);
+          gap: 0.35rem;
+          max-block-size: 24rem;
+          overflow-y: auto;
+          overscroll-behavior: contain;
           font-size: var(--font-size-status-text);
-          line-height: 1.3;
+          line-height: 1.35;
         }
-        .rdp-topic-map__tip--under {
-          transform: translate(-50%, 0.9rem);
+        .rdp-topic-map__reading > p {
+          margin: 0;
         }
-        .rdp-topic-map__tip-name {
+        .rdp-topic-map__reading-hint {
+          opacity: 0.75;
+        }
+        .rdp-topic-map__reading-name {
           font-weight: 700;
+          font-size: 1rem;
         }
-        .rdp-topic-map__tip-tally {
+        .rdp-topic-map__reading-tally {
           font-variant-numeric: tabular-nums;
           opacity: 0.75;
         }
-        .rdp-topic-map__tip-about {
+        .rdp-topic-map__reading-about {
           opacity: 0.75;
-          /* Three outlets or three subjects: the line wraps rather than
-             stretching the card across the drawing. */
           overflow-wrap: anywhere;
+        }
+        .rdp-topic-map__keywords {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .rdp-topic-map__keyword {
+          font: inherit;
+          color: inherit;
+          cursor: pointer;
+          padding: 0.25rem 0.6rem;
+          min-block-size: 2.2rem;
+          border: 1px solid var(--color-border);
+          border-radius: 999px;
+          background: var(--color-white);
+        }
+        .rdp-topic-map__keyword[aria-expanded='true'] {
+          background: color-mix(in srgb, var(--color-content-text) 8%, var(--color-white));
         }
         .rdp-topic-map__plot {
           display: block;
@@ -3536,9 +3546,9 @@
     font-size: 0.8rem;
   }
 
-  .rdp-topic-map__tip {
-    max-inline-size: 60cqw;
+  .rdp-topic-map__reading {
     font-size: 0.75rem;
+    max-block-size: 18rem;
   }
 }
 

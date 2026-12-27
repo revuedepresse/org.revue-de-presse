@@ -89,30 +89,30 @@ test.describe('the year review, family by family', () => {
 });
 
 test.describe('the year review, pointing at the map', () => {
-  test('keeps the card it opens inside the page, at either edge', async ({ page }) => {
+  test('reads the pointed subject in its own place, and opens its publications', async ({
+    page,
+  }) => {
     await page.goto('/revue-de-l-annee-2026');
     await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
     await page.getByRole('tab', { name: /carte/i }).click();
     await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
 
-    const dots = page.locator('[data-test="dot"]');
-    const boxes = await dots.evaluateAll((nodes) =>
-      nodes.map((node, index) => ({ index, x: node.getBoundingClientRect().x })),
-    );
-    const sorted = [...boxes].sort((a, b) => a.x - b.x);
-    const edges = [sorted[0], sorted[sorted.length - 1]].filter(Boolean) as { index: number }[];
-    const page_width = page.viewportSize()?.width ?? 0;
+    const reading = page.locator('[data-test="reading"]');
+    const before = await reading.boundingBox();
+    expect(before, 'the reading panel has no box').not.toBeNull();
 
-    for (const edge of edges) {
-      await dots.nth(edge.index).hover();
-      const tip = page.locator('[data-test="tip"]');
-      await expect(tip).toBeVisible();
-      const box = await tip.boundingBox();
-      expect(box, 'the card has no box').not.toBeNull();
-      expect(box!.x, 'the card runs off the left of the page').toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width, 'the card runs off the right of the page').toBeLessThanOrEqual(
-        page_width,
-      );
-    }
+    await page.locator('[data-test="dot"]').first().hover();
+    await expect(reading.locator('[data-test="keyword"]').first()).toBeVisible();
+
+    const box = await reading.boundingBox();
+    expect(box!.x, 'the panel runs off the left of the page').toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width, 'the panel runs off the right of the page').toBeLessThanOrEqual(
+      page.viewportSize()?.width ?? 0,
+    );
+
+    await reading.locator('[data-test="keyword"]').first().click();
+    await expect(reading.locator('[data-test="publications"] li').first()).toBeVisible({
+      timeout: 15000,
+    });
   });
 });

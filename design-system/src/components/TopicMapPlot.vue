@@ -16,7 +16,6 @@
       @pointermove="carry"
       @pointerup="letGo"
       @pointercancel="letGo"
-      @pointerleave="named = undefined"
       :viewBox="`0 0 ${field.width} ${field.height}`"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
@@ -75,7 +74,6 @@
         :r="dot.r"
         :style="{ '--dot-delay': `${(order % 12) * 60}ms` }"
         @mouseenter="named = dot.id"
-        @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
       </circle>
@@ -98,7 +96,6 @@
         class="rdp-topic-map__outlet"
         :class="named !== undefined && named !== mark.handle ? 'rdp-topic-map__outlet--aside' : ''"
         @mouseenter="named = mark.handle"
-        @mouseleave="named = undefined"
         @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
         <image
@@ -129,19 +126,14 @@
 
     </svg>
 
-    <div
-      v-if="!!tip"
-      data-test="tip"
-      class="rdp-topic-map__tip"
-      :class="tip.under ? 'rdp-topic-map__tip--under' : ''"
-      :style="{ '--tip-left': `${tip.left}%`, '--tip-top': `${tip.top}%` }"
-    >
-      <span class="rdp-topic-map__tip-name">{{ tip.name }}</span>
-      <span class="rdp-topic-map__tip-tally">{{
-        t('topic-map.dot-tally', { articles: count(tip.articles) })
-      }}</span>
-      <span v-if="tip.about" class="rdp-topic-map__tip-about">{{ tip.about }}</span>
-    </div>
+    <TopicMapReading
+      :at="reading"
+      :cards="cards"
+      :open="cards.length > 0"
+      :pending="pending"
+      :locale="locale"
+      @open="openPointed"
+    />
 
     <p class="rdp-topic-map__note">{{ t('topic-map.note') }}</p>
     <p class="rdp-topic-map__actions">
@@ -164,6 +156,8 @@ import { enclosing, nameAt } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { t, type Locale } from '../utils/i18n';
+import TopicMapReading from './TopicMapReading.vue';
+import type { BlueskyPost } from './BlueskyPostCard.vue';
 import { formatCount, formatExactCount } from '../utils/intl';
 
 type Dot = {
@@ -209,8 +203,13 @@ const props = defineProps<{
   marks?: Mark[];
   ties?: Tie[];
   families?: Family[];
+  // The articles the page fetched for the subject whose keyword was opened.
+  publications?: { key: string; posts: BlueskyPost[] };
+  pending?: boolean;
   locale?: Locale;
 }>();
+
+const emit = defineEmits<{ open: [{ key: string; subjects: number[] }] }>();
 
 // The drawing the reader sees: the projection's own coordinates, relaxed so
 // that marks stop covering one another, and moved by hand when a reader
@@ -549,26 +548,35 @@ const covered = (mark: Mark): string =>
     ? t('topic-map.covering', { subjects: listed(mark.subjects) }, props.locale)
     : '';
 
-// The name sits above its dot, and flips to the inside of whichever edge the
-// dot is near so it never runs off the drawing.
-// What the pointer rests on, written in a card of the page's own making.
-// The browser's tooltip was none of the page's business: it arrives after a
-// second, in a font and a colour nothing here chooses, it cannot hold a line
-// of its own about what the thing is tied to, and a touch never summons it.
-const ROOM_ABOVE = 12;
+// What the reader last pointed at, held in the panel beside the drawing
+// rather than in a card under the pointer: it stays when the pointer leaves,
+// so its keywords can be walked to and opened.
+const KEYWORDS = /,\s*/;
 
-const tip = computed(() => {
+const reading = computed(() => {
   const at = pointed.value;
   if (!at) return undefined;
   return {
     name: at.name,
     articles: at.articles,
+    keywords: pointedDot.value ? at.name.split(KEYWORDS).filter(Boolean) : [],
     about: at.about,
-    left: (at.cx / field.value.width) * 100,
-    top: (at.cy / field.value.height) * 100,
-    // Against the top of the drawing a card above would be cut off, so it
-    // hangs under the thing it names instead.
-    under: at.cy - at.r < ROOM_ABOVE,
   };
 });
+
+const pointedDot = computed(() => laidOutDots.value.find((dot) => dot.id === named.value));
+
+const cards = computed(() => {
+  const dot = pointedDot.value;
+  if (!dot || props.publications?.key !== keyOfSubject(dot.id)) return [];
+  return props.publications.posts;
+});
+
+const keyOfSubject = (id: number): string => `sujet-${id}`;
+
+const openPointed = (): void => {
+  const dot = pointedDot.value;
+  if (!dot) return;
+  emit('open', { key: keyOfSubject(dot.id), subjects: [dot.id] });
+};
 </script>
