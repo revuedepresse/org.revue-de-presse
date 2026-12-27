@@ -37,8 +37,8 @@ export const LIST_SEGMENTS: string[] = [
   ...new Set(publishedLists().map((list) => (list.slug === '' ? '' : `/${list.slug}`))),
 ];
 
-// The sources page, once per roster, built by the address module.
-export const SOURCES_PATHS: string[] = PUBLISHER_LIST_IDS.map((id) => sourcesPath(id));
+// The sources page, once per published roster, built by the address module.
+export const SOURCES_PATHS: string[] = publishedLists().map((list) => sourcesPath(list.id));
 
 // Every reading of a day that is an address of its own: each list at each
 // ranking. Both dimensions spell their default by absence, so the six readings

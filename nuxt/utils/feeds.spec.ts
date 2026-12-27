@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { FEED_ORIGIN, FEED_SOURCES, feedLink, feedSourceByPath } from './feeds';
 import { PUBLISHER_LISTS, type PublisherListId } from './publisher-lists';
 
@@ -40,22 +40,48 @@ describe('FEED_SOURCES', () => {
 });
 
 describe('feedLink', () => {
-  it('points the French media feed at the home page, and each other at its list', () => {
-    const [fr] = FEED_SOURCES;
-    expect(feedLink(fr)).toBe(FEED_ORIGIN);
+  // The suite runs with the edition flag set (vitest.config.ts), so the test
+  // about the unflagged site clears it and puts it back.
+  const withFlag = (enabled: boolean) => {
+    if (enabled) process.env.NUXT_PUBLIC_US_EDITION_ENABLED = 'true';
+    else delete process.env.NUXT_PUBLIC_US_EDITION_ENABLED;
+  };
 
-    // Looked up by list rather than by position, so a reordering of the feeds
-    // does not quietly change which one each address is asserted against.
-    const addresses: Array<[PublisherListId, string]> = [
-      ['medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=medias-societaires-coop-medias`],
-      ['presse-francaise-et-medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=presse-francaise-et-medias-societaires-coop-medias`],
-    ];
-    for (const [list, address] of addresses) {
-      const source = FEED_SOURCES.find((candidate) => candidate.list === list);
-      expect(source, `no feed declared for ${list}`).toBeDefined();
-      if (!source) continue;
-      expect(feedLink(source)).toBe(address);
-    }
+  afterEach(() => withFlag(true));
+
+  const linkFor = (list: PublisherListId): string => {
+    const source = FEED_SOURCES.find((candidate) => candidate.list === list);
+    expect(source, `no feed declared for ${list}`).toBeDefined();
+
+    return feedLink(source!);
+  };
+
+  // Looked up by list rather than by position, so a reordering of the feeds
+  // does not quietly change which one each address is asserted against.
+  it('points each feed at the home of its own edition', () => {
+    withFlag(true);
+    expect(linkFor('presse-francaise')).toBe(`${FEED_ORIGIN}/fr-FR`);
+    expect(linkFor('medias-societaires-coop-medias')).toBe(
+      `${FEED_ORIGIN}/fr-FR?liste=medias-societaires-coop-medias`,
+    );
+  });
+
+  // The US list is its edition's default, so it takes no ?liste=. Naming it by
+  // slug would have addressed the French home with an empty list.
+  it('sends the US feed to the US edition, not to a list on the French page', () => {
+    withFlag(true);
+    expect(linkFor('us')).toBe(`${FEED_ORIGIN}/en-US`);
+  });
+
+  it('keeps the French addresses unprefixed until the edition work is live', () => {
+    withFlag(false);
+    expect(linkFor('presse-francaise')).toBe(FEED_ORIGIN);
+    expect(linkFor('medias-societaires-coop-medias')).toBe(
+      `${FEED_ORIGIN}/?liste=medias-societaires-coop-medias`,
+    );
+    expect(linkFor('presse-francaise-et-medias-societaires-coop-medias')).toBe(
+      `${FEED_ORIGIN}/?liste=presse-francaise-et-medias-societaires-coop-medias`,
+    );
   });
 });
 

@@ -1,6 +1,7 @@
 import type { Link } from '@unhead/vue/types';
 import { fileURLToPath } from 'node:url';
 import { buildLegacySitemapUrls } from './sitemap/build-urls';
+import { editionSitemapExcludes } from './sitemap/excludes';
 import { DEFAULT_RANKING } from './utils/rankings';
 import { SITE_ORIGIN } from './utils/addresses';
 import { FEED_SOURCES, publishedFeedSources } from './utils/feeds';
@@ -232,25 +233,17 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    // Suppress raw ':day' / ':twitterId' placeholders from auto-discovery and
-    // the 404 page; concrete dated URLs come from urls() below.
-    // '/bluesky-callback' is the OAuth redirect target for social/bluesky; it
-    // is operational plumbing, not content.
-    // The newsletter pages are public; they are simply not advertised through
-    // the sitemap yet.
+    // Addresses outside the editions: the 404 page, the legacy source
+    // redirects, the Bluesky OAuth redirect target and the studio. What each
+    // edition leaves out comes from sitemap/excludes.ts; concrete dated URLs
+    // come from urls() below.
     exclude: [
       '/',
       '/contenu-introuvable',
-      '/fr-FR/en-direct',
-      '/fr-FR/en-direct/**',
       '/source/**',
-      '/fr-FR/[day]',
-      '/fr-FR/[day]/**',
       '/bluesky-callback',
       '/studio/**',
-      '/fr-FR/lettre-quotidienne',
-      '/fr-FR/lettre-quotidienne-coop-medias',
-      ...(process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true' ? [] : ['/en-US', '/en-US/**']),
+      ...editionSitemapExcludes(),
     ],
     urls: buildLegacySitemapUrls,
   },

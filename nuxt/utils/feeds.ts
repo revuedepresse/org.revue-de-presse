@@ -1,4 +1,4 @@
-import { isPublished } from '@revue-de-presse/addresses';
+import { editionRoot, isPublished, localeForList } from '@revue-de-presse/addresses';
 // The RSS feeds the site publishes: one per publisher list, each carrying the
 // same daily top 10 as the page for that list.
 //
@@ -11,7 +11,7 @@ import { isPublished } from '@revue-de-presse/addresses';
 // is whether the upstream call forwards it, since the API ranks the French
 // media without being asked (see server/api/highlights.get.ts).
 
-import { slugForList, type PublisherListId, isDefaultList } from './publisher-lists';
+import { slugForList, type PublisherListId } from './publisher-lists';
 
 export type FeedSource = {
   path: string;
@@ -53,10 +53,20 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
   },
 ];
 
-// The page a feed's channel points at: the home page for the French media, the
-// same page carrying ?liste= for the others, which names the list by slug.
-export const feedLink = (source: FeedSource): string =>
-  isDefaultList(source.list) ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${slugForList(source.list)}`;
+// The page a feed's channel points at: its edition's home, carrying ?liste=
+// when the list is not the one that page shows unasked. The edition's home
+// follows the prefix flag, so the link is the address the site serves rather
+// than one that redirects.
+export const feedLink = (source: FeedSource): string => {
+  const prefix = editionRoot(localeForList(source.list));
+  const home = `${FEED_ORIGIN}${prefix}`;
+  const slug = slugForList(source.list);
+  if (slug === '') return home;
+
+  // The site's root needs its slash before a query; a prefixed home must not
+  // take one, the router matching paths strictly.
+  return prefix === '' ? `${home}/?liste=${slug}` : `${home}?liste=${slug}`;
+};
 
 export const feedSourceByPath = (path: string | undefined): FeedSource | undefined =>
   FEED_SOURCES.find((source) => source.path === path);
