@@ -21,7 +21,7 @@ describe('every edition has a home, not just the French one', () => {
   });
 
   it('spells the address each edition reads its home under', () => {
-    expect(editionHomePath('fr-FR')).toBe('/');
+    expect(editionHomePath('fr-FR')).toBe('/fr-FR');
     expect(editionHomePath('en-US')).toBe('/en-US');
   });
 });

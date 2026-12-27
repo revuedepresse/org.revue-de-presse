@@ -127,7 +127,7 @@
             ? "newsletter.fr-only.fine-print"
             : "newsletter.fine-print"
         )
-      }}&nbsp;<a :href="privacyPolicyHref ?? '/mentions-legales'">{{
+      }}&nbsp;<a :href="privacyPolicyHref ?? '/fr-FR/mentions-legales'">{{
         t("newsletter.fine-print.privacy-policy")
       }}</a
       >.

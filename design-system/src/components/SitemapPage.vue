@@ -44,30 +44,30 @@
         — {{ t("sitemap.about.sources.text") }}
       </li>
       <li v-if="links?.newsletter !== null">
-        <a :href="links?.newsletter ?? '/lettre-quotidienne'">{{
+        <a :href="links?.newsletter ?? '/fr-FR/lettre-quotidienne'">{{
           t("sitemap.about.newsletter.label")
         }}</a>
         — {{ t("sitemap.about.newsletter.text") }}
       </li>
       <li>
-        <a :href="links?.support ?? '/nous-soutenir'">{{ t("sitemap.about.support.label") }}</a>
+        <a :href="links?.support ?? '/fr-FR/nous-soutenir'">{{ t("sitemap.about.support.label") }}</a>
         — {{ t("sitemap.about.support.text") }}
       </li>
       <li>
-        <a :href="links?.contact ?? '/nous-contacter'">{{ t("sitemap.about.contact.label") }}</a>
+        <a :href="links?.contact ?? '/fr-FR/nous-contacter'">{{ t("sitemap.about.contact.label") }}</a>
         — {{ t("sitemap.about.contact.text") }}
       </li>
     </ul>
     <h2 id="map-legal">{{ t("sitemap.legal.heading") }}</h2>
     <ul aria-labelledby="map-legal">
       <li>
-        <a :href="links?.legal ?? '/mentions-legales'">{{ t("sitemap.legal.notice") }}</a>
+        <a :href="links?.legal ?? '/fr-FR/mentions-legales'">{{ t("sitemap.legal.notice") }}</a>
       </li>
       <li>
-        <a :href="links?.terms ?? '/conditions-utilisation'">{{ t("sitemap.legal.terms") }}</a>
+        <a :href="links?.terms ?? '/fr-FR/conditions-utilisation'">{{ t("sitemap.legal.terms") }}</a>
       </li>
       <li>
-        <a :href="links?.accessibility ?? '/accessibilite'">{{
+        <a :href="links?.accessibility ?? '/fr-FR/accessibilite'">{{
           t("sitemap.legal.accessibility.label")
         }}</a>
         — {{ t("sitemap.legal.accessibility.text") }}

@@ -15,6 +15,7 @@ import {
   variantPath,
 } from '~/utils/addresses';
 import { applyConnectivity } from '~/utils/connectivity';
+import { editionHomePath } from '~/utils/edition-home';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
 import { counterpartPath, datedPath, listForEdition, listsForLocale, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
@@ -90,9 +91,9 @@ const editionSwitchHref = computed(() =>
 // link to one another. The newsletter is null outside French: its signup
 // names the French lists, so the US edition has none to point at.
 const pageLinks = computed(() => ({
-  home: editionLocale.value === 'fr-FR' ? '/' : `/${editionLocale.value}`,
+  home: editionHomePath(editionLocale.value),
   sources: sourcesPath(selectedListId.value),
-  newsletter: editionLocale.value === 'fr-FR' ? '/lettre-quotidienne' : null,
+  newsletter: editionLocale.value === 'fr-FR' ? '/fr-FR/lettre-quotidienne' : null,
   support: pathForPage('support', editionLocale.value),
   contact: pathForPage('contact', editionLocale.value),
   legal: pathForPage('legal', editionLocale.value),
@@ -478,8 +479,8 @@ function urlForView(view: ViewKey): string {
     case 'sources': return sourcesPath(selectedListId.value);
     // French-only: the signup names the French lists, and the US edition has
     // one list of its own.
-    case 'newsletter': return '/lettre-quotidienne';
-    case 'newsletter-coop-medias': return '/lettre-quotidienne-coop-medias';
+    case 'newsletter': return '/fr-FR/lettre-quotidienne';
+    case 'newsletter-coop-medias': return '/fr-FR/lettre-quotidienne-coop-medias';
     case 'main':
     default:
       return urlForDate(pickedDate.value);

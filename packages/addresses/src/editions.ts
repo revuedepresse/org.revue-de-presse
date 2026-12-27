@@ -13,7 +13,7 @@ export const DEFAULT_LOCALE: Locale = 'fr-FR';
 
 // Every edition has a prefix, and every address built here carries it.
 const PREFIXES: Record<Locale, string> = {
-  'fr-FR': '',
+  'fr-FR': 'fr-FR',
   'en-US': 'en-US',
 };
 
@@ -23,9 +23,7 @@ export function prefixForLocale(locale: Locale): string {
 
 export function localeFromPrefix(segment: string): Locale | undefined {
   if (segment === '') return DEFAULT_LOCALE;
-  return (Object.keys(PREFIXES) as Locale[]).find(
-    (locale) => PREFIXES[locale] !== '' && PREFIXES[locale] === segment,
-  );
+  return (Object.keys(PREFIXES) as Locale[]).find((locale) => PREFIXES[locale] === segment);
 }
 
 export function localeForList(id: PublisherListId): Locale {
@@ -98,9 +96,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
 export type EditionPage = keyof Omit<EditionSegments, 'highlights'>;
 
 export function pathForPage(page: EditionPage, locale: Locale): string {
-  const prefix = locale === DEFAULT_LOCALE ? '' : `/${prefixForLocale(locale)}`;
-
-  return `${prefix}/${SEGMENTS[locale][page]}`;
+  return `/${prefixForLocale(locale)}/${SEGMENTS[locale][page]}`;
 }
 
 // Which page an address names in its own edition, if any. The inverse of

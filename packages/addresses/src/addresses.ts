@@ -32,10 +32,8 @@ export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 // The segment that names a list's edition, empty for the French one. Every
 // address a list appears in carries it, so two editions can each have a
 // default list without their addresses colliding.
-export const editionPrefix = (list: PublisherListId): string => {
-  const prefix = prefixForLocale(localeForList(list));
-  return prefix === '' ? '' : `/${prefix}`;
-};
+export const editionPrefix = (list: PublisherListId): string =>
+  `/${prefixForLocale(localeForList(list))}`;
 
 // Splits a leading edition segment off a path. A path naming no edition
 // reads as the default one.
@@ -141,7 +139,7 @@ export const htmlPathFor = (variant: DayVariant): string =>
 
 // `.md` ends the whole address, after the variant segments.
 export const markdownPathFor = (variant: DayVariant): string =>
-  `${editionPrefix(variant.list)}${datedPath(variant.day)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
+  `${datedPath(variant.day, variant.list)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
 
 export const htmlUrlFor = (variant: DayVariant): string =>
   `${SITE_ORIGIN}${htmlPathFor(variant)}`;
@@ -317,8 +315,7 @@ export const counterpartPath = (path: string, target: Locale): string => {
     return path;
   }
 
-  const prefix = target === DEFAULT_LOCALE ? '' : `/${prefixForLocale(target)}`;
-  const home = prefix === '' ? '/' : prefix;
+  const home = `/${prefixForLocale(target)}`;
   const head = rest.replace(/^\//, '').split('/')[0] ?? '';
 
   if (head === '') {

@@ -3,11 +3,31 @@ import { segmentsFor, localizeDateIn, rankingSegment } from './editions';
 
 describe('path segments follow the edition they belong to', () => {
   it('spells the French segments as the site always has', () => {
-    expect(segmentsFor('fr-FR')).toEqual({ highlights: 'actualites-du-', live: 'en-direct', sources: 'sources' });
+    expect(segmentsFor('fr-FR')).toEqual({
+      highlights: 'actualites-du-',
+      live: 'en-direct',
+      sources: 'sources',
+      legal: 'mentions-legales',
+      terms: 'conditions-utilisation',
+      contact: 'nous-contacter',
+      support: 'nous-soutenir',
+      accessibility: 'accessibilite',
+      sitemap: 'plan-du-site',
+    });
   });
 
   it('spells the US segments in English', () => {
-    expect(segmentsFor('en-US')).toEqual({ highlights: 'news-of-', live: 'live', sources: 'sources' });
+    expect(segmentsFor('en-US')).toEqual({
+      highlights: 'news-of-',
+      live: 'live',
+      sources: 'sources',
+      legal: 'legal-notice',
+      terms: 'terms-of-use',
+      contact: 'contact-us',
+      support: 'support-us',
+      accessibility: 'accessibility',
+      sitemap: 'sitemap',
+    });
   });
 
   it('writes a dated slug in the edition language', () => {

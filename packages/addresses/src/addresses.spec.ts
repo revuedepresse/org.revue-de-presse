@@ -122,21 +122,21 @@ describe('legacyVariantFromQuery', () => {
 
 describe('paths', () => {
   it('writes the dated path the way the site always has', () => {
-    expect(datedPath(DAY)).toBe(`/${DAY}/actualites-du-${SUFFIX}`);
+    expect(datedPath(DAY)).toBe(`/fr-FR/${DAY}/actualites-du-${SUFFIX}`);
   });
 
   it('appends .md after the variant segments, at the end of the whole path', () => {
     expect(markdownPathFor({ day: DAY, list: 'medias-societaires-coop-medias' })).toBe(
-      `/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias${MARKDOWN_SUFFIX}`,
+      `/fr-FR/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias${MARKDOWN_SUFFIX}`,
     );
     expect(markdownPathFor({ day: DAY, list: 'presse-francaise' })).toBe(
-      `/${DAY}/actualites-du-${SUFFIX}${MARKDOWN_SUFFIX}`,
+      `/fr-FR/${DAY}/actualites-du-${SUFFIX}${MARKDOWN_SUFFIX}`,
     );
   });
 
   it('builds a page path from the dated path and the variant segments', () => {
     expect(htmlPathFor({ day: DAY, list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'premiere-mesure' })).toBe(
-      `/${DAY}/actualites-du-${SUFFIX}/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure`,
+      `/fr-FR/${DAY}/actualites-du-${SUFFIX}/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure`,
     );
   });
 
@@ -152,7 +152,7 @@ describe('canonicalForMarkdown', () => {
   it('points at the HTML page of the same list and ranking, not a bare one', () => {
     const variant = { day: DAY, list: 'medias-societaires-coop-medias' as const, ranking: 'premiere-mesure' as const };
     expect(canonicalForMarkdown(variant)).toBe(
-      `${SITE_ORIGIN}/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias/premiere-mesure`,
+      `${SITE_ORIGIN}/fr-FR/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias/premiere-mesure`,
     );
   });
 
@@ -252,7 +252,7 @@ describe('datedPathIsWellFormed', () => {
 describe('canonicalForHome', () => {
   it('names the dated page it is showing, not itself', () => {
     expect(canonicalForHome({ day: '2026-12-12', list: 'presse-francaise', ranking: 'fin-de-journee' })).toBe(
-      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026',
+      'https://revue-de-presse.org/fr-FR/2026-12-12/actualites-du-samedi-12-decembre-2026',
     );
   });
 
@@ -260,7 +260,7 @@ describe('canonicalForHome', () => {
     expect(
       canonicalForHome({ day: '2026-12-12', list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' }),
     ).toBe(
-      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026' +
+      'https://revue-de-presse.org/fr-FR/2026-12-12/actualites-du-samedi-12-decembre-2026' +
         '/medias-societaires-coop-medias/premiere-mesure',
     );
   });
@@ -279,16 +279,16 @@ describe('canonicalForHome', () => {
 
 describe('sourcesPath', () => {
   it('gives the French media the bare address, as a dated page does', () => {
-    expect(sourcesPath('presse-francaise')).toBe(SOURCES_PATH_PREFIX);
+    expect(sourcesPath('presse-francaise')).toBe(`/fr-FR${SOURCES_PATH_PREFIX}`);
   });
 
   it('names every other list by the same slug a dated address uses', () => {
-    expect(sourcesPath('medias-societaires-coop-medias')).toBe('/sources/medias-societaires-coop-medias');
-    expect(sourcesPath('presse-francaise-et-medias-societaires-coop-medias')).toBe('/sources/presse-francaise-et-medias-societaires-coop-medias');
+    expect(sourcesPath('medias-societaires-coop-medias')).toBe('/fr-FR/sources/medias-societaires-coop-medias');
+    expect(sourcesPath('presse-francaise-et-medias-societaires-coop-medias')).toBe('/fr-FR/sources/presse-francaise-et-medias-societaires-coop-medias');
   });
 
   it('builds an absolute address from the origin in force', () => {
-    expect(sourcesUrlFor('medias-societaires-coop-medias')).toBe(`${SITE_ORIGIN}/sources/medias-societaires-coop-medias`);
+    expect(sourcesUrlFor('medias-societaires-coop-medias')).toBe(`${SITE_ORIGIN}/fr-FR/sources/medias-societaires-coop-medias`);
   });
 });
 
@@ -318,13 +318,13 @@ describe('parseSourcesPath', () => {
 
 describe('livePath', () => {
   it('names the French media without a segment, and the others with one', () => {
-    expect(livePath('presse-francaise')).toBe('/en-direct');
-    expect(livePath('medias-societaires-coop-medias')).toBe('/en-direct/medias-societaires-coop-medias');
-    expect(livePath('presse-francaise-et-medias-societaires-coop-medias')).toBe('/en-direct/presse-francaise-et-medias-societaires-coop-medias');
+    expect(livePath('presse-francaise')).toBe('/fr-FR/en-direct');
+    expect(livePath('medias-societaires-coop-medias')).toBe('/fr-FR/en-direct/medias-societaires-coop-medias');
+    expect(livePath('presse-francaise-et-medias-societaires-coop-medias')).toBe('/fr-FR/en-direct/presse-francaise-et-medias-societaires-coop-medias');
   });
 
   it('builds an absolute address from the site origin', () => {
-    expect(liveUrlFor('medias-societaires-coop-medias')).toBe(`${SITE_ORIGIN}/en-direct/medias-societaires-coop-medias`);
+    expect(liveUrlFor('medias-societaires-coop-medias')).toBe(`${SITE_ORIGIN}/fr-FR/en-direct/medias-societaires-coop-medias`);
   });
 });
 
