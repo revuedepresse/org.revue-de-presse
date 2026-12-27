@@ -63,7 +63,7 @@ test.describe('the year review, family by family', () => {
     await openTopics(page);
 
     const family = page.locator('[data-test="family-row"]').first();
-    await family.locator('[data-test="open-publications"]').last().click();
+    await family.locator('[data-test="open-publications"]').first().click();
 
     const cards = page.locator('[data-test="publications"] [data-testid="post-card"]');
     await expect(cards.first()).toBeVisible({ timeout: 15_000 });

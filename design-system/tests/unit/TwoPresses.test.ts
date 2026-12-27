@@ -79,6 +79,13 @@ const props = {
 };
 
 describe('TwoPresses', () => {
+
+  it('names the row of steps, so it is not a second unnamed landmark', () => {
+    const page = mount(TwoPresses, { props });
+    const nav = page.find('nav.rdp-presses__nav');
+    expect(nav.exists()).toBe(true);
+    expect(nav.attributes('aria-label')).toBeTruthy();
+  });
   it('names its main region what the skip link aims at', () => {
     const page = mount(TwoPresses, { props });
     expect(page.find('main').attributes('id')).toBe('contenu-principal');
