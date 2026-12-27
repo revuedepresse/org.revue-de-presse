@@ -5,7 +5,7 @@ import type { BlueskyPost } from '../components/BlueskyPostCard.vue';
 // say the word. The ones that do say it are the ones a reader expects to find
 // when they press it, so they are read first.
 
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')

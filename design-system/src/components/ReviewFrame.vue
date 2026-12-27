@@ -8,6 +8,13 @@
     </nav>
     <OfflineNotice v-if="offline" class="rdp-review-frame__offline" :locale="locale" />
     <slot />
+    <ShareRow
+      v-if="shareUrl"
+      class="rdp-review-frame__share"
+      :url="shareUrl"
+      :text="shareText ?? ''"
+      :locale="locale"
+    />
     <footer class="rdp-review-frame__foot" :aria-label="t('review-frame.foot')">
       <a href="/">{{ t('review-frame.home') }}</a>
       <a href="/accessibilite">{{ t('review-frame.accessibility') }}</a>
@@ -18,9 +25,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import OfflineNotice from './OfflineNotice.vue';
+import ShareRow from './ShareRow.vue';
 import { t, type Locale } from '../utils/i18n';
 
-defineProps<{ locale?: Locale }>();
+defineProps<{ locale?: Locale; shareUrl?: string; shareText?: string }>();
 
 // The server knows nothing of the reader's connection, so the notice starts
 // hidden and the browser decides on mount: a reader who is connected is never

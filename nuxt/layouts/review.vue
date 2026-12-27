@@ -22,6 +22,12 @@ const variant = computed<YearReviewVariant | undefined>(() => {
   return { year, list: publisherListFromQuery(route.query.liste) };
 });
 
+const shareUrl = computed(() =>
+  variant.value ? canonicalForYearReview(variant.value) : undefined,
+);
+
+const shareText = computed(() => (variant.value ? yearReviewTitleFor(variant.value) : undefined));
+
 useHead(() => {
   const review = variant.value;
   if (!review) return {};
@@ -50,7 +56,7 @@ useHead(() => {
 </script>
 
 <template>
-  <ReviewFrame>
+  <ReviewFrame :share-url="shareUrl" :share-text="shareText">
     <slot />
   </ReviewFrame>
 </template>

@@ -1,6 +1,32 @@
 <template>
   <div class="rdp-topic-map rdp-topic-map--table">
-    <section class="rdp-topic-map__scroller" tabindex="0" :aria-label="caption">
+    <div class="rdp-topic-map__search">
+      <label class="rdp-topic-map__search-label" :for="`${figureId}-search`">{{
+        t('topic-map.search.label')
+      }}</label>
+      <input
+        :id="`${figureId}-search`"
+        v-model="sought"
+        data-test="subject-search"
+        class="rdp-topic-map__search-field"
+        type="search"
+        autocomplete="off"
+        :placeholder="t('topic-map.search.placeholder')"
+      />
+    </div>
+    <p v-if="nothingNamed" data-test="search-empty" class="rdp-topic-map__search-empty">
+      {{ t('topic-map.search.none', { sought }) }}
+    </p>
+    <p v-if="reloading" data-test="table-loading" class="rdp-topic-map__reloading" role="status">
+      <span class="rdp-topic-map__reloading-bar" aria-hidden="true"></span>
+      {{ t('topic-map.reloading') }}
+    </p>
+    <section
+      class="rdp-topic-map__scroller"
+      tabindex="0"
+      :aria-label="caption"
+      :aria-busy="reloading ? 'true' : 'false'"
+    >
       <table class="rdp-topic-map__table">
       <caption class="rdp-topic-map__table-caption rdp-topic-map__caption--quiet">
         {{ caption }}
@@ -83,7 +109,7 @@
             <template v-for="row in section.rows" :key="row.id">
               <tr data-test="subject-row">
                 <th scope="row" class="rdp-topic-map__subject">
-                  {{ row.label }}
+                  <span data-test="subject-name">{{ row.label }}</span>
                   <span
                     v-if="row.outlets.length > 0"
                     data-test="row-outlets"
@@ -195,7 +221,7 @@
 import { computed, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
-import { wordsOfLabel } from '../utils/publications-by-words';
+import { plain, wordsOfLabel } from '../utils/publications-by-words';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
 import TopicPublicationsCell from './TopicPublicationsCell.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
@@ -246,6 +272,7 @@ const props = defineProps<{
   // The table holds none of its own.
   publications?: { key: string; posts: BlueskyPost[] };
   pending?: boolean;
+  reloading?: boolean;
   year?: number;
   failed?: boolean;
   locale?: Locale;
@@ -359,9 +386,23 @@ const countsOf = (row: Row) => {
 };
 
 // One section per family, or the one section the table has always been.
+const sought = ref('');
+
+// What was typed, matched the way the rest of the review matches words:
+// accents folded, case ignored, anywhere in the keyword.
+const named = (label: string): boolean => {
+  const needle = plain(sought.value).trim();
+  return needle === '' || plain(label).includes(needle);
+};
+
+const kept = computed(() => props.rows.filter((row) => named(row.label)));
+
+const nothingNamed = computed(() => sought.value.trim() !== '' && kept.value.length === 0);
+
 const sections = computed(() =>
   (props.groups ?? []).length > 0
-    ? (props.groups ?? []).map((group) => ({
+    ? (props.groups ?? [])
+        .map((group) => ({
         id: group.id,
         key: `famille-${group.id}`,
         label: group.label,
@@ -376,8 +417,9 @@ const sections = computed(() =>
           })),
           ...(props.only === undefined ? [{ key: 'total', articles: group.articles }] : []),
         ],
-        rows: group.rows,
-      }))
+          rows: group.rows.filter((row) => named(row.label)),
+        }))
+        .filter((group) => group.rows.length > 0)
     : [
         {
           id: -1,
@@ -386,9 +428,9 @@ const sections = computed(() =>
           direction: 'steady' as Row['direction'],
           delta: 0,
           share: 0,
-          subjects: props.rows.map((row) => row.id),
+          subjects: kept.value.map((row) => row.id),
           counts: [] as { key: string; articles: number }[],
-          rows: props.rows,
+          rows: kept.value,
         },
       ],
 );
