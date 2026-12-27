@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { appShell } from '../support/selectors';
+import { appShell, hydrated } from '../support/selectors';
 
 // RGAA 5 transposes WCAG 2.2 and EN 301 549 v4.1.1, and axe can decide maybe
 // a third of it: the part that is a fact about the rendered page rather than
@@ -49,6 +49,7 @@ for (const route of ROUTES) {
   test(`has no automatically detectable accessibility violation: ${route.id}`, async ({ page }) => {
     await page.goto(route.path);
     await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
     await page.waitForLoadState('networkidle');
 
     const { violations } = await new AxeBuilder({ page }).withTags(RGAA_TAGS).analyze();
@@ -63,6 +64,7 @@ for (const route of ROUTES) {
 test('the skip link is the first thing the keyboard reaches, and it works', async ({ page }) => {
   await page.goto('/');
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
 
   await page.keyboard.press('Tab');
 
@@ -80,6 +82,7 @@ test('the skip link is the first thing the keyboard reaches, and it works', asyn
 test('every interactive element keeps a visible focus indicator', async ({ page }) => {
   await page.goto('/');
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
 
   // Walk the first stretch of the tab order and confirm the browser is left
   // something to draw. A component that sets `outline: none` and nothing
@@ -114,6 +117,7 @@ test('reflows to 320px without scrolling sideways', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
   await page.waitForLoadState('networkidle');
 
   const overflow = await page.evaluate(() => {
@@ -146,6 +150,7 @@ test('reflows to 320px without scrolling sideways', async ({ page }) => {
 test('survives text scaled to 200% without clipping content away', async ({ page }) => {
   await page.goto('/');
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
 
   const clipped = await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
