@@ -34,6 +34,10 @@ const { data: topics, status: topicsStatus } = await useFetch<TopicMapArtifact |
   {
     query: { liste: listAsked },
     default: () => null,
+    // The drawing and the table are two of these shells reading one map:
+    // the second to ask waits on the first's answer rather than sending the
+    // same question again and painting the table twice.
+    dedupe: 'defer',
     // A map that cannot be fetched leaves the page standing with what it
     // has; the panel says so.
     onResponseError: () => undefined,

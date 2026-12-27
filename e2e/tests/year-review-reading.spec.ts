@@ -749,3 +749,47 @@ test.describe('a list asked for after a year is the list that is drawn', () => {
     });
   }
 });
+
+test.describe('the table changes once when the list changes', () => {
+  test('asks once and repaints once, with no other list in between', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (call) => {
+      if (call.url().includes('/api/revue-de-l-annee/carte?')) asked.push(call.url());
+    });
+
+    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
+    await page.waitForTimeout(1200);
+    asked.length = 0;
+
+    // Every state the table passes through, sampled finely enough to catch a
+    // flicker: the wrong list showing for a frame is what this case is for.
+    await page.evaluate(() => {
+      const read = (): string =>
+        [...document.querySelectorAll('[data-test="subject-row"] [data-test="subject-name"]')]
+          .slice(0, 3)
+          .map((name) => name.textContent)
+          .join(',');
+      (window as unknown as { __seen: string[] }).__seen = [];
+      (window as unknown as { __tick: number }).__tick = window.setInterval(() => {
+        const seen = (window as unknown as { __seen: string[] }).__seen;
+        const now = read();
+        if (seen.at(-1) !== now) seen.push(now);
+      }, 50);
+    });
+
+    await page
+      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
+      .first()
+      .click();
+    await page.waitForTimeout(4000);
+
+    const seen = await page.evaluate(() => {
+      clearInterval((window as unknown as { __tick: number }).__tick);
+      return (window as unknown as { __seen: string[] }).__seen;
+    });
+
+    expect(seen.length, `the table settled through ${JSON.stringify(seen)}`).toBeLessThanOrEqual(2);
+    expect(asked.length, `asked ${JSON.stringify(asked)}`).toBe(1);
+  });
+});
