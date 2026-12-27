@@ -458,6 +458,7 @@
   "topic-map.publications.empty-any-year": "Aucune publication n’est rattachée à « {word} ».",
   "topic-map.publications.failed": "La liste n’a pas pu être récupérée.",
   "topic-map.publications.none": "Aucune publication ne contient « {word} ».",
+  "topic-map.publications.none-press": "Aucune publication de {press} n’est rattachée à ce mot-clef.",
   "topic-map.publications.pending": "Chargement des publications…",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.publications.tally-of": "{count} des {held} publications contiennent « {word} ».",
