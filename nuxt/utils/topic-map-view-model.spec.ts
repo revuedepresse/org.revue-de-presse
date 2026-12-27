@@ -686,7 +686,7 @@ describe('a title that carried nothing is not on the map at all', () => {
       ],
     } as unknown as ReadMap;
 
-    const view = topicMapViewModel(map, [2026]);
+    const view = topicMapViewModel(map, [2025, 2026]);
 
     expect(view.marks.map((mark) => mark.handle)).toEqual(['reporterre.net']);
     expect(view.ties.every((tie) => tie.handle !== 'ouest-france.fr')).toBe(true);
