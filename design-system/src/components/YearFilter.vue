@@ -15,6 +15,9 @@
     >
       {{ playing ? t('year-filter.stop') : t('year-filter.play') }}
     </button>
+    <p v-if="playing" data-test="step" class="rdp-year-filter__step" aria-live="polite">
+      {{ only === undefined ? whole : String(only) }}
+    </p>
   </div>
 </template>
 
@@ -34,9 +37,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{ choose: [number | undefined]; play: [] }>();
 
+// The total is named as the sum it is — 2025 + 2026 — so it cannot be read
+// as a third thing beside the years, nor confused with the déroulé that ends
+// on it.
+const whole = computed(() => props.years.join(' + '));
+
 const choices = computed(() => [
   ...props.years.map((year) => ({ key: String(year), label: String(year) })),
-  { key: 'both', label: t('year-filter.both', {}, props.locale) },
+  { key: 'both', label: whole.value },
 ]);
 
 const chose = (key: string): void => emit('choose', key === 'both' ? undefined : Number(key));
