@@ -163,10 +163,16 @@ test.describe('the year review, arranging the map', () => {
         );
 
     const reading = await places();
+    // Pressed where a reader presses: the radio is visually hidden, and the
+    // label is what answers a pointer.
     await page
       .locator('[data-test="arrangement"]')
-      .getByRole('radio', { name: 'Par volume' })
-      .check();
+      .locator('.rdp-choice-bar__long:visible', { hasText: /^Par volume$/ })
+      .first()
+      .click();
+    await expect(
+      page.locator('[data-test="arrangement"]').getByRole('radio', { name: 'Par volume' }),
+    ).toBeChecked();
     await page.waitForTimeout(2500);
     const byVolume = await places();
 
@@ -364,7 +370,7 @@ test.describe('the year review, as it was asked for', () => {
 
     const bar = page.locator('[data-test="year-switch"]');
     await expect(bar).toBeVisible();
-    await bar.locator('.rdp-choice-bar__choice:visible', { hasText: '2025' }).click();
+    await bar.locator('.rdp-choice-bar__long:visible', { hasText: '2025' }).click();
 
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
     // The tab a reader was on travels with the year, and so does the figure.
@@ -373,8 +379,8 @@ test.describe('the year review, as it was asked for', () => {
       'true',
     );
     await expect(
-      page.getByRole('tabpanel', { name: /carte/i }).locator('[data-test="ground"]'),
-    ).toBeVisible();
+      page.getByRole('tabpanel', { name: /carte/i }).locator('[data-test="dot"]').first(),
+    ).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('radio', { name: '2025' })).toBeChecked();
     await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');
   });

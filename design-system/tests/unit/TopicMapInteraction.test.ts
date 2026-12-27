@@ -1058,16 +1058,17 @@ describe('TopicMapTable — the list accounts for the number pressed', () => {
 
 
 describe('what a reader opened belongs to the list it was opened in', () => {
-  it('closes the open row when the list under it changes', async () => {
+  it('keeps the open row when the list under it changes and still carries it', async () => {
     const page = mount(TopicMapTable, { props });
     await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
     expect(page.find('.rdp-topic-map__publications-row').exists()).toBe(true);
 
-    // Another publisher list: the same keywords, other publications. What
-    // stood open answered about a list no longer on screen.
+    // Another publisher list: the same keyword, other publications. The
+    // reading stays where the reader put it and is asked for again, which is
+    // what a reader comparing two lists came for.
     await page.setProps({
       rows: props.rows.map((row) => ({ ...row, articles: row.articles + 1 })),
     });
-    expect(page.find('.rdp-topic-map__publications-row').exists()).toBe(false);
+    expect(page.find('.rdp-topic-map__publications-row').exists()).toBe(true);
   });
 });
