@@ -333,9 +333,13 @@ describe('TopicMap — one place where what is pointed at is read', () => {
   it('lists the articles it is handed, in the same place', async () => {
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
-    const cards = page.findAll('[data-test="publications"] li');
+    // Those that say the subject are read first, the rest under them; the
+    // panel holds all three either way.
+    const cards = page.findAll(
+      '[data-test="publications"] li, [data-test="publications-rest"] li',
+    );
     expect(cards).toHaveLength(3);
-    expect(page.find('[data-test="publications"]').text()).toContain('Gaza, deuxième jour');
+    expect(page.find('[data-test="reading"]').text()).toContain('Gaza, deuxième jour');
   });
 
   it('says it is fetching while they are on their way', async () => {

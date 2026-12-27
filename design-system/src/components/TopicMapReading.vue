@@ -25,6 +25,7 @@
       <TopicPublicationsList
         v-if="open || pending"
         :cards="cards"
+        :words="[at.name, ...at.keywords]"
         :pending="pending"
         :locale="locale"
       />

@@ -432,6 +432,7 @@
   "topic-map.reading": "Ce que la carte donne à lire",
   "topic-map.reading.hint": "Pointez un nœud pour le lire ici.",
   "topic-map.publications.pending": "Chargement des publications…",
+  "topic-map.publications.others": "Autres publications du même sujet, qui ne disent pas «\u00a0{word}\u00a0»",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.replace": "Replacer la carte",
   "topic-map.share": "partage",
