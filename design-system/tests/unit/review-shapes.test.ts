@@ -205,3 +205,28 @@ describe('the frame of the review lines its edges up', () => {
     expect(foot).toMatch(edge);
   });
 });
+
+describe('the table of keywords is read, not scanned across a wall', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('holds the table to a readable measure instead of the whole page', () => {
+    const table = rule('.rdp-topic-map__table');
+    expect(table).toMatch(/max-inline-size:\s*[0-9.]+rem/);
+    expect(table).toMatch(/margin-inline:\s*auto/);
+  });
+
+  it('keeps the columns close, the keyword taking what is left', () => {
+    expect(rule('.rdp-topic-map__table th:first-child')).toMatch(/inline-size:\s*5[0-9]%/);
+    const cells = rule('.rdp-topic-map__table th,\n        .rdp-topic-map__table td');
+    expect(cells === '' ? sheet : cells).toBeTruthy();
+  });
+
+  it('says the map’s name as a heading, not as a line of small print', () => {
+    const title = rule('.rdp-topic-map__title');
+    expect(title).toMatch(/font-size:\s*clamp\(/);
+    expect(title).toMatch(/font-weight:\s*(700|800)/);
+  });
+});

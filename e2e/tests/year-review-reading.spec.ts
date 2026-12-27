@@ -369,6 +369,32 @@ test.describe('the year review, as it was asked for', () => {
     await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');
   });
 
+  test('opens the first week of the year it is switched to, quotes and all', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.locator('[data-test="year-switch"]').getByText('2025', { exact: true }).click();
+
+    await expect(page).toHaveURL(/revue-de-l-annee-2025/);
+    await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');
+    const cards = page.locator('.rdp-presses__week [data-testid="post-card"]');
+    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
+    expect(await cards.count()).toBeGreaterThan(3);
+  });
+
+  test('states what the drawing holds under it, not between its controls', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /carte/i }).click();
+
+    const panel = page.getByRole('tabpanel', { name: /carte/i });
+    const ground = panel.locator('.rdp-topic-map__ground');
+    const drawing = panel.locator('svg.rdp-topic-map__plot');
+    await expect(ground).toBeVisible();
+    const said = await ground.boundingBox();
+    const drawn = await drawing.boundingBox();
+    expect(said!.y, 'the tally sits above the drawing').toBeGreaterThan(drawn!.y + drawn!.height - 2);
+  });
+
   test('says what the map is before the list it is drawn from', async ({ page }) => {
     await open(page);
     await page.getByRole('tab', { name: /carte/i }).click();
@@ -407,12 +433,21 @@ test.describe('the year review, as it was asked for', () => {
       // Whatever the keyword is, every card listed under it says it.
       const plain = (text: string): string =>
         text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-      // The words a subject goes by are not all written in its name, so the
-      // guarantee checked here is the one the reader sees: a list that is
-      // either empty-and-said-so, or made of cards, each from this subject.
-      expect(await bodies.count()).toBeGreaterThan(0);
-      const tally = page.locator('[data-test="publications-tally"]');
-      await expect(tally).toContainText(String(await bodies.count()));
+      // Every card says the keyword above it: the list is matched on the
+      // words the keyword shows, so there is no stranger in it.
+      const plainly = (text: string): string =>
+        text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      const words = (await subject.locator('th').first().innerText())
+        .split(/[\n,/·]+/)
+        .map((word) => plainly(word).trim())
+        .filter((word) => word.length > 2);
+      const said = await bodies.evaluateAll((nodes) =>
+        nodes.map((node) => node.textContent ?? ''),
+      );
+      expect(said.length).toBeGreaterThan(0);
+      for (const body of said) {
+        expect(words.some((word) => plainly(body).includes(word))).toBe(true);
+      }
     }
   });
 });

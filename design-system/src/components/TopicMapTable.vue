@@ -291,13 +291,11 @@ const opened = ref(new Set<number>());
 // open.
 // What a subject is matched on: the words the map clustered it under, or the
 // words of its own name when the map named none.
-const wordsOf = (row: { keywords?: string[]; label: string }): string[] =>
-  row.keywords && row.keywords.length > 0
-    ? row.keywords
-    : row.label
-        .split(/[,/·]+/)
-        .map((word) => word.trim())
-        .filter(Boolean);
+const wordsOf = (row: { label: string }): string[] =>
+  row.label
+    .split(/[,/·]+/)
+    .map((word) => word.trim())
+    .filter(Boolean);
 
 const shut = (section: { id: number; label: string }): boolean =>
   section.label !== '' && !opened.value.has(section.id);

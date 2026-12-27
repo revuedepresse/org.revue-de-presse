@@ -13,10 +13,15 @@ const route = useRoute();
 // before, which the echo under each period still reads.
 const only = computed<number | undefined>(() => yearReviewFromParam(route.params.year));
 
-const { data: presses } = await useAsyncData<TwoPressesArtifact | null>('two-presses', () =>
-  $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses', {
-    query: { ouverture: 1, ...(only.value ? { annee: only.value } : {}) },
-  }).catch(() => null),
+const { data: presses } = await useAsyncData<TwoPressesArtifact | null>(
+  // One key per year: the opening slice differs, and a shared key would
+  // hand the next year the payload of the one before it.
+  `two-presses-${only.value ?? 'tout'}`,
+  () =>
+    $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses', {
+      query: { ouverture: 1, ...(only.value ? { annee: only.value } : {}) },
+    }).catch(() => null),
+  { watch: [only] },
 );
 
 const WHOLE_YEAR = '/api/revue-de-l-annee/deux-presses';
@@ -58,6 +63,10 @@ const years = YEAR_REVIEW_YEARS;
 
 const readYear = (year: number): void => {
   if (year === only.value) return;
+  // The page is served with the quotes of one period, the first of the year
+  // it reads: another year is another opening slice, and another full record
+  // to ask for when the reader walks off it.
+  asked.value = false;
   router.push({ path: `/revue-de-l-annee-${year}`, query: { ...route.query } });
 };
 </script>

@@ -4,7 +4,12 @@
       {{ t('topic-map.reading.hint', {}, locale) }}
     </p>
     <template v-else>
-      <p class="rdp-topic-map__reading-name">{{ at.name }}</p>
+      <p class="rdp-topic-map__reading-name">
+        {{ at.name }}
+        <span v-if="at.articles > 0" class="rdp-topic-map__reading-tally">{{
+          t('topic-map.publications.tally', { count: tally }, locale)
+        }}</span>
+      </p>
       <p v-if="backTo && cards.length > 0" class="rdp-topic-map__reading-back">
         <a data-test="back-to-map" class="rdp-topic-map__back" :href="`#${backTo}`">
           {{ t('topic-map.back', {}, locale) }}
@@ -23,6 +28,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { formatExactCount } from '../utils/intl';
 import { t, type Locale } from '../utils/i18n';
 import TopicPublicationsList from './TopicPublicationsList.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
@@ -45,6 +51,8 @@ const props = defineProps<{
 }>();
 
 const cards = computed(() => props.cards ?? []);
+
+const tally = computed(() => formatExactCount(props.at?.articles ?? 0, props.locale ?? 'fr-FR'));
 
 // The words the list is matched on. A node whose keywords the record did not
 // keep is matched on its own name, never on nothing: a list matched on
