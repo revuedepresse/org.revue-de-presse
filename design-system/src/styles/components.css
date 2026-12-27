@@ -1425,22 +1425,26 @@
           align-items: center;
           gap: var(--separation-1);
           margin-block-end: var(--separation-1);
+          /* The same track as the bar above it, so the field's right edge
+             meets the right edge of the choices. */
+          inline-size: calc((100% - var(--separation-2)) * 0.6);
         }
         .rdp-topic-map__search-label {
-          font-size: var(--font-size-status-text);
-          line-height: 1.4;
+          font: inherit;
+          white-space: nowrap;
           color: var(--color-light-grey);
         }
         .rdp-topic-map__search-field {
-          flex: 0 1 18rem;
+          flex: 1 1 auto;
           min-inline-size: 0;
-          padding: 0.3rem 0.6rem;
+          padding: 0.35rem 0.9rem;
           border: 1px solid var(--color-border);
           border-radius: var(--radius-default);
           background: var(--color-white);
           color: inherit;
+          /* The size the choices are set in: the field is one of the
+             controls, not a heading. */
           font: inherit;
-          font-size: var(--font-size-status-text);
         }
         .rdp-topic-map__search-empty {
           margin-block: 0 var(--separation-1);
