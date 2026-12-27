@@ -397,11 +397,7 @@ describe('TopicMap — reading a node is a decision, not a glance', () => {
   });
 
   it('keeps the publications it is showing while a node travels', async () => {
-    // Through an arrangement's travel the list stays: nothing was asked for
-    // and a list that empties and refills under the reader flickers. It is
-    // only a list on its way that replaces it with a word about the wait —
-    // see 'does not leave the last keyword’s list under the name of the
-    // next'.
+    // Through travel the list stays; only a list on its way replaces it.
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="dot"]')[0].trigger('click');
     expect(page.findAll('[data-test="publications"] li').length).toBeGreaterThan(0);
@@ -898,11 +894,8 @@ describe('TopicMapPlot — a face the CDN no longer serves', () => {
 });
 
 describe('TopicMap — a node small enough to miss', () => {
-  // The field is 100 units tall whatever the screen, so on a phone, where
-  // the drawing is about 260 points tall, one unit is some 2.6 points: the
-  // smallest keywords — loup, pompiers — are drawn four units across and
-  // offer a target of ten points. A thumb misses, and missing reads as a
-  // page that does not answer.
+  // One field unit is some 2.6 points on a phone, so the smallest keywords
+  // are drawn four units across: a target of ten points without a floor.
   it('gives every node a target a thumb can land on', () => {
     const page = mount(TopicMapPlot, { props });
     const targets = page.findAll('[data-test="target"]');
@@ -944,9 +937,8 @@ describe('TopicMap — saying that a list is on its way', () => {
   });
 
   it('says it is fetching while the keyword’s own list is on screen', async () => {
-    // The same keyword, asked for again: its publications stay — they are
-    // its own — and a strip above them says more are on their way, so the
-    // page never looks as though it ignored the press.
+    // Asked again for the same keyword: its own publications stay, with a
+    // strip above them for the wait.
     const listed = {
       key: 'sujet-0',
       posts: [
@@ -971,9 +963,8 @@ describe('TopicMap — saying that a list is on its way', () => {
   });
 
   it('does not leave the last keyword’s list under the name of the next', async () => {
-    // The panel keeps a list through a node's travel so it does not flicker;
-    // a list on its way is not travel, and the publications of another
-    // keyword are not an answer about this one.
+    // A list on its way is not travel: another keyword's publications are
+    // not an answer about this one.
     const listed = {
       key: 'sujet-0',
       posts: [
@@ -1007,9 +998,7 @@ describe('TopicMap — saying that a list is on its way', () => {
   });
 });
 
-// The panel is one reading of one keyword. Pointing at a second keyword while
-// the first one's publications are up renamed the panel and left the list
-// where it was: "eau" over twelve articles that say "climat".
+// The panel is one reading of one keyword: its name is what it lists.
 describe('TopicMapPlot — the panel names what it is listing', () => {
   const postsOf = (word: string) => [
     {
@@ -1046,9 +1035,7 @@ describe('TopicMapPlot — the panel names what it is listing', () => {
   });
 });
 
-// Both readings of the same data say the same thing: press a count in the
-// table and the list under it accounts for that count, as the drawing's
-// panel does.
+// The table's list accounts for the count that was pressed.
 describe('TopicMapTable — the list accounts for the number pressed', () => {
   it('states what it lists against the count the reader pressed', async () => {
     const page = mount(TopicMapTable, { props: { ...props, only: 2026 } });

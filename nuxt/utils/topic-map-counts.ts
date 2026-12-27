@@ -1,12 +1,6 @@
-// What a keyword holds, counted from the publications the page lists under
-// it rather than from the clustering that gathered them.
-//
-// The generator files an article under a keyword by proximity: for "Gaza" in
-// 2026 that was 222 articles, of which 73 said the word — the rest said
-// Israël, la Cisjordanie, les Palestiniens. The drawing showed 222 and the
-// panel listed 73, and nothing joined the two numbers. Counting here closes
-// that: a keyword's number is the number of publications that say one of the
-// words it is drawn by, which is what pressing it lists.
+// What a keyword holds: the publications that say one of the words it is
+// drawn by, which is what pressing it lists. Counted from the same record
+// the page lists from, by the same matcher.
 
 import { saysWord, wordsOfLabel } from '@design-system/utils/publications-by-words';
 import type { PublisherListId } from './publisher-lists';
@@ -45,8 +39,8 @@ export const articlesPerRegion = (
   return counted;
 };
 
-// The ground the figure stands on: how many publications the map accounts for
-// at all. An article under two keywords is one article, so it is counted once.
+// How many publications the map accounts for at all. An article under two
+// keywords is one article.
 export const articlesInAll = (
   publications: TopicPublicationsArtifact,
   list: PublisherListId,

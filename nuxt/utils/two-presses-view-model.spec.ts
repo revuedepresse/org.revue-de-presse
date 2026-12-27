@@ -204,5 +204,8 @@ describe('the note under the heading says what a link does', () => {
     const note = twoPressesViewModel(artifact).note;
     expect(note).toContain('Chaque citation renvoie au message d’origine');
     expect(note).not.toContain('renvoie au jour');
+    // What a link does is its own line: run on from the span and the two
+    // lists, it reads as a footnote to the sentence before it.
+    expect(note).toMatch(/\.\nChaque citation renvoie/);
   });
 });

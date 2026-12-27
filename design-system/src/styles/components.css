@@ -1099,9 +1099,7 @@
           margin-block-end: 0;
         }
         .rdp-topic-map__reading {
-          /* The ground the panel stands on while the next list is fetched:
-             without it the panel falls to one line at every press and springs
-             back when the answer lands. */
+          /* Held by the component while the next list is fetched. */
           min-block-size: var(--reading-standing, 0);
           margin-block-start: 0.6rem;
           padding: 0.7rem 0.9rem;
@@ -1525,8 +1523,7 @@
           stroke-opacity: 0.45;
         }
         .rdp-topic-map__target {
-          /* A handle, never ink: it widens what a finger may land on without
-             adding anything to the drawing. */
+          /* A handle, never ink. */
           fill: transparent;
           stroke: none;
           cursor: pointer;
@@ -1542,12 +1539,6 @@
           stroke-width: 0.9px;
           stroke-linejoin: round;
           pointer-events: none;
-        }
-
-        .rdp-topic-map__word-target {
-          fill: transparent;
-          stroke: none;
-          cursor: pointer;
         }
 
         .rdp-topic-map__label--aside {
@@ -3798,6 +3789,8 @@
   margin: 0;
   color: var(--color-light-grey);
   font-size: 0.85rem;
+  /* The note is written on two lines and read on two. */
+  white-space: pre-line;
 }
 
 /* The page is a drawing to play with, so everything around it is a rail:

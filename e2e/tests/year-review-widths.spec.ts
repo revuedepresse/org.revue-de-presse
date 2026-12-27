@@ -53,9 +53,8 @@ test.describe('the year review, at every width it claims to fit', () => {
       // nothing said about the overflow let the list pour out of its box and
       // paint over the footer, which reads as a broken page rather than as a
       // panel that is too short.
-      // Both boxes are read in one go, from a settled panel: measured one
-      // after the other, the list could land between the two reads and be
-      // compared against the panel as it stood before it arrived.
+      // Both boxes in one read, from a settled panel: measured one after the
+      // other, the list can land between the two reads.
       await page
         .locator('[data-test="publications-tally"]')
         .waitFor({ state: 'attached', timeout: 15_000 })

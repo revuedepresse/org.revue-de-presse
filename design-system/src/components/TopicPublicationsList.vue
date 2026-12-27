@@ -96,18 +96,13 @@ const props = defineProps<{
   // whatever words it used.
   press?: string;
   pending?: boolean;
-  // The year the review walks. Named here so a panel with nothing in it can
-  // say which year holds nothing, rather than saying nothing at all.
+  // The year the review walks, named so an empty panel can say which year.
   year?: number;
-  // What the keyword's circle counts. The two numbers answer different
-  // questions — what is filed under the keyword, and what says it — so the
-  // panel states both rather than letting them contradict each other.
+  // What the keyword's circle counts, where that is not this list's length.
   attributed?: number;
-  // The request for this list came back with nothing of its own to say.
+  // The request failed, as against came back empty.
   failed?: boolean;
-  // A press asked for this keyword's publications. Pointing at a circle names
-  // and counts it without asking for anything, and an answer to a question
-  // nobody put reads as a fault.
+  // A press asked for this list; pointing alone does not.
   asked?: boolean;
   locale?: Locale;
 }>();
@@ -124,9 +119,7 @@ const said = computed(() => (props.words ?? [])[0] ?? '');
 
 const tally = computed(() => formatCount(shown.value.length, props.locale ?? 'fr-FR'));
 
-// The circle counts what is filed under the keyword; the list counts what
-// says it. Where they differ the panel says both, so a reader pressing a
-// circle of 44 is never handed 4 with no account of the rest.
+// Where the two counts differ, the panel states both.
 const holdsMore = computed(
   () => (props.attributed ?? 0) > shown.value.length && said.value.length > 0,
 );

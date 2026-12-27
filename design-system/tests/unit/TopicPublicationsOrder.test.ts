@@ -39,8 +39,7 @@ describe('the publications under a keyword', () => {
   });
 });
 
-// A keyword whose circle says 44 and whose panel then says nothing at all is
-// the page telling a reader it is broken. Every outcome has to be stated.
+// Every outcome is stated: a list, an empty year, a failed request.
 describe('the publications under a keyword, when there are none to show', () => {
   it('says the year holds none, rather than leaving the panel blank', () => {
     const page = mount(TopicPublicationsList, {
@@ -102,9 +101,7 @@ describe('the two counts a keyword carries', () => {
 
 describe('the publications under a keyword, before anything is asked for', () => {
   it('says nothing about a keyword merely pointed at', () => {
-    // Pointing at a circle names it and counts it; it asks for nothing. A
-    // panel that answered "nothing is filed under loup" there would be
-    // answering a question the reader never put.
+    // Pointing asks for nothing, so there is nothing to answer.
     const page = mount(TopicPublicationsList, { props: { cards: [], words: ['loup'], year: 2026 } });
     expect(page.find('[data-test="publications-empty"]').exists()).toBe(false);
     expect(page.text().trim()).toBe('');

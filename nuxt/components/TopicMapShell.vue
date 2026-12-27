@@ -50,14 +50,11 @@ const model = computed(() => {
 // downloads whole.
 const opened = ref<{ key: string; posts: BlueskyPost[] } | undefined>(undefined);
 const pending = ref(false);
-// A request that came back with nothing of its own to say. Kept apart from an
-// answer that holds nothing: one is worth asking again, the other is not.
+// A failed request, as against an answer that holds nothing.
 const failed = ref(false);
-// What was last asked for, so a reader who presses "try again" is asking for
-// the same keyword rather than for whatever is under the pointer.
+// What was last asked for, which is what "try again" asks for.
 const lastAsked = ref<{ key: string; subjects: number[]; cell?: string } | undefined>(undefined);
-// Which request the panel is waiting on: only the one a reader last asked
-// for may write the list or end the wait.
+// Only the request last asked for may write the list or end the wait.
 const asking = latestAsked();
 
 const openSubject = async ({
@@ -70,9 +67,7 @@ const openSubject = async ({
   cell?: string;
 }): Promise<void> => {
   if (opened.value?.key === key || !variant.value || subjects.length === 0) return;
-  // The keyword's name goes up at once; what is listed below it must be its
-  // own. Holding the last keyword's publications there states a count that
-  // belongs to something else until the answer lands.
+  // The name goes up at once; what is listed below it must be its own.
   opened.value = undefined;
   failed.value = false;
   lastAsked.value = { key, subjects, cell };
@@ -87,8 +82,7 @@ const openSubject = async ({
     opened.value = { key, posts: publicationCards(answer.posts, only.value) };
   } catch {
     if (!asking.isLatest(asked)) return;
-    // Not an empty year: a question that got no answer. Said as such, with
-    // the way to ask it again.
+    // Not an empty year: a question that got no answer.
     failed.value = true;
     opened.value = { key, posts: [] };
   } finally {
@@ -96,9 +90,8 @@ const openSubject = async ({
   }
 };
 
-// Asking again for the keyword that failed, not for a new one: the early
-// return above would otherwise take a second press for the same key as a
-// press on something already open.
+// Clears what is open first: the early return above would otherwise read a
+// second ask for the same key as a press on something already open.
 const askAgain = async (): Promise<void> => {
   const again = lastAsked.value;
   if (!again) return;
@@ -117,6 +110,13 @@ const chosenList = computed(() => publisherListFromQuery(route.query.liste));
 const chooseList = (id: string): void => {
   router.replace({ query: { ...route.query, liste: id } });
 };
+
+// The list filters the open keyword's publications too, so what is open is
+// asked for again. The year is a page of its own and needs no such watch.
+watch(chosenList, async () => {
+  if (lastAsked.value === undefined) return;
+  await askAgain();
+});
 
 const caption = computed(() => {
   const data = topics.value;

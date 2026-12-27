@@ -1,7 +1,5 @@
-// Answers come back in whatever order the network hands them over. A reader
-// who presses one keyword and then another must be left with the list they
-// asked for last, whichever request the network finishes first, and the wait
-// must end with that one rather than with whatever lands first.
+// Keeps the answer to the request made last, whichever one the network
+// finishes first, and ends the wait with that one.
 export type LatestAsked = {
   // Note the request about to be made, and take the mark that names it.
   ask: () => number;

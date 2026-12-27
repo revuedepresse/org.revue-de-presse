@@ -254,8 +254,7 @@ const props = defineProps<{
   families?: Family[];
   // The articles the page fetched for the subject whose keyword was opened.
   publications?: { key: string; posts: BlueskyPost[] };
-  // The year the review walks, and whether the last request came back empty
-  // handed: both are the panel's to say rather than the drawing's.
+  // Passed through to the panel, which says what happened.
   year?: number;
   failed?: boolean;
   pending?: boolean;
@@ -288,10 +287,8 @@ const keyOfMark = (handle: string): string => `o${handle}`;
 const placed = (key: string, fallback: { cx: number; cy: number }) =>
   live.value.get(key) ?? { x: fallback.cx, y: fallback.cy };
 
-// The field is a hundred units tall whatever the screen it is drawn on, so
-// on a phone one unit is about two and a half points: a node of four units
-// offers a target of ten. Five units is the floor, which is a target of some
-// twenty-six points there and no larger than the node anywhere else.
+// Field units: the field is 100 units tall at any screen size, so on a phone
+// one unit is about 2.5 points.
 const TARGET_FLOOR = 5;
 
 const targetFor = (r: number): number => Math.max(r, TARGET_FLOOR);
@@ -594,7 +591,7 @@ const exact = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR'
 // subjects tab — states the same for everyone.
 const named = ref<number | string | undefined>(undefined);
 
-// What a press opened, as against what the pointer rests on.
+// What a press opened; `over` is where the pointer rests.
 const chosen = ref<number | string | undefined>(undefined);
 
 // What the pointer rests on right now. The panel keeps the last node read,
@@ -612,9 +609,6 @@ const point = (id: number | string): void => {
 
 const read = (id: number | string): void => {
   named.value = id;
-  // What the panel reads, until another press. Pointing may light the drawing
-  // and name a node before anything is open, but it never takes the panel
-  // away from the reading a press opened.
   chosen.value = id;
   openPointed();
 };
@@ -688,9 +682,7 @@ const covered = (mark: Mark): string =>
 // What the reader last pointed at, held in the panel beside the drawing
 // rather than in a card under the pointer: it stays when the pointer leaves,
 // so its keywords can be walked to and opened.
-// The words a keyword goes by: the ones it shows, and no others. The terms
-// the clustering kept behind a node ("mort" behind "décès") read as false
-// positives to anyone comparing the name with the list under it. The map is
+// The words a keyword goes by: the ones it shows, and no others. The map is
 // counted on these same words, by the same matcher.
 const keywordsOf = (dot: { label: string }): string[] => wordsOfLabel(dot.label);
 
@@ -711,10 +703,8 @@ const reading = computed(() => {
 
 const pointedDot = computed(() => laidOutDots.value.find((dot) => dot.id === named.value));
 
-// What the panel is reading: the keyword whose publications are on screen,
-// and only when none are, the one under the pointer. Pointing lights the
-// drawing; it does not rename a reading already open, or the panel ends up
-// calling twelve articles about the climate "eau".
+// What the panel reads: the keyword whose publications are on screen, and
+// only when none are, the one under the pointer.
 const readKey = computed(() => {
   const press = chosen.value;
   if (typeof press === 'number') return keyOfSubject(press);
@@ -747,11 +737,9 @@ const subject = computed(() => {
 // can land on, and on a phone the only one worth aiming at. It answers over
 // a box of its own, laid under the nodes so that a word crossing a
 // neighbour's circle still leaves that circle its own presses.
-// A press that lands on no node is offered to the words: the word a keyword
-// is drawn by is the largest thing on the map a finger can aim at, and on a
-// phone the only one worth aiming at. The words stay out of the way of
-// pointer events so that a word crossing a neighbour's circle leaves that
-// circle its own presses; this reads their boxes instead.
+// Words take no pointer events, so that one crossing a neighbour's circle
+// leaves that circle its own presses: a press on no node is matched against
+// their boxes instead.
 const SPREAD = 4;
 
 const wordAt = (x: number, y: number): number | string | undefined => {
@@ -828,8 +816,8 @@ const shown = computed(() => {
   if (dot && props.publications?.key === keyOfSubject(dot.id)) {
     return { posts: props.publications.posts, words: [dot.label, ...keywordsOf(dot)] };
   }
-  // A list on its way is not travel: until it lands, the keyword on screen
-  // has no publications to show rather than another keyword's.
+  // A list on its way is not travel: the keyword on screen has nothing to
+  // show until it lands.
   if (props.pending) return undefined;
   return held.value;
 });

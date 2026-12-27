@@ -61,8 +61,7 @@ const props = defineProps<{
   press?: string;
   // The id of the drawing, so a reader deep in a list can go back to it.
   backTo?: string;
-  // A press asked for this keyword, the year the review walks, and whether
-  // the answer never came: what the list needs to say what happened.
+  // Passed through to the list, which says what happened.
   asked?: boolean;
   year?: number;
   failed?: boolean;
@@ -71,15 +70,11 @@ const props = defineProps<{
 
 const cards = computed(() => props.cards ?? []);
 
-// The ground the panel stands on while the next list is fetched. Without it
-// the panel falls to the height of one line the moment a keyword is pressed
-// and springs back when the answer lands, which throws the page about under
-// a reader who is holding their place in it.
+// The panel holds the height it had while the next list is fetched.
 const panel = ref<HTMLElement | null>(null);
 
-// The measurement is handed to the stylesheet as a custom property, the way
-// the week sparks hand it their height: the rule stays in the stylesheet and
-// the served markup carries no style of its own.
+// Handed over as a custom property: the rule stays in the stylesheet and the
+// served markup carries no style of its own.
 watch(
   () => props.pending,
   (now, before) => {
