@@ -62,27 +62,7 @@ _pin_gradle_overrides() {
     printf '✓ raised targetSdkVersion from %s to %s in %s\n' \
       "$found" "${TARGET_SDK_VERSION}" "$gradle"
   fi
-  if ! grep -q "getDefaultProguardFile" "$gradle"; then
-    python3 -I - "$gradle" "$R8_PROGUARD_FILE" <<'PY'
-import sys
-
-path, rules = sys.argv[1], sys.argv[2]
-if not rules:
-    sys.exit("  R8_PROGUARD_FILE is empty; refusing to write an unnamed rules file")
-source = open(path).read()
-before = "        release {\n            minifyEnabled true\n        }\n"
-after = (
-    "        release {\n"
-    "            minifyEnabled true\n"
-    "            proguardFiles getDefaultProguardFile('%s')\n"
-    "        }\n" % rules
-)
-if before not in source:
-    sys.exit("  the release build type is not the shape this expects; R8 left unoptimised")
-open(path, "w").write(source.replace(before, after, 1))
-PY
-    printf '✓ pinned %s into the release build type of %s\n' "${R8_PROGUARD_FILE}" "$gradle"
-  fi
+  pnpm --silent exec tsx scripts/pin-release-rules.ts "$gradle" "${R8_PROGUARD_FILE}"
 }
 
 # Bubblewrap (`update` and `build`) always fetches webManifestUrl. When the
@@ -152,47 +132,9 @@ _load_signing_env() {
   done
 }
 
-# Read an android: manifest attribute out of an .aab. The bundle's
-# AndroidManifest.xml is aapt2 protobuf, not binary XML, so aapt2 cannot dump
-# it; XmlAttribute.value (field 3) follows the attribute name.
-_aab_attribute() {
-  python3 -I - "$1" "$2" <<'PY'
-import re
-import sys
-import zipfile
-
-bundle, name = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(bundle) as archive:
-    blob = archive.read("base/manifest/AndroidManifest.xml")
-for found in re.finditer(re.escape(name.encode()), blob):
-    value = re.match(rb"\x1a(.)", blob[found.end():])
-    if value:
-        start = found.end() + 2
-        print(blob[start:start + value.group(1)[0]].decode("utf-8", "replace"))
-        break
-PY
-}
-
-# Say whether R8 optimised the bundle, from the metadata R8 itself wrote.
-# Empty output means the question could not be answered.
-_aab_r8_optimised() {
-  python3 -I - "$1" <<'PY'
-import json
-import sys
-import zipfile
-
-try:
-    with zipfile.ZipFile(sys.argv[1]) as archive:
-        report = json.loads(archive.read("BUNDLE-METADATA/com.android.tools/r8.json"))
-    print(str(report["options"]["isOptimizationsEnabled"]).lower())
-except (KeyError, OSError, ValueError, zipfile.BadZipFile):
-    pass
-PY
-}
-
 # Refuse to hand over a bundle Play would reject for its target API level.
 _verify_artefacts() {
-  local bundle apk aapt2 target code apk_target manifest_code
+  local bundle apk aapt2 target code apk_target manifest_code optimised facts
   bundle="$(pwd)/app-release-bundle.aab"
   apk="$(pwd)/app-release-signed.apk"
 
@@ -201,8 +143,11 @@ _verify_artefacts() {
     return 1
   fi
 
-  target="$(_aab_attribute "$bundle" targetSdkVersion || true)"
-  code="$(_aab_attribute "$bundle" versionCode || true)"
+  # targetSdkVersion=36 / versionCode=32 / r8Optimised=true, one field a line.
+  facts="$(pnpm --silent exec tsx scripts/read-bundle-facts.ts "$bundle" || true)"
+  target="$(printf '%s\n' "$facts" | sed -n 's/^targetSdkVersion=//p')"
+  code="$(printf '%s\n' "$facts" | sed -n 's/^versionCode=//p')"
+  optimised="$(printf '%s\n' "$facts" | sed -n 's/^r8Optimised=//p')"
 
   case "$target" in
     '' | *[!0-9]*)
@@ -245,7 +190,7 @@ _verify_artefacts() {
     printf '  commit the manifest the build wrote, or rebuild before uploading.\n' >&2
   fi
 
-  if [ "$(_aab_r8_optimised "$bundle")" = "false" ]; then
+  if [ "$optimised" = "false" ]; then
     printf '\n! R8 shrank and obfuscated this bundle but did not optimise it, which is\n' >&2
     printf '  the Play Console recommendation on memory and performance. Check that\n' >&2
     printf '  app/build.gradle still names %s:\n' "$R8_PROGUARD_FILE" >&2
