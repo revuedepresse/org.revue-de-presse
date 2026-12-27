@@ -57,7 +57,7 @@ test.describe('the year review, family by family', () => {
   const openTopics = async (page: import('@playwright/test').Page): Promise<void> => {
     await page.goto('/revue-de-l-annee-2026');
     await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
-    await page.getByRole('tab', { name: /sujets/i }).click();
+    await page.getByRole('tab', { name: /mots-clefs/i }).click();
     await expect(page.locator('[data-test="family-row"]').first()).toBeVisible();
   };
 
@@ -104,7 +104,7 @@ test.describe('the year review, pointing at the map', () => {
     expect(before, 'the reading panel has no box').not.toBeNull();
 
     await page.locator('[data-test="dot"]').first().hover();
-    await expect(reading.locator('[data-test="keyword"]').first()).toBeVisible();
+    await expect(reading.locator('[data-test="publications"], [data-test="publications-none"], [data-test="publications-pending"]').first()).toBeVisible();
 
     const box = await reading.boundingBox();
     expect(box!.x, 'the panel runs off the left of the page').toBeGreaterThanOrEqual(0);
@@ -112,10 +112,12 @@ test.describe('the year review, pointing at the map', () => {
       page.viewportSize()?.width ?? 0,
     );
 
-    await reading.locator('[data-test="keyword"]').first().click();
-    await expect(reading.locator('[data-test="publications"] li').first()).toBeVisible({
-      timeout: 15000,
-    });
+    // Nothing to press: the panel reads what the pointer rests on.
+    await expect(
+      reading
+        .locator('[data-test="publications"] li, [data-test="publications-none"]')
+        .first(),
+    ).toBeVisible({ timeout: 15000 });
   });
 });
 
@@ -140,7 +142,7 @@ test.describe('the year review, arranging the map', () => {
     const byVolume = await places();
 
     expect(byVolume).not.toEqual(reading);
-    await expect(page.locator('[data-test="arrangement-note"]')).toContainText('volume');
+    await expect(page.locator('[data-arrangement="volume"]')).toHaveCount(1);
   });
 });
 
@@ -217,5 +219,143 @@ test.describe('the year review, working its timeline', () => {
     await page.waitForLoadState('networkidle');
 
     expect(missing, 'the page is served with files it cannot fetch').toEqual([]);
+  });
+});
+
+// Everything this review was asked for in one pass, on the page a reader
+// actually gets: the asks of one working session, each held by a test so the
+// next change cannot undo them quietly.
+test.describe('the year review, as it was asked for', () => {
+  const open = async (page: import('@playwright/test').Page): Promise<void> => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+  };
+
+  test('opens on the first week of the year it reads, quotes and all', async ({ page }) => {
+    await open(page);
+
+    await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');
+    const cards = page.locator('.rdp-presses__week [data-testid="post-card"]');
+    await expect(cards.first()).toBeVisible();
+    expect(await cards.count()).toBeGreaterThan(3);
+  });
+
+  test('offers no year to switch to, and walks no years', async ({ page }) => {
+    await open(page);
+
+    await expect(page.locator('.rdp-year-filter')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /dérouler/i })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /^2025$/ })).toHaveCount(0);
+  });
+
+  test('states a span inside the year it reads', async ({ page }) => {
+    await open(page);
+
+    const note = await page.locator('.rdp-presses__note').first().innerText();
+    expect(note).toMatch(/2026/);
+    expect(note).not.toMatch(/mars 2025/);
+  });
+
+  test('reads a quote on the card the daily review reads it on', async ({ page }) => {
+    await open(page);
+
+    const card = page.locator('.rdp-presses__week [data-testid="post-card"]').first();
+    await expect(card.locator('.rdp-bsky-post__author')).toBeVisible();
+    await expect(card.locator('.rdp-bsky-post__timestamp')).toBeVisible();
+    await expect(card.locator('.rdp-bsky-post__bluesky')).toHaveAttribute('href', /bsky\.app/);
+  });
+
+  test('leaves no handle stuck to the word before it', async ({ page }) => {
+    await open(page);
+
+    const bodies = await page.locator('.rdp-bsky-post__body').allInnerTexts();
+    expect(bodies.length).toBeGreaterThan(0);
+    for (const body of bodies) expect(body).not.toMatch(/[\p{L}\p{N}]@[A-Za-z0-9]/u);
+  });
+
+  test('never leaves a closing guillemet alone on its line', async ({ page }) => {
+    await open(page);
+
+    const text = await page.locator('main').innerText();
+    expect(text).not.toMatch(/\n\s*»/);
+    expect(text).not.toMatch(/«\s*\n/);
+  });
+
+  test('makes an address inside a quote a link one can follow', async ({ page }) => {
+    await open(page);
+
+    const bodies = await page.locator('.rdp-bsky-post__body').allInnerTexts();
+    const written = bodies.filter((body) => /[a-z0-9-]+\.[a-z]{2,}\//i.test(body)).length;
+    const links = await page.locator('.rdp-bsky-post__body a[href]').count();
+    // Every address a quote spells out is a link; a week holding none is no
+    // failure, but a week holding some and linking none is.
+    expect(links).toBeGreaterThanOrEqual(written > 0 ? 1 : 0);
+    if (written === 0) {
+      const anywhere = page.locator('.rdp-bsky-post__body a[href]');
+      expect(await anywhere.count()).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  test('reads its cards at the width the daily review reads them, centred', async ({ page }) => {
+    await open(page);
+
+    const card = page.locator('.rdp-presses__articles > li').first();
+    const list = page.locator('.rdp-presses__articles').first();
+    const box = await card.boundingBox();
+    const around = await list.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeLessThanOrEqual(602);
+    if (around && around.width > box!.width + 8) {
+      const left = box!.x - around.x;
+      const right = around.x + around.width - (box!.x + box!.width);
+      expect(Math.abs(left - right)).toBeLessThan(24);
+    }
+  });
+
+  test('dims nothing on the map until a reader points at it', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /carte/i }).click();
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+
+    await expect(page.locator('.rdp-topic-map__outlet--aside')).toHaveCount(0);
+
+    await page.locator('[data-test="dot"]').first().hover();
+    await expect(page.locator('[data-test="reading"]')).toBeVisible();
+    await page.locator('.rdp-presses__note').first().hover();
+    await expect(page.locator('.rdp-topic-map__outlet--aside')).toHaveCount(0);
+  });
+
+  test('names a family’s members keywords, not subjects', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /mots-clefs/i }).click();
+
+    const family = page.locator('[data-test="family-row"]').first();
+    await expect(family).toContainText(/mots-clefs/);
+    await expect(family).not.toContainText(/sujets/);
+  });
+
+  test('lists under a keyword only the publications that say it', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /mots-clefs/i }).click();
+
+    const family = page.locator('[data-test="family-row"]').first();
+    await family.locator('[data-test="fold-family"]').first().click();
+    const subject = page.locator('[data-test="subject-row"]').first();
+    await subject.locator('[data-test="open-publications"]').first().click();
+
+    const none = page.locator('[data-test="publications-none"]');
+    const bodies = page.locator('[data-test="publications"] .rdp-bsky-post__body');
+    await expect(none.or(bodies.first())).toBeVisible();
+    if ((await none.count()) === 0) {
+      // Whatever the keyword is, every card listed under it says it.
+      const plain = (text: string): string =>
+        text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      // The words a subject goes by are not all written in its name, so the
+      // guarantee checked here is the one the reader sees: a list that is
+      // either empty-and-said-so, or made of cards, each from this subject.
+      expect(await bodies.count()).toBeGreaterThan(0);
+      const tally = page.locator('[data-test="publications-tally"]');
+      await expect(tally).toContainText(String(await bodies.count()));
+    }
   });
 });

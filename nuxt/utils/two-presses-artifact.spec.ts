@@ -135,3 +135,40 @@ describe('what the page has to carry to show one week', () => {
     expect(openingPeriods({ ...whole, weeks: [], months: [] })).toEqual([]);
   });
 });
+
+describe('the opening of a review that reads one year', () => {
+  const periodOf = (grain: 'week' | 'month', year: number, index: number) => ({
+    grain,
+    year,
+    index,
+    start: `${year}-01-05`,
+    sides: [
+      { articles: [], articles_count: 1, engagement: 1 },
+      { articles: [], articles_count: 1, engagement: 1 },
+    ],
+  });
+
+  const artifact = {
+    span: { from: '2025-03-03', to: '2026-12-21' },
+    presses: [
+      { list: 'fr', label: 'A' },
+      { list: 'coop-medias', label: 'B' },
+    ],
+    weeks: [periodOf('week', 2025, 10), periodOf('week', 2026, 1), periodOf('week', 2026, 2)],
+    months: [periodOf('month', 2025, 3), periodOf('month', 2026, 1)],
+  } as never;
+
+  it('opens on the first period of the year it reads, not of the record', () => {
+    expect(openingPeriods(artifact, 2026)).toContain('week-2026-1');
+    expect(openingPeriods(artifact, 2026)).toContain('month-2026-1');
+    expect(openingPeriods(artifact, 2026)).not.toContain('week-2025-10');
+  });
+
+  it('keeps the period that one echoes a year earlier', () => {
+    expect(openingPeriods(artifact, 2026)).toContain('week-2025-1');
+  });
+
+  it('opens on the start of the record when no year is named', () => {
+    expect(openingPeriods(artifact)).toContain('week-2025-10');
+  });
+});

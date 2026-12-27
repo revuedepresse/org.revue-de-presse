@@ -14,32 +14,27 @@ const post = (id: string, body: string) => ({
 
 const cards = [post('1', 'du porc en Bretagne'), post('2', 'le loup est revenu')];
 
-describe('the publications under a subject', () => {
-  it('reads the ones that say the subject first', () => {
+describe('the publications under a keyword', () => {
+  it('keeps only those that say the keyword', () => {
     const page = mount(TopicPublicationsList, { props: { cards, words: ['loup'] } });
     const read = page.findAll('[data-test="publications"] li');
+    expect(read).toHaveLength(1);
     expect(read[0]?.text()).toContain('loup');
   });
 
-  it('sets the rest apart, under a line that says what they are', () => {
+  it('counts what it shows, not what it was handed', () => {
     const page = mount(TopicPublicationsList, { props: { cards, words: ['loup'] } });
-    expect(page.find('[data-test="publications-others"]').exists()).toBe(true);
-    expect(page.find('[data-test="publications-others"]').text()).toContain('loup');
-    expect(page.findAll('[data-test="publications"] li')).toHaveLength(1);
-    expect(page.findAll('[data-test="publications-rest"] li')).toHaveLength(1);
+    expect(page.find('[data-test="publications-tally"]').text()).toContain('1');
   });
 
-  it('keeps one plain list when no word is given', () => {
+  it('says so when no publication says the keyword', () => {
+    const page = mount(TopicPublicationsList, { props: { cards, words: ['vendanges'] } });
+    expect(page.findAll('[data-test="publications"] li')).toHaveLength(0);
+    expect(page.find('[data-test="publications-none"]').exists()).toBe(true);
+  });
+
+  it('reads every publication when no keyword is given', () => {
     const page = mount(TopicPublicationsList, { props: { cards } });
     expect(page.findAll('[data-test="publications"] li')).toHaveLength(2);
-    expect(page.find('[data-test="publications-others"]').exists()).toBe(false);
-  });
-
-  it('keeps one plain list when every publication says the word', () => {
-    const page = mount(TopicPublicationsList, {
-      props: { cards: [post('2', 'le loup'), post('3', 'des loups')], words: ['loup'] },
-    });
-    expect(page.findAll('[data-test="publications"] li')).toHaveLength(2);
-    expect(page.find('[data-test="publications-others"]').exists()).toBe(false);
   });
 });

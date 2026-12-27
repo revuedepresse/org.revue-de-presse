@@ -86,10 +86,9 @@ const periodInWords = (period: PressPeriod): string =>
 
 const sideView = (side: PressSide, label: string, loudest: number): PressSideView => ({
   label,
-  tally:
-    side.articles_count === 0
-      ? 'rien de collecté'
-      : `${number(side.articles_count)} articles, ${number(side.engagement)} relais`,
+  // What a side is read by is how far its articles travelled: the count of
+  // articles is the same on both sides by construction.
+  tally: side.articles_count === 0 ? 'rien de collecté' : `${number(side.engagement)} relais`,
   articles: side.articles.map((article, order) => {
     const href = bskyPostUrl(article.uri) ?? datedPath(article.day);
     return {

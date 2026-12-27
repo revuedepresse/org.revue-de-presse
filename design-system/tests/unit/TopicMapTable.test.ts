@@ -321,4 +321,26 @@ describe('TopicMapTable — subjects under their family', () => {
     expect(html).toContain('Gaza');
     expect(html).toContain('grève');
   });
+
+  const withFace = {
+    groups: [],
+    rows: [
+      {
+        ...rows[0],
+        outlets: [{ handle: 'mediapart.fr', articles: 2, avatar: 'https://cdn.example/m.jpg' }],
+      },
+    ],
+  };
+
+  it('leads from an outlet’s face to the account it belongs to', async () => {
+    const html = await render(withFace);
+    expect(html).toMatch(/href="https:\/\/bsky\.app\/profile\/mediapart\.fr"/);
+  });
+
+  it('says the handle in the picture rather than beside it', async () => {
+    const html = await render(withFace);
+    expect(html).toMatch(/alt="mediapart\.fr"/);
+    expect(html).toMatch(/title="mediapart\.fr"/);
+    expect(html).not.toMatch(/carrier-name">mediapart\.fr/);
+  });
 });

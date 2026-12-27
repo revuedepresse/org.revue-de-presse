@@ -142,13 +142,8 @@
       :open="cards.length > 0"
       :pending="pending"
       :locale="locale"
-      @open="openPointed"
     />
 
-    <p data-test="arrangement-note" class="rdp-topic-map__note">
-      {{ t(`topic-map.arrangement.note.${how}`, {}, locale) }}
-    </p>
-    <p class="rdp-topic-map__note">{{ t('topic-map.note') }}</p>
     <p class="rdp-topic-map__actions">
       <button
         type="button"
@@ -159,7 +154,6 @@
         {{ t('topic-map.replace') }}
       </button>
     </p>
-    <p class="rdp-topic-map__elsewhere">{{ t('topic-map.elsewhere') }}</p>
   </figure>
 </template>
 
@@ -183,6 +177,8 @@ type Dot = {
   r: number;
   articles: number;
   family?: number;
+  // The words it is matched on when its publications are read.
+  keywords?: string[];
   // The press that carried it, widest first.
   outlets?: string[];
 };
@@ -557,6 +553,7 @@ const rest = (id: number | string): boolean => over.value !== undefined && over.
 const point = (id: number | string): void => {
   named.value = id;
   over.value = id;
+  openPointed();
 };
 
 // A handful of the stored avatar addresses have gone stale on the CDN; an
@@ -621,7 +618,15 @@ const reading = computed(() => {
   return {
     name: at.name,
     articles: at.articles,
-    keywords: pointedDot.value ? at.name.split(KEYWORDS).filter(Boolean) : [],
+    keywords:
+      pointedDot.value?.keywords && pointedDot.value.keywords.length > 0
+        ? pointedDot.value.keywords
+        : pointedDot.value
+          ? pointedDot.value.label
+              .split(KEYWORDS)
+              .map((word) => word.trim())
+              .filter(Boolean)
+          : [],
     about: at.about,
   };
 });
@@ -636,9 +641,11 @@ const cards = computed(() => {
 
 const keyOfSubject = (id: number): string => `sujet-${id}`;
 
-const openPointed = (): void => {
+// The panel reads the publications of whatever the pointer rests on: there
+// is nothing left to press for them.
+function openPointed(): void {
   const dot = pointedDot.value;
   if (!dot) return;
   emit('open', { key: keyOfSubject(dot.id), subjects: [dot.id] });
-};
+}
 </script>
