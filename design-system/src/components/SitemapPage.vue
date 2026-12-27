@@ -131,6 +131,8 @@ export type SitemapLinks = {
   legal?: string;
   terms?: string;
   accessibility?: string;
+  // The map does not link to itself; the footer does.
+  sitemap?: string;
 };
 
 export interface SitemapPageProps {
