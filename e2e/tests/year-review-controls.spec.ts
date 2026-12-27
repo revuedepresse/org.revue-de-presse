@@ -57,7 +57,7 @@ test.describe('the year review, under the reader’s thumb', () => {
       '2025',
     ]) {
       const before = await whereItStands(page);
-      await page.getByText(choice, { exact: true }).first().click();
+      await page.locator('.rdp-choice-bar__long', { hasText: choice }).first().click();
       await page.waitForTimeout(1200);
       const after = await whereItStands(page);
       expect(
@@ -85,7 +85,7 @@ test.describe('the year review, under the reader’s thumb', () => {
       }).observe({ type: 'layout-shift', buffered: false });
     });
 
-    await page.getByText('Par volume', { exact: true }).first().click();
+    await page.locator('.rdp-choice-bar__long', { hasText: 'Par volume' }).first().click();
     await page.waitForTimeout(1200);
     await page.getByRole('tab', { name: 'Mots-clefs', exact: true }).click();
     await page.waitForTimeout(1200);

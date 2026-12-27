@@ -31,8 +31,6 @@
         class="rdp-choice-bar__hint"
         role="tooltip"
         :data-open="open === choice.key ? 'true' : 'false'"
-        :style="open === choice.key ? shifted : undefined"
-        ref="hints"
         >{{ choice.hint }}</span
       >
     </label>
@@ -40,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, useId } from 'vue';
+import { ref, useId } from 'vue';
 
 export type Choice = { key: string; label: string; hint?: string; short?: string };
 
@@ -55,33 +53,13 @@ const group = `rdp-choice-${useId()}`;
 const hintId = (key: string): string => `${group}-${key}-hint`;
 
 const open = ref<string | undefined>(undefined);
-const hints = ref<HTMLElement[]>([]);
-
-// How far the note must slide to stay on screen, with room left at the edge.
-const EDGE = 12;
-const shifted = ref<Record<string, string> | undefined>(undefined);
-
-const place = async (key: string): Promise<void> => {
-  shifted.value = undefined;
-  if (typeof window === 'undefined') return;
-  await nextTick();
-  const note = hints.value.find((held) => held?.id === hintId(key));
-  if (!note) return;
-  const box = note.getBoundingClientRect();
-  const past = box.right - (window.innerWidth - EDGE);
-  const short = EDGE - box.left;
-  const move = past > 0 ? -past : short > 0 ? short : 0;
-  shifted.value = move === 0 ? undefined : { '--rdp-choice-hint-shift': `${Math.round(move)}px` };
-};
 
 const hint = (key: string): void => {
   open.value = key;
-  void place(key);
 };
 
 const unhint = (key: string): void => {
   if (open.value !== key) return;
   open.value = undefined;
-  shifted.value = undefined;
 };
 </script>

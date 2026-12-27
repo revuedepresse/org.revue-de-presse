@@ -201,7 +201,7 @@ export const twoPressesViewModel = (
 ): TwoPressesViewModel => {
   const labels: [string, string] = [
     artifact.presses[0]?.label ?? 'Presse établie',
-    artifact.presses[1]?.label ?? 'Presse indépendante',
+    artifact.presses[1]?.label ?? 'Sociétaires de Coop-médias',
   ];
 
   return {

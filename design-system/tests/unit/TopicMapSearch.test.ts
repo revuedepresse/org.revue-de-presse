@@ -93,3 +93,35 @@ describe('an empty panel says whose it is', () => {
     expect(none).not.toContain('« »');
   });
 });
+
+describe('a search that names nothing leaves nothing behind', () => {
+  it('takes the table away, headings and all', async () => {
+    const page = mount(TopicMapTable, { props });
+    await page.find('[data-test="subject-search"]').setValue('zzz');
+    expect(page.find('table').exists()).toBe(false);
+    expect(page.find('[data-test="search-empty"]').exists()).toBe(true);
+  });
+
+  it('puts it back when the search names something again', async () => {
+    const page = mount(TopicMapTable, { props });
+    const field = page.find('[data-test="subject-search"]');
+    await field.setValue('zzz');
+    await field.setValue('cli');
+    expect(page.find('table').exists()).toBe(true);
+  });
+});
+
+describe('a list change does not drop the page from under the reader', () => {
+  it('holds the height the table had while the next list is fetched', async () => {
+    const page = mount(TopicMapTable, { props, attachTo: document.body });
+    const scroller = page.find('.rdp-topic-map__scroller').element as HTMLElement;
+    Object.defineProperty(scroller, 'offsetHeight', { value: 420, configurable: true });
+
+    await page.setProps({ reloading: true });
+    expect(scroller.style.minBlockSize).toBe('420px');
+
+    await page.setProps({ reloading: false });
+    await page.vm.$nextTick();
+    expect(scroller.style.minBlockSize).toBe('');
+  });
+});
