@@ -11,6 +11,11 @@ import {
 
 const TIKTOK_HANDLE = 'revue_2_presse';
 
+/** Whether a status-endpoint code may answer differently if asked again. */
+function recoverable(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
 export interface PublishOpts {
   accessToken: string;
   mp4Path: string;
@@ -69,20 +74,33 @@ export async function publishVideo(opts: PublishOpts): Promise<PublishResult> {
   }
 
   const interval = opts.pollIntervalMs ?? 3000;
-  const timeout = opts.pollTimeoutMs ?? 90_000;
+  const timeout = opts.pollTimeoutMs ?? 300_000;
   const deadline = Date.now() + timeout;
+  let lastProblem = '';
   while (Date.now() < deadline) {
-    const sRes = await fetch(TIKTOK.publishStatus, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${opts.accessToken}`,
-        'Content-Type': 'application/json; charset=UTF-8',
-      },
-      body: JSON.stringify({ publish_id }),
-    });
+    let sRes: Response;
+    try {
+      sRes = await fetch(TIKTOK.publishStatus, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${opts.accessToken}`,
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: JSON.stringify({ publish_id }),
+      });
+    } catch (error) {
+      lastProblem = `request failed: ${String(error)}`;
+      await new Promise((r) => setTimeout(r, interval));
+      continue;
+    }
     const sText = await sRes.text();
     if (!sRes.ok) {
-      throw new TikTokPublishFailedError(`status ${sRes.status}: ${sText}`);
+      if (!recoverable(sRes.status)) {
+        throw new TikTokPublishFailedError(`status ${sRes.status}: ${sText}`);
+      }
+      lastProblem = `status ${sRes.status}: ${sText}`;
+      await new Promise((r) => setTimeout(r, interval));
+      continue;
     }
     const status = StatusResponseSchema.parse(JSON.parse(sText)).data;
     if (status.status === 'SEND_TO_USER_INBOX') {
@@ -101,5 +119,9 @@ export async function publishVideo(opts: PublishOpts): Promise<PublishResult> {
     }
     await new Promise((r) => setTimeout(r, interval));
   }
-  throw new TikTokStatusTimeoutError(`status poll exceeded ${timeout}ms`);
+  throw new TikTokStatusTimeoutError(
+    `status poll exceeded ${timeout}ms for publish_id ${publish_id}`
+    + '; the video was accepted and is unconfirmed'
+    + (lastProblem === '' ? '' : `; last answer: ${lastProblem}`),
+  );
 }
