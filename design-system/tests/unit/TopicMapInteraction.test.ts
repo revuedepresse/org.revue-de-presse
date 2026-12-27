@@ -315,29 +315,46 @@ describe('TopicMap — reading a family rather than its subjects', () => {
     expect(list.findAll('[data-testid="post-card"]')).toHaveLength(2);
   });
 
-  it('opens every family to begin with, hiding nothing a reader did not fold', () => {
+  it('opens folded, so the reader meets the families before the subjects', () => {
     const page = mount(TopicMapTable, { props: { ...props, groups: families } });
     const fold = page.find('[data-test="fold-family"]');
     expect(fold.exists()).toBe(true);
-    expect(fold.attributes('aria-expanded')).toBe('true');
-    expect(page.findAll('[data-test="subject-row"]')).toHaveLength(2);
-  });
-
-  it('folds a family away, and opens it again', async () => {
-    const page = mount(TopicMapTable, { props: { ...props, groups: families } });
-    const fold = page.find('[data-test="fold-family"]');
-    await fold.trigger('click');
+    expect(fold.attributes('aria-expanded')).toBe('false');
     expect(page.findAll('[data-test="subject-row"]')).toHaveLength(0);
-    expect(page.find('[data-test="fold-family"]').attributes('aria-expanded')).toBe('false');
-    await page.find('[data-test="fold-family"]').trigger('click');
-    expect(page.findAll('[data-test="subject-row"]')).toHaveLength(2);
   });
 
-  it('keeps the family’s own figures on screen while it is folded', async () => {
+  it('opens a family on being asked, and folds it away again', async () => {
     const page = mount(TopicMapTable, { props: { ...props, groups: families } });
     await page.find('[data-test="fold-family"]').trigger('click');
+    expect(page.findAll('[data-test="subject-row"]')).toHaveLength(2);
+    expect(page.find('[data-test="fold-family"]').attributes('aria-expanded')).toBe('true');
+    await page.find('[data-test="fold-family"]').trigger('click');
+    expect(page.findAll('[data-test="subject-row"]')).toHaveLength(0);
+  });
+
+  it('keeps the family’s own figures on screen while it is folded', () => {
+    const page = mount(TopicMapTable, { props: { ...props, groups: families } });
     expect(page.find('[data-test="family-row"]').text()).toContain('guerre');
     expect(page.find('[data-test="family-row"]').text()).toContain('348');
+  });
+
+  it('keeps every subject under the family it belongs to, once opened', async () => {
+    const two = [
+      { ...families[0], rows: [props.rows[0]] },
+      { ...families[0], id: 1, label: 'social', rows: [props.rows[1]] },
+    ];
+    const page = mount(TopicMapTable, { props: { ...props, groups: two } });
+    for (const fold of page.findAll('[data-test="fold-family"]')) await fold.trigger('click');
+    const html = page.html();
+    expect(html.indexOf('guerre')).toBeLessThan(html.indexOf('gaza'));
+    expect(html.indexOf('gaza')).toBeLessThan(html.indexOf('social'));
+    expect(html.indexOf('social')).toBeLessThan(html.indexOf('grève'));
+  });
+
+  it('reads as one flat list when there are no families to fold', () => {
+    const page = mount(TopicMapTable, { props });
+    expect(page.find('[data-test="fold-family"]').exists()).toBe(false);
+    expect(page.findAll('[data-test="subject-row"]').length).toBeGreaterThan(0);
   });
 });
 

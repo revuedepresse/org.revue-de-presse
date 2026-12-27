@@ -21,7 +21,7 @@
                 type="button"
                 data-test="fold-family"
                 class="rdp-topic-map__fold"
-                :aria-expanded="folded.has(section.id) ? 'false' : 'true'"
+                :aria-expanded="shut(section) ? 'false' : 'true'"
                 :aria-controls="`${figureId}-famille-${section.id}`"
                 @click="fold(section.id)"
               >
@@ -75,7 +75,7 @@
           </tr>
         </tbody>
         <tbody :id="`${figureId}-famille-${section.id}`">
-          <template v-if="!folded.has(section.id)">
+          <template v-if="!shut(section)">
             <template v-for="row in section.rows" :key="row.id">
               <tr data-test="subject-row">
                 <th scope="row" class="rdp-topic-map__subject">
@@ -235,15 +235,19 @@ const toggle = (key: string, subjects: number[], cell: string): void => {
   emit('open', { key, subjects, cell });
 };
 
-// The families a reader has folded away. Everything is open to begin with:
-// a table that hides its subjects until they are asked for states less than
-// the one it replaces.
-const folded = ref(new Set<number>());
+// The families a reader has opened. Fifty-three subjects under a dozen
+// families open as the dozen, so the table can be read before it is walked.
+const opened = ref(new Set<number>());
+
+// A table with no families has nothing to fold: its one section is always
+// open.
+const shut = (section: { id: number; label: string }): boolean =>
+  section.label !== '' && !opened.value.has(section.id);
 
 const fold = (id: number): void => {
-  const next = new Set(folded.value);
+  const next = new Set(opened.value);
   if (!next.delete(id)) next.add(id);
-  folded.value = next;
+  opened.value = next;
 };
 
 // The years the table states: both of them, or the one a reader asked for.
