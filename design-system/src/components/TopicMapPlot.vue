@@ -22,14 +22,6 @@
         :choices="measures"
         @choose="weigh"
       />
-      <button
-        type="button"
-        data-test="replace"
-        class="rdp-topic-map__replace"
-        @click="replace"
-      >
-        {{ t('topic-map.replace') }}
-      </button>
     </div>
 
     <svg
@@ -396,7 +388,12 @@ const MEASURES: Measure[] = ['volume', 'carriers'];
 const weighed = ref<Measure>('volume');
 
 const measures = computed(() =>
-  MEASURES.map((key) => ({ key, label: t(`topic-map.measure.${key}`, {}, props.locale) })),
+  MEASURES.map((key) => ({
+    key,
+    label: t(`topic-map.measure.${key}`, {}, props.locale),
+    hint: t(`topic-map.measure.${key}.hint`, {}, props.locale),
+    short: t(`topic-map.measure.${key}.short`, {}, props.locale),
+  })),
 );
 
 const weigh = (key: string): void => {
@@ -407,7 +404,12 @@ const shade = (dot: { id: number; articles: number; carriers?: number }): number
   shadeOf(dot, props.dots, weighed.value);
 
 const arrangements = computed(() =>
-  ARRANGEMENTS.map((key) => ({ key, label: t(`topic-map.arrangement.${key}`, {}, props.locale) })),
+  ARRANGEMENTS.map((key) => ({
+    key,
+    label: t(`topic-map.arrangement.${key}`, {}, props.locale),
+    hint: t(`topic-map.arrangement.${key}.hint`, {}, props.locale),
+    short: t(`topic-map.arrangement.${key}.short`, {}, props.locale),
+  })),
 );
 
 const arrange = (key: string): void => {
@@ -580,12 +582,6 @@ const letGo = (): void => {
   const body = bodies.find((entry) => entry.id === key);
   if (body) body.held = false;
   dragging.value = undefined;
-  warm();
-};
-
-// Everything a reader moved goes home, which is where the projection put it.
-const replace = (): void => {
-  build();
   warm();
 };
 

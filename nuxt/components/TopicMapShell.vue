@@ -2,7 +2,8 @@
 import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import ChoiceBar from '@design-system/components/ChoiceBar.vue';
-import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
+import { t } from '@design-system/utils/i18n';
+import { PUBLISHER_LISTS, publisherListFromQuery, reviewLabelOf } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
 import { topicMapViewModel } from '~/utils/topic-map-view-model';
@@ -105,7 +106,12 @@ const listLegend = 'Liste lue';
 // The list is read from the address, as it is everywhere else on the site, so
 // a reader who picks one can send the page to someone and have them land on
 // the same reading. Both tabs read the same address, so they never disagree.
-const listChoices = PUBLISHER_LISTS.map((list) => ({ key: list.id, label: list.label }));
+const listChoices = PUBLISHER_LISTS.map((list) => ({
+  key: list.id,
+  label: reviewLabelOf(list.id),
+  hint: t(`topic-map.list.${list.id}.hint`),
+  short: t(`topic-map.list.${list.id}.short`),
+}));
 const chosenList = computed(() => publisherListFromQuery(route.query.liste));
 
 const chooseList = (id: string): void => {
@@ -128,7 +134,6 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <h2 v-if="!!model" class="rdp-topic-map__title">{{ caption }}</h2>
   <div v-if="!!model" class="rdp-topic-map__controls">
   <ChoiceBar
     class="rdp-topic-map__lists"

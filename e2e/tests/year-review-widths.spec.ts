@@ -142,7 +142,10 @@ test.describe('the year review, centred on its own measure', () => {
 // A bar of choices reads as one control: ragged cells make the row look
 // like several.
 test.describe('the choices in a bar are cut to one width', () => {
-  for (const width of [1280, 768, 390]) {
+  // Equal widths need room: the longest label is three times the shortest,
+  // so below the breakpoint a bar sizes its choices to their words and
+  // scrolls inside itself instead.
+  for (const width of [1280, 768]) {
     test(`stand equal at ${width} points`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');

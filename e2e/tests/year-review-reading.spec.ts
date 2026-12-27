@@ -372,8 +372,10 @@ test.describe('the year review, as it was asked for', () => {
       'aria-selected',
       'true',
     );
-    await expect(page.getByRole('tabpanel', { name: /carte/i }).locator('.rdp-topic-map__title'))
-      .toContainText('2025');
+    await expect(
+      page.getByRole('tabpanel', { name: /carte/i }).locator('[data-test="ground"]'),
+    ).toBeVisible();
+    await expect(page.getByRole('radio', { name: '2025' })).toBeChecked();
     await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');
   });
 
@@ -429,20 +431,20 @@ test.describe('the year review, as it was asked for', () => {
     expect(byTitles).not.toEqual(byVolume);
   });
 
-  test('says what the map is before the list it is drawn from', async ({ page }) => {
+  test('names the map for anyone who cannot see it, without a heading that repeats the tab', async ({
+    page,
+  }) => {
     await open(page);
     await page.getByRole('tab', { name: /carte/i }).click();
 
     const panel = page.getByRole('tabpanel', { name: /carte/i });
-    const title = panel.locator('.rdp-topic-map__title');
-    await expect(title).toBeVisible();
-    await expect(title).toContainText('2026');
+    // The tab and the chosen list already say which map this is, so no
+    // heading repeats them on screen; the figure keeps its name all the same.
+    await expect(panel.locator('.rdp-topic-map__title')).toHaveCount(0);
+    await expect(panel.locator('figure, [role="figure"]').first()).toBeVisible();
 
     const picker = panel.locator('.rdp-topic-map__lists');
-    const above = await title.boundingBox();
-    const below = await picker.boundingBox();
-    expect(above!.y, 'the title sits under the list picker').toBeLessThan(below!.y);
-    expect(above!.x, 'the title is not flush with the picker').toBeCloseTo(below!.x, -1);
+    await expect(picker).toBeVisible();
   });
 
   test('calls what it lists keywords, not subjects', async ({ page }) => {

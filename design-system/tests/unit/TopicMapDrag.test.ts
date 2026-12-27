@@ -99,20 +99,21 @@ describe('TopicMapPlot — a reader moves a mark', () => {
     expect(Number(tie.attributes('x2'))).toBeCloseTo(80, 0);
   });
 
-  it('offers to put the map back the way the projection drew it', async () => {
+  it('puts what a reader moved back when the map is arranged again', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0]!.trigger('pointerdown', { clientX: 30, clientY: 30, pointerId: 1 });
     await page.find('svg').trigger('pointermove', { clientX: 80, clientY: 20, pointerId: 1 });
     await page.find('svg').trigger('pointerup', { pointerId: 1 });
-    await page.find('[data-test="replace"]').trigger('click');
+
+    // Picking an arrangement lays the drawing out again, which is what the
+    // reader has instead of a control of its own.
+    const arrangement = page.findAll('[data-test="arrangement"] input');
+    await arrangement[arrangement.length - 1]!.setValue();
+    await arrangement[0]!.setValue();
+
     const back = at(page, '[data-test="dot"]');
     expect(back.cx).toBeCloseTo(30, 0);
     expect(back.cy).toBeCloseTo(30, 0);
-  });
-
-  it('says the drawing can be moved, since nothing else announces it', () => {
-    const page = mount(TopicMapPlot, { props });
-    expect(page.find('[data-test="replace"]').exists()).toBe(true);
   });
 });
 
