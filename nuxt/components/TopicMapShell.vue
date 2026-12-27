@@ -7,6 +7,7 @@ import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
 import { topicMapViewModel } from '~/utils/topic-map-view-model';
 import { publicationCards } from '~/utils/topic-publications-view-model';
+import { latestAsked } from '~/utils/latest-answer';
 import type { PublicationRecord } from '~/utils/topic-publications';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 
@@ -49,6 +50,9 @@ const model = computed(() => {
 // downloads whole.
 const opened = ref<{ key: string; posts: BlueskyPost[] } | undefined>(undefined);
 const pending = ref(false);
+// Which request the panel is waiting on: only the one a reader last asked
+// for may write the list or end the wait.
+const asking = latestAsked();
 
 const openSubject = async ({
   key,
@@ -59,17 +63,24 @@ const openSubject = async ({
   cell?: string;
 }): Promise<void> => {
   if (opened.value?.key === key || !variant.value || subjects.length === 0) return;
+  // The keyword's name goes up at once; what is listed below it must be its
+  // own. Holding the last keyword's publications there states a count that
+  // belongs to something else until the answer lands.
+  opened.value = undefined;
   pending.value = true;
+  const asked = asking.ask();
   try {
     const answer = await $fetch<{ posts: PublicationRecord[] }>(
       '/api/revue-de-l-annee/carte/publications',
       { query: { liste: variant.value.list, sujets: subjects.join(',') } },
     );
+    if (!asking.isLatest(asked)) return;
     opened.value = { key, posts: publicationCards(answer.posts, only.value) };
   } catch {
+    if (!asking.isLatest(asked)) return;
     opened.value = { key, posts: [] };
   } finally {
-    pending.value = false;
+    if (asking.isLatest(asked)) pending.value = false;
   }
 };
 

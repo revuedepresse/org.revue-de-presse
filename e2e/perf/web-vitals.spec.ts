@@ -16,7 +16,30 @@ const WORKING: Record<string, (page: Page) => Promise<void>> = {
   'year-review': async (page) => {
     await page.getByRole('tab', { name: /Carte/ }).click();
     await page.waitForTimeout(400);
-    await page.getByRole('tab', { name: /Sujets/ }).click();
+
+    // Pressing a keyword is what the drawing is for, and it is where the
+    // page changes most: the panel below it empties, waits for an answer
+    // and fills with a list. Measured here, a press that makes the page
+    // jump is a figure rather than an impression.
+    // The nodes drift while the arrangement settles, so the press is sent to
+    // the node itself rather than to a point on the screen it may have left.
+    const press = async (which: number): Promise<void> => {
+      await page.evaluate((at) => {
+        const node = document.querySelectorAll('[data-test="target"]')[at];
+        node?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }, which);
+      // A press that listed nothing measured nothing: the wait is for the
+      // list, not for a stretch of time.
+      await page
+        .locator('[data-test="publications"] li')
+        .first()
+        .waitFor({ state: 'attached', timeout: 10_000 });
+      await page.waitForTimeout(600);
+    };
+    await press(0);
+    await press(1);
+
+    await page.getByRole('tab', { name: /Mots-clefs/ }).click();
     await page.waitForTimeout(400);
     await page.getByRole('tab', { name: /Chronologie/ }).click();
   },

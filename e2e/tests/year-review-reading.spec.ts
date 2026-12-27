@@ -538,3 +538,105 @@ test.describe('the year review, read on a phone', () => {
     for (const said of years) expect(said).toContain('2026');
   });
 });
+
+test.describe('the year review, while a list is on its way', () => {
+  // A worker that answers from its own cache never reaches the route below,
+  // and the wait this case is about would not happen at all.
+  test.use({ serviceWorkers: 'block' });
+
+  test('says it is fetching rather than leaving the last keyword’s list under a new name', async ({
+    page,
+  }) => {
+    // The answer is held back so the moment between the press and the list —
+    // which on a phone over a slow connection is the whole experience — can
+    // be read.
+    let held = 0;
+    await page.route('**/api/revue-de-l-annee/carte/publications**', async (route) => {
+      held += 1;
+      await new Promise((ready) => setTimeout(ready, held === 1 ? 0 : 1500));
+      await route.continue();
+    });
+
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    const panel = page.locator('[data-test="reading"]');
+    await expect(page.locator('[data-test="target"]').first()).toBeAttached();
+
+    // The nodes drift while the arrangement settles: the press goes to the
+    // node itself rather than to a point on the screen it may have left.
+    const press = async (which: number): Promise<void> =>
+      page.evaluate((at) => {
+        document
+          .querySelectorAll('[data-test="target"]')
+          [at]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }, which);
+
+    await press(0);
+    await expect(panel.locator('[data-testid="post-card"]').first()).toBeAttached();
+    const first = await panel.locator('[data-test="publications-tally"]').textContent();
+
+    // The second keyword: its name goes up at once, and the panel says the
+    // list is coming instead of keeping the first keyword's publications.
+    await press(1);
+    // Not the first keyword's publications under the second one's name: a
+    // count that belongs to another keyword is a false statement, however
+    // briefly it stands.
+    await expect(panel.locator('[data-test="publications-pending"]')).toBeVisible();
+    await expect(panel.locator('[data-testid="post-card"]')).toHaveCount(0);
+    await expect(panel.locator('[data-test="publications-pending"]')).toBeHidden({
+      timeout: 10_000,
+    });
+    const second = await panel.locator('[data-test="publications-tally"]').textContent();
+    expect(second, 'the second keyword states its own count').not.toBe(first);
+  });
+
+  test('ends on the list of the keyword pressed last, whatever order the answers land in', async ({
+    page,
+  }) => {
+    // The first answer is held longer than the second, which is what a slow
+    // first request and a cached second one do on a phone. Without
+    // sequencing the late answer overwrites the list a reader is looking at,
+    // and the loader stops while the list they asked for is still coming.
+    let asked = 0;
+    const waits = [2500, 200];
+    await page.route('**/api/revue-de-l-annee/carte/publications**', async (route) => {
+      const wait = waits[asked] ?? 0;
+      asked += 1;
+      await new Promise((ready) => setTimeout(ready, wait));
+      await route.continue();
+    });
+
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    const panel = page.locator('[data-test="reading"]');
+    await expect(page.locator('[data-test="target"]').first()).toBeAttached();
+
+    const press = async (which: number): Promise<void> =>
+      page.evaluate((at) => {
+        document
+          .querySelectorAll('[data-test="target"]')
+          [at]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }, which);
+
+    await press(0);
+    await press(1);
+    // The panel names whatever the pointer rests on, so the pointer leaves
+    // the drawing: what is read here is the list, not the hover.
+    await page.mouse.move(2, 2);
+
+    await expect(panel.locator('[data-testid="post-card"]').first()).toBeAttached({
+      timeout: 15_000,
+    });
+    const settled = await panel.locator('[data-test="publications-tally"]').textContent();
+    const listed = await panel.locator('[data-testid="post-card"]').count();
+    expect(asked, 'both keywords were in fact asked for').toBe(2);
+
+    // Long enough for the first answer, held back 2.5 seconds, to land.
+    await page.waitForTimeout(3500);
+
+    expect(
+      await panel.locator('[data-test="publications-tally"]').textContent(),
+      'the late answer never replaces the list a reader is reading',
+    ).toBe(settled);
+    expect(await panel.locator('[data-testid="post-card"]').count()).toBe(listed);
+    await expect(panel.locator('[data-test="publications-pending"]')).toBeHidden();
+  });
+});

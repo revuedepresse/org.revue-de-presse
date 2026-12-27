@@ -82,6 +82,20 @@
         :y2="link.y2"
       ></line>
       <circle
+        v-for="dot in laidOutDots"
+        :key="`target-${dot.id}`"
+        data-test="target"
+        class="rdp-topic-map__target"
+        :cx="dot.cx"
+        :cy="dot.cy"
+        :r="targetFor(dot.r)"
+        @mouseenter="point(dot.id)"
+        @mouseleave="over = undefined"
+        @click="read(dot.id)"
+        @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
+      ></circle>
+
+      <circle
         v-for="(dot, order) in laidOutDots"
         :key="dot.id"
         data-test="dot"
@@ -108,7 +122,11 @@
         :x="name.x"
         :y="name.y"
         text-anchor="middle"
+        @mouseenter="point(name.id)"
+        @mouseleave="over = undefined"
+        @click="read(name.id)"
       >{{ name.label }}</text>
+
 
       <g
         v-for="mark in laidOutMarks"
@@ -257,6 +275,14 @@ const keyOfMark = (handle: string): string => `o${handle}`;
 
 const placed = (key: string, fallback: { cx: number; cy: number }) =>
   live.value.get(key) ?? { x: fallback.cx, y: fallback.cy };
+
+// The field is a hundred units tall whatever the screen it is drawn on, so
+// on a phone one unit is about two and a half points: a node of four units
+// offers a target of ten. Five units is the floor, which is a target of some
+// twenty-six points there and no larger than the node anywhere else.
+const TARGET_FLOOR = 5;
+
+const targetFor = (r: number): number => Math.max(r, TARGET_FLOOR);
 
 const laidOutDots = computed(() =>
   spreadDots.value.map((dot) => {
@@ -714,6 +740,9 @@ const shown = computed(() => {
   if (dot && props.publications?.key === keyOfSubject(dot.id)) {
     return { posts: props.publications.posts, words: [dot.label, ...keywordsOf(dot)] };
   }
+  // A list on its way is not travel: until it lands, the keyword on screen
+  // has no publications to show rather than another keyword's.
+  if (props.pending) return undefined;
   return held.value;
 });
 
