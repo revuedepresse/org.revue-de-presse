@@ -66,11 +66,6 @@ describe('every choice the map offers has its words', () => {
         `topic-map.arrangement.${how}.hint`,
         `topic-map.arrangement.${how}.short`,
       ]),
-      ...['volume', 'carriers'].flatMap((what) => [
-        `topic-map.measure.${what}`,
-        `topic-map.measure.${what}.hint`,
-        `topic-map.measure.${what}.short`,
-      ]),
       ...['fr', 'coop-medias', 'fr-coop-medias'].flatMap((list) => [
         `topic-map.list.${list}.hint`,
         `topic-map.list.${list}.short`,

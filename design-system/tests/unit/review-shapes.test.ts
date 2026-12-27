@@ -470,3 +470,23 @@ describe('a note is read over the page, not under it', () => {
     expect(bar).toMatch(/z-index:\s*30/);
   });
 });
+
+describe('a press lands on the choice a reader sees', () => {
+  it('keeps the hidden radio out of the pointer’s way', () => {
+    const start = sheet.indexOf('.rdp-choice-bar__input {');
+    const input = sheet.slice(start, sheet.indexOf('}', start) + 1);
+    expect(input).toMatch(/pointer-events:\s*none/);
+  });
+});
+
+describe('a note reads the same under every choice', () => {
+  it('quiets an unchosen choice by its colour, never by its opacity', () => {
+    // Opacity on the choice took its note with it: the same note came out
+    // dark under the chosen filter and grey under the others.
+    const at = sheet.indexOf('place-items: center');
+    const choice = sheet.slice(sheet.lastIndexOf('.rdp-choice-bar__choice {', at), sheet.indexOf('}', at) + 1);
+    expect(choice).not.toMatch(/opacity:/);
+    const on = sheet.indexOf('.rdp-choice-bar__choice--on {');
+    expect(sheet.slice(on, sheet.indexOf('}', on) + 1)).not.toMatch(/opacity:/);
+  });
+});

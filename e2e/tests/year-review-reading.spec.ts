@@ -405,7 +405,7 @@ test.describe('the year review, as it was asked for', () => {
     expect(said!.y, 'the tally sits above the drawing').toBeGreaterThan(drawn!.y + drawn!.height - 2);
   });
 
-  test('reads the keywords in greens, by the measure the reader picks', async ({ page }) => {
+  test('reads the keywords in greens, by how much each one carries', async ({ page }) => {
     await open(page);
     await page.getByRole('tab', { name: /carte/i }).click();
 
@@ -413,22 +413,14 @@ test.describe('the year review, as it was asked for', () => {
     const dots = panel.locator('[data-test="dot"]');
     await expect(dots.first()).toBeVisible();
 
-    const byVolume = await dots.evaluateAll((nodes) =>
+    const shades = await dots.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute('data-shade')),
     );
-    expect(new Set(byVolume).size).toBeGreaterThan(1);
+    expect(new Set(shades).size, 'the greens say something').toBeGreaterThan(1);
 
-    const measure = panel.locator('[data-test="measure"]');
-    await expect(measure).toBeVisible();
-    await measure.locator('.rdp-choice-bar__long', { hasText: /nombre de titres/i }).click();
-
-    const byTitles = await dots.evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute('data-shade')),
-    );
-    expect(new Set(byTitles).size).toBeGreaterThan(1);
-    // Breadth and loudness are different questions: the drawing answers them
-    // differently, or the second measure is telling the reader nothing.
-    expect(byTitles).not.toEqual(byVolume);
+    // One measure, and no control offering another: a second way to weigh
+    // the keywords asked a question the map does not answer.
+    await expect(panel.locator('[data-test="measure"]')).toHaveCount(0);
   });
 
   test('names the map for anyone who cannot see it, without a heading that repeats the tab', async ({

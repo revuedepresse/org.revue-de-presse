@@ -14,14 +14,6 @@
         :choices="arrangements"
         @choose="arrange"
       />
-      <ChoiceBar
-        data-test="measure"
-        class="rdp-topic-map__measure"
-        :legend="t('topic-map.measure', {}, locale)"
-        :chosen="weighed"
-        :choices="measures"
-        @choose="weigh"
-      />
     </div>
 
     <svg
@@ -385,24 +377,13 @@ const how = ref<Arrangement>('reading');
 // Which weight the green reads. Volume is what the radius already says, so
 // the drawing opens agreeing with itself; breadth is the question a reader
 // asks next.
-const MEASURES: Measure[] = ['volume', 'carriers'];
-const weighed = ref<Measure>('volume');
-
-const measures = computed(() =>
-  MEASURES.map((key) => ({
-    key,
-    label: t(`topic-map.measure.${key}`, {}, props.locale),
-    hint: t(`topic-map.measure.${key}.hint`, {}, props.locale),
-    short: t(`topic-map.measure.${key}.short`, {}, props.locale),
-  })),
-);
-
-const weigh = (key: string): void => {
-  weighed.value = (MEASURES.find((candidate) => candidate === key) ?? 'volume') as Measure;
-};
+// One measure: a node's size and shade follow the number of articles that
+// mention it. Offering the reader a second way to weigh them asked a question
+// the map does not answer.
+const WEIGHED: Measure = 'volume';
 
 const shade = (dot: { id: number; articles: number; carriers?: number }): number =>
-  shadeOf(dot, props.dots, weighed.value);
+  shadeOf(dot, props.dots, WEIGHED);
 
 const arrangements = computed(() =>
   ARRANGEMENTS.map((key) => ({

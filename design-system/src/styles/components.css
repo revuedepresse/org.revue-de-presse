@@ -1501,6 +1501,10 @@
         }
         .rdp-choice-bar__input {
           position: absolute;
+          /* The radio is there for the keyboard and for anyone listening; a
+             pointer lands on the label, which is what a reader sees. Left
+             alive it sat over the label's middle and swallowed the press. */
+          pointer-events: none;
           opacity: 0;
           inline-size: 1px;
           block-size: 1px;
@@ -1530,7 +1534,7 @@
           border: 0;
           padding: 0.35rem 0.9rem;
           cursor: pointer;
-          opacity: 0.75;
+          color: color-mix(in srgb, currentColor 75%, transparent);
         }
         .rdp-choice-bar__choice {
           position: relative;
@@ -1587,7 +1591,7 @@
              weight, so it reads as chosen under forced colours too. */
           background: color-mix(in srgb, currentColor 18%, transparent);
           font-weight: 700;
-          opacity: 1;
+          color: inherit;
         }
 
         .rdp-topic-map__actions {
