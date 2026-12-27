@@ -18,4 +18,14 @@ describe('the publisher image', () => {
     expect(resolved, 'no resolved playwright version found in the lockfile').toBeDefined();
     expect(tag).toBe(resolved);
   });
+
+  it('installs the package manager this workspace pins', () => {
+    const installed = read('../Dockerfile').match(/pnpm@([\d.]+)/)?.[1];
+    const pinned = (JSON.parse(read('../package.json')) as { packageManager?: string })
+      .packageManager?.replace('pnpm@', '');
+
+    expect(installed, 'the Dockerfile installs no pinned pnpm').toBeDefined();
+    expect(pinned, 'package.json pins no packageManager').toBeDefined();
+    expect(installed).toBe(pinned);
+  });
 });

@@ -17,9 +17,10 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# corepack, so the package manager is the one package.json names rather
-# than whichever happened to be in the image.
-RUN corepack enable && corepack prepare pnpm@11.20.0 --activate
+# The package manager is the one package.json names, rather than whichever
+# happened to be in the image. Installed with npm, which the base ships:
+# corepack is not bundled with Node any more.
+RUN npm install --global pnpm@11.20.0
 
 WORKDIR /var/www/publisher
 
