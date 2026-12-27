@@ -162,3 +162,37 @@ test.describe('the year review, naming what it lists', () => {
     expect(named.toLowerCase()).toContain('climat');
   });
 });
+
+// The word is the biggest thing a reader can aim at, and on a phone it is
+// the only one worth aiming at. It carried a press handler that the style
+// sheet had been cancelling, so tapping a keyword named nothing, asked for
+// nothing, and left the panel holding a count over an empty box.
+test.describe('the year review, pressed by its words', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('lists a keyword when its word is tapped', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (call) => {
+      if (call.url().includes('/carte/publications')) asked.push(call.url());
+    });
+
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="label"]').first()).toBeAttached();
+    await page.waitForTimeout(2500);
+
+    const word = page.locator('[data-test="label"]').first();
+    const said = (await word.textContent())?.trim() ?? '';
+    await word.scrollIntoViewIfNeeded();
+    const box = await word.boundingBox();
+    expect(box, 'the word is drawn').not.toBeNull();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+
+    await expect(page.locator('[data-test="publications-tally"]')).toBeAttached({
+      timeout: 15_000,
+    });
+    expect(asked.length, `tapping the word "${said}" asked for nothing`).toBeGreaterThan(0);
+    expect(
+      (await page.locator('.rdp-topic-map__reading-name').textContent())?.trim(),
+    ).toContain(said);
+  });
+});
