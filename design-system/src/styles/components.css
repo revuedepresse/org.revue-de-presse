@@ -161,7 +161,7 @@
           flex: 0 0 auto;
           display: flex;
           align-items: center;
-          margin-left: auto;
+          padding-right: var(--separation-2);
         }
         /* The edition switch sits in the header ribbon, which is outside
            .rdp-document, so none of the document link rules reach it: left to
@@ -176,12 +176,14 @@
           display: inline-flex;
           align-items: center;
           gap: var(--separation-0);
-          /* Anchored to the trailing edge of the ribbon, after the action, so
-             it holds one position at every width instead of drifting along
-             the row as the wordmark grows and shrinks. The action keeps the
-             margin that pushes the pair right. */
+          /* The switch alone takes the row's slack, which carries it and the
+             action to the trailing edge together and seats the switch
+             immediately left of the action. Giving both an automatic margin
+             splits the slack between them, which is what left this drifting
+             along the row as the wordmark grew and shrank. */
+          margin-left: auto;
           padding-left: var(--separation-2);
-          padding-right: var(--separation-2);
+          padding-right: var(--separation-1);
           color: var(--link-fg-on-light);
           text-decoration: none;
           /* Never the row's slack: the header beside it is what gives way
