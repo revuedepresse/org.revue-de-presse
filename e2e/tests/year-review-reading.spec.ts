@@ -116,3 +116,28 @@ test.describe('the year review, pointing at the map', () => {
     });
   });
 });
+
+test.describe('the year review, arranging the map', () => {
+  test('moves the subjects when another arrangement is asked for', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+    await page.getByRole('tab', { name: /carte/i }).click();
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+    await page.waitForTimeout(2500);
+
+    const places = async (): Promise<string[]> =>
+      page
+        .locator('[data-test="dot"]')
+        .evaluateAll((dots) =>
+          dots.map((dot) => `${dot.getAttribute('cx')},${dot.getAttribute('cy')}`),
+        );
+
+    const reading = await places();
+    await page.getByRole('radio', { name: 'Par volume' }).check();
+    await page.waitForTimeout(2500);
+    const byVolume = await places();
+
+    expect(byVolume).not.toEqual(reading);
+    await expect(page.locator('[data-test="arrangement-note"]')).toContainText('volume');
+  });
+});
