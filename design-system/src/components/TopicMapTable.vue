@@ -411,6 +411,30 @@ watch(
   },
 );
 
+// The rows can also be replaced without a wait — a list already fetched comes
+// back from the cache — and a shorter list would pull the page up under
+// whoever is reading below it. The height is held across the swap and let go
+// a frame later, once the new rows have been laid out.
+watch(
+  () => props.rows,
+  () => {
+    const held = scroller.value;
+    if (!held) return;
+    const was = held.offsetHeight;
+    held.style.minBlockSize = `${was}px`;
+    void nextTick(() => {
+      const settle = (): void => {
+        held.style.minBlockSize = '';
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => requestAnimationFrame(settle));
+        return;
+      }
+      settle();
+    });
+  },
+);
+
 // What was typed, matched the way the rest of the review matches words:
 // accents folded, case ignored, anywhere in the keyword.
 const named = (label: string): boolean => {

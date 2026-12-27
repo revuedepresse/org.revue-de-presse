@@ -93,6 +93,7 @@
         :key="dot.id"
         data-test="dot"
         class="rdp-topic-map__dot"
+        :data-read="chosen === dot.id ? 'true' : 'false'"
         :class="rest(dot.id) ? 'rdp-topic-map__dot--aside' : ''"
         :data-shade="shade(dot)"
         :cx="dot.cx"
@@ -194,12 +195,7 @@ import { t, type Locale } from '../utils/i18n';
 import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
-import {
-  ARRANGEMENTS,
-  centredOn,
-  homesOf,
-  type Arrangement,
-} from '../utils/topic-map-arrangements';
+import { ARRANGEMENTS, homesOf, type Arrangement } from '../utils/topic-map-arrangements';
 import { shadeOf, type Measure } from '../utils/topic-map-shades';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
 import { formatCount, formatExactCount } from '../utils/intl';
@@ -424,11 +420,7 @@ const arrange = (key: string): void => {
 };
 
 const build = (): void => {
-  const homes = centredOn(
-    homesOf(spreadDots.value, field.value, how.value),
-    field.value,
-    typeof chosen.value === 'number' ? chosen.value : undefined,
-  );
+  const homes = homesOf(spreadDots.value, field.value, how.value);
   const homeOf = (dot: { id: number; cx: number; cy: number }) =>
     homes.get(dot.id) ?? { x: dot.cx, y: dot.cy };
 
@@ -621,10 +613,6 @@ const point = (id: number | string): void => {
 const read = (id: number | string): void => {
   named.value = id;
   chosen.value = id;
-  // The drawing settles around what was picked, so a reader keeps their
-  // place: the relaxation carries it to the middle rather than jumping.
-  build();
-  warm();
   openPointed();
 };
 

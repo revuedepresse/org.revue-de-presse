@@ -25,7 +25,11 @@ describe('a reader passes the review on', () => {
     const page = mount(ShareRow, { props });
     expect(page.find('[data-test="share-bluesky"]').text()).toContain('Bluesky');
     expect(page.find('[data-test="share-deltachat"]').text()).toContain('Delta Chat');
-    expect(page.findAll('.rdp-share__way svg').length).toBe(4);
+    // Seven places to send it, and the link itself.
+    expect(page.findAll('.rdp-share__way svg').length).toBe(8);
+    expect(page.find('[data-test="share-mastodon"]').text()).toContain('Mastodon');
+    expect(page.find('[data-test="share-linkedin"]').text()).toContain('LinkedIn');
+    expect(page.find('[data-test="share-copy"]').text()).toContain('Copier le lien');
   });
 
   it('leaves nothing to press when there is no address to pass on', () => {
@@ -47,5 +51,12 @@ describe('the review ends with a way to pass it on', () => {
     const ReviewFrame = (await import('../../src/components/ReviewFrame.vue')).default;
     const page = mount(ReviewFrame, {});
     expect(page.find('.rdp-share').exists()).toBe(false);
+  });
+});
+
+describe('the invitation names the year it is passing on', () => {
+  it('says which review a reader is sharing', () => {
+    const page = mount(ShareRow, { props: { ...props, year: 2026 } });
+    expect(page.find('.rdp-share__lead').text()).toBe('Partagez la revue de l’année 2026 :');
   });
 });

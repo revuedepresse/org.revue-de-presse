@@ -404,3 +404,13 @@ describe('the rows of controls line up with each other', () => {
     expect(bar).toMatch(/inline-size:\s*calc\(\(100% - var\(--separation-2\)\) \* 0\.6\)/);
   });
 });
+
+describe('a phone keeps every choice whole', () => {
+  it('lets a bar wrap and a label wrap with it below the breakpoint', () => {
+    const narrow = sheet.slice(sheet.indexOf('@media (max-width: 47.9375rem)'));
+    const bar = narrow.slice(narrow.indexOf('.rdp-choice-bar {'));
+    expect(bar.slice(0, bar.indexOf('}'))).toMatch(/flex-wrap:\s*wrap/);
+    const choice = narrow.slice(narrow.indexOf('.rdp-choice-bar__choice {'));
+    expect(choice.slice(0, choice.indexOf('}'))).toMatch(/white-space:\s*normal/);
+  });
+});

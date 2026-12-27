@@ -5,7 +5,7 @@ export * from '@revue-de-presse/addresses/publisher-lists';
 const REVIEW_LABELS: Record<PublisherListId, string> = {
   fr: 'Presse établie',
   'coop-medias': 'Coop-médias',
-  'fr-coop-medias': 'Presse établie + Coop-médias',
+  'fr-coop-medias': 'Les deux',
 };
 export const reviewLabelOf = (list: PublisherListId): string => REVIEW_LABELS[list];
 
