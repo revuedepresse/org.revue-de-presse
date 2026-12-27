@@ -387,7 +387,7 @@ describe('the way back to the map stays within reach', () => {
     expect(back, 'it needs an inset to be pinned by').toMatch(/(inset-block-end|bottom):/);
     // Clear of the edge: a control flush against it is hard to press and
     // sits under a phone's own bar.
-    expect(back).toMatch(/margin-block-end:|margin-bottom:/);
+    expect(back).toMatch(/inset-block-end:\s*var\(--separation-2\)/);
   });
 });
 
@@ -510,12 +510,44 @@ describe('a row of the table is one height in every list', () => {
 
 describe('a note stays inside a phone, open or closed', () => {
   it('pins the note to the bar’s own edges below the wide breakpoint', () => {
-    const phone = sheet.slice(sheet.indexOf('@media (max-width: 47.9375rem)'));
+    // After the rules it overrides: CSS weighs them the same, so the one
+    // written later is the one that holds.
+    const base = sheet.indexOf('.rdp-choice-bar__hint {');
+    const phone = sheet.slice(base);
     const at = phone.indexOf('.rdp-choice-bar__hint,');
     expect(at, 'the phone block pins the note').toBeGreaterThan(-1);
     const rule = phone.slice(at, phone.indexOf('}', at) + 1);
     expect(rule).toMatch(/inset-inline:\s*0/);
     expect(rule).toMatch(/translate:\s*0/);
     expect(rule).toMatch(/max-inline-size:\s*100%/);
+  });
+});
+
+describe('every block of the map panel is cut to the same corner', () => {
+  it('rounds the line under the drawing like the drawing itself', () => {
+    for (const name of ['.rdp-topic-map__reading {', '.rdp-topic-map__back {']) {
+      const at = sheet.indexOf(name);
+      expect(at, `${name} has a rule`).toBeGreaterThan(-1);
+      const rule = sheet.slice(at, sheet.indexOf('}', at) + 1);
+      if (/border-radius/.test(rule)) expect(rule).toMatch(/border-radius:\s*var\(--radius-default\)/);
+    }
+  });
+});
+
+describe('the way back rides the window', () => {
+  it('fixes it to the foot of the screen, not to its place in the list', () => {
+    const at = sheet.indexOf('.rdp-topic-map__back {');
+    const rule = sheet.slice(at, sheet.indexOf('}', at) + 1);
+    expect(rule).toMatch(/position:\s*fixed/);
+    expect(rule).toMatch(/inset-block-end:/);
+    expect(rule).not.toMatch(/float:/);
+  });
+
+  it('leaves one step between the last card and the ways to share', () => {
+    const at = sheet.indexOf('.rdp-presses:has(+ .rdp-share) {');
+    expect(at, 'the list knows the share row follows it').toBeGreaterThan(-1);
+    expect(sheet.slice(at, sheet.indexOf('}', at) + 1)).toMatch(
+      /padding-block-end:\s*var\(--separation-2\)/,
+    );
   });
 });

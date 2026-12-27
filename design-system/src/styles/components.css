@@ -1071,7 +1071,7 @@
           margin-block-start: 0.6rem;
           padding: 0.7rem 0.9rem;
           border: 1px solid var(--color-border);
-          border-radius: 0.2rem;
+          border-radius: var(--radius-default);
           background: color-mix(in srgb, var(--color-white) 70%, transparent);
           display: grid;
           gap: 0.35rem;
@@ -1103,14 +1103,17 @@
           inline-size: fit-content;
         }
         .rdp-topic-map__back {
-          /* Within reach wherever the reader has got to in the list, and
-             clear of the window's edge. Sticky, so it takes its own room in
-             the flow and the page does not jump when it appears. */
-          position: sticky;
-          inset-block-end: var(--separation-1);
-          z-index: 2;
-          float: inline-end;
-          margin-block-end: var(--separation-1);
+          /* Anchored to the foot of the window, at the reading column's
+             right edge, so it is in reach wherever a reader has got to in a
+             list of two hundred cards. Sticky held it only while its own
+             corner of the list was on screen. */
+          position: fixed;
+          inset-block-end: var(--separation-2);
+          inset-inline-end: max(
+            var(--separation-2),
+            calc((100vw - var(--review-measure)) / 2 + var(--review-gutter))
+          );
+          z-index: 3;
           display: inline-block;
           padding: 0.3rem 0.7rem;
           border: 1px solid var(--color-border);
@@ -1319,6 +1322,11 @@
         }
         /* A narrow screen gets the short name, where a choice has one: the
            full label makes a bar wider than the window. */
+        /* A step under the list it follows, rather than that list's own
+           foot plus a step of its own. */
+        .rdp-presses:has(+ .rdp-share) {
+          padding-block-end: var(--separation-2);
+        }
         .rdp-share {
           max-inline-size: var(--review-measure);
           margin-inline: auto;
@@ -1337,6 +1345,12 @@
           margin: 0;
           padding: 0;
           list-style: none;
+        }
+        /* One step between every row: the lead, the networks and the
+           messengers are all a separation apart, as the ways within a row
+           are when they wrap. */
+        .rdp-share__ways + .rdp-share__ways {
+          margin-block-start: var(--separation-1);
         }
         .rdp-share__way {
           display: inline-flex;
@@ -1461,18 +1475,6 @@
             clip-path: inset(50%);
             white-space: nowrap;
           }
-          /* A note is as wide as the bar and starts where the bar starts,
-             whether it is open or not: anchored to its own choice it stood
-             partly off a narrow screen, and a closed note is laid out and
-             spills just the same as an open one. */
-          .rdp-choice-bar__hint,
-          .rdp-choice-bar__choice:first-of-type .rdp-choice-bar__hint,
-          .rdp-choice-bar__choice:last-of-type .rdp-choice-bar__hint {
-            inset-inline: 0;
-            inline-size: auto;
-            max-inline-size: 100%;
-            translate: 0;
-          }
           .rdp-choice-bar__short {
             display: inline;
           }
@@ -1595,6 +1597,21 @@
         .rdp-choice-bar__hint[data-open='true'] {
           opacity: 1;
           visibility: visible;
+        }
+        /* A note is as wide as the bar and starts where the bar starts,
+           whether it is open or not: anchored to the middle of its own
+           choice it stood partly off a narrow screen, and a closed note is
+           laid out and spills just the same as an open one. This block
+           follows the rules it overrides, which share its weight. */
+        @media (max-width: 47.9375rem) {
+          .rdp-choice-bar__hint,
+          .rdp-choice-bar__choice:first-of-type .rdp-choice-bar__hint,
+          .rdp-choice-bar__choice:last-of-type .rdp-choice-bar__hint {
+            inset-inline: 0;
+            inline-size: auto;
+            max-inline-size: 100%;
+            translate: 0;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .rdp-choice-bar__hint {

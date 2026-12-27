@@ -637,3 +637,58 @@ describe('a title is joined to what it actually carried', () => {
     expect(view.ties.filter((tie) => tie.handle === 'wide.fr').map((tie) => tie.to)).toEqual([1]);
   });
 });
+
+describe('a title that carried nothing is not on the map at all', () => {
+  it('draws no mark and no tie for a title no keyword lists as a carrier', () => {
+    const map = {
+      articles: 40,
+      regions: [
+        {
+          id: 0,
+          label: 'climat',
+          terms: ['climat'],
+          entities: [],
+          articles: 20,
+          x: 0.3,
+          y: 0.3,
+          from: '2026-01-01',
+          to: '2026-12-01',
+          outlets: [{ handle: 'reporterre.net', articles: 20 }],
+          years: [{ year: 2026, articles: 20 }],
+        },
+        {
+          id: 1,
+          label: 'travail',
+          terms: ['travail'],
+          entities: [],
+          articles: 20,
+          x: 0.7,
+          y: 0.7,
+          from: '2026-01-01',
+          to: '2026-12-01',
+          outlets: [{ handle: 'reporterre.net', articles: 20 }],
+          years: [{ year: 2026, articles: 20 }],
+        },
+      ],
+      edges: [],
+      outlets: [
+        { handle: 'reporterre.net', articles: 40, x: 0.3, y: 0.3, regions: [0, 1] },
+        // Counted by the clustering, named by no keyword's publications: a
+        // press on it could only ever answer "nothing here".
+        {
+          handle: 'ouest-france.fr',
+          articles: 12,
+          years: [{ year: 2026, articles: 12 }],
+          x: 0.95,
+          y: 0.05,
+          regions: [1],
+        },
+      ],
+    } as unknown as ReadMap;
+
+    const view = topicMapViewModel(map, [2026]);
+
+    expect(view.marks.map((mark) => mark.handle)).toEqual(['reporterre.net']);
+    expect(view.ties.every((tie) => tie.handle !== 'ouest-france.fr')).toBe(true);
+  });
+});

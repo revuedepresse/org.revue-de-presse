@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ShareRow from '../../src/components/ShareRow.vue';
@@ -78,5 +80,18 @@ describe('posting it and handing it on are two rows', () => {
       'E-mail',
       'Copier le lien',
     ]);
+  });
+});
+
+describe('the ways are a single step apart, row to row', () => {
+  it('puts the same separation between the rows as inside one', () => {
+    const sheet = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const rows = sheet.indexOf('.rdp-share__ways + .rdp-share__ways {');
+    expect(rows, 'the second row is pushed down').toBeGreaterThan(-1);
+    expect(sheet.slice(rows, sheet.indexOf('}', rows) + 1)).toMatch(
+      /margin-block-start:\s*var\(--separation-1\)/,
+    );
+    const ways = sheet.indexOf('.rdp-share__ways {');
+    expect(sheet.slice(ways, sheet.indexOf('}', ways) + 1)).toMatch(/gap:\s*var\(--separation-1\)/);
   });
 });
