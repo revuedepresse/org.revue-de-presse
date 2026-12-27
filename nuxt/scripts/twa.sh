@@ -145,18 +145,30 @@ update_twa() {
 # Signing passwords come from the environment, or from ./.env when it holds
 # them. An exported value always wins, so CI can pass them without a file.
 _load_signing_env() {
-  local env_file="./.env" name value
-  [ -f "$env_file" ] || return 0
+  local env_file name value
   for name in BUBBLEWRAP_KEYSTORE_PASSWORD BUBBLEWRAP_KEY_PASSWORD; do
     [ -n "${!name:-}" ] && continue
-    value="$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?${name}=(.*)$/\\2/p" "$env_file" | tail -1)"
-    value="${value%$'\r'}"
-    case "$value" in
-      \"*\") value="${value#\"}"; value="${value%\"}" ;;
-      \'*\') value="${value#\'}"; value="${value%\'}" ;;
-    esac
-    [ -n "$value" ] && export "$name=$value"
+    # .env.local last, so it wins: it is the per-machine override both Nuxt
+    # and the social packages use, and looking only in .env sent anyone who
+    # followed that convention to "No signing passwords" with the value sat
+    # in a file beside it.
+    for env_file in ./.env ./.env.local; do
+      [ -f "$env_file" ] || continue
+      value="$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?${name}=(.*)$/\\2/p" "$env_file" | tail -1)"
+      value="${value%$'\r'}"
+      case "$value" in
+        \"*\") value="${value#\"}"; value="${value%\"}" ;;
+        \'*\') value="${value#\'}"; value="${value%\'}" ;;
+      esac
+      if [ -n "$value" ]; then
+        export "$name=$value"
+      fi
+    done
   done
+
+  # The script runs under `set -e`, and a file that simply does not name the
+  # variable must not read as failure.
+  return 0
 }
 
 # Refuse to hand over a bundle Play would reject for its target API level.

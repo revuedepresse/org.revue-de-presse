@@ -62,15 +62,21 @@ manifest carries `appVersionCode`, which Play requires to increase on every
 upload, so it cannot live on one machine only. The generated `app/` project
 and the signing keystore stay out of git (see `.gitignore`).
 
-Bump `appVersionCode` **and** `appVersionName`/`appVersion` before each
-release.
+Do **not** bump the version by hand. `bubblewrap update` raises
+`appVersionCode`, `appVersionName` and `appVersion` on every run, and
+`make build-twa` runs it itself — so bumping first, or running
+`make update-twa` before it, increments twice and lands a number too high for
+the release it names. One run of `make build-twa` is the whole version bump.
 
 ```bash
 make install-bubblewrap   # npm i -g @bubblewrap/cli (one-time)
-make update-twa           # `bubblewrap update` from twa-manifest.json
-make build-twa            # compile + sign the APK
-                          # (set BUBBLEWRAP_KEYSTORE_PASSWORD + BUBBLEWRAP_KEY_PASSWORD)
+make build-twa            # bubblewrap update + compile + sign + verify
+make update-twa           # regenerate app/ only, without building
 ```
+
+`build-twa` needs `BUBBLEWRAP_KEYSTORE_PASSWORD` and `BUBBLEWRAP_KEY_PASSWORD`.
+Export them, or put them in `.env` or `.env.local` beside this file — both are
+read, `.env.local` winning, and both are gitignored.
 
 `scripts/twa.sh` carries the `install_bubblewrap` / `update_twa` /
 `build_twa` helpers invoked by the Makefile targets above. It also applies
@@ -84,6 +90,16 @@ them is left where it is.
 produced and fails when it is below `MIN_TARGET_SDK_VERSION` (36), so a build
 that lost the pin stops here rather than at upload. Running `bubblewrap build`
 by hand skips both the pin and the check.
+
+The bundle is read, and the gradle floors are written, by
+`scripts/read-bundle-facts.ts` and `scripts/pin-release-rules.ts` over
+`utils/android-bundle.ts` and `utils/gradle-overrides.ts`, so `pnpm install`
+has to have run before a build. `scripts/serve-manifest.ts` stands in for
+`webManifestUrl` when the deployed site cannot answer it.
+
+The whole release, from a clean checkout to the Play Console upload — version
+numbering, the aborted-build recovery, and what each failure message means —
+is written up in the `building-the-android-twa` skill.
 
 ## Deploying to Netlify
 
