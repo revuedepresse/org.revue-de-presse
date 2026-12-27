@@ -6,6 +6,7 @@
 
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { renderPostBody } from './clean-text';
+import { readableText } from './publication-text';
 import type { PublisherListId } from './publisher-lists';
 import type { PublicationRecord, TopicPublicationsArtifact } from './topic-publications';
 
@@ -66,7 +67,7 @@ export const publicationCards = (
     authorName: deriveAuthorName(record.handle),
     authorHandle: record.handle,
     ...(record.avatar ? { authorAvatarUrl: record.avatar } : {}),
-    body: renderPostBody(record.text),
+    body: renderPostBody(readableText(record.text)),
     publishedAt: new Date(record.at),
     metrics: { replies: 0, reposts: record.reposts, likes: record.likes },
     hasMedia: false,
