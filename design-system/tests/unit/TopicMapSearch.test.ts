@@ -73,3 +73,23 @@ describe('a table that is being refetched says so without jumping', () => {
     expect(page.find('.rdp-topic-map__scroller').attributes('aria-busy')).toBe('false');
   });
 });
+
+describe('an empty panel says whose it is', () => {
+  it('names the title when a title was pressed, not an empty word', async () => {
+    const TopicPublicationsList = (
+      await import('../../src/components/TopicPublicationsList.vue')
+    ).default;
+    const page = mount(TopicPublicationsList, {
+      props: {
+        cards: [
+          { id: '1', handle: 'autre.fr', body: 'rien à voir', at: '2026-01-01', url: 'https://x' },
+        ],
+        press: 'huffingtonpost.fr',
+        said: '',
+      },
+    });
+    const none = page.find('[data-test="publications-none"]').text();
+    expect(none).toContain('huffingtonpost.fr');
+    expect(none).not.toContain('« »');
+  });
+});

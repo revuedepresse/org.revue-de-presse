@@ -39,7 +39,11 @@
       data-test="publications-none"
       class="rdp-topic-map__publications-state"
     >
-      {{ t('topic-map.publications.none', { word: said }, locale) }}
+      {{
+        press
+          ? t('topic-map.publications.none-press', { press }, locale)
+          : t('topic-map.publications.none', { word: said }, locale)
+      }}
     </p>
     <template v-else>
       <p data-test="publications-tally" class="rdp-topic-map__publications-state">

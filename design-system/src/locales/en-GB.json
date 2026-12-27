@@ -459,6 +459,7 @@
   "topic-map.publications.empty-any-year": "No publication is filed under “{word}”.",
   "topic-map.publications.failed": "The list could not be fetched.",
   "topic-map.publications.none": "No publication contains “{word}”.",
+  "topic-map.publications.none-press": "No publication from {press} is filed under this keyword.",
   "topic-map.publications.pending": "Loading the publications…",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.publications.tally-of": "{count} of the {held} publications contain “{word}”.",
