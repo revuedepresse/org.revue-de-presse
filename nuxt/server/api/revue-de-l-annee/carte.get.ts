@@ -6,6 +6,17 @@ import { publisherListFromQuery } from '../../../utils/publisher-lists';
 import { readTopicMap, readTopicPublications } from '../../utils/year-review-bundle';
 import { asRead } from '../../../utils/topic-map-as-read';
 import { carriersPerRegion } from '../../../utils/topic-map-carriers';
+import {
+  articlesInAll,
+  articlesPerRegion,
+  type RegionCount,
+} from '../../../utils/topic-map-counts';
+
+// Counting a keyword's publications walks every post of every region, and
+// the record is the same file on every request: once per list is enough.
+// Done per request it costs some 60 ms of the server's own time, which the
+// page pays again while it is rendered.
+const counted = new Map<string, { counts: Map<number, RegionCount>; ground: number }>();
 
 export default defineEventHandler(async (event) => {
   const topics = await readTopicMap();
@@ -31,15 +42,37 @@ export default defineEventHandler(async (event) => {
   if (!chosen) return { years: topics.years, lists: [] };
 
   const read = asRead(chosen.map);
-  const regions = carriers
-    ? read.regions.map((region) => {
-        const counted = carriers.get(region.id);
-        return counted === undefined ? region : { ...region, carriers: counted };
-      })
-    : read.regions;
+
+  // The generator files an article under a keyword by proximity, which reads
+  // as a promise the panel cannot keep: a circle marked 222 that lists 73.
+  // The number a reader is shown is therefore counted from the publications
+  // the page lists, by the matcher that lists them.
+  const already = counted.get(chosen.list);
+  const said =
+    already ??
+    (publications
+      ? {
+          counts: articlesPerRegion(publications, chosen.list, read.regions),
+          ground: articlesInAll(publications, chosen.list, read.regions),
+        }
+      : undefined);
+  if (said && !already) counted.set(chosen.list, said);
+  const counts = said?.counts;
+
+  const regions = read.regions.map((region) => {
+    const carried = carriers?.get(region.id);
+    const held = counts?.get(region.id);
+    return {
+      ...region,
+      ...(carried === undefined ? {} : { carriers: carried }),
+      ...(held === undefined ? {} : { articles: held.articles, years: held.years }),
+    };
+  });
+
+  const ground = said?.ground ?? read.articles;
 
   return {
     years: topics.years,
-    lists: [{ list: chosen.list, map: { ...read, regions } }],
+    lists: [{ list: chosen.list, map: { ...read, articles: ground, regions } }],
   };
 });

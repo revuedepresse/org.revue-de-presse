@@ -455,5 +455,6 @@
   "topic-map.publications.empty-any-year": "No publication is filed under “{word}”.",
   "topic-map.publications.failed": "The list could not be fetched.",
   "topic-map.publications.again": "Try again",
-  "topic-map.publications.tally-of": "{count} of the {held} publications say “{word}”."
+  "topic-map.publications.tally-of": "{count} of the {held} publications say “{word}”.",
+  "topic-map.publications.tally-said": "{count} publications say “{word}”."
 }

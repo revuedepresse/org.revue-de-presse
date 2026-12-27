@@ -199,6 +199,7 @@ import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
+import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import { ARRANGEMENTS, homesOf, type Arrangement } from '../utils/topic-map-arrangements';
@@ -687,16 +688,11 @@ const covered = (mark: Mark): string =>
 // What the reader last pointed at, held in the panel beside the drawing
 // rather than in a card under the pointer: it stays when the pointer leaves,
 // so its keywords can be walked to and opened.
-const KEYWORDS = /,\s*/;
-
 // The words a keyword goes by: the ones it shows, and no others. The terms
 // the clustering kept behind a node ("mort" behind "décès") read as false
-// positives to anyone comparing the name with the list under it.
-const keywordsOf = (dot: { label: string }): string[] =>
-  dot.label
-    .split(KEYWORDS)
-    .map((word) => word.trim())
-    .filter(Boolean);
+// positives to anyone comparing the name with the list under it. The map is
+// counted on these same words, by the same matcher.
+const keywordsOf = (dot: { label: string }): string[] => wordsOfLabel(dot.label);
 
 const reading = computed(() => {
   const at = subject.value;

@@ -11,7 +11,18 @@ const plain = (text: string): string =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-const says = (body: string, word: string): boolean => {
+// The separators a keyword's words are written with, wherever a label is
+// read: the drawing split on commas and the table on commas, slashes and
+// middle dots, which made the same keyword two different sets of words.
+const SEPARATORS = /[,/·]+/;
+
+export const wordsOfLabel = (label: string): string[] =>
+  label
+    .split(SEPARATORS)
+    .map((word) => word.trim())
+    .filter(Boolean);
+
+export const saysWord = (body: string, word: string): boolean => {
   const needle = plain(word).trim();
   if (needle === '') return false;
   const hay = plain(body);
@@ -36,7 +47,7 @@ export const partitionByWords = (
   const named: BlueskyPost[] = [];
   const others: BlueskyPost[] = [];
   for (const card of cards) {
-    if (words.some((word) => says(card.body, word))) named.push(card);
+    if (words.some((word) => saysWord(card.body, word))) named.push(card);
     else others.push(card);
   }
   return { named, others };

@@ -455,5 +455,6 @@
   "topic-map.publications.empty-any-year": "Aucune publication n’est rattachée à « {word} ».",
   "topic-map.publications.failed": "La liste n’a pas pu être récupérée.",
   "topic-map.publications.again": "Réessayer",
-  "topic-map.publications.tally-of": "{count} des {held} publications disent « {word} »."
+  "topic-map.publications.tally-of": "{count} des {held} publications disent « {word} ».",
+  "topic-map.publications.tally-said": "{count} publications disent « {word} »."
 }

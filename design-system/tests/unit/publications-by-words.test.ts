@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { partitionByWords } from '../../src/utils/publications-by-words';
+import { partitionByWords, saysWord, wordsOfLabel } from '../../src/utils/publications-by-words';
 
 const post = (id: string, body: string) => ({
   id,
@@ -45,5 +45,24 @@ describe('the publications a subject names', () => {
     const { named, others } = partitionByWords([post('1', 'le loup')], []);
     expect(named).toHaveLength(0);
     expect(others).toHaveLength(1);
+  });
+});
+
+// One matcher and one way of reading a keyword's words, so that what the map
+// counts under a keyword and what the panel lists under it cannot drift
+// apart: the drawing said 222 where the list held 73.
+describe('the words a keyword goes by', () => {
+  it('reads a label written with any of the separators the map uses', () => {
+    expect(wordsOfLabel('gaza, israël')).toEqual(['gaza', 'israël']);
+    expect(wordsOfLabel('santé / hôpital')).toEqual(['santé', 'hôpital']);
+    expect(wordsOfLabel('climat · chaleur')).toEqual(['climat', 'chaleur']);
+    expect(wordsOfLabel('loup')).toEqual(['loup']);
+  });
+
+  it('says whether a publication says a word, plural and accents included', () => {
+    expect(saysWord('des loups en Isère', 'loup')).toBe(true);
+    expect(saysWord('une louptitude', 'loup')).toBe(false);
+    expect(saysWord('la santé', 'sante')).toBe(true);
+    expect(saysWord('le climatique', 'climat')).toBe(false);
   });
 });

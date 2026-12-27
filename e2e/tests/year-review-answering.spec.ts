@@ -54,7 +54,7 @@ test.describe('the year review, when a list cannot be fetched', () => {
     await expect(page.locator('[data-test="publications-failed"]')).toHaveCount(0);
   });
 
-  test('says how many of the keyword’s publications say its word', async ({ page }) => {
+  test('states one count for a keyword, the one its list holds', async ({ page }) => {
     await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
@@ -68,9 +68,16 @@ test.describe('the year review, when a list cannot be fetched', () => {
 
     const tally = page.locator('[data-test="publications-tally"]');
     await expect(tally).toBeAttached({ timeout: 15_000 });
-    // The circle counts what is filed under the keyword; the list counts what
-    // says it. The panel states both rather than letting them contradict.
-    await expect(tally).toHaveText(/\d+\s+des\s+\d+\s+publications/);
+    // Counted on what says the word, the map's number and the list's are one
+    // number. The panel can still state both — it did while the map was
+    // counted by the clustering, and a unit case holds it to that — but on
+    // this page a keyword has one count and the sentence says it plainly.
+    await expect(tally).toHaveText(/^\d[\d\u202f\u00a0 ]*\s+publications?\s+disent/);
+    const listed = await page.locator('[data-test="reading"] [data-testid="post-card"]').count();
+    const said = (await tally.textContent()) ?? '';
+    expect(Number((said.match(/^[\d\u202f\u00a0 ]+/)?.[0] ?? '').replace(/[^0-9]/g, ''))).toBe(
+      listed,
+    );
   });
 });
 
@@ -194,5 +201,54 @@ test.describe('the year review, pressed by its words', () => {
     expect(
       (await page.locator('.rdp-topic-map__reading-name').textContent())?.trim(),
     ).toContain(said);
+  });
+});
+
+// The number on the map is the list under it. The map was counted by the
+// clustering that gathered the articles — "Gaza" stood at 222 for 2026 and
+// listed 73, the other 149 saying Israël or la Cisjordanie without ever
+// saying Gaza — and a reader had no way to tell which number was theirs.
+test.describe('the year review, counting what it lists', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('says of a keyword the number its own list holds', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="label"]').first()).toBeAttached();
+    await page.waitForTimeout(2500);
+
+    const words = await page.locator('[data-test="label"]').evaluateAll((drawn) =>
+      drawn.map((word) => (word.textContent ?? '').trim()).filter(Boolean),
+    );
+    expect(words.length, 'the map is drawn').toBeGreaterThan(5);
+
+    // A handful across the range, the widest keyword included.
+    for (const said of [words[0]!, words[Math.floor(words.length / 2)]!, words.at(-1)!]) {
+      const where = await page.evaluate((word) => {
+        const label = [...document.querySelectorAll('[data-test="label"]')].find(
+          (drawn) => (drawn.textContent ?? '').trim() === word,
+        );
+        if (!label) return null;
+        label.scrollIntoView({ block: 'center' });
+        const box = label.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      }, said);
+      if (!where) continue;
+
+      await page.mouse.click(where.x, where.y);
+      await expect(page.locator('[data-test="publications-tally"]')).toBeAttached({
+        timeout: 15_000,
+      });
+
+      const tally = (await page.locator('[data-test="publications-tally"]').textContent()) ?? '';
+      const listed = await page.locator('[data-test="reading"] [data-testid="post-card"]').count();
+      const counted = (tally.match(/\d[\d\u202f\u00a0 ]*/g) ?? []).map((found) =>
+        Number(found.replace(/[^0-9]/g, '')),
+      );
+
+      expect(counted[0], `"${said}": the count stated is not the list`).toBe(listed);
+      // Counted on what says the word, the two numbers are one: a keyword
+      // never stands at a number its own list cannot reach.
+      expect(counted.length, `"${said}" states two counts: "${tally}"`).toBe(1);
+    }
   });
 });

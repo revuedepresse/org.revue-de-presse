@@ -69,7 +69,7 @@
               :list-id="`${figureId}-${section.key}-${open?.cell}`"
               :colspan="span"
               :cards="cardsOf(section.key)"
-              :words="section.label.split(/[,/·]+/).map((word) => word.trim()).filter(Boolean)"
+              :words="wordsOfLabel(section.label)"
               :pending="pending"
               :year="year"
               :failed="failed"
@@ -188,6 +188,7 @@
 import { computed, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
+import { wordsOfLabel } from '../utils/publications-by-words';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
 import TopicPublicationsCell from './TopicPublicationsCell.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
@@ -303,11 +304,7 @@ const opened = ref(new Set<number>());
 // open.
 // What a subject is matched on: the words the map clustered it under, or the
 // words of its own name when the map named none.
-const wordsOf = (row: { label: string }): string[] =>
-  row.label
-    .split(/[,/·]+/)
-    .map((word) => word.trim())
-    .filter(Boolean);
+const wordsOf = (row: { label: string }): string[] => wordsOfLabel(row.label);
 
 const shut = (section: { id: number; label: string }): boolean =>
   section.label !== '' && !opened.value.has(section.id);
