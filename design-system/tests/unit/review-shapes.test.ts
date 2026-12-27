@@ -304,3 +304,26 @@ describe('the carriers of a keyword on a narrow screen', () => {
     expect(tally).toMatch(/min-inline-size:\s*[0-9.]+(ch|rem|px)/);
   });
 });
+
+describe('the reading panel holds what it lists', () => {
+  it('never caps a box’s height without saying what becomes of the rest', () => {
+    // A cap of 18rem with nothing said about the overflow let a list four
+    // thousand points tall pour out of a 288-point box and paint over the
+    // footer. A box that caps its height scrolls or clips; one that does
+    // neither, grows. This reads the whole sheet: the panel was one case of
+    // a shape any rule here could take.
+    const capped: string[] = [];
+    for (const [, selector, body] of sheet.matchAll(/([^\n{}]+)\{([^}]*)\}/g)) {
+      if (!/max-block-size|max-height/.test(body)) continue;
+      if (/overflow(-y)?:\s*(auto|scroll|hidden)/.test(body)) continue;
+      capped.push(selector.trim().split('\n').pop()!.trim());
+    }
+    expect(capped).toEqual([]);
+  });
+
+  it('lets the list stand on a phone at its own height', () => {
+    const phone = sheet.slice(sheet.indexOf('@media (max-width: 40rem)'));
+    const panel = phone.slice(phone.indexOf('.rdp-topic-map__reading {'));
+    expect(panel.slice(0, panel.indexOf('}') + 1)).not.toMatch(/max-block-size/);
+  });
+});
