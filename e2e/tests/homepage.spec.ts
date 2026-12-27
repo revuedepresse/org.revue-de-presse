@@ -17,3 +17,19 @@ test('home renders shell with a synth-fixture-shaped post list', async ({ page }
   expect(count).toBeGreaterThanOrEqual(3);
   expect(count).toBeLessThanOrEqual(7);
 });
+
+// The year review has one way in from the daily pages: the À propos nav in
+// the footer banner, which every page carries. A build that stops handing
+// the shell's href down leaves the review reachable only by typing its
+// address.
+test('the À propos nav offers the year review', async ({ page }) => {
+  await page.goto('/');
+
+  const link = page.locator('.rdp-banner-about__nav a[href^="/revue-de-l-annee-"]');
+  await expect(link.first()).toHaveCount(1);
+  await expect(link.first()).toContainText(/revue de l’année|revue de l'année/i);
+
+  await link.first().click();
+  await expect(page).toHaveURL(/revue-de-l-annee-\d{4}/);
+  await expect(page.getByRole('tab', { name: /chronologie/i })).toBeVisible();
+});
