@@ -10,8 +10,14 @@ export type SourceRow = {
 };
 
 export type Sources = {
-  list: 'presse-francaise' | 'medias-societaires-coop-medias' | 'presse-francaise-et-medias-societaires-coop-medias';
-  // Completes "… proviennent <origin>".
+  list:
+    | 'presse-francaise'
+    | 'medias-societaires-coop-medias'
+    | 'presse-francaise-et-medias-societaires-coop-medias'
+    | 'us-media';
+  // Completes "… proviennent <origin>" in French, "They come from <origin>"
+  // in English: the list's own edition decides which, so the sentence is
+  // written in the language that list is read in.
   origin: string;
   originLink?: { href: string; label: string };
   roster: SourceRow[];
