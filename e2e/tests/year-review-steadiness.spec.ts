@@ -80,3 +80,73 @@ test.describe('the year review, pressing one keyword after another', () => {
     expect(shifting, 'the press shifts the page').toBeLessThanOrEqual(0.1);
   });
 });
+
+// Arriving on the review, on a phone and a poor connection: the page may fill
+// in, it may not jump about while it does.
+test.describe('the year review, as it loads', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  // Cumulative Layout Shift over the whole load. Google calls 0.1 good; what
+  // the drawing and the timeline hold is far better, and holding it is the
+  // point. The table of keywords sizes its columns from its rows on a narrow
+  // screen — a heading read as "Arti cle s" when they were fixed — so its
+  // columns settle as the rows arrive, and its budget says so rather than
+  // pretending otherwise.
+  const SETTLED: Record<string, number> = { carte: 0.005, chronologie: 0.005, sujets: 0.02 };
+
+  for (const tab of ['carte', 'sujets', 'chronologie'] as const) {
+    test(`settles into place rather than jumping about: ${tab}`, async ({ page, browser }) => {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Network.enable');
+      // A phone on a poor connection, which is when a reflow shows.
+      await session.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 300,
+        downloadThroughput: (700 * 1024) / 8,
+        uploadThroughput: (300 * 1024) / 8,
+      });
+      await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+
+      await page.addInitScript(() => {
+        (window as unknown as { shifted: { value: number; who: string[] }[] }).shifted = [];
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & {
+            value: number;
+            hadRecentInput: boolean;
+            sources?: { node?: Node }[];
+          })[]) {
+            if (entry.hadRecentInput) continue;
+            (window as unknown as { shifted: { value: number; who: string[] }[] }).shifted.push({
+              value: entry.value,
+              who: (entry.sources ?? []).map((source) => {
+                const node = source.node as Element | undefined;
+                return node?.nodeType === 1
+                  ? `${node.tagName}.${String(node.className).split(' ')[0]}`
+                  : 'something unnamed';
+              }),
+            });
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+
+      await page.goto(`/revue-de-l-annee-2026?onglet=${tab}&liste=fr`, { waitUntil: 'load' });
+      await expect(page.locator('[role="tab"][aria-selected="true"]')).toBeAttached();
+      await page.waitForTimeout(6000);
+
+      const shifted = await page.evaluate(
+        () => (window as unknown as { shifted: { value: number; who: string[] }[] }).shifted,
+      );
+      const total = shifted.reduce((sum, one) => sum + one.value, 0);
+      const blamed = shifted
+        .sort((first, second) => second.value - first.value)
+        .slice(0, 3)
+        .map((one) => `${one.value.toFixed(4)} moved ${one.who.join(', ') || 'nothing named'}`)
+        .join('; ');
+
+      expect(total, `the page shifts ${total.toFixed(4)} as it loads: ${blamed}`).toBeLessThanOrEqual(
+        SETTLED[tab],
+      );
+      expect(browser.browserType().name()).toBe('chromium');
+    });
+  }
+});

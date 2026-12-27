@@ -130,7 +130,7 @@ const onKey = (event: KeyboardEvent): void => {
       <p class="rdp-presses__live" role="status">{{ current?.label }}</p>
 
       <div class="rdp-presses__strip">
-        <ol class="rdp-presses__sparks">
+        <ol class="rdp-presses__sparks" :style="{ '--weeks': periods.length }">
           <li v-for="(period, index) in periods" :key="period.title" class="rdp-presses__spark-slot">
             <button
               type="button"
