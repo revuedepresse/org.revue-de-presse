@@ -75,60 +75,6 @@
     </ul>
   </article>
 </template>
-          </template>
-        </ul>
-      </li>
-      <li>
-        Trois listes sont proposées pour chaque journée&nbsp;: médias français,
-        Coop-médias, et les deux réunies. Le sélecteur de listes se trouve sous
-        le calendrier — et, sur un téléphone, derrière le bouton des filtres,
-        qu'un script ouvre. Les voici donc en clair&nbsp;:
-        <ul class="rdp-sitemap-page__days">
-          <template v-if="lists">
-            <template :key="list.href" v-for="(list, index) in lists">
-              <li>
-                <a :href="list.href">{{ list.label }}</a>
-              </li>
-            </template>
-          </template>
-        </ul>
-      </li>
-    </ul>
-    <h2 id="map-about">À propos du site</h2>
-    <ul aria-labelledby="map-about">
-      <li>
-        <a href="/sources">Sources des brèves</a> — les comptes suivis et d'où
-        vient chaque liste.
-      </li>
-      <li>
-        <a href="/lettre-quotidienne">La lettre quotidienne</a> — s'abonner au
-        résumé du jour.
-      </li>
-      <li>
-        <a href="/nous-soutenir">Nous soutenir</a> — comment le site est
-        financé.
-      </li>
-      <li>
-        <a href="/nous-contacter">Nous contacter</a> — signaler une erreur ou
-        poser une question.
-      </li>
-    </ul>
-    <h2 id="map-legal">Mentions et conformité</h2>
-    <ul aria-labelledby="map-legal">
-      <li>
-        <a href="/mentions-legales"
-          >Mentions légales et politique de confidentialité</a
-        >
-      </li>
-      <li><a href="/conditions-utilisation">Conditions d'utilisation</a></li>
-      <li>
-        <a href="/accessibilite">Accessibilité</a> — état de conformité,
-        fonctionnalités disponibles et comment signaler un problème.
-      </li>
-    </ul>
-    
-  </article>
-</template>
 
 <script setup lang="ts">
 import { t } from "../utils/i18n";

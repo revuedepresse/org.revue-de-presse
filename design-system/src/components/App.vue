@@ -344,6 +344,13 @@
           :onSitemapClick="(event) => goTo('sitemap')"
           :onNewsletterClick="(event) => goTo('newsletter')"
           :showNewsletter="showNewsletter"
+          :legalNoticeHref="pageLinks?.legal"
+          :termsOfServiceHref="pageLinks?.terms"
+          :contactHref="pageLinks?.contact"
+          :supportHref="pageLinks?.support"
+          :sourcesHref="pageLinks?.sources"
+          :accessibilityHref="pageLinks?.accessibility"
+          :sitemapHref="pageLinks?.sitemap"
         ></BannerAbout>
       </main>
 
