@@ -101,17 +101,19 @@ const goToOtherEdition = (href: string): void => {
 };
 
 // The addresses this edition keeps its own pages at, for the documents that
-// link to one another. The newsletter is null outside French: its signup
-// names the French lists, so the US edition has none to point at.
+// link to one another. Each edition points at its own letter: the French one
+// to the French and Coop-médias letters, the US edition to the US list's.
 const pageLinks = computed(() => ({
   home: editionHomePath(editionLocale.value),
   sources: sourcesPath(selectedListId.value),
-  newsletter: editionLocale.value === 'fr-FR' ? '/fr-FR/lettre-quotidienne' : null,
+  newsletter:
+    editionLocale.value === 'fr-FR' ? '/fr-FR/lettre-quotidienne' : '/en-US/daily-newsletter',
   support: pathForPage('support', editionLocale.value),
   contact: pathForPage('contact', editionLocale.value),
   legal: pathForPage('legal', editionLocale.value),
   terms: pathForPage('terms', editionLocale.value),
   accessibility: pathForPage('accessibility', editionLocale.value),
+  sitemap: pathForPage('sitemap', editionLocale.value),
 }));
 const lists = computed(() =>
   listsForLocale(editionLocale.value, usEditionIsPublished.value).map(({ id, label }) => ({ id, label })),
@@ -490,9 +492,10 @@ function urlForView(view: ViewKey): string {
     case 'sitemap':
       return pathForPage(view, editionLocale.value);
     case 'sources': return sourcesPath(selectedListId.value);
-    // French-only: the signup names the French lists, and the US edition has
-    // one list of its own.
+    // One letter per edition: the French page offers the French lists, the
+    // US page the one list that edition follows.
     case 'newsletter': return '/fr-FR/lettre-quotidienne';
+    case 'newsletter-us': return '/en-US/daily-newsletter';
     case 'newsletter-coop-medias': return '/fr-FR/lettre-quotidienne-coop-medias';
     case 'main':
     default:

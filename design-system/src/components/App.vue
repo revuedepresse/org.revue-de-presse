@@ -59,8 +59,11 @@
             :onSourcesClick="(event) => goTo('sources')"
             :onAccessibilityClick="(event) => goTo('accessibility')"
             :onSitemapClick="(event) => goTo('sitemap')"
-            :onNewsletterClick="(event) => goTo('newsletter')"
+            :onNewsletterClick="
+              (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
+            "
             :showNewsletter="showNewsletter"
+            :pageLinks="pageLinks"
           ></Sidebar>
         </div>
         <main
@@ -188,6 +191,14 @@
               edition="both"
               :action="newsletterSubscribeUrl"
               :frenchMediaOnly="!showNewsletter"
+            ></NewsletterPage>
+          </template>
+
+          <template v-if="currentView === 'newsletter-us'">
+            <NewsletterPage
+              soleEdition="us"
+              :action="newsletterSubscribeUrl"
+              :privacyPolicyHref="pageLinks?.legal"
             ></NewsletterPage>
           </template>
 
@@ -328,6 +339,14 @@
           ></NewsletterPage>
         </template>
 
+        <template v-if="currentView === 'newsletter-us'">
+          <NewsletterPage
+            soleEdition="us"
+            :action="newsletterSubscribeUrl"
+            :privacyPolicyHref="pageLinks?.legal"
+          ></NewsletterPage>
+        </template>
+
         <template v-if="currentView === 'newsletter-coop-medias'">
           <NewsletterPage
             edition="coop-medias"
@@ -343,8 +362,12 @@
           :onSourcesClick="(event) => goTo('sources')"
           :onAccessibilityClick="(event) => goTo('accessibility')"
           :onSitemapClick="(event) => goTo('sitemap')"
-          :onNewsletterClick="(event) => goTo('newsletter')"
+          :onNewsletterClick="
+            (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
+          "
           :showNewsletter="showNewsletter"
+          :singleNewsletter="locale === 'en-US'"
+          :newsletterHref="pageLinks?.newsletter ?? undefined"
           :legalNoticeHref="pageLinks?.legal"
           :termsOfServiceHref="pageLinks?.terms"
           :contactHref="pageLinks?.contact"
@@ -463,7 +486,8 @@ type ViewKey =
   | "accessibility"
   | "sitemap"
   | "newsletter"
-  | "newsletter-coop-medias";
+  | "newsletter-coop-medias"
+  | "newsletter-us";
 type AppProps = {
   // Passed through to the site map, which lists them as plain links: the
   // calendar it used to point at needs a script on the mobile layout.

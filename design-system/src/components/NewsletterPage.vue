@@ -1,26 +1,24 @@
 <template>
   <article
     class="rdp-document rdp-newsletter-page"
-    :data-edition="frenchMediaOnly ? 'fr' : choice"
+    :data-edition="sole ?? choice"
   >
     <h1>
-      {{
-        t(frenchMediaOnly ? "newsletter.fr-only.heading" : "newsletter.heading")
-      }}
+      {{ t(soleKey("heading")) }}
     </h1>
     <p>
-      {{ t(frenchMediaOnly ? "newsletter.fr-only.intro" : "newsletter.intro") }}
+      {{ t(soleKey("intro")) }}
     </p>
     <form
       class="rdp-newsletter-page__form"
       method="post"
       :action="action ?? 'https://api.revue-de-presse.org/newsletter/subscribe'"
     >
-      <template v-if="frenchMediaOnly">
-        <input type="hidden" name="edition" value="fr" />
+      <template v-if="sole !== undefined">
+        <input type="hidden" name="edition" :value="sole" />
       </template>
 
-      <template v-if="!frenchMediaOnly">
+      <template v-if="sole === undefined">
         <fieldset class="rdp-newsletter-page__choice">
           <legend class="rdp-newsletter-page__label">
             {{ t("newsletter.choice.legend") }}
@@ -94,39 +92,23 @@
     <ul>
       <li>
         {{
-          t(
-            frenchMediaOnly
-              ? "newsletter.fr-only.how.confirm"
-              : "newsletter.how.confirm"
-          )
+          t(soleKey("how.confirm"))
         }}
       </li>
       <li>
         {{
-          t(
-            frenchMediaOnly
-              ? "newsletter.fr-only.how.delivery"
-              : "newsletter.how.delivery"
-          )
+          t(soleKey("how.delivery"))
         }}
       </li>
       <li>
         {{
-          t(
-            frenchMediaOnly
-              ? "newsletter.fr-only.how.unsubscribe"
-              : "newsletter.how.unsubscribe"
-          )
+          t(soleKey("how.unsubscribe"))
         }}
       </li>
     </ul>
     <p class="rdp-newsletter-page__fine-print">
       {{
-        t(
-          frenchMediaOnly
-            ? "newsletter.fr-only.fine-print"
-            : "newsletter.fine-print"
-        )
+        t(soleKey("fine-print"))
       }}&nbsp;<a :href="privacyPolicyHref ?? '/fr-FR/mentions-legales'">{{
         t("newsletter.fine-print.privacy-policy")
       }}</a
@@ -137,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { t } from "../utils/i18n";
 const EDITIONS: NewsletterEdition[] = [
@@ -151,7 +133,8 @@ export type NewsletterEdition =
   | "fr"
   | "coop-medias"
   | "fr-coop-medias"
-  | "both";
+  | "both"
+  | "us";
 type NewsletterPageProps = {
   // Endpoint of the API's public sign-up route. The form is a plain HTML
   // POST (no fetch) so it works without JavaScript and the API sees the
@@ -170,9 +153,21 @@ type NewsletterPageProps = {
   // The French media letter alone: no choice of letters, and no other list
   // named. Used where only that letter is offered.
   frenchMediaOnly?: boolean;
+  // One letter and no choice, named. The US edition follows a single list,
+  // so its page offers that letter rather than a menu of French ones.
+  soleEdition?: NewsletterEdition;
 };
 
 const props = defineProps<NewsletterPageProps>();
+// Both ways in meet here, so the template asks one question: is there a
+// single letter on offer, and which one?
+const sole = computed<NewsletterEdition | undefined>(() =>
+  props.soleEdition ?? (props.frenchMediaOnly === true ? "fr" : undefined),
+);
+const soleKey = (suffix: string): string =>
+  sole.value === undefined
+    ? `newsletter.${suffix}`
+    : `newsletter.${sole.value}-only.${suffix}`;
 const choice = ref(
   props.edition && EDITIONS.includes(props.edition) ? props.edition : "both"
 );

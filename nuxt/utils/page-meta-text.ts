@@ -103,6 +103,12 @@ type PageMeta = { title: string; description: string };
 // The US edition reads in English and names itself in English, so its titles
 // are not translations wearing the French site's name.
 const STATIC_PAGE_META_EN_US: Partial<Record<string, PageMeta>> = {
+  'newsletter-us': {
+    title: 'The daily US media newsletter — US press review',
+    description:
+      'Get by email every morning the posts by US media most shared on Bluesky the ' +
+      'day before. One letter a day, nothing else.',
+  },
   legal: {
     title: 'Privacy policy — US press review',
     description:
@@ -192,6 +198,12 @@ const STATIC_PAGE_META: Partial<Record<string, { title: string; description: str
     description:
       'Recevoir chaque matin par e-mail les publications médias parmi les plus relayées ' +
       'sur Bluesky la veille. Une lettre par jour, rien d’autre.',
+  },
+  'newsletter-us': {
+    title: 'La lettre quotidienne des médias américains — Revue de presse',
+    description:
+      'Recevoir chaque matin par e-mail les publications des médias américains parmi ' +
+      'les plus relayées sur Bluesky la veille. Une lettre par jour, rien d’autre.',
   },
   'newsletter-coop-medias': {
     title: 'La lettre quotidienne Coop-médias — Revue de presse',
