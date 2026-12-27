@@ -18,7 +18,21 @@
       <p data-test="publications-tally" class="rdp-topic-map__publications-state">
         {{ t('topic-map.publications.tally', { count: tally }, locale) }}
       </p>
-      <ol :id="listId" data-test="publications" class="rdp-topic-map__publications">
+      <p
+        v-if="pending"
+        data-test="publications-loading"
+        class="rdp-topic-map__publications-loading"
+        role="status"
+      >
+        <span class="rdp-topic-map__publications-bar" aria-hidden="true"></span>
+        {{ t('topic-map.publications.pending', {}, locale) }}
+      </p>
+      <ol
+        :id="listId"
+        data-test="publications"
+        class="rdp-topic-map__publications"
+        :aria-busy="pending ? 'true' : 'false'"
+      >
         <li v-for="card in shown" :key="card.id" class="rdp-topic-map__publication">
           <BlueskyPostCard :post="card" :locale="locale" />
         </li>

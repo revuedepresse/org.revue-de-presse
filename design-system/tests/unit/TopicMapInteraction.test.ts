@@ -396,12 +396,16 @@ describe('TopicMap — reading a node is a decision, not a glance', () => {
     expect(page.emitted('open')).toEqual([[{ key: 'sujet-0', subjects: [0] }]]);
   });
 
-  it('keeps the publications it is showing while the next ones are fetched', async () => {
+  it('keeps the publications it is showing while a node travels', async () => {
+    // Through an arrangement's travel the list stays: nothing was asked for
+    // and a list that empties and refills under the reader flickers. It is
+    // only a list on its way that replaces it with a word about the wait —
+    // see 'does not leave the last keyword’s list under the name of the
+    // next'.
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
     await page.findAll('[data-test="dot"]')[0].trigger('click');
     expect(page.findAll('[data-test="publications"] li').length).toBeGreaterThan(0);
 
-    await page.setProps({ pending: true });
     await page.findAll('[data-test="dot"]')[1].trigger('click');
     expect(page.findAll('[data-test="publications"] li').length).toBeGreaterThan(0);
     expect(page.find('[data-test="publications-pending"]').exists()).toBe(false);
@@ -890,5 +894,115 @@ describe('TopicMapPlot — a face the CDN no longer serves', () => {
     await page.findAll('[data-test="outlet"]')[0].find('image').trigger('error');
     expect(page.findAll('[data-test="outlet"]')[0].find('image').exists()).toBe(false);
     expect(page.findAll('[data-test="outlet"]')[0].find('circle').exists()).toBe(true);
+  });
+});
+
+describe('TopicMap — a node small enough to miss', () => {
+  // The field is 100 units tall whatever the screen, so on a phone, where
+  // the drawing is about 260 points tall, one unit is some 2.6 points: the
+  // smallest keywords — loup, pompiers — are drawn four units across and
+  // offer a target of ten points. A thumb misses, and missing reads as a
+  // page that does not answer.
+  it('gives every node a target a thumb can land on', () => {
+    const page = mount(TopicMapPlot, { props });
+    const targets = page.findAll('[data-test="target"]');
+    expect(targets).toHaveLength(props.dots.length);
+    for (const target of targets) {
+      expect(Number(target.attributes('r'))).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('opens the keyword whose target was pressed', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="target"]')[1]!.trigger('click');
+    expect(page.emitted('open')).toBeTruthy();
+    expect(page.find('[data-test="reading"]').text()).toContain('grève, syndicats');
+  });
+
+  it('opens the keyword whose name was pressed', async () => {
+    // The word is what a reader aims at, not the circle beside it.
+    const page = mount(TopicMapPlot, { props });
+    const named = page.findAll('[data-test="label"]');
+    expect(named.length).toBeGreaterThan(0);
+    await named[0]!.trigger('click');
+    expect(page.emitted('open')).toBeTruthy();
+  });
+
+  it('keeps the target under the reader’s finger, not over the drawing', () => {
+    // A target is a handle, never ink: it must not dim or hide a node.
+    expect(block).toMatch(/\.rdp-topic-map__target \{[^}]*fill:\s*transparent/);
+  });
+});
+
+describe('TopicMap — saying that a list is on its way', () => {
+  const carried = { key: 'sujet-1', posts: [] };
+
+  it('says it is fetching before anything is listed', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, pending: true } });
+    await page.findAll('[data-test="target"]')[1]!.trigger('click');
+    expect(page.find('[data-test="publications-pending"]').exists()).toBe(true);
+  });
+
+  it('says it is fetching while the keyword’s own list is on screen', async () => {
+    // The same keyword, asked for again: its publications stay — they are
+    // its own — and a strip above them says more are on their way, so the
+    // page never looks as though it ignored the press.
+    const listed = {
+      key: 'sujet-0',
+      posts: [
+        {
+          id: 'one',
+          authorName: 'Mediapart',
+          authorHandle: 'mediapart.fr',
+          body: 'gaza',
+          publishedAt: new Date('2026-02-02T10:00:00Z'),
+          metrics: { replies: 0, reposts: 1, likes: 1 },
+          hasMedia: false,
+        },
+      ],
+    };
+    const page = mount(TopicMapPlot, {
+      props: { ...props, publications: listed, words: ['gaza'], pending: true },
+    });
+    // Node 0 is the one the listed publications belong to.
+    await page.findAll('[data-test="target"]')[0]!.trigger('click');
+    expect(page.find('[data-test="publications-loading"]').exists()).toBe(true);
+    expect(page.find('[data-test="publications"]').attributes('aria-busy')).toBe('true');
+  });
+
+  it('does not leave the last keyword’s list under the name of the next', async () => {
+    // The panel keeps a list through a node's travel so it does not flicker;
+    // a list on its way is not travel, and the publications of another
+    // keyword are not an answer about this one.
+    const listed = {
+      key: 'sujet-0',
+      posts: [
+        {
+          id: 'one',
+          authorName: 'Mediapart',
+          authorHandle: 'mediapart.fr',
+          body: 'gaza',
+          publishedAt: new Date('2026-02-02T10:00:00Z'),
+          metrics: { replies: 0, reposts: 1, likes: 1 },
+          hasMedia: false,
+        },
+      ],
+    };
+    const page = mount(TopicMapPlot, { props: { ...props, publications: listed } });
+    await page.findAll('[data-test="target"]')[0]!.trigger('click');
+    expect(page.findAll('[data-testid="post-card"]').length).toBe(1);
+
+    await page.setProps({ pending: true });
+    await page.findAll('[data-test="target"]')[1]!.trigger('click');
+    expect(page.find('[data-test="reading"]').text()).toContain('grève, syndicats');
+    expect(page.findAll('[data-testid="post-card"]').length).toBe(0);
+    expect(page.find('[data-test="publications-pending"]').exists()).toBe(true);
+  });
+
+  it('stops saying so once the list has arrived', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
+    await page.findAll('[data-test="target"]')[1]!.trigger('click');
+    expect(page.find('[data-test="publications-pending"]').exists()).toBe(false);
+    expect(page.find('[data-test="publications-loading"]').exists()).toBe(false);
   });
 });

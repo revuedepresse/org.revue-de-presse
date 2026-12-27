@@ -1,5 +1,10 @@
 <template>
-  <aside class="rdp-topic-map__reading" data-test="reading" :aria-label="t('topic-map.reading', {}, locale)">
+  <aside
+    ref="panel"
+    class="rdp-topic-map__reading"
+    data-test="reading"
+    :aria-label="t('topic-map.reading', {}, locale)"
+  >
     <p v-if="!at" class="rdp-topic-map__reading-hint">
       {{ t('topic-map.reading.hint', {}, locale) }}
     </p>
@@ -29,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { formatExactCount } from '../utils/intl';
 import { t, type Locale } from '../utils/i18n';
 import TopicPublicationsList from './TopicPublicationsList.vue';
@@ -53,6 +58,31 @@ const props = defineProps<{
 }>();
 
 const cards = computed(() => props.cards ?? []);
+
+// The ground the panel stands on while the next list is fetched. Without it
+// the panel falls to the height of one line the moment a keyword is pressed
+// and springs back when the answer lands, which throws the page about under
+// a reader who is holding their place in it.
+const panel = ref<HTMLElement | null>(null);
+
+// The measurement is handed to the stylesheet as a custom property, the way
+// the week sparks hand it their height: the rule stays in the stylesheet and
+// the served markup carries no style of its own.
+watch(
+  () => props.pending,
+  (now, before) => {
+    const standing = panel.value;
+    if (!standing) return;
+    if (now && !before) {
+      standing.style.setProperty(
+        '--reading-standing',
+        `${Math.round(standing.getBoundingClientRect().height)}px`,
+      );
+      return;
+    }
+    if (!now) standing.style.removeProperty('--reading-standing');
+  },
+);
 
 const tally = computed(() => formatExactCount(props.at?.articles ?? 0, props.locale ?? 'fr-FR'));
 
