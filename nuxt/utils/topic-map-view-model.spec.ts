@@ -167,6 +167,45 @@ describe('topicMapViewModel places the press among the subjects', () => {
     expect(afp.map((tie) => tie.to)).toEqual([0, 1]);
   });
 
+  it('joins an outlet no subject names to the one it stands on', () => {
+    const marooned = {
+      ...withPress,
+      outlets: [
+        ...withPress.outlets,
+        { handle: 'ouest-france.fr', articles: 4, x: 0.95, y: 0.95, regions: [] },
+      ],
+    } as unknown as ReadMap;
+    const drawn = topicMapViewModel(marooned, [2025, 2026]);
+    const ties = drawn.ties.filter((tie) => tie.handle === 'ouest-france.fr');
+    expect(ties.map((tie) => tie.to)).toEqual([1]);
+  });
+
+  it('says what an outlet no subject names stands on, so its card is not blank', () => {
+    const marooned = {
+      ...withPress,
+      outlets: [
+        ...withPress.outlets,
+        { handle: 'ouest-france.fr', articles: 4, x: 0.95, y: 0.95, regions: [] },
+      ],
+    } as unknown as ReadMap;
+    const drawn = topicMapViewModel(marooned, [2025, 2026]);
+    const mark = drawn.marks.find((entry) => entry.handle === 'ouest-france.fr');
+    expect(mark?.subjects).toEqual(['grève']);
+  });
+
+  it('leaves no face on the map with nothing to join it to', () => {
+    const marooned = {
+      ...withPress,
+      outlets: [
+        ...withPress.outlets,
+        { handle: 'ouest-france.fr', articles: 4, x: 0.95, y: 0.95, regions: [] },
+      ],
+    } as unknown as ReadMap;
+    const drawn = topicMapViewModel(marooned, [2025, 2026]);
+    const joined = new Set(drawn.ties.map((tie) => tie.handle));
+    expect(drawn.marks.filter((mark) => !joined.has(mark.handle))).toEqual([]);
+  });
+
   it('draws a tie from the outlet’s own place to the subject’s', () => {
     const tie = view.ties.find((t) => t.handle === 'mediapart.fr');
     const gaza = view.dots.find((dot) => dot.id === 0);
