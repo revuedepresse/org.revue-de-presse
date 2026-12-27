@@ -490,3 +490,11 @@ describe('a note reads the same under every choice', () => {
     expect(sheet.slice(on, sheet.indexOf('}', on) + 1)).not.toMatch(/opacity:/);
   });
 });
+
+describe('a note is above every bar, not only its own', () => {
+  it('lifts the bar that is telling a reader something', () => {
+    const at = sheet.indexOf(".rdp-choice-bar[data-telling='true'] {");
+    expect(at, 'the lifted bar has a rule').toBeGreaterThan(-1);
+    expect(sheet.slice(at, sheet.indexOf('}', at) + 1)).toMatch(/z-index:\s*60/);
+  });
+});

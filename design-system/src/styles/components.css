@@ -1297,11 +1297,17 @@
           overflow: visible;
           /* A note hangs over whatever follows the bar — the next row of
              choices, the search field, the table — so the bar sits above
-             them all rather than only above its own row. */
+             them all rather than only above its own row. The bar being
+             pointed at rises above its neighbours too: at the same height
+             the one drawn later won, and a note came out under the bar
+             below it. */
           position: relative;
           z-index: 30;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: var(--radius-default);
+        }
+        .rdp-choice-bar[data-telling='true'] {
+          z-index: 60;
         }
         .rdp-choice-bar__choice:first-of-type {
           border-start-start-radius: var(--radius-default);
