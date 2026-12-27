@@ -57,3 +57,29 @@ describe('one of a thing is not several', () => {
     );
   });
 });
+
+describe('every choice the map offers has its words', () => {
+  it('names an arrangement, a measure and a list in both tongues', () => {
+    const keys = [
+      ...['reading', 'families', 'volume'].flatMap((how) => [
+        `topic-map.arrangement.${how}`,
+        `topic-map.arrangement.${how}.hint`,
+        `topic-map.arrangement.${how}.short`,
+      ]),
+      ...['volume', 'carriers'].flatMap((what) => [
+        `topic-map.measure.${what}`,
+        `topic-map.measure.${what}.hint`,
+        `topic-map.measure.${what}.short`,
+      ]),
+      ...['fr', 'coop-medias', 'fr-coop-medias'].flatMap((list) => [
+        `topic-map.list.${list}.hint`,
+        `topic-map.list.${list}.short`,
+      ]),
+    ];
+    for (const key of keys) {
+      for (const locale of ['fr-FR', 'en-GB'] as Locale[]) {
+        expect(t(key, {}, locale), `${key} is missing from ${locale}`).not.toBe(key);
+      }
+    }
+  });
+});

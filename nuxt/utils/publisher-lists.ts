@@ -8,5 +8,9 @@ const REVIEW_LABELS: Record<PublisherListId, string> = {
   'fr-coop-medias': 'Les deux',
 };
 export const reviewLabelOf = (list: PublisherListId): string => REVIEW_LABELS[list];
+// The review used to rename the lists for its own filters. It no longer
+// does: one name per list, the site's.
+export const reviewLabelOf = (list: PublisherListId): string =>
+  PUBLISHER_LISTS.find((entry) => entry.id === list)!.label;
 
 

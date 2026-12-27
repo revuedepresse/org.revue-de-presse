@@ -6,8 +6,8 @@ const artifact: TwoPressesArtifact = {
   span: { from: '2025-03-10', to: '2026-11-02' },
   months: [],
   presses: [
-    { list: 'fr', label: 'Presse établie' },
-    { list: 'coop-medias', label: 'Sociétaires de Coop-médias' },
+    { list: 'fr', label: 'Médias français' },
+    { list: 'coop-medias', label: 'Coop-médias' },
   ],
   weeks: [
     {
@@ -169,13 +169,13 @@ describe('twoPressesViewModel', () => {
 
   it('names each press world from the artifact, not from the page', () => {
     expect(weeks[0]?.sides.map((s) => s.label)).toEqual([
-      'Presse établie',
-      'Sociétaires de Coop-médias',
+      'Médias français',
+      'Coop-médias',
     ]);
   });
 
   it('says which world was relayed more that week', () => {
-    expect(weeks[0]?.verdict).toBe('Presse établie, +35 % de relais');
+    expect(weeks[0]?.verdict).toBe('Médias français, +35 % de relais');
   });
 
   it('says plainly when a world published nothing that week', () => {

@@ -293,10 +293,11 @@ describe('the carriers of a keyword on a narrow screen', () => {
     // may: max-inline-size and overflow-x alone left the bar 515 points wide
     // on a 320-point screen, so the whole review scrolled sideways.
     expect(rule('.rdp-choice-bar')).toMatch(/min-inline-size:\s*0/);
-    // Every bar of choices behaves like the list bar did: it scrolls inside
-    // itself rather than making the page scroll.
+    // A bar never makes the page scroll: it wraps its choices onto another
+    // row instead. It does not clip either, or the note under a choice would
+    // go with the overflow.
     expect(rule('.rdp-choice-bar')).toMatch(/max-inline-size:\s*100%/);
-    expect(rule('.rdp-choice-bar')).toMatch(/overflow-x:\s*auto/);
+    expect(rule('.rdp-choice-bar')).toMatch(/overflow:\s*visible/);
     expect(rule('.rdp-choice-bar')).not.toMatch(/flex:\s*none/);
   });
 
@@ -412,5 +413,15 @@ describe('a phone keeps every choice whole', () => {
     expect(bar.slice(0, bar.indexOf('}'))).toMatch(/flex-wrap:\s*wrap/);
     const choice = narrow.slice(narrow.indexOf('.rdp-choice-bar__choice {'));
     expect(choice.slice(0, choice.indexOf('}'))).toMatch(/white-space:\s*normal/);
+  });
+});
+
+describe('a note under a choice is not cut off by its own bar', () => {
+  it('leaves the bar unclipped and rounds the choices at its ends', () => {
+    const start = sheet.indexOf('.rdp-choice-bar {');
+    const bar = sheet.slice(start, sheet.indexOf('}', start) + 1);
+    expect(bar).toMatch(/overflow:\s*visible/);
+    expect(bar).not.toMatch(/overflow(-x|-y)?:\s*(hidden|auto)/);
+    expect(sheet).toContain('.rdp-choice-bar__choice:first-of-type');
   });
 });
