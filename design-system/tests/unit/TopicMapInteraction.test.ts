@@ -531,7 +531,7 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
     const page = mount(TopicMapPlot, { props });
     const reading = page.find('[data-test="reading"]');
     expect(reading.exists()).toBe(true);
-    expect(reading.text()).toContain('Pointez');
+    expect(reading.text()).toContain('Survolez');
   });
 
   it('reads the subject there, named, rather than beside the pointer', async () => {

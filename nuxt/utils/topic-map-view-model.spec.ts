@@ -195,6 +195,12 @@ describe('topicMapViewModel places the press among the subjects', () => {
   it('joins an outlet no subject names to the one it stands on', () => {
     const marooned = {
       ...withPress,
+      // Carried the keyword, named by no subject: stands on the nearest.
+      regions: withPress.regions.map((region) =>
+        region.id === 1
+          ? { ...region, outlets: [...region.outlets, { handle: 'ouest-france.fr', articles: 4 }] }
+          : region,
+      ),
       outlets: [
         ...withPress.outlets,
         { handle: 'ouest-france.fr', articles: 4, x: 0.95, y: 0.95, regions: [] },
@@ -208,6 +214,12 @@ describe('topicMapViewModel places the press among the subjects', () => {
   it('says what an outlet no subject names stands on, so its card is not blank', () => {
     const marooned = {
       ...withPress,
+      // Carried the keyword, named by no subject: stands on the nearest.
+      regions: withPress.regions.map((region) =>
+        region.id === 1
+          ? { ...region, outlets: [...region.outlets, { handle: 'ouest-france.fr', articles: 4 }] }
+          : region,
+      ),
       outlets: [
         ...withPress.outlets,
         { handle: 'ouest-france.fr', articles: 4, x: 0.95, y: 0.95, regions: [] },
@@ -221,6 +233,12 @@ describe('topicMapViewModel places the press among the subjects', () => {
   it('leaves no face on the map with nothing to join it to', () => {
     const marooned = {
       ...withPress,
+      // Carried the keyword, named by no subject: stands on the nearest.
+      regions: withPress.regions.map((region) =>
+        region.id === 1
+          ? { ...region, outlets: [...region.outlets, { handle: 'ouest-france.fr', articles: 4 }] }
+          : region,
+      ),
       outlets: [
         ...withPress.outlets,
         { handle: 'ouest-france.fr', articles: 4, x: 0.95, y: 0.95, regions: [] },
@@ -530,5 +548,53 @@ describe('the tallies beside a count decompose that count', () => {
     const row = view.rows[0]!;
     const shown = row.outlets.slice(0, 3).reduce((sum, outlet) => sum + outlet.articles, 0);
     expect(shown + row.othersArticles).toBe(row.articles);
+  });
+});
+
+describe('a title is drawn by what it carried of the keywords', () => {
+  const map = {
+    articles: 4,
+    regions: [
+      {
+        id: 1,
+        label: 'Gaza',
+        articles: 4,
+        x: 0.5,
+        y: 0.5,
+        years: [
+          { year: 2025, articles: 3 },
+          { year: 2026, articles: 1 },
+        ],
+        outlets: [
+          {
+            handle: 'carried.fr',
+            articles: 4,
+            years: [
+              { year: 2025, articles: 3 },
+              { year: 2026, articles: 1 },
+            ],
+          },
+        ],
+      },
+    ],
+    edges: [],
+    outlets: [
+      { handle: 'carried.fr', x: 0.2, y: 0.2, articles: 4, regions: [1] },
+      // Filed beside the keyword by the clustering, but none of its posts
+      // says the word, so it carried none of it.
+      { handle: 'empty.fr', x: 0.8, y: 0.8, articles: 9, regions: [1] },
+    ],
+  };
+
+  it('leaves out a title that carried none of them', () => {
+    const view = topicMapViewModel(map, [2025, 2026]);
+    expect(view.marks.map((mark) => mark.handle)).toEqual(['carried.fr']);
+    expect(view.ties.every((tie) => tie.handle === 'carried.fr')).toBe(true);
+  });
+
+  it('leaves it out for the year on screen too', () => {
+    const view = topicMapViewModel(map, [2025, 2026], { only: 2026 });
+    expect(view.marks.map((mark) => mark.handle)).toEqual(['carried.fr']);
+    expect(view.marks[0]?.articles).toBe(1);
   });
 });
