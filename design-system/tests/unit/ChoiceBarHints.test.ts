@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ChoiceBar from '../../src/components/ChoiceBar.vue';
 
@@ -124,5 +125,22 @@ describe('the bar telling a reader something rises above the others', () => {
 
     await page.findAll('.rdp-choice-bar__choice')[0]!.trigger('pointerleave');
     expect(page.find('fieldset').attributes('data-telling')).toBe('false');
+  });
+});
+
+describe('a reader with no pointer still gets the note', () => {
+  it('shows the pressed choice’s note for a while, then lets it go', async () => {
+    vi.useFakeTimers();
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const second = page.findAll('.rdp-choice-bar__input')[1]!;
+
+    await second.trigger('click');
+    const notes = () => page.findAll('[data-test="choice-hint"]').map((n) => n.attributes('data-open'));
+    expect(notes()[1]).toBe('true');
+
+    vi.advanceTimersByTime(4000);
+    await nextTick();
+    expect(notes()[1]).toBe('false');
+    vi.useRealTimers();
   });
 });

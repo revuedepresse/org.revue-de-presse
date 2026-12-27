@@ -65,6 +65,7 @@ const choose = (key: string): void => {
   if (said === key) return;
   said = key;
   emit('choose', key);
+  show(key);
   queueMicrotask(() => {
     said = undefined;
   });
@@ -101,6 +102,20 @@ const place = async (key: string): Promise<void> => {
 const hint = (key: string): void => {
   open.value = key;
   void place(key);
+};
+
+// A phone has no pointer to rest on a choice, so a press shows that
+// choice's note for a moment and then lets it go.
+const SHOWN = 3500;
+let letting: ReturnType<typeof setTimeout> | undefined;
+
+const show = (key: string): void => {
+  hint(key);
+  if (letting !== undefined) clearTimeout(letting);
+  letting = setTimeout(() => {
+    unhint(key);
+    letting = undefined;
+  }, SHOWN);
 };
 
 const unhint = (key: string): void => {
