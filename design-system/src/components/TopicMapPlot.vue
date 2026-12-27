@@ -749,7 +749,14 @@ const wordAt = (x: number, y: number): number | string | undefined => {
   return undefined;
 };
 
+// Only where nothing else answered: a press that landed on a node is that
+// node's, and matching the words again over it opened whatever word happened
+// to cross that spot a moment later.
+const ANSWERS = '[data-test="dot"], [data-test="target"], [data-test="label"], [data-test="outlet"]';
+
 const pressedGround = (event: MouseEvent): void => {
+  const on = event.target as Element | null;
+  if (on?.closest?.(ANSWERS)) return;
   const said = wordAt(event.clientX, event.clientY);
   if (said === undefined) return;
   read(said);

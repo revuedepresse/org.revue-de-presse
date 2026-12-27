@@ -793,3 +793,28 @@ test.describe('the table changes once when the list changes', () => {
     expect(asked.length, `asked ${JSON.stringify(asked)}`).toBe(1);
   });
 });
+
+test.describe('a press opens one thing', () => {
+  test('asks for the pressed node alone, and keeps it open', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (call) => {
+      if (call.url().includes('/carte/publications?')) {
+        asked.push(new URL(call.url()).searchParams.get('sujets') ?? '-');
+      }
+    });
+
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+    await page.waitForTimeout(1200);
+
+    const panel = page.locator('.rdp-tabs__panel:not([hidden])');
+    // Three nodes in a row: the press that follows another is where the
+    // panel was seen to open one word and then swap itself for another.
+    for (const nth of [0, 4, 8]) {
+      asked.length = 0;
+      await panel.locator('[data-test="dot"]').nth(nth).click({ force: true });
+      await page.waitForTimeout(2500);
+      expect(asked, `one press asked ${JSON.stringify(asked)}`).toHaveLength(1);
+    }
+  });
+});
