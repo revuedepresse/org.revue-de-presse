@@ -13,15 +13,15 @@
           :authenticated="false"
           :onLogoClick="(event) => goHome()"
         ></AppHeader>
+        <div v-if="$slots['header-action']" class="rdp-app__header-action">
+          <slot name="header-action"></slot>
+        </div>
         <EditionSwitch
           v-if="editionSwitchHref !== undefined && editionSwitchTarget !== undefined"
           :locale="locale"
           :href="editionSwitchHref"
           :target="editionSwitchTarget"
         ></EditionSwitch>
-        <div v-if="$slots['header-action']" class="rdp-app__header-action">
-          <slot name="header-action"></slot>
-        </div>
       </div>
     </div>
     <template v-if="showPopularNews === true">

@@ -162,7 +162,6 @@
           display: flex;
           align-items: center;
           margin-left: auto;
-          padding-right: var(--separation-2);
         }
         /* The edition switch sits in the header ribbon, which is outside
            .rdp-document, so none of the document link rules reach it: left to
@@ -177,7 +176,11 @@
           display: inline-flex;
           align-items: center;
           gap: var(--separation-0);
-          margin-left: auto;
+          /* Anchored to the trailing edge of the ribbon, after the action, so
+             it holds one position at every width instead of drifting along
+             the row as the wordmark grows and shrinks. The action keeps the
+             margin that pushes the pair right. */
+          padding-left: var(--separation-2);
           padding-right: var(--separation-2);
           color: var(--link-fg-on-light);
           text-decoration: none;
@@ -211,24 +214,13 @@
         .rdp-app--mobile .rdp-app__header-inner {
           max-width: 480px;
         }
-        /* On a phone the row is tight, so the switch gives up the word and
-           keeps the flag, which is the part that reads at a glance. The
-           accessible name carries the language either way, so nothing is
-           lost to a screen reader. */
+        /* On a phone the row is tight, so the padding tightens with it. The
+           label itself stays: two letters cost almost nothing, and a flag on
+           its own names a country rather than a language. */
         @media (max-width: 420px) {
           .rdp-edition-switch {
+            padding-left: var(--separation-1);
             padding-right: var(--separation-1);
-          }
-          .rdp-edition-switch__language {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-          }
-          .rdp-edition-switch__flag {
-            font-size: 20px;
           }
         }
         /* Drop AppHeader’s own white bg + border so the ribbon’s full-width
@@ -411,6 +403,12 @@
           color: inherit;
           display: inline-flex;
           align-items: center;
+          /* The wordmark inside already asks to be cut short rather than
+             wrapped, but a flex item will not shrink below its content
+             unless it is told it may. Without this the ellipsis never
+             engaged: the brand simply overflowed its box and ran underneath
+             whatever the header row held to its right. */
+          min-width: 0;
         }
         .rdp-app-header__myspace {
           margin-left: auto;
@@ -1042,6 +1040,9 @@
           display: inline-flex;
           align-items: center;
           gap: var(--separation-1);
+          /* Same reason as the home button around it: the shrink has to reach
+             the wordmark for its ellipsis to do anything. */
+          min-width: 0;
         }
         .rdp-logo__wordmark {
           /* The brand never breaks across lines. On a screen too narrow for

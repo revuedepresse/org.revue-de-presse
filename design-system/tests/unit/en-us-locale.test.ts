@@ -10,11 +10,10 @@ describe('the US edition has a dictionary of its own', () => {
     expect(Object.keys(enUS).sort()).toEqual(Object.keys(enGB).sort());
   });
 
-  // Names, not phrases: these stay as they are in every edition. Coop-médias
-  // is the list's own name. "Français" is the language naming itself, which is
-  // what the edition switch offers a reader who cannot read the page they are
-  // on — translating it there would defeat the control.
-  const PROPER_NOUNS = ['Coop-médias', 'Français'];
+  // Coop-médias is the list's own name, not a phrase: a name stays as it is
+  // in every edition. The edition switch needs no entry here any more — it
+  // reads "Fr" and "En", which carry no accent to catch.
+  const PROPER_NOUNS = ['Coop-médias'];
 
   it('leaves no French phrase untranslated', () => {
     const french = Object.entries(enUS as Record<string, string>).filter(
