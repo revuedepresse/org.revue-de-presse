@@ -420,7 +420,7 @@ test.describe('the year review, as it was asked for', () => {
 
     const measure = panel.locator('[data-test="measure"]');
     await expect(measure).toBeVisible();
-    await measure.getByText(/nombre de titres/i).click();
+    await measure.locator('.rdp-choice-bar__long', { hasText: /nombre de titres/i }).click();
 
     const byTitles = await dots.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute('data-shade')),

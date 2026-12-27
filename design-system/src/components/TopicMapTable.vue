@@ -22,6 +22,8 @@
       {{ t('topic-map.reloading') }}
     </p>
     <section
+      v-if="!nothingNamed"
+      ref="scroller"
       class="rdp-topic-map__scroller"
       tabindex="0"
       :aria-label="caption"
@@ -218,7 +220,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
 import { plain, wordsOfLabel } from '../utils/publications-by-words';
@@ -387,6 +389,27 @@ const countsOf = (row: Row) => {
 
 // One section per family, or the one section the table has always been.
 const sought = ref('');
+
+// A list of another length would drop the page from under whoever is reading
+// below the table. The height it had is held until the next rows are in, and
+// written to the element rather than bound, so the served markup carries no
+// style attribute.
+const scroller = ref<HTMLElement | null>(null);
+
+watch(
+  () => props.reloading,
+  (waiting) => {
+    const held = scroller.value;
+    if (!held) return;
+    if (waiting) {
+      held.style.minBlockSize = `${held.offsetHeight}px`;
+      return;
+    }
+    void nextTick(() => {
+      held.style.minBlockSize = '';
+    });
+  },
+);
 
 // What was typed, matched the way the rest of the review matches words:
 // accents folded, case ignored, anywhere in the keyword.

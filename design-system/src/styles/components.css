@@ -1083,8 +1083,12 @@
           opacity: 0.75;
         }
         .rdp-topic-map__controls-row {
-          display: flex;
-          flex-wrap: wrap;
+          /* Three choices beside two: the proportion is what makes a choice
+             in this row end where a choice in the row above it does. The
+             list bar, which another component draws, is given the same
+             fraction of the same width. */
+          display: grid;
+          grid-template-columns: 3fr 2fr;
           align-items: stretch;
           gap: var(--separation-1) var(--separation-2);
           margin-block: var(--separation-1) var(--separation-2);
@@ -1454,6 +1458,22 @@
             grid-auto-columns: minmax(0, 1fr);
           }
         }
+        .rdp-topic-map__controls-row > .rdp-choice-bar {
+          inline-size: 100%;
+        }
+        .rdp-topic-map__lists {
+          inline-size: calc((100% - var(--separation-2)) * 0.6);
+        }
+        /* Side by side needs room for both: below the breakpoint each bar
+           takes the width it has. */
+        @media (max-width: 47.9375rem) {
+          .rdp-topic-map__controls-row {
+            grid-template-columns: 1fr;
+          }
+          .rdp-topic-map__lists {
+            inline-size: 100%;
+          }
+        }
         .rdp-choice-bar__legend {
           /* The group is named for anyone who hears it; the bar reads as one
              row of choices on screen, where a printed name would repeat what
@@ -1506,7 +1526,7 @@
           position: absolute;
           inset-block-start: calc(100% + 0.4rem);
           inset-inline-start: 50%;
-          translate: calc(-50% + var(--rdp-choice-hint-shift, 0px)) 0;
+          translate: -50% 0;
           z-index: 20;
           inline-size: max-content;
           max-inline-size: min(22rem, calc(100vw - 2rem));
@@ -1524,6 +1544,15 @@
           visibility: hidden;
           transition: opacity 120ms ease-out;
           pointer-events: none;
+        }
+        .rdp-choice-bar__choice:first-of-type .rdp-choice-bar__hint {
+          inset-inline-start: 0;
+          translate: none;
+        }
+        .rdp-choice-bar__choice:last-of-type .rdp-choice-bar__hint {
+          inset-inline-start: auto;
+          inset-inline-end: 0;
+          translate: none;
         }
         .rdp-choice-bar__hint[data-open='true'] {
           opacity: 1;

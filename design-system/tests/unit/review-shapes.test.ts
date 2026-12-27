@@ -389,3 +389,18 @@ describe('the way back to the map stays within reach', () => {
     expect(back).toMatch(/margin-block-end:|margin-bottom:/);
   });
 });
+
+describe('the rows of controls line up with each other', () => {
+  it('gives the list and the arrangement the same track, so their edges meet', () => {
+    const start = sheet.indexOf('.rdp-topic-map__controls-row {');
+    const row = sheet.slice(start, sheet.indexOf('}', start) + 1);
+    expect(row).toMatch(/display:\s*grid/);
+    // Three choices to the left, two to the right: the proportion is what
+    // makes a choice in one row end where a choice in the other does.
+    expect(row).toMatch(/grid-template-columns:\s*3fr 2fr/);
+
+    const lists = sheet.indexOf('.rdp-topic-map__lists {');
+    const bar = sheet.slice(lists, sheet.indexOf('}', lists) + 1);
+    expect(bar).toMatch(/inline-size:\s*calc\(\(100% - var\(--separation-2\)\) \* 0\.6\)/);
+  });
+});
