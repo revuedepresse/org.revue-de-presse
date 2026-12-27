@@ -11,9 +11,7 @@ const plain = (text: string): string =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-// The separators a keyword's words are written with, wherever a label is
-// read: the drawing split on commas and the table on commas, slashes and
-// middle dots, which made the same keyword two different sets of words.
+// The separators a label's words are written with, wherever one is read.
 const SEPARATORS = /[,/·]+/;
 
 export const wordsOfLabel = (label: string): string[] =>

@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// A keyword whose circle says 44 and whose panel then shows nothing is the
-// page looking broken. Whatever happens, the panel accounts for it.
+// Whatever happens to the request, the panel accounts for it.
 test.describe('the year review, when a list cannot be fetched', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -26,8 +25,7 @@ test.describe('the year review, when a list cannot be fetched', () => {
     await expect(failed, 'a request that failed leaves the panel saying nothing').toBeAttached({
       timeout: 10_000,
     });
-    // Not the sentence for a year that holds nothing: the two are different
-    // answers and only one of them is worth asking again.
+    // Not the sentence for a year that holds nothing.
     await expect(page.locator('[data-test="publications-empty"]')).toHaveCount(0);
 
     refuse = false;
@@ -68,11 +66,9 @@ test.describe('the year review, when a list cannot be fetched', () => {
 
     const tally = page.locator('[data-test="publications-tally"]');
     await expect(tally).toBeAttached({ timeout: 15_000 });
-    // Counted on what says the word, the map's number and the list's are one
-    // number. The panel can still state both — it did while the map was
-    // counted by the clustering, and a unit case holds it to that — but on
-    // this page a keyword has one count and the sentence says it plainly.
-    await expect(tally).toHaveText(/^\d[\d\u202f\u00a0 ]*\s+publications?\s+disent/);
+    // One count per keyword here; the two-count sentence is held by a unit
+    // case, for a count whose list cannot reach it.
+    await expect(tally).toHaveText(/^\d[\d\u202f\u00a0 ]*\s+publications?\s+contiennent/);
     const listed = await page.locator('[data-test="reading"] [data-testid="post-card"]').count();
     const said = (await tally.textContent()) ?? '';
     expect(Number((said.match(/^[\d\u202f\u00a0 ]+/)?.[0] ?? '').replace(/[^0-9]/g, ''))).toBe(
@@ -81,9 +77,7 @@ test.describe('the year review, when a list cannot be fetched', () => {
   });
 });
 
-// The list is the intersection of two filters: the year the review walks, and
-// the keyword the reader pressed. Either one dropped would list publications
-// the page is not about.
+// The list is the year the review walks intersected with the keyword.
 test.describe('the year review, listing only its own year', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -125,10 +119,7 @@ test.describe('the year review, listing only its own year', () => {
   }
 });
 
-// One panel, one keyword. The name at the top, the word the sentence quotes
-// and the publications under it all belong together — pointing at a second
-// keyword while the first is open used to put "eau" over twelve articles
-// that say "climat".
+// One panel, one keyword: the name, the quoted word and the list agree.
 test.describe('the year review, naming what it lists', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -170,10 +161,7 @@ test.describe('the year review, naming what it lists', () => {
   });
 });
 
-// The word is the biggest thing a reader can aim at, and on a phone it is
-// the only one worth aiming at. It carried a press handler that the style
-// sheet had been cancelling, so tapping a keyword named nothing, asked for
-// nothing, and left the panel holding a count over an empty box.
+// A keyword opens when the word it is drawn by is tapped.
 test.describe('the year review, pressed by its words', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -204,10 +192,7 @@ test.describe('the year review, pressed by its words', () => {
   });
 });
 
-// The number on the map is the list under it. The map was counted by the
-// clustering that gathered the articles — "Gaza" stood at 222 for 2026 and
-// listed 73, the other 149 saying Israël or la Cisjordanie without ever
-// saying Gaza — and a reader had no way to tell which number was theirs.
+// The number a keyword states is the length of its own list.
 test.describe('the year review, counting what it lists', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -250,5 +235,40 @@ test.describe('the year review, counting what it lists', () => {
       // never stands at a number its own list cannot reach.
       expect(counted.length, `"${said}" states two counts: "${tally}"`).toBe(1);
     }
+  });
+});
+
+// Choosing a list reshapes what is open under it, not only the counters.
+test.describe('the year review, changing the list under an open keyword', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  const countOf = (text: string): number =>
+    Number((text.match(/^[\d\u202f\u00a0 ]+/)?.[0] ?? '').replace(/[^0-9]/g, ''));
+
+  test('re-asks for what is open when the list changes', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2025?onglet=sujets&liste=fr');
+    await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
+
+    await page.locator('[data-test="open-publications"]').first().click();
+    const tally = page.locator('[data-test="publications-tally"]');
+    await expect(tally).toBeAttached({ timeout: 15_000 });
+    const under = countOf((await tally.textContent()) ?? '');
+    expect(under, 'the keyword lists something under the first list').toBeGreaterThan(0);
+
+    // The same keyword, read against another list of titles.
+    await page.getByRole('radio', { name: /coop-m/i }).first().click();
+    await page.waitForTimeout(3000);
+
+    const row = page.locator('[data-test="subject-row"]').first();
+    const stated = countOf(
+      (await row.locator('[data-test="open-publications"]').first().textContent()) ?? '',
+    );
+    const now = countOf((await tally.textContent()) ?? '');
+    const listed = await page
+      .locator('[data-test="publications"] [data-testid="post-card"]')
+      .count();
+
+    expect(now, 'the open list still holds the other list’s publications').toBe(stated);
+    expect(listed, 'the cards are the ones the count states').toBe(now);
   });
 });

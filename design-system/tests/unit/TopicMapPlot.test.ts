@@ -70,8 +70,7 @@ describe('TopicMap — the drawing is decoration, the table is the data', () => 
 
   it('draws one dot per region and one line per link', async () => {
     const html = await render();
-    // One drawn node per region, and beside each the transparent target a
-    // finger lands on.
+    // One drawn node per region, each with its own target.
     expect([...html.matchAll(/data-test="dot"/g)]).toHaveLength(2);
     expect([...html.matchAll(/data-test="target"/g)]).toHaveLength(2);
     expect([...html.matchAll(/<line/g)]).toHaveLength(1);

@@ -81,8 +81,7 @@ test.describe('the year review, pressing one keyword after another', () => {
   });
 });
 
-// Arriving on the review, on a phone and a poor connection: the page may fill
-// in, it may not jump about while it does.
+// The page may fill in; it may not jump about while it does.
 test.describe('the year review, as it loads', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -92,12 +91,9 @@ test.describe('the year review, as it loads', () => {
   // screen — a heading read as "Arti cle s" when they were fixed — so its
   // columns settle as the rows arrive, and its budget says so rather than
   // pretending otherwise.
-  // The map's own budget covers one shift it cannot answer for on its own:
-  // the page is some 420 kB of markup, and on a throttled phone the row of
-  // controls is laid out from the part that has arrived — the button at the
-  // end of it lands around two and a half seconds in and the row takes a
-  // second line. Measured at 0.0164, it is a property of the page's weight
-  // rather than of the drawing, and shrinking that weight is the fix.
+  // carte carries one shift of the page's own weight rather than the
+  // drawing's: the controls row is laid out from the markup that has arrived
+  // and takes a second line when the rest lands. Measured at 0.0164.
   const SETTLED: Record<string, number> = { carte: 0.02, chronologie: 0.005, sujets: 0.02 };
 
   for (const tab of ['carte', 'sujets', 'chronologie'] as const) {

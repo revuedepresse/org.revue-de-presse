@@ -326,9 +326,7 @@ const span = computed(() => shown.value.length + (props.only === undefined ? 3 :
 // The counts of a row: each year on screen, and — where both are — the
 // region read whole. Beside a single year the total is that same figure
 // again, so it goes.
-// The number the reader pressed in this row: what the table says the keyword
-// holds, so the list under it can state both counts as the drawing's panel
-// does rather than only its own.
+// The number the reader pressed in this row.
 const openedCountOf = (row: Row): number | undefined =>
   countsOf(row).find((cell) => cell.key === open.value?.cell)?.articles;
 

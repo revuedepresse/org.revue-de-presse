@@ -434,7 +434,7 @@
   "topic-map.note": "Chaque mot-clef est un nœud, chaque média son logo, posé parmi les sujets qu’il a portés. Deux nœuds voisins traitent de sujets proches : la place vient de la lecture des articles, pas d’un dessin. Survolez un nœud ou un logo pour le nommer et voir ce qui s’y rattache, ou tirez-le pour réarranger la carte.",
   "topic-map.reading": "Ce que la carte donne à lire",
   "topic-map.reading.hint": "Pointez un nœud pour le lire ici.",
-  "topic-map.publications.none": "Aucune publication ne dit « {word} ».",
+  "topic-map.publications.none": "Aucune publication ne contient « {word} ».",
   "topic-map.publications.pending": "Chargement des publications…",
   "topic-map.publications.tally": "{count} publications",
   "topic-map.replace": "Replacer la carte",
@@ -454,6 +454,6 @@
   "topic-map.publications.empty-any-year": "Aucune publication n’est rattachée à « {word} ».",
   "topic-map.publications.failed": "La liste n’a pas pu être récupérée.",
   "topic-map.publications.again": "Réessayer",
-  "topic-map.publications.tally-of": "{count} des {held} publications disent « {word} ».",
-  "topic-map.publications.tally-said": "{count} publications disent « {word} »."
+  "topic-map.publications.tally-of": "{count} des {held} publications contiennent « {word} ».",
+  "topic-map.publications.tally-said": "{count} publications contiennent « {word} »."
 }

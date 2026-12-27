@@ -12,10 +12,8 @@ import {
   type RegionCount,
 } from '../../../utils/topic-map-counts';
 
-// Counting a keyword's publications walks every post of every region, and
-// the record is the same file on every request: once per list is enough.
-// Done per request it costs some 60 ms of the server's own time, which the
-// page pays again while it is rendered.
+// Counting walks every post of every region and the record is the same file
+// on every request: once per list.
 const counted = new Map<string, { counts: Map<number, RegionCount>; ground: number }>();
 
 export default defineEventHandler(async (event) => {
@@ -43,10 +41,8 @@ export default defineEventHandler(async (event) => {
 
   const read = asRead(chosen.map);
 
-  // The generator files an article under a keyword by proximity, which reads
-  // as a promise the panel cannot keep: a circle marked 222 that lists 73.
-  // The number a reader is shown is therefore counted from the publications
-  // the page lists, by the matcher that lists them.
+  // Counted from the publications the page lists, by the matcher that lists
+  // them, rather than taken from the clustering that gathered them.
   const already = counted.get(chosen.list);
   const said =
     already ??

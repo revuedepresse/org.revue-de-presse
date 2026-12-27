@@ -70,10 +70,7 @@ describe('the map served with the breadth of each keyword', () => {
   });
 });
 
-// What the drawing says a keyword holds is what pressing it lists. The map
-// artifact counts by proximity — "Gaza" held 222 articles in 2026 of which 73
-// said the word — and the figure showed one number while the panel listed the
-// other.
+// What the figure says a keyword holds is what pressing it lists.
 describe('the map counts what says the keyword', () => {
   const saying = {
     years: [2025, 2026] as [number, number],

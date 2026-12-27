@@ -48,9 +48,8 @@ describe('the publications a subject names', () => {
   });
 });
 
-// One matcher and one way of reading a keyword's words, so that what the map
-// counts under a keyword and what the panel lists under it cannot drift
-// apart: the drawing said 222 where the list held 73.
+// One matcher and one way of reading a label's words, so that what the map
+// counts and what the panel lists cannot drift apart.
 describe('the words a keyword goes by', () => {
   it('reads a label written with any of the separators the map uses', () => {
     expect(wordsOfLabel('gaza, israël')).toEqual(['gaza', 'israël']);

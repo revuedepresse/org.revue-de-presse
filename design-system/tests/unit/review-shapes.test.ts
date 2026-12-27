@@ -339,10 +339,17 @@ describe('what the review reserves before its content arrives', () => {
 
 describe('the two columns of a week', () => {
   it('keeps the second column’s track while its content is still arriving', () => {
-    // auto-fit collapses a track with nothing in it yet, so the first column
-    // sits in the middle and jumps aside when the second one lands.
+    // auto-fit collapses an empty track; auto-fill keeps it.
     const columns = sheet.match(/\.rdp-presses__columns \{([^}]*)\}/)?.[1] ?? '';
     expect(columns).toMatch(/grid-template-columns:\s*repeat\(auto-fill/);
     expect(columns).not.toMatch(/auto-fit/);
+  });
+});
+
+// The string carries the line break and the paragraph keeps it.
+describe('the note under the two presses', () => {
+  it('keeps the line breaks the note is written with', () => {
+    const rule = sheet.match(/\.rdp-presses__note \{[^}]*\}/)?.[0] ?? '';
+    expect(rule, 'the note collapses its own line breaks').toMatch(/white-space:\s*pre-line/);
   });
 });
