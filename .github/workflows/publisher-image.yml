@@ -1,0 +1,68 @@
+# The image's recipe is only proven by building it. A spec can read the tag it
+# pins and still pass on a recipe that cannot build, so this builds it — but
+# only when the recipe or the lockfile it pins against changes, since the base
+# is some 2.6 GB and the rest of the repository has no business paying for it.
+name: publisher image
+
+on:
+  push:
+    paths:
+      - social/tiktok/Dockerfile
+      - social/pnpm-lock.yaml
+      - .github/workflows/publisher-image.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - social/tiktok/Dockerfile
+      - social/pnpm-lock.yaml
+      - .github/workflows/publisher-image.yml
+
+jobs:
+  build:
+    name: builds and carries what the release needs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build --tag publisher-image-check:ci social/tiktok
+
+      - name: The package manager is the one the workspace pins
+        run: |
+          set -eu
+          pinned="$(node -p "require('./social/tiktok/package.json').packageManager.split('@')[1]")"
+          built="$(docker run --rm --entrypoint pnpm publisher-image-check:ci --version)"
+          printf 'pinned %s, image carries %s\n' "${pinned}" "${built}"
+          [ "${pinned}" = "${built}" ]
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.20.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install the release the lockfile resolves
+        working-directory: social
+        run: pnpm install --frozen-lockfile
+
+      - name: The browsers the release asks for are the ones the image holds
+        run: |
+          set -eu
+          docker run --rm \
+            --volume "${PWD}:/var/www/publisher" \
+            --workdir /var/www/publisher/social/tiktok \
+            --entrypoint sh publisher-image-check:ci -c '
+              set -eu
+              missing=""
+              for dir in $(node_modules/.bin/playwright install --dry-run \
+                  | sed -n "s/.*Install location: //p"); do
+                  [ -d "${dir}" ] || missing="${missing} ${dir}"
+              done
+              if [ -n "${missing}" ]; then
+                  printf "the image lacks what this release expects:%s\n" "${missing}" >&2
+                  exit 1
+              fi
+              printf "every browser directory the release expects is present\n"
+            '
