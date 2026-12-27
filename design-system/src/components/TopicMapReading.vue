@@ -10,7 +10,15 @@
     </p>
     <template v-else>
       <p class="rdp-topic-map__reading-name">
-        {{ at.name }}
+        <a
+          v-if="press"
+          data-test="reading-source"
+          class="rdp-topic-map__reading-source"
+          :href="`https://bsky.app/profile/${press}`"
+          rel="noopener"
+          >@{{ press }}</a
+        >
+        <span v-else class="rdp-topic-map__reading-word">{{ at.name }}</span>
         <span
           v-if="at.articles > 0 && cards.length === 0"
           class="rdp-topic-map__reading-tally"
