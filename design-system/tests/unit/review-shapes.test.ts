@@ -425,3 +425,22 @@ describe('a note under a choice is not cut off by its own bar', () => {
     expect(sheet).toContain('.rdp-choice-bar__choice:first-of-type');
   });
 });
+
+describe('the search field belongs to the row of controls', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('is set in the controls’ own size and ends where they end', () => {
+    const row = rule('.rdp-topic-map__search');
+    expect(row).toMatch(/inline-size:\s*calc\(\(100% - var\(--separation-2\)\) \* 0\.6\)/);
+
+    const field = rule('.rdp-topic-map__search-field');
+    expect(field).toMatch(/font:\s*inherit/);
+    expect(field, 'no size of its own, or it would tower over the choices').not.toMatch(
+      /font-size:/,
+    );
+    expect(field).toMatch(/flex:\s*1 1 auto/);
+  });
+});
