@@ -97,3 +97,19 @@ describe('a note never leaves the window', () => {
     expect(note.style.getPropertyValue('--rdp-choice-hint-shift')).toBe('42px');
   });
 });
+
+describe('a press always says what was pressed', () => {
+  it('speaks up even when the browser already marked that radio', async () => {
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const second = page.findAll('.rdp-choice-bar__input')[1]!;
+
+    // The browser marks the radio itself; a second press on it fires no
+    // `change`, so a bar that listened only for `change` went quiet and the
+    // reader's press did nothing.
+    (second.element as HTMLInputElement).checked = true;
+    await second.trigger('click');
+    await second.trigger('click');
+
+    expect(page.emitted('choose')).toEqual([['coop'], ['coop']]);
+  });
+});

@@ -16,7 +16,8 @@
         :value="choice.key"
         :checked="choice.key === chosen"
         :aria-describedby="choice.hint ? hintId(choice.key) : undefined"
-        @change="emit('choose', choice.key)"
+        @change="choose(choice.key)"
+        @click="choose(choice.key)"
         @focus="hint(choice.key)"
         @blur="unhint(choice.key)"
       />
@@ -52,6 +53,22 @@ const emit = defineEmits<{ choose: [string] }>();
 const group = `rdp-choice-${useId()}`;
 
 const hintId = (key: string): string => `${group}-${key}-hint`;
+
+// A press fires `change` and then `click`, and a press on a radio the
+// browser has already marked fires only `click`: that second case is the one
+// where a reader pressed a filter and nothing happened, because the page's
+// own state had moved on without the radio. Both are heard, and the pair that
+// one press makes is counted once.
+let said: string | undefined;
+
+const choose = (key: string): void => {
+  if (said === key) return;
+  said = key;
+  emit('choose', key);
+  queueMicrotask(() => {
+    said = undefined;
+  });
+};
 
 const open = ref<string | undefined>(undefined);
 
