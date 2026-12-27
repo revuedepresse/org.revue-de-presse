@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { appShell } from '../support/selectors';
+import { appShell, hydrated } from '../support/selectors';
 
 // A keyboard trap is the clearest *point bloquant* there is: one is enough to
 // make a service `non conforme` whatever its score, because someone who tabs
@@ -63,6 +63,7 @@ for (const route of ROUTES) {
   test(`the tab order runs to the end and escapes: ${route}`, async ({ page }) => {
     await page.goto(route);
     await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
     await page.waitForLoadState('networkidle');
 
     const stops = await walk(page);
@@ -78,6 +79,7 @@ for (const route of ROUTES) {
   test(`every stop in the tab order is visible: ${route}`, async ({ page }) => {
     await page.goto(route);
     await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
     await page.waitForLoadState('networkidle');
 
     const bare = (await walk(page)).filter((stop) => !stop.visible).map((stop) => stop.key);
@@ -99,6 +101,7 @@ test('focus is never hidden behind the mobile dock', async ({ page }, testInfo) 
 
   await page.goto('/2026-05-01/actualites-du-vendredi-1-mai-2026');
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
   await page.waitForLoadState('networkidle');
 
   const obscured: string[] = [];

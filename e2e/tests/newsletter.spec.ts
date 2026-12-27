@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
-import { appShell } from '../support/selectors';
+import { appShell, hydrated } from '../support/selectors';
 
 // The sign-up form is a plain HTML POST to the API. Intercept it so the test
 // reads exactly what the browser sends, without leaving the mock setup.
@@ -25,6 +25,7 @@ test.describe('/lettre-quotidienne', () => {
   test('offers French media, Coop-médias, both in one letter or both letters, both letters checked', async ({ page }) => {
     await page.goto('/lettre-quotidienne');
     await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
     await expect(page.locator('.rdp-newsletter-page input[type="radio"][name="edition"]')).toHaveCount(4);
     await expect(radio(page, 'both')).toBeChecked();
     await expect(page.locator('.rdp-newsletter-page')).toContainText('Un seul e-mail de confirmation');
@@ -33,6 +34,7 @@ test.describe('/lettre-quotidienne', () => {
   test('choosing a letter moves neither the heading, the intro nor the form', async ({ page }) => {
     await page.goto('/lettre-quotidienne');
     await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
     // Positions in the page, not the viewport: checking a radio may scroll it into view.
     const boxes = async () =>
       page.evaluate(() =>
@@ -53,6 +55,7 @@ test.describe('/lettre-quotidienne', () => {
     test(`posts edition=${edition} when that letter is chosen`, async ({ page }) => {
       await page.goto('/lettre-quotidienne');
       await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
       await radio(page, edition).check();
       await expect(page.locator('.rdp-newsletter-page')).toHaveAttribute('data-edition', edition);
       const body = await submitAndCapture(page);
@@ -66,6 +69,7 @@ test.describe('/lettre-quotidienne', () => {
 test('/lettre-quotidienne-coop-medias opens on the Coop-médias letter', async ({ page }) => {
   await page.goto('/lettre-quotidienne-coop-medias');
   await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
   await expect(radio(page, 'coop-medias')).toBeChecked();
   const body = await submitAndCapture(page);
   expect(body.getAll('edition')).toEqual(['coop-medias']);
@@ -74,6 +78,7 @@ test('/lettre-quotidienne-coop-medias opens on the Coop-médias letter', async (
 test('the invitation under the Google Play badge leads to the choice of letters', async ({ page }) => {
   await page.goto('/');
   await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
   await page.locator('.rdp-banner-about__newsletter-link').first().click();
   await expect(page).toHaveURL(/\/lettre-quotidienne$/);
   await expect(radio(page, 'both')).toBeChecked();

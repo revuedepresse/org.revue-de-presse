@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { hydrated } from '../support/selectors';
 
 // What a crawler is given to work with. Two things decided whether the archive
 // could be indexed at all, and the site had neither: an internal link pointing
@@ -59,6 +60,9 @@ test.describe('a crawler reading a dated page', () => {
     test.skip(testInfo.project.name.includes('mobile'), 'calendar is desktop-only');
 
     await page.goto(DAY);
+    // Until the client has taken the markup over, the link is a plain href and
+    // a click on it is the page load this test is asserting does not happen.
+    await hydrated(page);
     // A full navigation would rebuild the document; an in-page move does not.
     await page.evaluate(() => {
       (window as unknown as { __kept: boolean }).__kept = true;

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { appShell, postCards } from '../support/selectors';
+import { appShell, postCards, hydrated } from '../support/selectors';
 
 const DAY = '/2026-05-01/actualites-du-vendredi-1-mai-2026';
 const LABELS = ['Médias français', 'Coop-médias', 'Médias français + Coop-médias'];
@@ -17,6 +17,7 @@ const listOption = (page: Page, label: string) =>
 test('offers both lists together and asks the API for the combined list', async ({ page, isMobile }) => {
   await page.goto(DAY);
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
 
   const openLists = async () => {
     if (isMobile) await page.locator('.rdp-calendar-action-bar__filters').click();
@@ -97,6 +98,7 @@ test('the French media need no list: the proxy names none', async ({ request }) 
 test('the posts and their sources follow the selected list', async ({ page, isMobile }) => {
   await page.goto(`${DAY}/medias-societaires-coop-medias`);
   await expect(appShell(page)).toBeVisible();
+  await hydrated(page);
   await expect(postCards(page).first()).toContainText('[liste medias-societaires-coop-medias]');
   if (isMobile) await page.locator('.rdp-calendar-action-bar__filters').click();
   await expect(listOption(page, 'Coop-médias')).toHaveAttribute('aria-current', 'true');

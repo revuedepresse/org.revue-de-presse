@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { hydrated } from '../support/selectors';
 
 // `/` is rendered by the server and then hydrated by the browser, and the two
 // do not share a timezone. For part of every day they land on different dates.
@@ -22,6 +23,7 @@ for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Midway']) {
       );
 
       await page.goto('/');
+      await hydrated(page);
       const selected = page.locator('.rdp-date-grid__cell--selected');
       await expect(selected, 'more than one day selected on arrival').toHaveCount(1);
 

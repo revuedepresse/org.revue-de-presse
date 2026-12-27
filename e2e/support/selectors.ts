@@ -37,3 +37,20 @@ export async function clickDate(p: Page, date: Date): Promise<void> {
   }
   await target.click();
 }
+
+type NuxtWindow = { useNuxtApp?: () => { isHydrating?: boolean } };
+
+// Waits until Nuxt has finished hydrating, which the shell being visible does
+// not imply: the server-rendered markup is complete and visible well before
+// the client takes it over. A click landing in that window flips the DOM but
+// not the component's state, and nothing replays it once hydration arrives.
+//
+// Only for a page whose scripts run. Where a test disables them there is no
+// hydration to wait for, and this cannot tell: Playwright evaluates its own
+// code in such a page too, so asking the page says scripting is on.
+export async function hydrated(p: Page): Promise<void> {
+  await p.waitForFunction(() => {
+    const nuxt = (window as unknown as NuxtWindow).useNuxtApp;
+    return typeof nuxt === 'function' && nuxt().isHydrating === false;
+  });
+}
