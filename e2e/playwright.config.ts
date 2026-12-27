@@ -85,7 +85,7 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: `PORT=${OFFLINE_PORT} pnpm preview --dotenv /dev/null`,
+      command: `PORT=${OFFLINE_PORT} HOST=127.0.0.1 pnpm preview --dotenv /dev/null`,
       cwd: '../nuxt',
       port: OFFLINE_PORT,
       timeout: 120_000,
@@ -103,7 +103,7 @@ export default defineConfig({
       // Use cwd to run from the app's directory rather than --filter.
       // Nuxt reads NUXT_API_BASE_URL via useRuntimeConfig, not API_BASE_URL.
       // dotenv: false keeps nuxt/.env from clobbering our mock URL.
-      command: `PORT=${NUXT_PORT} pnpm preview --dotenv /dev/null`,
+      command: `PORT=${NUXT_PORT} HOST=127.0.0.1 pnpm preview --dotenv /dev/null`,
       cwd: '../nuxt',
       port: NUXT_PORT,
       timeout: 120_000,
