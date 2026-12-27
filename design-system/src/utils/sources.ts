@@ -113,12 +113,42 @@ const COOP_MEDIAS: SourceRow[] = [
   { handle: 'voxeurop.bsky.social', displayName: 'Voxeurop', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:5ofbcsv232rb74bae7uscdy4/bafkreiaqdhvezldvmusonquytfqm3yjhpq7iwzvuesnsi5rqkjsrpbm3mq' },
 ];
 
+const US_MEDIA: SourceRow[] = [
+  { handle: 'bloomberg.com', displayName: 'Bloomberg News', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:uewxgchsjy4kmtu7dcxa77us/bafkreiakf7idqsxdw6mur57feg2ns7hdhg6oalorn5celiio2ygxacrvhy' },
+  { handle: 'cnn.com', displayName: 'CNN', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:dzezcmpb3fhcpns4n4xm4ur5/bafkreieh4mn56re4rw5xtue6k6anahlhclwhib2k7ucwqcuyihszftmz5e' },
+  { handle: 'democracynow.org', displayName: 'Democracy Now!', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:yosojsta3nm5qiod5zqixzur/bafkreiazpo4zloshsqjfqedolrijfhfvlhkzuklwlqggy5ahqaxgbykuqm' },
+  { handle: 'motherjones.com', displayName: 'Mother Jones', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:qobvnkudcv3zlaklxxjduqoi/bafkreidd6fcwapu2vhgeeb2rzmuq3qn6fc3f3fhgg76vbi253a4t6lj5ae' },
+  { handle: 'nbcnews.com', displayName: 'NBC News', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:wmho6q2uiyktkam3jsvrms3s/bafkreifjfoaox34dlcdm4dxje7x7awyyzqcw4jiv4x4i3lrxtyx63qdzru' },
+  { handle: 'newsweek.com', displayName: 'Newsweek', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:aonrplpou355iyrtvtimbj2q/bafkreicuzo5ahdchuebczgb4tmvv4d7outzonx5jw7npu6hdrae7z7exeu' },
+  { handle: 'npr.org', displayName: 'NPR', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:ln72v57ivz2g46uqf4xxqiuh/bafkreiconcg3os4eldtoopmzdpuuu3gozmx6oynomaqzagyxmmu4fbxepa' },
+  { handle: 'politico.com', displayName: 'Politico', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:yf6hctt2ug3qyfty4in64yob/bafkreid3rrarj36xsctgqpt7wlr2iv7yuzo3vixvtgxk4ryzx2pdnunfwu' },
+  { handle: 'propublica.org', displayName: 'ProPublica', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:k4jt6heuiamymgi46yeuxtpt/bafkreif5v2ht36h5gzxluqn6piu6iob57wrznvvjvtqkn7khge4bfy7rey' },
+  { handle: 'sfchronicle.com', displayName: 'San Francisco Chronicle', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:niws4datih6dforyd7y22km4/bafkreidtzeof4ld6yps2y65cmh57naayihri4k5oq7pts7tcal3wwmmnwi' },
+  { handle: 'theatlantic.com', displayName: 'The Atlantic', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:nyxviptfyic2lvuorkr5yy3y/bafkreigwvzckuvpkbt7yf7q4reavcpxmy4g4gxvyyfbum4nndfrdt6d3mm' },
+  { handle: 'theintercept.com', displayName: 'The Intercept', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:vtwv2edeyhasfqgd53x5yius/bafkreih6z53xnj5bbn6vhq46nqyq7vlghlgp3nppssdturrtoupbsalztu' },
+  { handle: 'nytimes.com', displayName: 'The New York Times', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:eclio37ymobqex2ncko63h4r/bafkreidvvqj5jymmpaeklwkpq6gi532el447mjy2yultuukypzqm5ohfju' },
+  { handle: 'wsj.com', displayName: 'The Wall Street Journal', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:i3fhjvvkbmirhyu4aeihhrnv/bafkreia4sbyxnecbgloskaa5ziul6sry6jj5ruujno67a27z6ssjhferni' },
+  { handle: 'washingtonpost.com', displayName: 'The Washington Post', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:k5nskatzhyxersjilvtnz4lh/bafkreicx5ybi5wukvetsv3m74z3nmvbvrdhgms6sr4nlilrktv5u2lmsay' },
+  { handle: 'wired.com', displayName: 'WIRED', avatar: 'https://cdn.bsky.app/img/avatar/plain/did:plc:inz4fkbbp7ms3ixufw6xuvdi/bafkreifrsmtmuymsd7trfqapt6rj32cjmq4yqahgrgmfck3rh2xbgfeh64' },
+];
+
 const byName = (rows: SourceRow[]): SourceRow[] =>
   rows.toSorted((a, b) => a.displayName.localeCompare(b.displayName, 'fr', { sensitivity: 'base' }));
 
 export function sourcesOf(list: string | undefined): Sources {
   const WAS_COMBINED = ['fr-coop-medias', 'medias-francais-et-coop-medias'];
   const WAS_COOP = ['coop-medias'];
+
+  // The US edition. Without this branch it fell through to the French media
+  // below, so the US sources page listed French outlets and described them in
+  // French — the one page of that edition that contradicted every other.
+  if (list === 'us-media' || list === 'us') {
+    return {
+      list: 'us-media',
+      origin: 'the Bluesky accounts of US news organizations',
+      roster: byName(US_MEDIA),
+    };
+  }
 
   if (list === 'presse-francaise-et-medias-societaires-coop-medias' || WAS_COMBINED.includes(list ?? '')) {
     return {
