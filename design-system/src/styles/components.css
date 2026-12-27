@@ -1015,7 +1015,7 @@
           border: 0;
           padding: 0.6rem 1rem;
           cursor: pointer;
-          opacity: 0.65;
+          opacity: 0.75;
         }
         .rdp-tabs__tab[aria-selected='true'] {
           opacity: 1;

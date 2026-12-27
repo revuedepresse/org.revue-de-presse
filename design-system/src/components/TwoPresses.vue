@@ -212,7 +212,7 @@ const onKey = (event: KeyboardEvent): void => {
         </details>
       </section>
 
-      <nav class="rdp-presses__nav">
+      <nav class="rdp-presses__nav" :aria-label="t('year-review.steps')">
         <button
           type="button"
           class="rdp-presses__step"
