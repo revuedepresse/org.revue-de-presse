@@ -3,7 +3,7 @@
     class="rdp-filters-sheet"
     role="dialog"
     aria-modal="true"
-    :aria-label="t('filters.dialog.aria-label')"
+    :aria-label="t('filters.dialog.aria-label', undefined, locale)"
   >
     <div
       class="rdp-filters-sheet__scrim"
@@ -13,7 +13,7 @@
     <div class="rdp-filters-sheet__panel">
       <template v-if="lists.length > 1">
         <SnapshotsList
-        :locale="locale"
+          :locale="locale"
           :items="lists"
           :disabled="listsDisabled"
           :selectedId="selectedListId"
@@ -24,7 +24,7 @@
 
       <template v-if="rankings.length > 1">
         <SnapshotsList
-        :locale="locale"
+          :locale="locale"
           headingKey="ranking-list.heading"
           :items="rankings"
           :disabled="rankingsDisabled"
@@ -40,13 +40,14 @@
 
 <script setup lang="ts">
 import SnapshotsList from "./SnapshotsList.vue";
-import { t } from "../utils/i18n";
+import { t, type Locale } from "../utils/i18n";
 
 type ListItem = {
   id: string;
   label: string;
 };
 type FiltersSheetProps = {
+  locale?: Locale;
   hrefForList?: (id: string) => string;
   hrefForRanking?: (id: string) => string;
   lists: ListItem[];

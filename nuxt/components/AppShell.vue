@@ -625,7 +625,6 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :notice-message-key="props.noticeMessageKey"
     :newsletter-subscribe-url="newsletterSubscribeUrl"
     :show-newsletter="true"
-    locale="fr-FR"
     :on-date-select="onDateSelect"
     :on-list-select="onListSelect"
     :rankings="rankingChoices"
