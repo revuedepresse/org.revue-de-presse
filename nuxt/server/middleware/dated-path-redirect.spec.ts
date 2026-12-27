@@ -4,7 +4,9 @@ import { localizeDate } from '../../utils/addresses';
 
 const DAY = '2026-12-11';
 const SUFFIX = localizeDate(DAY);
-const DATED = `/${DAY}/actualites-du-${SUFFIX}`;
+const DATED = `/fr-FR/${DAY}/actualites-du-${SUFFIX}`;
+// The same reading as it was addressed before the edition prefix existed.
+const LEGACY = `/${DAY}/actualites-du-${SUFFIX}`;
 
 describe('redirectTargetFor', () => {
   it('turns a legacy query form into its path, in one hop', () => {
@@ -111,5 +113,30 @@ describe('redirectTargetFor', () => {
     expect(redirectTargetFor('/9999-99-99', {})).toBeUndefined();
     expect(redirectTargetFor('/2026-02-31', {})).toBeUndefined();
     expect(redirectTargetFor('/2026-02-31/actualites-du-mardi-3-mars-2026', {})).toBeUndefined();
+  });
+});
+
+describe('an edition keeps its own address', () => {
+  it('does not rewrite a US reading into a French one', () => {
+    expect(
+      redirectTargetFor('/en-US/2026-12-26/news-of-saturday-december-26-2026', {}),
+    ).toBeUndefined();
+  });
+
+  it('keeps the US edition when a variant is carried', () => {
+    const target = redirectTargetFor('/en-US/2026-12-26/news-of-saturday-december-26-2026/first-measure', {});
+    if (target !== undefined) expect(target).toMatch(/^\/en-US\//);
+  });
+
+  it('still canonicalises a French reading, now under its prefix', () => {
+    expect(redirectTargetFor('/2026-12-26', {})).toBe('/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026');
+  });
+
+  it('moves a reading published before the edition prefix under it', () => {
+    expect(redirectTargetFor(LEGACY, {})).toBe(DATED);
+    expect(redirectTargetFor(`${LEGACY}/medias-societaires-coop-medias`, {})).toBe(
+      `${DATED}/medias-societaires-coop-medias`,
+    );
+    expect(redirectTargetFor(`${LEGACY}.md`, {})).toBe(`${DATED}.md`);
   });
 });

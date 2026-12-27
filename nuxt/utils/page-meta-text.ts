@@ -17,6 +17,7 @@
 
 import type { DayVariant } from './addresses';
 import { readableDate } from './markdown-digest';
+import { localeForList, type Locale } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
@@ -28,11 +29,19 @@ const DEFAULT_RANKING_CHOICE = defaultRankingSlug(DEFAULT_RANKING);
 const listLabel = (variant: DayVariant): string =>
   PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
 
-const rankingLabel = (variant: DayVariant): string =>
-  (
-    RANKING_CHOICES.find((c) => c.id === variant.ranking)?.label ??
-    RANKING_CHOICES[0].label
-  ).toLowerCase();
+const RANKING_WORDS: Record<string, Record<string, string>> = {
+  'fr-FR': { 'fin-de-journee': 'fin de journée', 'premiere-mesure': 'première mesure' },
+  'en-US': { 'fin-de-journee': 'end of day', 'premiere-mesure': 'first measure' },
+};
+
+const rankingLabel = (variant: DayVariant): string => {
+  const locale = localeForList(variant.list);
+  const id = variant.ranking ?? RANKING_CHOICES[0].id;
+  return (
+    RANKING_WORDS[locale]?.[id] ??
+    (RANKING_CHOICES.find((c) => c.id === id)?.label ?? RANKING_CHOICES[0].label).toLowerCase()
+  );
+};
 
 type Options = { home?: boolean };
 
@@ -52,7 +61,11 @@ const qualifiersOf = (variant: DayVariant): string[] => {
 export const titleFor = (variant: DayVariant, options: Options = {}): string => {
   if (options.home) return 'Revue de presse — top 10 quotidien des médias sur Bluesky';
 
-  const base = `Revue de presse du ${readableDate(variant.day)}`;
+  const locale = localeForList(variant.list);
+  const base =
+    locale === 'en-US'
+      ? `Press review for ${readableDate(variant.day, locale)}`
+      : `Revue de presse du ${readableDate(variant.day)}`;
   const qualifiers = qualifiersOf(variant);
   return qualifiers.length > 0 ? `${base} — ${qualifiers.join(', ')}` : base;
 };
@@ -70,10 +83,14 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
   // the page does not deliver is the same false claim as "les 10 plus
   // relayées" was. The wording is the site's own, so the description and the
   // Markdown digest describe the day the same way.
+  const locale = localeForList(variant.list);
   const subject = `les publications de ${listLabel(variant)} parmi les plus relayées sur Bluesky`;
   const ranking = `classées par ${rankingLabel(variant)}`;
 
   if (options.home) return `Chaque jour, ${subject} la veille, ${ranking}.`;
+  if (locale === 'en-US') {
+    return `The posts from ${listLabel(variant)} most shared on Bluesky on ${readableDate(variant.day, locale)}, ranked by ${rankingLabel(variant)}.`;
+  }
   return `Les publications de ${listLabel(variant)} parmi les plus relayées sur Bluesky le ${readableDate(variant.day)}, ${ranking}.`;
 };
 
@@ -81,6 +98,55 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
 // description are fixed text rather than a function of the address. Keyed by
 // the view each page declares in definePageMeta, so a new page gets its own
 // title by declaring a view rather than by editing the layout.
+type PageMeta = { title: string; description: string };
+
+// The US edition reads in English and names itself in English, so its titles
+// are not translations wearing the French site's name.
+const STATIC_PAGE_META_EN_US: Partial<Record<string, PageMeta>> = {
+  'newsletter-us': {
+    title: 'The daily US media newsletter — US press review',
+    description:
+      'Get by email every morning the posts by US media most shared on Bluesky the ' +
+      'day before. One letter a day, nothing else.',
+  },
+  legal: {
+    title: 'Privacy policy — US press review',
+    description:
+      'What this site collects, what it receives from third-party platforms, how long ' +
+      'any of it is kept, and how to ask for it to be deleted.',
+  },
+  terms: {
+    title: 'Terms of use — US press review',
+    description:
+      'The terms this site is offered under: what it publishes, what you may reuse, ' +
+      'and on what conditions.',
+  },
+  sitemap: {
+    title: 'Site map — US press review',
+    description:
+      'Every section of the US edition: the day’s publications, the archived days, ' +
+      'the newsrooms followed, and the notices.',
+  },
+  accessibility: {
+    title: 'Accessibility — US press review',
+    description:
+      'Where this site stands on accessibility: what has been fixed, what is left to ' +
+      'do, and how to report a problem.',
+  },
+  contact: {
+    title: 'Contact us — US press review',
+    description:
+      'Write to the people behind this site: report a mistake, suggest a newsroom to ' +
+      'follow, or ask how the ranking works.',
+  },
+  support: {
+    title: 'Support us — US press review',
+    description:
+      'Support an independent, ad-free project that publishes the most shared news ' +
+      'posts every day.',
+  },
+};
+
 const STATIC_PAGE_META: Partial<Record<string, { title: string; description: string }>> = {
   legal: {
     // "Politique de confidentialité", not "Mentions légales": that is what
@@ -133,6 +199,12 @@ const STATIC_PAGE_META: Partial<Record<string, { title: string; description: str
       'Recevoir chaque matin par e-mail les publications médias parmi les plus relayées ' +
       'sur Bluesky la veille. Une lettre par jour, rien d’autre.',
   },
+  'newsletter-us': {
+    title: 'La lettre quotidienne des médias américains — Revue de presse',
+    description:
+      'Recevoir chaque matin par e-mail les publications des médias américains parmi ' +
+      'les plus relayées sur Bluesky la veille. Une lettre par jour, rien d’autre.',
+  },
   'newsletter-coop-medias': {
     title: 'La lettre quotidienne Coop-médias — Revue de presse',
     description:
@@ -156,6 +228,14 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
       'Les médias français et les sociétaires de Coop-médias réunis : tous les comptes ' +
       'Bluesky relevés chaque jour, chaque publication comptée une seule fois.',
   },
+  // The US edition reads in English: its pages are not translations of the
+  // French ones, they are the same work done for another press.
+  'us': {
+    title: 'The newsrooms we follow — US press review',
+    description:
+      'The US news organisations whose Bluesky posts are counted each day, and the ' +
+      'ranking that decides which ten a day keeps.',
+  },
 };
 
 // Undefined for 'main', the dated and home view: that one names a day, so its
@@ -164,7 +244,13 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
 export const staticPageMeta = (
   view: string | undefined,
   list: PublisherListId = 'presse-francaise',
+  locale: Locale = 'fr-FR',
 ): { title: string; description: string } | undefined => {
+  // The sources page is keyed by its roster rather than by the edition: the
+  // address names a list, and the list already belongs to one edition.
   if (view === 'sources') return SOURCES_META[list];
-  return view ? STATIC_PAGE_META[view] : undefined;
+  if (!view) return undefined;
+  if (locale === 'en-US') return STATIC_PAGE_META_EN_US[view];
+
+  return STATIC_PAGE_META[view];
 };

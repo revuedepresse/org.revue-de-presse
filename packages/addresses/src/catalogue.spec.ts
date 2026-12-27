@@ -13,6 +13,7 @@ describe('parseCatalogue', () => {
         { id: 'fr', uid: 'uid-fr', default: true },
         { id: 'coop-medias', uid: 'uid-coop', default: false },
         { id: 'fr-coop-medias', uid: 'uid-both', default: false },
+        { id: 'us', uid: 'uid-us', default: false },
       ]),
     );
 
@@ -20,6 +21,7 @@ describe('parseCatalogue', () => {
       'presse-francaise': 'uid-fr',
       'medias-societaires-coop-medias': 'uid-coop',
       'presse-francaise-et-medias-societaires-coop-medias': 'uid-both',
+      'us': 'uid-us',
     });
   });
 
@@ -29,6 +31,7 @@ describe('parseCatalogue', () => {
         { id: 'fr', uid: 'uid-fr', default: true },
         { id: 'coop-medias', uid: 'uid-coop', default: false },
         { id: 'fr-coop-medias', uid: 'uid-both', default: false },
+        { id: 'us', uid: 'uid-us', default: false },
       ],
     });
 

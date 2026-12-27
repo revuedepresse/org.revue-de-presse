@@ -1,20 +1,15 @@
+<script setup lang="ts">
+import { t } from "../utils/i18n";
+</script>
+
 <template>
   <article class="rdp-document rdp-support-page">
-    <h1>Nous soutenir</h1>
-    <h2>Projet citoyen, ouvert et libre</h2>
+    <h1>{{ t("support.heading") }}</h1>
+    <h2>{{ t("support.open.heading") }}</h2>
+    <p>{{ t("support.open.what") }}</p>
+    <p>{{ t("support.open.ranking") }}</p>
     <p>
-      Revue de presse s'appuie sur l'API de Bluesky et relaie des brèves de
-      presse en provenance exclusive de médias Français d'après le succès
-      rencontré par ses brèves auprès du public.
-    </p>
-    <p>
-      En effet, un classement s'appuyant sur les partages, offre chaque jour une
-      visibilité sur 10 publications médias.
-    </p>
-    <p>
-      L'intégralité du code source du projet est proposée sous licence libre
-      (GNU General Public License v3.0) et est hébergée par l'organisation
-      «&nbsp;Revue de Presse&nbsp;»&nbsp;:
+      {{ t("support.open.licence") }}
       <br /><a
         class="rdp-support-page__external-link"
         href="https://github.com/revuedepresse"
@@ -23,34 +18,29 @@
         github.com/revuedepresse
       </a>
     </p>
-    <h2>Soyez partie prenante du projet</h2>
+    <h2>{{ t("support.take-part.heading") }}</h2>
     <p>
       <strong>
-        Contribuez directement au
-        <a href="https://revue-de-presse.org">projet</a></strong
+        {{ t("support.take-part.contribute") }}
+        <a href="https://revue-de-presse.org">{{
+          t("support.take-part.contribute-link")
+        }}</a></strong
       >
-      en nous offrant de la visibilité autour de vous lorsque vous&nbsp;:
+      {{ t("support.take-part.contribute-after") }}
     </p>
     <ul>
       <li>
-        vous abonnez à
+        {{ t("support.take-part.follow") }}
         <a
           href="https://bsky.app/profile/revue-de-presse.org"
           rel="noreferrer nofollow noopener"
           target="_blank"
           >@revue-de-presse.org</a
         >
-        sur Bluesky
+        {{ t("support.take-part.follow-after") }}
       </li>
-      <li>
-        partagez les publications et la mission du projet sur les réseaux
-        sociaux
-      </li>
-      <li>
-        nous suggérez de nouveaux médias de la presse française pas encore
-        référencés
-      </li>
+      <li>{{ t("support.take-part.share") }}</li>
+      <li>{{ t("support.take-part.suggest") }}</li>
     </ul>
-    
   </article>
 </template>

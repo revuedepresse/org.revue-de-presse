@@ -27,19 +27,19 @@
     {
       "name": "Médias français",
       "shortName": "Français",
-      "url": "https://revue-de-presse.org/",
+      "url": "https://revue-de-presse.org/fr-FR",
       "chosenIconUrl": "https://revue-de-presse.org/revue-de-presse_96x96_006663.png"
     },
     {
       "name": "Coop-médias",
       "shortName": "Coop",
-      "url": "https://revue-de-presse.org/?liste=coop-medias",
+      "url": "https://revue-de-presse.org/fr-FR?liste=coop-medias",
       "chosenIconUrl": "https://revue-de-presse.org/revue-de-presse_96x96_006663.png"
     },
     {
       "name": "Français + Coop-médias",
       "shortName": "Fr + Coop",
-      "url": "https://revue-de-presse.org/?liste=fr-coop-medias",
+      "url": "https://revue-de-presse.org/fr-FR?liste=fr-coop-medias",
       "chosenIconUrl": "https://revue-de-presse.org/revue-de-presse_96x96_006663.png"
     }
   ],

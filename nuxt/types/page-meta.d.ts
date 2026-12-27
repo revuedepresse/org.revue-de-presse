@@ -7,6 +7,7 @@ export type ViewKey =
   | 'sources'
   | 'newsletter'
   | 'newsletter-coop-medias'
+  | 'newsletter-us'
   | 'accessibility'
   | 'sitemap';
 

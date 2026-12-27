@@ -169,3 +169,33 @@ describe('a ranking left unspelled', () => {
     );
   });
 });
+
+// A page served at an address of its own in each edition needs a title of its
+// own in each: the US edition ran on the French strings, so a reader who had
+// just switched found the tab still reading "Politique de confidentialité".
+describe('staticPageMeta reads in the edition it is asked for', () => {
+  const VIEWS = ['legal', 'terms', 'sitemap', 'accessibility', 'contact', 'support'];
+
+  it('answers in English for the US edition', () => {
+    for (const view of VIEWS) {
+      const meta = staticPageMeta(view, 'presse-francaise', 'en-US')!;
+      expect(meta, view).toBeDefined();
+      expect(meta.title, view).not.toMatch(/[éèàçù]/);
+      expect(meta.description, view).not.toMatch(/[éèàçù]/);
+    }
+  });
+
+  it('keeps the French edition on its own strings', () => {
+    for (const view of VIEWS) {
+      expect(staticPageMeta(view, 'presse-francaise', 'fr-FR')).toEqual(staticPageMeta(view));
+    }
+  });
+
+  it('gives each edition a different title for the same page', () => {
+    for (const view of VIEWS) {
+      expect(staticPageMeta(view, 'presse-francaise', 'en-US')!.title, view).not.toBe(
+        staticPageMeta(view, 'presse-francaise', 'fr-FR')!.title,
+      );
+    }
+  });
+});

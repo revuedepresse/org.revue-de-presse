@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import App from '@design-system/components/App.vue';
+import { t } from '@design-system/utils/i18n';
 import {
   DEFAULT_CADENCE,
   nextFeedDelay,
@@ -14,7 +15,9 @@ import {
   variantPath,
 } from '~/utils/addresses';
 import { applyConnectivity } from '~/utils/connectivity';
+import { editionHomePath } from '~/utils/edition-home';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
+import { counterpartPath, datedPath, listForEdition, listsForLocale, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -56,7 +59,65 @@ const route = useCurrentRoute();
 // A dated page and the sources page name their list in a path segment; the
 // home page and the live view still name it in ?liste=. Without either, the
 // French media.
-const lists = PUBLISHER_LISTS.map(({ id, label }) => ({ id, label }));
+// An edition offers its own lists only: a reader in one edition is never
+// shown another's, which could not be linked to from here anyway.
+// The picker names each reading in the edition's language; the ids are the
+// addresses and never change.
+const RANKING_WORDS: Record<string, Record<string, string>> = {
+  'fr-FR': { 'fin-de-journee': 'Fin de journée', 'premiere-mesure': 'Première mesure' },
+  'en-US': { 'fin-de-journee': 'End of day', 'premiere-mesure': 'First measure' },
+};
+const rankingChoices = computed(() =>
+  RANKING_CHOICES.map((choice) => ({
+    ...choice,
+    label: RANKING_WORDS[editionLocale.value]?.[choice.id] ?? choice.label,
+  })),
+);
+
+const editionLocale = computed(() => splitEdition(route.path).locale);
+
+// Only while the US edition is published: with the toggle off there is one
+// edition, and a control offering to switch to a dark one is worse than none.
+// Through the runtime config, not process.env: the browser has no process.env
+// to read, so asking it there turns the flag off at hydration and the control
+// vanishes from a page that had just rendered it.
+const usEditionIsPublished = computed(() => useRuntimeConfig().public.usEditionEnabled === true);
+
+const editionSwitchTarget = computed(() =>
+  usEditionIsPublished.value ? (editionLocale.value === 'fr-FR' ? 'en-US' : 'fr-FR') : undefined,
+);
+const editionSwitchHref = computed(() =>
+  editionSwitchTarget.value === undefined
+    ? undefined
+    : counterpartPath(route.path, editionSwitchTarget.value),
+);
+
+// The switch is a real link, so without this the browser fetches the whole
+// document again and the reader waits through a cold render for a page the
+// app could have drawn itself. The locale plugin already follows every route
+// change, so the new edition's language arrives with the route.
+const goToOtherEdition = (href: string): void => {
+  void router.push(href);
+};
+
+// The addresses this edition keeps its own pages at, for the documents that
+// link to one another. Each edition points at its own letter: the French one
+// to the French and Coop-médias letters, the US edition to the US list's.
+const pageLinks = computed(() => ({
+  home: editionHomePath(editionLocale.value),
+  sources: sourcesPath(selectedListId.value),
+  newsletter:
+    editionLocale.value === 'fr-FR' ? '/fr-FR/lettre-quotidienne' : '/en-US/daily-newsletter',
+  support: pathForPage('support', editionLocale.value),
+  contact: pathForPage('contact', editionLocale.value),
+  legal: pathForPage('legal', editionLocale.value),
+  terms: pathForPage('terms', editionLocale.value),
+  accessibility: pathForPage('accessibility', editionLocale.value),
+  sitemap: pathForPage('sitemap', editionLocale.value),
+}));
+const lists = computed(() =>
+  listsForLocale(editionLocale.value, usEditionIsPublished.value).map(({ id, label }) => ({ id, label })),
+);
 const datedHere = computed(() => parseDatedPath(route.path));
 const sourcesHere = computed(() => parseSourcesPath(route.path));
 const liveHere = computed(() => parseLivePath(route.path));
@@ -64,7 +125,7 @@ const selectedListId = computed<PublisherListId>(() => {
   if (datedHere.value) return datedHere.value.list;
   if (sourcesHere.value) return sourcesHere.value.list;
   if (liveHere.value) return liveHere.value.list;
-  return publisherListFromQuery(route.query.liste);
+  return listForEdition(editionLocale.value, route.query.liste);
 });
 // The ranking follows the same split, and follows the reader from day to day.
 const defaultRanking = String(useRuntimeConfig().public.defaultRanking || DEFAULT_RANKING);
@@ -112,7 +173,7 @@ const RECENT_DAYS_ON_SITEMAP = 14;
 // is behind a sheet a script opens, so without this there was no way to reach
 // another list at all.
 const sitemapLists = computed(() =>
-  lists.map((list) => ({ href: hrefForList(list.id), label: list.label }))
+  lists.value.map((list) => ({ href: hrefForList(list.id), label: list.label }))
 );
 
 const recentDays = computed(() => {
@@ -122,7 +183,7 @@ const recentDays = computed(() => {
     const d = new Date(start);
     d.setDate(d.getDate() - i);
     if (d < minDate.value) break;
-    out.push({ href: datedUrlFor(d), label: readableDate(ymd(d)) });
+    out.push({ href: datedUrlFor(d), label: readableDate(ymd(d), editionLocale.value) });
   }
   return out;
 });
@@ -150,11 +211,16 @@ const unavailableDate = computed(() =>
   props.live !== true && !liveReady.value ? props.siteToday : undefined,
 );
 
-const unavailableLabel = computed(
-  () =>
-    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
-      livePublishers.value > 1 ? 's' : ''
-    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+const unavailableLabel = computed(() =>
+  t(
+    'live.unavailable',
+    {
+      count: livePublishers.value,
+      plural: livePublishers.value > 1 ? 's' : '',
+      minimum: LIVE_MINIMUM_PUBLISHERS,
+    },
+    editionLocale.value,
+  ),
 );
 
 const calendarToday = computed(() => {
@@ -395,24 +461,6 @@ watch(
   },
 );
 
-const FRENCH_MONTHS = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-];
-const FRENCH_WEEKDAYS = [
-  'dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi',
-];
-
-function localizeDay(d: Date): string {
-  const weekday = FRENCH_WEEKDAYS[d.getDay()];
-  const day = d.getDate();
-  const month = FRENCH_MONTHS[d.getMonth()];
-  const year = d.getFullYear();
-  return `${weekday}-${day}-${month}-${year}`
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
-}
-
 function ymd(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -420,8 +468,8 @@ function ymd(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-function urlForDate(d: Date): string {
-  return `/${ymd(d)}/actualites-du-${localizeDay(d)}`;
+function urlForDate(d: Date, list: PublisherListId = selectedListId.value): string {
+  return datedPath(ymd(d), list);
 }
 
 // A dated address carrying the reading the visitor is on. Every internal link
@@ -436,15 +484,19 @@ function datedUrlFor(d: Date): string {
 
 function urlForView(view: ViewKey): string {
   switch (view) {
-    case 'legal': return '/mentions-legales';
-    case 'terms': return '/conditions-utilisation';
-    case 'contact': return '/nous-contacter';
-    case 'support': return '/nous-soutenir';
+    case 'legal':
+    case 'terms':
+    case 'contact':
+    case 'support':
+    case 'accessibility':
+    case 'sitemap':
+      return pathForPage(view, editionLocale.value);
     case 'sources': return sourcesPath(selectedListId.value);
-    case 'accessibility': return '/accessibilite';
-    case 'sitemap': return '/plan-du-site';
-    case 'newsletter': return '/lettre-quotidienne';
-    case 'newsletter-coop-medias': return '/lettre-quotidienne-coop-medias';
+    // One letter per edition: the French page offers the French lists, the
+    // US page the one list that edition follows.
+    case 'newsletter': return '/fr-FR/lettre-quotidienne';
+    case 'newsletter-us': return '/en-US/daily-newsletter';
+    case 'newsletter-coop-medias': return '/fr-FR/lettre-quotidienne-coop-medias';
     case 'main':
     default:
       return urlForDate(pickedDate.value);
@@ -528,7 +580,7 @@ function hrefForList(id: string): string {
   if (props.live === true) return livePath(listId);
 
   const day = withinList(pickedDate.value, listId);
-  return `${urlForDate(day)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
+  return `${urlForDate(day, listId)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
 }
 
 function onListSelect(id: string) {
@@ -592,6 +644,11 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
 
 <template>
   <App
+    :locale="editionLocale"
+    :edition-switch-href="editionSwitchHref"
+    :edition-switch-target="editionSwitchTarget"
+    :on-edition-switch="goToOtherEdition"
+    :page-links="pageLinks"
     :layout="layout"
     :offline="offline"
     :offline-at="lastFetchedAt"
@@ -617,10 +674,9 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :notice-message-key="props.noticeMessageKey"
     :newsletter-subscribe-url="newsletterSubscribeUrl"
     :show-newsletter="true"
-    locale="fr-FR"
     :on-date-select="onDateSelect"
     :on-list-select="onListSelect"
-    :rankings="RANKING_CHOICES"
+    :rankings="rankingChoices"
     :selected-ranking-id="selectedRankingId"
     :on-ranking-select="onRankingSelect"
     :on-view-change="onViewChange"

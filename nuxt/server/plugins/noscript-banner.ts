@@ -6,6 +6,8 @@
 // Nuxt's config-level `nitro.hooks` doesn't reliably register for this hook,
 // so we register from a Nitro server plugin.
 
+import { type Locale, t } from '@design-system/utils/i18n';
+import { localeForPath } from '../../utils/rendering-locale';
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 
 // The documents people are sent to read rather than to use: the legal notice
@@ -16,7 +18,14 @@ import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 // even a notice strip is noise on a document that needs no script to be read.
 // TikTok rejected the privacy policy link on 2026-12-13 when the fallback
 // still blanked the page.
+// Every address that serves one, both editions and the unprefixed spellings
+// a reviewer may already hold.
 export const LEGAL_DOCUMENT_PATHS = [
+  '/fr-FR/mentions-legales',
+  '/fr-FR/politique-de-confidentialite',
+  '/fr-FR/conditions-utilisation',
+  '/en-US/legal-notice',
+  '/en-US/terms-of-use',
   '/mentions-legales',
   '/politique-de-confidentialite',
   '/conditions-utilisation',
@@ -57,14 +66,12 @@ const NOSCRIPT_STYLE_HTML = `<noscript>
 //
 // bodyPrepend rather than bodyAppend, so the notice precedes the content it
 // qualifies in both reading order and tab order.
-const NOSCRIPT_BANNER_HTML = `<noscript>
+const bannerFor = (locale: Locale): string => `<noscript>
   <div class="rdp-noscript-banner" role="alert">
     <div class="rdp-noscript-banner-inner">
       <p>
-        <strong>JavaScript est d\u00e9sactiv\u00e9.</strong>
-        Les br\u00e8ves du jour et les pages de ce site restent lisibles, et le
-        calendrier reste navigable. Le changement de liste et l\u0027inscription
-        \u00e0 la lettre demandent JavaScript.
+        <strong>${t('noscript.disabled', undefined, locale)}</strong>
+        ${t('noscript.body', undefined, locale)}
       </p>
     </div>
   </div>
@@ -92,7 +99,7 @@ export function noscriptStyleFor(path: string): string {
 }
 
 export function noscriptBannerFor(path: string): string {
-  return wantsNoscriptFallback(path) ? NOSCRIPT_BANNER_HTML : '';
+  return wantsNoscriptFallback(path) ? bannerFor(localeForPath(path.split('?')[0] ?? '/')) : '';
 }
 
 export default defineNitroPlugin((nitroApp) => {

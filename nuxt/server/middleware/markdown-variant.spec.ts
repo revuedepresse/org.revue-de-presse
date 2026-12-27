@@ -32,10 +32,10 @@ describe('variantForMarkdownPath', () => {
     expect(variantForMarkdownPath(`${DATED}/pas-une-liste.md`)).toBeUndefined();
   });
 
-  it('names the HTML page of the same reading as canonical', () => {
+  it('names the HTML page of the same reading as canonical, under its prefix', () => {
     const variant = variantForMarkdownPath(`${DATED}/medias-societaires-coop-medias.md`);
     expect(canonicalForMarkdown(variant!)).toBe(
-      `https://revue-de-presse.org${DATED}/medias-societaires-coop-medias`,
+      `https://revue-de-presse.org/fr-FR${DATED}/medias-societaires-coop-medias`,
     );
     expect(canonicalForMarkdown(variant!)).not.toContain('.md');
   });

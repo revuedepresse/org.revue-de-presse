@@ -54,7 +54,7 @@ const EnvSchema = z.object({
     .optional()
     .or(z.literal('').transform(() => undefined)),
   TIKTOK_APP:                 z.enum(TIKTOK_APPS).default('production'),
-  PUBLISHER_LIST:             z.enum(['fr', 'coop-medias']).default('fr'),
+  PUBLISHER_LIST:             z.enum(['fr', 'coop-medias', 'us']).default('fr'),
   ITEMS_PER_VIDEO:            z.coerce
     .number()
     .int('ITEMS_PER_VIDEO must be a whole number')

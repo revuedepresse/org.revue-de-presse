@@ -1,5 +1,6 @@
 import type { Highlight, PublisherList } from './types.ts';
 import { cleanText } from '@revue-de-presse/social-shared/cleanText';
+import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-presse/social-shared/publisherLocale';
 
 export type RenderPostOpts = {
   // Whose top 10 this is. Defaults to French media.
@@ -24,26 +25,33 @@ export type RenderPostOpts = {
   escapeText?: (s: string) => string;
 };
 
-const formatDateFr = (isoDate: string): string => {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(dt);
-};
-
-const HEADINGS: Record<PublisherList, (dateFr: string) => string> = {
-  fr: (dateFr) => `Top 10 des publications de presse parmi les plus relayées sur Bluesky le ${dateFr} :`,
-  'coop-medias': (dateFr) =>
-    `Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${dateFr} :`,
+// Each edition's sentences are written for its own readers rather than
+// assembled from fragments, so the colon and its spacing belong to the phrase:
+// French puts a space before it, English does not.
+const HEADINGS: Record<PublisherList, (day: string) => string> = {
+  fr: (day) => `Top 10 des publications de presse parmi les plus relayées sur Bluesky le ${day} :`,
+  'coop-medias': (day) =>
+    `Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
+  'us': (day) =>
+    `Top 10 of the most shared posts from US media outlets on Bluesky on ${day}:`,
 };
 
 const NEWSLETTERS: Record<PublisherList, string> = {
   fr: "la lettre d'information des médias français",
   'coop-medias': "la lettre d'information dédiée à Coop-médias (coop-medias.org)",
+  'us': 'the US media newsletter',
+};
+
+const SUBSCRIBE: Record<Locale, (what: string, url: string) => string> = {
+  'fr-FR': (what, url) =>
+    `Pour recevoir ce top 10 chaque matin, inscrivez-vous à ${what} : ${url}`,
+  'en-US': (what, url) =>
+    `To get this top 10 every morning, subscribe to ${what}: ${url}`,
+};
+
+const FULL_REVIEW: Record<Locale, (url: string) => string> = {
+  'fr-FR': (url) => `Retrouvez la revue de presse complète : ${url}`,
+  'en-US': (url) => `Read the full press review: ${url}`,
 };
 
 export function renderPost(
@@ -54,7 +62,9 @@ export function renderPost(
   if (highlights.length === 0) {
     throw new Error('renderPost: no highlights to render');
   }
-  const dateFr = formatDateFr(isoDate);
+  const list = opts.list ?? 'fr';
+  const locale = localeForPublisherList(list);
+  const writtenDay = longDateIn(locale, isoDate);
   const escape = opts.escapeText ?? ((s: string) => s);
   const entries = highlights.map((h, i) => {
     const rank = String(i + 1).padStart(2, ' ');
@@ -66,19 +76,15 @@ export function renderPost(
     lines.push(`    ${escape(h.url)}`);
     return lines.join('\n');
   });
-  const list = opts.list ?? 'fr';
-  const sections: string[] = [HEADINGS[list](dateFr), '', entries.join('\n\n')];
+  const sections: string[] = [HEADINGS[list](writtenDay), '', entries.join('\n\n')];
   if (opts.newsletterUrl) {
     sections.push(
       '',
-      `Pour recevoir ce top 10 chaque matin, inscrivez-vous à ${escape(NEWSLETTERS[list])} : ${escape(opts.newsletterUrl)}`,
+      SUBSCRIBE[locale](escape(NEWSLETTERS[list]), escape(opts.newsletterUrl)),
     );
   }
   if (opts.footerUrl) {
-    sections.push(
-      '',
-      `Retrouvez la revue de presse complète : ${escape(opts.footerUrl)}`,
-    );
+    sections.push('', FULL_REVIEW[locale](escape(opts.footerUrl)));
   }
   if (opts.hashtag) {
     sections.push('', opts.hashtag);

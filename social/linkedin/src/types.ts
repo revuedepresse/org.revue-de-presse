@@ -9,10 +9,10 @@ import type { Highlight as ApiHighlight } from '@revue-de-presse/social-shared/r
 // The lists this publisher posts to, narrowed from the site's own vocabulary.
 export type PublisherList = Extract<
   PublisherListId | LegacyPublisherListId,
-  'fr' | 'coop-medias'
+  'fr' | 'coop-medias' | 'us'
 >;
 
-export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias'];
+export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias', 'us'];
 
 // What the API answers with, plus the display name this publisher resolves
 // separately and prints instead of the handle.
@@ -59,5 +59,7 @@ export type Config = {
   blueskyPublicApiUrl: string;
   // Lists posted each morning; the others are built but not posted.
   publishLists: PublisherList[];
-  newsletterUrls: Record<PublisherList, string>;
+  // Partial: a list with no newsletter of its own has no entry, and the
+  // renderers already leave the sign-up line out when there is no address.
+  newsletterUrls: Partial<Record<PublisherList, string>>;
 };

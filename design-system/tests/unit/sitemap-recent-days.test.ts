@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
+import enUS from '../../src/locales/en-US.json';
+import frFR from '../../src/locales/fr-FR.json';
+
 // The site map used to point at the calendar instead of listing days, which
 // is right for an archive of tens of thousands of pages — but the calendar is
 // in the sidebar, and the mobile layout puts the sidebar behind a sheet that
@@ -29,8 +32,16 @@ describe('the site map lists recent editions', () => {
     expect(s).toMatch(/:href="[^"]*\.href"/);
   });
 
+  // The page's prose lives in the dictionaries now, so the promise is read
+  // there — and in both editions, since each serves this map at an address of
+  // its own.
   it('keeps pointing at the calendar as well, for the days it does not list', () => {
-    expect(page()).toMatch(/calendrier/);
+    expect((frFR as Record<string, string>)['sitemap.publications.by-day.after']).toMatch(
+      /calendrier/,
+    );
+    expect((enUS as Record<string, string>)['sitemap.publications.by-day.after']).toMatch(
+      /calendar/,
+    );
   });
 });
 

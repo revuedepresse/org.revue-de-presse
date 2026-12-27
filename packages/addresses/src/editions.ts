@@ -1,0 +1,177 @@
+import {
+  PUBLISHER_LISTS,
+  publisherListFromQuery,
+  type PublisherList,
+  type PublisherListId,
+} from './publisher-lists';
+import { setTimezone } from './dates';
+
+export type Locale = 'fr-FR' | 'en-US';
+
+// The edition an address belongs to when it names none.
+export const DEFAULT_LOCALE: Locale = 'fr-FR';
+
+// The prefix each edition is read under, once the edition work is live.
+const PREFIXES: Record<Locale, string> = {
+  'fr-FR': 'fr-FR',
+  'en-US': 'en-US',
+};
+
+/**
+ * The prefix segment an address is built with, '' for none.
+ *
+ * Reading a prefix is not gated — `localeFromPrefix` knows 'fr-FR' whatever
+ * the flag says — so an address already published goes on being understood.
+ * Writing one is: until the flag is set, the French edition builds the
+ * addresses the site has always served.
+ */
+export function prefixForLocale(locale: Locale, enabled: boolean = usEditionEnabled()): string {
+  if (locale === DEFAULT_LOCALE && !enabled) return '';
+  return PREFIXES[locale];
+}
+
+/** The same, ready to put in front of a path: '' or '/fr-FR'. */
+export function editionRoot(locale: Locale, enabled: boolean = usEditionEnabled()): string {
+  const prefix = prefixForLocale(locale, enabled);
+  return prefix === '' ? '' : `/${prefix}`;
+}
+
+/** The address an edition is read from the top at: '/' or '/fr-FR'. */
+export function editionHome(locale: Locale, enabled: boolean = usEditionEnabled()): string {
+  return editionRoot(locale, enabled) || '/';
+}
+
+export function localeFromPrefix(segment: string): Locale | undefined {
+  if (segment === '') return DEFAULT_LOCALE;
+  return (Object.keys(PREFIXES) as Locale[]).find((locale) => PREFIXES[locale] === segment);
+}
+
+export function localeForList(id: PublisherListId): Locale {
+  return PUBLISHER_LISTS.find((list) => list.id === id)?.locale ?? DEFAULT_LOCALE;
+}
+
+export function listsForLocale(locale: Locale, enabled?: boolean): PublisherList[] {
+  const published = enabled === undefined ? PUBLISHER_LISTS : PUBLISHER_LISTS.filter((l) => isPublished(l.id, enabled));
+  return published.filter((list) => list.locale === locale);
+}
+
+export function defaultListForLocale(locale: Locale): PublisherListId {
+  const first = listsForLocale(locale)[0];
+  if (first === undefined) throw new Error(`no list belongs to ${locale}`);
+  return first.id;
+}
+
+// The list an address names, read against its edition: another edition's
+// list, or none, reads this edition's default.
+export function listForEdition(locale: Locale, value: unknown): PublisherListId {
+  const named = publisherListFromQuery(value);
+
+  return localeForList(named) === locale ? named : defaultListForLocale(locale);
+}
+
+export type EditionSegments = {
+  highlights: string;
+  live: string;
+  sources: string;
+  legal: string;
+  terms: string;
+  contact: string;
+  support: string;
+  accessibility: string;
+  sitemap: string;
+};
+
+// Every address the site offers, in the words of the edition that serves it.
+// One table, so an edition cannot acquire a page in one place and lack its
+// address in another.
+const SEGMENTS: Record<Locale, EditionSegments> = {
+  'fr-FR': {
+    highlights: 'actualites-du-',
+    live: 'en-direct',
+    sources: 'sources',
+    legal: 'mentions-legales',
+    terms: 'conditions-utilisation',
+    contact: 'nous-contacter',
+    support: 'nous-soutenir',
+    accessibility: 'accessibilite',
+    sitemap: 'plan-du-site',
+  },
+  'en-US': {
+    highlights: 'news-of-',
+    live: 'live',
+    sources: 'sources',
+    legal: 'legal-notice',
+    terms: 'terms-of-use',
+    contact: 'contact-us',
+    support: 'support-us',
+    accessibility: 'accessibility',
+    sitemap: 'sitemap',
+  },
+};
+
+// The pages that exist in every edition under a name of their own. The
+// newsletter is deliberately absent: its signup offers the French lists by
+// name, and the US edition has one list of its own, so an English page there
+// would offer subscriptions that do not exist.
+export type EditionPage = keyof Omit<EditionSegments, 'highlights'>;
+
+export function pathForPage(
+  page: EditionPage,
+  locale: Locale,
+  enabled: boolean = usEditionEnabled(),
+): string {
+  return `${editionRoot(locale, enabled)}/${SEGMENTS[locale][page]}`;
+}
+
+// Which page an address names in its own edition, if any. The inverse of
+// pathForPage, and what lets one address be carried to another edition.
+export function pageForSegment(segment: string, locale: Locale): EditionPage | undefined {
+  const segments = SEGMENTS[locale];
+
+  return (Object.keys(segments) as (keyof EditionSegments)[]).find(
+    (page): page is EditionPage => page !== 'highlights' && segments[page] === segment,
+  );
+}
+
+export function segmentsFor(locale: Locale): EditionSegments {
+  return SEGMENTS[locale];
+}
+
+// A dated slug reads in the edition's own language: the locale decides the
+// words and their order, so en-US yields "saturday-december-26-2026" where
+// fr-FR yields "samedi-26-decembre-2026".
+export function localizeDateIn(date: string, locale: Locale): string {
+  const event = setTimezone(new Date(date));
+  const diacritics = /[\u0300-\u036f]/g;
+  return event
+    .toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+    .normalize('NFD')
+    .replace(diacritics, '')
+    .toLowerCase()
+    .replace(/,/g, '')
+    .replace(/\s+/g, '-');
+}
+
+const RANKING_SEGMENTS: Record<Locale, Record<string, string>> = {
+  'fr-FR': { 'first-sighting': 'premiere-mesure', 'end-of-day': 'fin-de-journee' },
+  'en-US': { 'first-sighting': 'first-measure', 'end-of-day': 'end-of-day' },
+};
+
+export function rankingSegment(ranking: string, locale: Locale): string {
+  return RANKING_SEGMENTS[locale][ranking] ?? ranking;
+}
+
+// An edition is built in the open but stays out of the site until it is
+// ready: the flag gates what readers and crawlers can reach, so unfinished
+// work can be merged without being published.
+export function usEditionEnabled(): boolean {
+  return process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true';
+}
+
+export function isPublished(id: PublisherListId, enabled: boolean = usEditionEnabled()): boolean {
+  return localeForList(id) === DEFAULT_LOCALE || enabled;
+}
+
+export function publishedLists(enabled: boolean = usEditionEnabled()): PublisherList[] {
+  return PUBLISHER_LISTS.filter((list) => isPublished(list.id, enabled));
+}

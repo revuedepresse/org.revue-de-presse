@@ -7,6 +7,14 @@
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
 import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS, isDefaultList } from '../utils/publisher-lists';
+import {
+  DEFAULT_LOCALE,
+  isPublished,
+  localeForList,
+  pathForPage,
+  publishedLists,
+  type EditionPage,
+} from '@revue-de-presse/addresses';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
 import { RANKING_CHOICES, type RankingChoice } from '../utils/rankings';
 import {
@@ -22,11 +30,11 @@ import {
 export { formatYmd, now, setTimezone, yesterday };
 export { HIGHLIGHTS_PATH_PREFIX, localizeDate };
 
-// The list segment on the end of a dated address. The French media carry
-// none, so '' stands for them wherever the three are walked together.
+// The list segment on the end of a dated address. A list that is its
+// edition's default carries none, so '' stands for every such list; the
+// edition itself is told apart by the prefix at the front, not by this.
 export const LIST_SEGMENTS: string[] = [
-  '',
-  ...PUBLISHER_LISTS.filter((list) => !isDefaultList(list.id)).map((list) => `/${list.slug}`),
+  ...new Set(publishedLists().map((list) => (list.slug === '' ? '' : `/${list.slug}`))),
 ];
 
 // The sources page, once per roster, built by the address module.
@@ -37,13 +45,29 @@ export const SOURCES_PATHS: string[] = PUBLISHER_LIST_IDS.map((id) => sourcesPat
 // start with the empty one — the French media at the ranking the API applies
 // unasked — and no address writes out a default it already means.
 export const DAY_VARIANTS: { list: (typeof PUBLISHER_LIST_IDS)[number]; ranking: RankingChoice['id'] }[] =
-  PUBLISHER_LIST_IDS.flatMap((list) => RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id })));
+  PUBLISHER_LIST_IDS.flatMap((list) => RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id }))).filter((variant) => isPublished(variant.list));
 
-export const DAY_VARIANT_SEGMENTS: string[] = DAY_VARIANTS.map((variant) =>
-  variantPath({ day: '1970-01-01', ...variant }),
-);
+// The suffixes that tell one reading of a day from another *within* an
+// edition. Editions are told apart by the prefix at the front, so mixing
+// them here would list the same suffix twice and mean nothing.
+export const daySegmentsFor = (locale: string): string[] =>
+  DAY_VARIANTS.filter((variant) => localeForList(variant.list) === locale).map((variant) =>
+    variantPath({ day: '1970-01-01', ...variant }),
+  );
+
+export const DAY_VARIANT_SEGMENTS: string[] = daySegmentsFor(DEFAULT_LOCALE);
 
 export const SITEMAP_MIN_DATE = '04 Mar 2025 00:00:00 GMT';
+
+// A list is only advertised from the first day it was collected for a whole
+// day. Without this the newest edition's archive would reach back to the
+// oldest one's start, offering addresses that can only answer an empty day.
+export const firstDayOf = (list: (typeof PUBLISHER_LIST_IDS)[number]): string => {
+  const entry = PUBLISHER_LISTS.find((candidate) => candidate.id === list);
+  if (entry === undefined) return '0000-00-00';
+  const [y, m, d] = entry.firstDay;
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
 
 // @nuxtjs/sitemap accepts priority only in tenths, so the type says tenths:
 // a stray 0.75 is a silently dropped attribute, not a rounding.
@@ -73,6 +97,18 @@ export const days = (until: Date | undefined = undefined): string[] => {
   return out.map((d) => `/${formatYmd(d)}`);
 };
 
+// Each edition names these pages itself, so the address follows the edition
+// rather than being spelled here. Only the French edition is listed: the US
+// one is excluded from the sitemap while it is dark (see nuxt.config.ts).
+const PAGE_LASTMODS: [EditionPage, string][] = [
+  ['legal', '2026-05-27'],
+  ['terms', '2026-05-27'],
+  ['contact', '2023-03-02'],
+  ['support', '2023-03-07'],
+  ['accessibility', '2026-12-18'],
+  ['sitemap', '2026-12-19'],
+];
+
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
   const yestStr = formatYmd(yest);
@@ -84,8 +120,11 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // file lists only addresses that stand for themselves.
   const perList: SitemapUrl[] = SOURCES_PATHS.map((loc) => ({ loc, lastmod: sourcesLastmod }));
 
-  // Yesterday's top 10, once per list and ranking, as the archive days are.
-  const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.map((variant) => ({
+  // Yesterday's top 10, once per list and ranking, as the archive days are —
+  // but only for a list that had already started by then.
+  const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.filter(
+    (variant) => yestStr >= firstDayOf(variant.list),
+  ).map((variant) => ({
     loc: htmlPathFor({ day: yestStr, ...variant }),
     lastmod: yestIso,
   }));
@@ -93,12 +132,10 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const fixed: SitemapUrl[] = [
     ...yesterdayPages,
     ...perList,
-    { loc: '/mentions-legales', lastmod: new Date('2026-05-27').toISOString() },
-    { loc: '/conditions-utilisation', lastmod: new Date('2026-05-27').toISOString() },
-    { loc: '/nous-contacter',   lastmod: new Date('2023-03-02').toISOString() },
-    { loc: '/nous-soutenir',    lastmod: new Date('2023-03-07').toISOString() },
-    { loc: '/accessibilite',    lastmod: new Date('2026-12-18').toISOString() },
-    { loc: '/plan-du-site',     lastmod: new Date('2026-12-19').toISOString() },
+    ...PAGE_LASTMODS.map(([page, lastmod]) => ({
+      loc: pathForPage(page, DEFAULT_LOCALE),
+      lastmod: new Date(lastmod).toISOString(),
+    })),
     // The newsletter pages (/lettre-quotidienne…) are reachable but stay out
     // of the sitemap until they are advertised (see nuxt.config.ts).
   ];
@@ -114,10 +151,13 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
     return day.toISOString();
   };
 
-  const dated = (variant: (typeof DAY_VARIANTS)[number]): SitemapUrl[] =>
-    datedDays
+  const dated = (variant: (typeof DAY_VARIANTS)[number]): SitemapUrl[] => {
+    const from = firstDayOf(variant.list);
+    return datedDays
+      .filter((d) => d.replace('/', '') >= from)
       .map((d) => ({ loc: htmlPathFor({ day: d.replace('/', ''), ...variant }), lastmod: closeOf(d) }))
       .reverse();
+  };
 
   // Newest first within a reading, the readings one after another, so a reader
   // of the file still walks each archive in the order it had on its own.

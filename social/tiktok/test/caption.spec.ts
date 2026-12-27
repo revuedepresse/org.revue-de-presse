@@ -215,4 +215,46 @@ describe('buildCaption — the count must be the real one', () => {
 
     expect(one).toMatch(/^Top 1 des publications /);
   });
+
+  it('writes the US list in English, with its own address and hashtags', () => {
+    const caption = buildCaption(
+      [
+        { screenName: 'propublica.org', title: 'a', url: 'https://x/1' },
+        { screenName: 'npr.org', title: 'b', url: 'https://x/2' },
+      ] as never,
+      '2026-12-26',
+      'us',
+    );
+
+    expect(caption).toContain('Top 2 of the most shared posts from US media outlets on Bluesky');
+    expect(caption).toContain('Saturday, December 26, 2026');
+    expect(caption).toContain("Today's line-up:");
+    expect(caption).toContain('revue-de-presse.org/en-US/2026-12-26/news-of-saturday-december-26-2026');
+    expect(caption).toContain('#PressReview');
+    expect(caption).not.toContain('Au programme');
+    expect(caption).not.toContain('#RevueDePresse ');
+  });
+
+  it('leaves the French lists written exactly as they were', () => {
+    const caption = buildCaption(
+      [{ screenName: 'lemediatv', title: 'a', url: 'https://x/1' }] as never,
+      '2026-12-26',
+      'fr',
+    );
+
+    expect(caption).toContain('Top 1 des publications de presse parmi les plus relayées sur Bluesky le samedi 26 décembre 2026.');
+    expect(caption).toContain('Au programme :');
+    expect(caption).toContain('#RevueDePresse');
+    expect(caption).not.toContain('/en-US/');
+  });
+
+  it('keeps the co-operative’s members link to the list it belongs to', () => {
+    const us = buildCaption(
+      [{ screenName: 'npr.org', title: 'a', url: 'https://x/1' }] as never,
+      '2026-12-26',
+      'us',
+    );
+
+    expect(us).not.toContain('coop-medias.org/les-medias-independants/');
+  });
 });

@@ -1,5 +1,6 @@
 import type { Highlight, ThreadDraft, Reply, LinkRange, MentionRange, PublisherList } from './types.ts';
 import { cleanText } from '@revue-de-presse/social-shared/cleanText';
+import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-presse/social-shared/publisherLocale';
 
 export type RenderThreadOpts = {
   footerUrl?: string;
@@ -10,9 +11,30 @@ export type RenderThreadOpts = {
   newsletterUrl?: string;
 };
 
-const PUBLISHERS: Record<PublisherList, { heading: string; newsletter: string }> = {
-  fr: { heading: 'des publications de presse', newsletter: 'des médias français' },
-  'coop-medias': { heading: 'des publications des médias de Coop-médias', newsletter: 'des médias de Coop-médias' },
+// Each edition's sentences are written for its own readers, so the colon and
+// its spacing belong to the phrase: French puts a space before it, English
+// does not.
+const LEAD: Record<PublisherList, (day: string) => string> = {
+  fr: (day) =>
+    `Top 3 des publications de presse parmi les plus relayées sur Bluesky le ${day} :`,
+  'coop-medias': (day) =>
+    `Top 3 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
+  'us': (day) =>
+    `Top 3 of the most shared posts from US media outlets on Bluesky on ${day}:`,
+};
+
+const INSTALL_APP: Record<Locale, (url: string) => string> = {
+  'fr-FR': (url) => `Installez l'application depuis votre téléphone Android : ${url}`,
+  'en-US': (url) => `Install the app from your Android phone: ${url}`,
+};
+
+const SUBSCRIBE: Record<PublisherList, (url: string) => string> = {
+  fr: (url) =>
+    `Pour recevoir chaque matin le top 10 des médias français par e-mail, inscrivez-vous à la lettre d'information : ${url}`,
+  'coop-medias': (url) =>
+    `Pour recevoir chaque matin le top 10 des médias de Coop-médias par e-mail, inscrivez-vous à la lettre d'information : ${url}`,
+  'us': (url) =>
+    `To get the top 10 US media posts by e-mail every morning, subscribe to the newsletter: ${url}`,
 };
 
 const MAX_GRAPHEMES = 300;
@@ -86,20 +108,12 @@ export function truncateGraphemes(s: string, max: number): string {
   return joined.replace(/[\s,;:.!?-]+$/u, '') + '…';
 }
 
-const formatDateFr = (isoDate: string): string => {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(dt);
-};
-
 function buildLead(date: string, opts: RenderThreadOpts): { text: string; linkRange?: LinkRange } {
-  const header = `Top 3 ${PUBLISHERS[opts.list ?? 'fr'].heading} parmi les plus relayées sur Bluesky le ${date} :`;
-  const footer = opts.footerUrl ? `Installez l'application depuis votre téléphone Android : ${opts.footerUrl}` : '';
+  const list = opts.list ?? 'fr';
+  const header = LEAD[list](date);
+  const footer = opts.footerUrl
+    ? INSTALL_APP[localeForPublisherList(list)](opts.footerUrl)
+    : '';
   const tag = opts.hashtag ?? '';
 
   const candidates = [
@@ -150,7 +164,7 @@ export function renderThread(
   if (highlights.length !== 3) {
     throw new Error(`renderThread: expected exactly 3 highlights, got ${highlights.length}`);
   }
-  const date = formatDateFr(isoDate);
+  const date = longDateIn(localeForPublisherList(opts.list ?? 'fr'), isoDate);
   const lead = buildLead(date, opts);
   const replies = highlights.map((h, i) => buildReply(i + 1, h));
   for (const r of replies) {
@@ -162,7 +176,7 @@ export function renderThread(
 }
 
 function buildClosing(url: string, list: PublisherList): { text: string; linkRange: LinkRange } {
-  const text = `Pour recevoir chaque matin le top 10 ${PUBLISHERS[list].newsletter} par e-mail, inscrivez-vous à la lettre d'information : ${url}`;
+  const text = SUBSCRIBE[list](url);
   const byteStart = Buffer.byteLength(text.slice(0, text.lastIndexOf(url)), 'utf8');
   return { text, linkRange: { byteStart, byteEnd: byteStart + Buffer.byteLength(url, 'utf8'), uri: url } };
 }

@@ -14,6 +14,9 @@ import {
   parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
+import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
+import { editionHomePath, isEditionHome } from '~/utils/edition-home';
+import { t } from '@design-system/utils/i18n';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
@@ -22,6 +25,8 @@ import { selectedRankingChoice } from '~/utils/rankings';
 // (definePageMeta({ view })), so navigating between them swaps the main
 // panel instead of unmounting and rebuilding the header, calendar and sidebar.
 const route = useCurrentRoute();
+const editionLocale = computed(() => splitEdition(route.path ?? '/').locale);
+const editionHome = computed(() => editionHomePath(editionLocale.value));
 const config = useRuntimeConfig();
 
 const view = computed<ViewKey>(() => route.meta.view ?? 'main');
@@ -52,7 +57,9 @@ const siteToday = computed(() => {
 // The day in progress, as opposed to the settled day `/` shows.
 const isLive = computed(() => parseLivePath(route.path) !== undefined);
 
-const liveHref = computed(() => livePath(sourcesList.value ?? publisherListFromQuery(route.query.liste)));
+const liveHref = computed(() =>
+  livePath(sourcesList.value ?? listForEdition(editionLocale.value, route.query.liste)),
+);
 
 const liveListLabel = computed(() => {
   const id = parseLivePath(route.path)?.list ?? publisherListFromQuery(route.query.liste);
@@ -65,7 +72,7 @@ const initialDate = computed(() => {
   // `/` shows, taken from the same pinned value so the two cannot disagree.
   if (isLive.value) return siteToday.value;
   // `/` always means yesterday's top 10, even when arriving from another day.
-  if (route.path === '/') return dateFromYmd(homeDay.value);
+  if (isEditionHome(route.path)) return dateFromYmd(homeDay.value);
   const day = route.params.day;
   if (typeof day !== 'string') return undefined;
   return dateFromYmd(day);
@@ -90,22 +97,27 @@ const datedVariant = computed<DayVariant | undefined>(() => {
 // is still moving. Not on the sources or the legal pages, which rank nothing.
 const { publishers: livePublishers, ready: liveReady } = useLiveReadiness(siteToday);
 
-const liveNotReadyLabel = computed(
-  () =>
-    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
-      livePublishers.value > 1 ? 's' : ''
-    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+const liveNotReadyLabel = computed(() =>
+  t(
+    'live.unavailable',
+    {
+      count: livePublishers.value,
+      plural: livePublishers.value > 1 ? 's' : '',
+      minimum: LIVE_MINIMUM_PUBLISHERS,
+    },
+    editionLocale.value,
+  ),
 );
 
 const showsLiveSwitch = computed(
-  () => isLive.value || route.path === '/' || datedVariant.value !== undefined,
+  () => isLive.value || isEditionHome(route.path) || datedVariant.value !== undefined,
 );
 
 const homeVariant = computed<DayVariant | undefined>(() => {
-  if (route.path !== '/') return undefined;
+  if (!isEditionHome(route.path)) return undefined;
   return {
     day: homeDay.value,
-    list: publisherListFromQuery(route.query.liste),
+    list: listForEdition(editionLocale.value, route.query.liste),
     ranking: selectedRankingChoice(
       route.query.classement,
       config.public.defaultRanking as string,
@@ -133,14 +145,18 @@ const headTextFor = (title: string, description: string, canonical: string) => (
   ],
 });
 
+// The document's language is the edition's: a screen reader and a search
+// engine both take this at its word.
+useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
+
 useHead(() => {
   if (isLive.value) {
     const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
 
     return {
       ...headTextFor(
-        `Revue de presse en direct — ${liveListLabel.value}, le classement du jour en cours`,
-        "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées.",
+        t('live.title', { list: liveListLabel.value }, editionLocale.value),
+        t('live.description', undefined, editionLocale.value),
         canonical,
       ),
       link: [{ rel: 'canonical', href: canonical }],
@@ -157,7 +173,7 @@ useHead(() => {
     if (!home) {
       // Neither a day nor the home page: the legal pages, the sources, the
       // newsletter. Fixed text, keyed by the view the page declares.
-      const fixed = staticPageMeta(view.value, sourcesList.value);
+      const fixed = staticPageMeta(view.value, sourcesList.value, editionLocale.value);
       if (!fixed) return {};
       // The path is the whole canonical: no static view borrows a query.
       const staticCanonical = `${SITE_ORIGIN}${route.path}`;
@@ -224,19 +240,21 @@ useHead(() => {
     <!-- Handed to the shell's header so it is laid out inside the header
          band, beside the title, rather than floating over the thread. -->
     <template v-if="showsLiveSwitch" #header-action>
-      <nav class="live-switch" aria-label="Classement du jour">
+      <nav class="live-switch" :aria-label="t('live.nav.aria-label', undefined, editionLocale)">
         <template v-if="isLive">
           <p class="live-switch__state" role="status">
-            <span class="live-switch__dot" aria-hidden="true" />En direct
+            <span class="live-switch__dot" aria-hidden="true" />{{ t('live.label', undefined, editionLocale) }}
           </p>
-          <NuxtLink to="/" class="live-switch__link">Voir hier</NuxtLink>
+          <NuxtLink :to="editionHome" class="live-switch__link">
+            {{ t('live.see-yesterday', undefined, editionLocale) }}
+          </NuxtLink>
         </template>
         <NuxtLink
           v-else-if="liveReady"
           :to="liveHref"
           class="live-switch__link live-switch__link--cta"
         >
-          En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+          {{ t('live.label', undefined, editionLocale) }}<span class="live-switch__arrow" aria-hidden="true">→</span>
         </NuxtLink>
         <span
           v-else
@@ -245,7 +263,7 @@ useHead(() => {
           aria-disabled="true"
           :title="liveNotReadyLabel"
         >
-          En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+          {{ t('live.label', undefined, editionLocale) }}<span class="live-switch__arrow" aria-hidden="true">→</span>
         </span>
       </nav>
     </template>

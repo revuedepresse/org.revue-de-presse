@@ -28,7 +28,11 @@
       <template v-if="showNewsletter === true">
         <span class="rdp-banner-about__newsletter"
           ><span class="rdp-banner-about__newsletter-pitch">{{
-            t("footer.newsletter.pitch")
+            t(
+              singleNewsletter === true
+                ? "footer.newsletter.pitch.us"
+                : "footer.newsletter.pitch"
+            )
           }}</span
           ><a
             class="rdp-banner-about__newsletter-link"
@@ -181,6 +185,9 @@ type BannerAboutProps = {
   sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
+  // The US edition follows one list, so the pitch names that letter rather
+  // than the menu of French ones the default text describes.
+  singleNewsletter?: boolean;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
   showNewsletter?: boolean;
   onLegalNoticeClick?: (event?: Event) => void;

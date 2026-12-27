@@ -1,3 +1,4 @@
+import { isPublished } from '@revue-de-presse/addresses';
 // The RSS feeds the site publishes: one per publisher list, each carrying the
 // same daily top 10 as the page for that list.
 //
@@ -43,6 +44,13 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
     description:
       'Retrouver chaque jour 10 publications des médias français et de Coop-médias ayant été parmi les plus relayées la veille, chacune comptée une fois.',
   },
+  {
+    path: '/feed-us.xml',
+    list: 'us',
+    title: 'Revue de presse — US media',
+    description:
+      'Ten posts from US news organisations that were among the most shared the day before.',
+  },
 ];
 
 // The page a feed's channel points at: the home page for the French media, the
@@ -52,3 +60,8 @@ export const feedLink = (source: FeedSource): string =>
 
 export const feedSourceByPath = (path: string | undefined): FeedSource | undefined =>
   FEED_SOURCES.find((source) => source.path === path);
+
+// The feeds an unfinished edition contributes stay unadvertised and unserved
+// until its flag is on.
+export const publishedFeedSources = (): FeedSource[] =>
+  FEED_SOURCES.filter((source) => isPublished(source.list));

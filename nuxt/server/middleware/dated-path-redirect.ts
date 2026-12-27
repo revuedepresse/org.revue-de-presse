@@ -34,7 +34,7 @@ export const redirectTargetFor = (
     // A day the calendar does not have has no correct address to send anyone to.
     if (!dayIsReal(dayOnly[1])) return undefined;
     const { list, ranking } = legacyVariantFromQuery(query);
-    return `${datedPath(dayOnly[1])}${variantPath({ day: dayOnly[1], list, ranking })}${rest}`;
+    return `${datedPath(dayOnly[1], list)}${variantPath({ day: dayOnly[1], list, ranking })}${rest}`;
   }
 
   const withoutSlash =
@@ -49,7 +49,7 @@ export const redirectTargetFor = (
   const ranking = parsed.ranking ?? fromQuery.ranking;
 
   const target =
-    `${datedPath(parsed.day)}` +
+    `${datedPath(parsed.day, list)}` +
     `${variantPath({ day: parsed.day, list, ranking })}` +
     `${parsed.markdown ? MARKDOWN_SUFFIX : ''}`;
 

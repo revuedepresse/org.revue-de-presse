@@ -234,4 +234,43 @@ describe('truncateGraphemes (URL-append degradation budget)', () => {
     );
     expect(draft.closing?.linkRange.uri).toBe(url);
   });
+
+  it('writes the US thread in English and stays inside the post limit', () => {
+    const thread = renderThread(
+      [
+        { screenName: 'propublica.org', text: 'a story', url: 'https://x/1' },
+        { screenName: 'npr.org', text: 'another', url: 'https://x/2' },
+        { screenName: 'democracynow.org', text: 'a third', url: 'https://x/3' },
+      ] as never,
+      '2026-12-26',
+      {
+        list: 'us',
+        footerUrl: 'https://play.google.com/store/apps/details?id=org.revue_2_presse',
+        newsletterUrl: 'https://revue-de-presse.org/en-US/newsletter',
+      },
+    );
+
+    expect(thread.lead.text).toContain('Top 3 of the most shared posts from US media outlets on Bluesky on December 26, 2026:');
+    expect(thread.lead.text).toContain('Install the app from your Android phone:');
+    expect(thread.closing?.text).toContain('To get the top 10 US media posts');
+    expect(thread.lead.text).not.toContain('Installez');
+    const graphemes = [...new Intl.Segmenter('en', { granularity: 'grapheme' })
+      .segment(thread.lead.text)].length;
+    expect(graphemes).toBeLessThanOrEqual(300);
+  });
+
+  it('leaves a French thread written exactly as it was', () => {
+    const thread = renderThread(
+      [
+        { screenName: 'lemediatv', text: 'un sujet', url: 'https://x/1' },
+        { screenName: 'disclose.ngo', text: 'un autre', url: 'https://x/2' },
+        { screenName: 'politis.fr', text: 'un troisieme', url: 'https://x/3' },
+      ] as never,
+      '2026-12-26',
+      { list: 'fr', newsletterUrl: 'https://n' },
+    );
+
+    expect(thread.lead.text).toContain('Top 3 des publications de presse parmi les plus relayées sur Bluesky le 26 décembre 2026 :');
+    expect(thread.closing?.text).toContain("Pour recevoir chaque matin le top 10 des médias français par e-mail, inscrivez-vous à la lettre d'information : https://n");
+  });
 });

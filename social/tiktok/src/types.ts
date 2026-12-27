@@ -8,5 +8,5 @@ export type { Highlight } from '@revue-de-presse/social-shared/revueDePresseClie
 // The lists this publisher posts to, narrowed from the site's own vocabulary.
 export type PublisherList = Extract<
   PublisherListId | LegacyPublisherListId,
-  'fr' | 'coop-medias'
+  'fr' | 'coop-medias' | 'us'
 >;
