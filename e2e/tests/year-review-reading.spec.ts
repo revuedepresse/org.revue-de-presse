@@ -87,3 +87,32 @@ test.describe('the year review, family by family', () => {
     expect(await subjects.count()).toBe(0);
   });
 });
+
+test.describe('the year review, pointing at the map', () => {
+  test('keeps the card it opens inside the page, at either edge', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+    await page.getByRole('tab', { name: /carte/i }).click();
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+
+    const dots = page.locator('[data-test="dot"]');
+    const boxes = await dots.evaluateAll((nodes) =>
+      nodes.map((node, index) => ({ index, x: node.getBoundingClientRect().x })),
+    );
+    const sorted = [...boxes].sort((a, b) => a.x - b.x);
+    const edges = [sorted[0], sorted[sorted.length - 1]].filter(Boolean) as { index: number }[];
+    const page_width = page.viewportSize()?.width ?? 0;
+
+    for (const edge of edges) {
+      await dots.nth(edge.index).hover();
+      const tip = page.locator('[data-test="tip"]');
+      await expect(tip).toBeVisible();
+      const box = await tip.boundingBox();
+      expect(box, 'the card has no box').not.toBeNull();
+      expect(box!.x, 'the card runs off the left of the page').toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width, 'the card runs off the right of the page').toBeLessThanOrEqual(
+        page_width,
+      );
+    }
+  });
+});
