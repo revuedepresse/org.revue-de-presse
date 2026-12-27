@@ -1604,6 +1604,12 @@
            laid out and spills just the same as an open one. This block
            follows the rules it overrides, which share its weight. */
         @media (max-width: 47.9375rem) {
+          /* The bar, not the choice, is what the note is measured against
+             here: hung off a third of a narrow screen it came out a word
+             wide and ran down the page. */
+          .rdp-choice-bar__choice {
+            position: static;
+          }
           .rdp-choice-bar__hint,
           .rdp-choice-bar__choice:first-of-type .rdp-choice-bar__hint,
           .rdp-choice-bar__choice:last-of-type .rdp-choice-bar__hint {
