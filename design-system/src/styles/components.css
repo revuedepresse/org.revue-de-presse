@@ -1696,7 +1696,24 @@
         .rdp-topic-map__publication + .rdp-topic-map__publication {
           margin-block-start: var(--separation-2);
         }
-        .rdp-topic-map__publications-loading {
+        .rdp-topic-map__publications-again {
+  font: inherit;
+  color: inherit;
+  margin-inline-start: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  min-block-size: 2.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-default);
+  background: var(--color-white);
+  cursor: pointer;
+}
+
+.rdp-topic-map__publications-again:hover,
+.rdp-topic-map__publications-again:focus-visible {
+  border-color: currentColor;
+}
+
+.rdp-topic-map__publications-loading {
           display: flex;
           align-items: center;
           gap: 0.5rem;

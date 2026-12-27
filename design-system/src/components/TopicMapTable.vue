@@ -71,6 +71,9 @@
               :cards="cardsOf(section.key)"
               :words="section.label.split(/[,/·]+/).map((word) => word.trim()).filter(Boolean)"
               :pending="pending"
+              :year="year"
+              :failed="failed"
+              @again="emit('again')"
               :locale="locale"
             />
           </tr>
@@ -165,6 +168,9 @@
                   :cards="cardsOf(subjectKey(row.id))"
                   :words="wordsOf(row)"
                   :pending="pending"
+                  :year="year"
+                  :failed="failed"
+                  @again="emit('again')"
                   :locale="locale"
                 />
               </tr>
@@ -228,10 +234,15 @@ const props = defineProps<{
   // The table holds none of its own.
   publications?: { key: string; posts: BlueskyPost[] };
   pending?: boolean;
+  year?: number;
+  failed?: boolean;
   locale?: Locale;
 }>();
 
-const emit = defineEmits<{ open: [{ key: string; subjects: number[]; cell: string }] }>();
+const emit = defineEmits<{
+  open: [{ key: string; subjects: number[]; cell: string }];
+  again: [];
+}>();
 
 const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 

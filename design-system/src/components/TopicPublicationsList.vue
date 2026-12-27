@@ -6,6 +6,33 @@
   >
     {{ t('topic-map.publications.pending', {}, locale) }}
   </p>
+  <p
+    v-else-if="failed"
+    data-test="publications-failed"
+    class="rdp-topic-map__publications-state"
+    role="status"
+  >
+    {{ t('topic-map.publications.failed', {}, locale) }}
+    <button
+      type="button"
+      data-test="publications-again"
+      class="rdp-topic-map__publications-again"
+      @click="emit('again')"
+    >
+      {{ t('topic-map.publications.again', {}, locale) }}
+    </button>
+  </p>
+  <p
+    v-else-if="cards.length === 0 && asked"
+    data-test="publications-empty"
+    class="rdp-topic-map__publications-state"
+  >
+    {{
+      year === undefined
+        ? t('topic-map.publications.empty-any-year', { word: said }, locale)
+        : t('topic-map.publications.empty', { year: String(year), word: said }, locale)
+    }}
+  </p>
   <template v-else-if="cards.length > 0">
     <p
       v-if="shown.length === 0"
@@ -16,7 +43,15 @@
     </p>
     <template v-else>
       <p data-test="publications-tally" class="rdp-topic-map__publications-state">
-        {{ t('topic-map.publications.tally', { count: tally }, locale) }}
+        {{
+          holdsMore
+            ? t(
+                'topic-map.publications.tally-of',
+                { count: tally, held: held, word: said },
+                locale,
+              )
+            : t('topic-map.publications.tally', { count: tally }, locale)
+        }}
       </p>
       <p
         v-if="pending"
@@ -59,8 +94,23 @@ const props = defineProps<{
   // whatever words it used.
   press?: string;
   pending?: boolean;
+  // The year the review walks. Named here so a panel with nothing in it can
+  // say which year holds nothing, rather than saying nothing at all.
+  year?: number;
+  // What the keyword's circle counts. The two numbers answer different
+  // questions — what is filed under the keyword, and what says it — so the
+  // panel states both rather than letting them contradict each other.
+  attributed?: number;
+  // The request for this list came back with nothing of its own to say.
+  failed?: boolean;
+  // A press asked for this keyword's publications. Pointing at a circle names
+  // and counts it without asking for anything, and an answer to a question
+  // nobody put reads as a fault.
+  asked?: boolean;
   locale?: Locale;
 }>();
+
+const emit = defineEmits<{ again: [] }>();
 
 const shown = computed(() => {
   if (props.press) return props.cards.filter((card) => card.authorHandle === props.press);
@@ -71,4 +121,13 @@ const shown = computed(() => {
 const said = computed(() => (props.words ?? [])[0] ?? '');
 
 const tally = computed(() => formatCount(shown.value.length, props.locale ?? 'fr-FR'));
+
+// The circle counts what is filed under the keyword; the list counts what
+// says it. Where they differ the panel says both, so a reader pressing a
+// circle of 44 is never handed 4 with no account of the rest.
+const holdsMore = computed(
+  () => (props.attributed ?? 0) > shown.value.length && said.value.length > 0,
+);
+
+const held = computed(() => formatCount(props.attributed ?? 0, props.locale ?? 'fr-FR'));
 </script>
