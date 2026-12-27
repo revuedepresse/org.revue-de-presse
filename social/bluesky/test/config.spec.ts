@@ -46,8 +46,8 @@ describe('loadConfig', () => {
     expect(cfg.logLevel).toBe('info');
     expect(cfg.postFooterUrl).toContain('play.google.com');
     expect(cfg.newsletterUrls).toEqual({
-      fr: 'https://revue-de-presse.org/fr-FR/lettre-quotidienne',
-      'coop-medias': 'https://revue-de-presse.org/fr-FR/lettre-quotidienne-coop-medias',
+      fr: 'https://revue-de-presse.org/lettre-quotidienne',
+      'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
       'us': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
     // Coop-médias is built in but not published until enabled.
@@ -82,5 +82,22 @@ describe('loadConfig', () => {
     Object.assign(process.env, { BLUESKY_PUBLISH_LISTS: 'fr,nope' });
     expect(() => loadConfig()).toThrow(/BLUESKY_PUBLISH_LISTS/);
     delete process.env.BLUESKY_PUBLISH_LISTS;
+  });
+});
+
+describe('the French lists are not moved by the US edition', () => {
+  it('keeps every French newsletter default on an address the site answers today', () => {
+    Object.assign(process.env, FILE_ENV);
+    const urls = loadConfig().newsletterUrls;
+
+    for (const list of ['fr', 'coop-medias'] as const) {
+      expect(urls[list]).toBeDefined();
+      expect(urls[list]).not.toContain('/fr-FR/');
+    }
+  });
+
+  it('leaves the US default on its own edition, the only one the site does not serve yet', () => {
+    Object.assign(process.env, FILE_ENV);
+    expect(loadConfig().newsletterUrls['us']).toContain('/en-US/');
   });
 });
