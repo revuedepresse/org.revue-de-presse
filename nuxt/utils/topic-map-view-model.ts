@@ -252,13 +252,26 @@ export const topicMapViewModel = (
     ];
   });
 
-  const held = (outlet: { years?: { year: number; articles: number }[]; articles: number }) =>
-    heldIn(outlet.years, only, outlet.articles);
+  // What each title carried of the keywords, for the year on screen.
+  const carriedBy = new Map<string, number>();
+  for (const region of map.regions) {
+    for (const outlet of region.outlets ?? []) {
+      const some = heldIn(outlet.years, only, outlet.articles);
+      if (some > 0) carriedBy.set(outlet.handle, (carriedBy.get(outlet.handle) ?? 0) + some);
+    }
+  }
+  const counted = carriedBy.size > 0;
 
-  const loudestOutlet = (map.outlets ?? []).reduce(
-    (most, outlet) => Math.max(most, held(outlet)),
-    0,
-  );
+  const held = (outlet: {
+    handle: string;
+    years?: { year: number; articles: number }[];
+    articles: number;
+  }) => (counted ? (carriedBy.get(outlet.handle) ?? 0) : heldIn(outlet.years, only, outlet.articles));
+
+  // Only the titles that carried something are drawn.
+  const carrying = (map.outlets ?? []).filter((outlet) => held(outlet) > 0);
+
+  const loudestOutlet = carrying.reduce((most, outlet) => Math.max(most, held(outlet)), 0);
 
   const nearest = (from: { cx: number; cy: number }): number | undefined => {
     let found: number | undefined;
@@ -285,7 +298,7 @@ export const topicMapViewModel = (
     return closest === undefined ? [] : [closest];
   };
 
-  const marks: TopicMapMark[] = (map.outlets ?? []).map((outlet) => {
+  const marks: TopicMapMark[] = carrying.map((outlet) => {
     const r =
       loudestOutlet <= 0
         ? MARK_RADIUS.min
@@ -313,7 +326,7 @@ export const topicMapViewModel = (
   const marked = new Map(marks.map((mark) => [mark.handle, mark]));
 
 
-  const ties: TopicMapTie[] = (map.outlets ?? []).flatMap((outlet) => {
+  const ties: TopicMapTie[] = carrying.flatMap((outlet) => {
     const from = marked.get(outlet.handle);
     if (!from) return [];
     return standsOn(outlet, from).flatMap((id) => {

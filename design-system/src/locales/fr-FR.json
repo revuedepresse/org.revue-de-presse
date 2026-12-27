@@ -434,7 +434,7 @@
   "topic-map.move.up": "en hausse",
   "topic-map.note": "Chaque mot-clef est un nœud, chaque média son logo, posé parmi les sujets qu’il a portés. Deux nœuds voisins traitent de sujets proches : la place vient de la lecture des articles, pas d’un dessin. Survolez un nœud ou un logo pour le nommer et voir ce qui s’y rattache, ou tirez-le pour réarranger la carte.",
   "topic-map.reading": "Ce que la carte donne à lire",
-  "topic-map.reading.hint": "Pointez un nœud pour le lire ici.",
+  "topic-map.reading.hint": "Survolez un mot-clef ou un média pour en savoir plus ; cliquez pour lire ses publications.",
   "topic-map.publications.none": "Aucune publication ne contient « {word} ».",
   "topic-map.publications.pending": "Chargement des publications…",
   "topic-map.publications.tally": "{count} publications",
