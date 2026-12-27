@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
-import YearFilter from '@design-system/components/YearFilter.vue';
 import ChoiceBar from '@design-system/components/ChoiceBar.vue';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import { yearReviewFromParam } from '~/utils/year-reviews';
@@ -33,14 +32,10 @@ const { data: topics } = await useAsyncData<TopicMapArtifact | null>(
   { watch: [variant] },
 );
 
-// Which year the figure is reading, shared by the drawing and the table, so
-// a reader who picks 2026 on one tab finds 2026 on the other.
-const years = computed<number[]>(() => topics.value?.years ?? []);
-const { only, playing, choose, play } = useYearFocus(() => years.value);
-
-watch(years, (both) => {
-  if (only.value !== undefined && !both.includes(only.value)) choose(undefined);
-});
+// The review of a year reads that year. The corpus holds the year before it
+// as well, which the figures used to switch between; the switch is gone and
+// the year is the one in the address.
+const only = computed<number | undefined>(() => variant.value?.year);
 
 const model = computed(() => {
   const data = topics.value;
@@ -78,7 +73,6 @@ const openSubject = async ({
   }
 };
 
-const legend = 'Année lue';
 const listLegend = 'Liste lue';
 
 // The list is read from the address, as it is everywhere else on the site, so
@@ -107,14 +101,6 @@ const caption = computed(() => {
     :chosen="chosenList"
     :choices="listChoices"
     @choose="chooseList"
-  />
-  <YearFilter
-    :years="model.years"
-    :only="only"
-    :playing="playing"
-    :legend="legend"
-    @choose="choose"
-    @play="play"
   />
   </div>
   <TopicMapPlot

@@ -375,9 +375,19 @@ describe('topicMapViewModel — one year at a time', () => {
     expect(only2025.rows.find((row) => row.label === 'Gaza')?.articles).toBe(150);
   });
 
-  it('marks a subject the year never carried, rather than drawing it as a subject', () => {
-    expect(only2025.dots.find((dot) => dot.label === 'grève')?.absent).toBe(true);
-    expect(only2025.dots.find((dot) => dot.label === 'Gaza')?.absent).toBe(false);
+  it('leaves out a subject the year never carried, rather than drawing it faint', () => {
+    expect(only2025.dots.find((dot) => dot.label === 'grève')).toBeUndefined();
+    expect(only2025.rows.find((row) => row.label === 'grève')).toBeUndefined();
+    expect(only2025.dots.find((dot) => dot.label === 'Gaza')).toBeDefined();
+  });
+
+  it('draws no link to a subject it left out', () => {
+    const gone = only2025.dots.map((dot) => dot.id);
+    for (const link of only2025.links) {
+      expect(gone).toContain(link.from);
+      expect(gone).toContain(link.to);
+    }
+    for (const tie of only2025.ties) expect(gone).toContain(tie.to);
   });
 
   it('orders the rows by the year on screen', () => {
@@ -398,6 +408,6 @@ describe('topicMapViewModel — one year at a time', () => {
     const both = topicMapViewModel(twoYears, [2025, 2026]);
     expect(both.articles).toBe(304);
     expect(both.rows[0]?.articles).toBe(200);
-    expect(both.dots.every((dot) => dot.absent === false)).toBe(true);
+    expect(both.dots).toHaveLength(3);
   });
 });

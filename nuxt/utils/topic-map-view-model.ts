@@ -34,9 +34,6 @@ export type TopicMapDot = {
   outlets: string[];
   // The family this subject sits in, which the drawing rings behind it.
   family?: number;
-  // True when the year on screen never carried this subject: it keeps its
-  // place, faint, rather than leaving a hole where the reader learnt it was.
-  absent: boolean;
 };
 
 export type TopicMapLink = {
@@ -178,7 +175,11 @@ export const topicMapViewModel = (
     });
   const named = new Map(map.regions.map((region) => [region.id, region.label]));
 
-  const dots: TopicMapDot[] = map.regions.map((region: ReadRegion) => {
+  // A subject the year on screen never carried is not a subject of that year:
+  // it is left out rather than drawn empty.
+  const subjects = map.regions.filter((region: ReadRegion) => carried(region) > 0);
+
+  const dots: TopicMapDot[] = subjects.map((region: ReadRegion) => {
     const r = radiusOf(carried(region), widest);
     // The coordinates arrive in a unit square. Inset by the radius so a region
     // at an extreme is drawn whole rather than half outside the frame — the
@@ -193,7 +194,6 @@ export const topicMapViewModel = (
       articles: carried(region),
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
       ...(region.family !== undefined ? { family: region.family } : {}),
-      absent: carried(region) === 0,
     };
   });
 
@@ -287,12 +287,12 @@ export const topicMapViewModel = (
     });
   });
 
-  const widestMove = map.regions.reduce(
+  const widestMove = subjects.reduce(
     (most, region) => Math.max(most, Math.abs(movedBy(region.years))),
     0,
   );
 
-  const rows: TopicMapRow[] = [...map.regions]
+  const rows: TopicMapRow[] = [...subjects]
     .sort((a, b) => carried(b) - carried(a) || a.id - b.id)
     .map((region) => ({
       id: region.id,
@@ -356,11 +356,8 @@ export const topicMapViewModel = (
     articles:
       only === undefined
         ? map.articles
-        : map.regions.reduce((sum, region) => sum + carried(region), 0),
-    regions:
-      only === undefined
-        ? map.regions.length
-        : map.regions.filter((region) => carried(region) > 0).length,
+        : subjects.reduce((sum, region) => sum + carried(region), 0),
+    regions: subjects.length,
     years,
     dots,
     links,

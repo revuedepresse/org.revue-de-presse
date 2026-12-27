@@ -74,6 +74,32 @@ const artifact: TwoPressesArtifact = {
   ],
 };
 
+describe('twoPressesViewModel — the review of one year', () => {
+  const asked = twoPressesViewModel(artifact, { year: 2026 });
+
+  it('walks the weeks of that year, and no others', () => {
+    const years = asked.views[0]?.periods.map((period) => period.label) ?? [];
+    expect(years.length).toBeGreaterThan(0);
+    for (const label of years) expect(label).not.toContain('2025');
+  });
+
+  it('states the span it kept, not the span that was collected', () => {
+    expect(asked.note).not.toContain('10 mars 2025');
+  });
+
+  it('still answers the week with the same week a year earlier', () => {
+    const echo = asked.views[0]?.periods.find((period) => period.echo !== undefined);
+    expect(echo?.echo?.label).toContain('2025');
+  });
+
+  it('reads every year when no year is named', () => {
+    const whole = twoPressesViewModel(artifact);
+    expect(whole.views[0]?.periods.length).toBeGreaterThanOrEqual(
+      asked.views[0]?.periods.length ?? 0,
+    );
+  });
+});
+
 describe('twoPressesViewModel', () => {
   it('hands each quote the card the daily review reads it on', () => {
     const quote = twoPressesViewModel(artifact).views[0]?.periods[0]?.sides[0]?.articles[0];

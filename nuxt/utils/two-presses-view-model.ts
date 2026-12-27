@@ -148,16 +148,20 @@ const viewOf = (
   periods: PressPeriod[],
   grain: Grain,
   labels: [string, string],
+  year?: number,
 ): PressView => {
+  // The echo looks a year back, so it is read from everything collected while
+  // the strip walks the year on show alone.
   const byKey = new Map(periods.map((period) => [`${period.year}-${period.index}`, period]));
+  const walked = year === undefined ? periods : periods.filter((period) => period.year === year);
   const totalOf = (period: PressPeriod): number =>
     period.sides[0].engagement + period.sides[1].engagement;
-  const loudest = Math.max(1, ...periods.map(totalOf));
+  const loudest = Math.max(1, ...walked.map(totalOf));
 
   return {
     grain,
     label: GRAIN_LABELS[grain],
-    periods: periods.map((period) => {
+    periods: walked.map((period) => {
       // The same week, or the same month, a year earlier: the only
       // like-for-like comparison the calendar offers.
       const echo = byKey.get(`${period.year - 1}-${period.index}`);
@@ -192,7 +196,27 @@ const viewOf = (
 const spanInWords = (span: { from: string; to: string }): string =>
   `${inWords(span.from)} – ${inWords(span.to)}`;
 
-export const twoPressesViewModel = (artifact: TwoPressesArtifact): TwoPressesViewModel => {
+export type TwoPressesOptions = {
+  // The year the review reads. Left out, every week collected is walked.
+  year?: number;
+};
+
+const spanOf = (
+  artifact: TwoPressesArtifact,
+  year: number | undefined,
+): { from: string; to: string } => {
+  if (year === undefined) return artifact.span;
+  const kept = artifact.weeks.filter((week) => week.year === year);
+  const first = kept[0]?.start;
+  const last = kept[kept.length - 1]?.start;
+  if (first === undefined || last === undefined) return artifact.span;
+  return { from: first, to: artifact.span.to.startsWith(String(year)) ? artifact.span.to : last };
+};
+
+export const twoPressesViewModel = (
+  artifact: TwoPressesArtifact,
+  { year }: TwoPressesOptions = {},
+): TwoPressesViewModel => {
   const labels: [string, string] = [
     artifact.presses[0]?.label ?? 'Presse établie',
     artifact.presses[1]?.label ?? 'Presse indépendante',
@@ -201,11 +225,11 @@ export const twoPressesViewModel = (artifact: TwoPressesArtifact): TwoPressesVie
   return {
     heading: 'Deux presses, côte à côte',
     note:
-      `${spanInWords(artifact.span)}. Deux listes qui ne partagent aucun titre. ` +
+      `${spanInWords(spanOf(artifact, year))}. Deux listes qui ne partagent aucun titre. ` +
       'Chaque citation renvoie au message d’origine.',
     views: [
-      viewOf(artifact.weeks, 'week', labels),
-      viewOf(artifact.months, 'month', labels),
+      viewOf(artifact.weeks, 'week', labels, year),
+      viewOf(artifact.months, 'month', labels, year),
     ],
   };
 };

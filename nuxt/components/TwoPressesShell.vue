@@ -3,6 +3,7 @@ import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
 import { readingFromQuery } from '~/utils/year-readings';
+import { yearReviewFromParam } from '~/utils/year-reviews';
 
 // Served with the figures of every period and the quotes of the one on
 // screen: a year of quotes is 440 KB and a reader is looking at one week.
@@ -30,9 +31,18 @@ const year = (): void => {
     });
 };
 
-const model = computed(() => (presses.value ? twoPressesViewModel(presses.value) : undefined));
-
 const route = useRoute();
+
+// The review of a year walks that year. The corpus reaches back into the one
+// before, which the echo under each period still reads.
+const only = computed<number | undefined>(() => yearReviewFromParam(route.params.year));
+
+const model = computed(() =>
+  presses.value
+    ? twoPressesViewModel(presses.value, only.value ? { year: only.value } : {})
+    : undefined,
+);
+
 const router = useRouter();
 
 const reading = computed(() => readingFromQuery(route.query.onglet));
