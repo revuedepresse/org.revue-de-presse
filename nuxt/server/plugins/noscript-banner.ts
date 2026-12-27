@@ -18,7 +18,14 @@ import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 // even a notice strip is noise on a document that needs no script to be read.
 // TikTok rejected the privacy policy link on 2026-12-13 when the fallback
 // still blanked the page.
+// Every address that serves one, both editions and the unprefixed spellings
+// a reviewer may already hold.
 export const LEGAL_DOCUMENT_PATHS = [
+  '/fr-FR/mentions-legales',
+  '/fr-FR/politique-de-confidentialite',
+  '/fr-FR/conditions-utilisation',
+  '/en-US/legal-notice',
+  '/en-US/terms-of-use',
   '/mentions-legales',
   '/politique-de-confidentialite',
   '/conditions-utilisation',
