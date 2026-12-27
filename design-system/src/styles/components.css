@@ -1261,6 +1261,14 @@
           font-weight: 700;
           opacity: 1;
         }
+        .rdp-year-filter__step {
+          margin: 0;
+          align-self: center;
+          font-size: var(--font-size-status-text);
+          color: var(--color-content-text);
+          font-variant-numeric: tabular-nums;
+        }
+
         .rdp-year-filter__play {
           font: inherit;
           color: inherit;

@@ -8,6 +8,8 @@
 export type CumulativeStep = {
   // The year to read alone, or nothing at all for every year at once.
   only: number | undefined;
+  // The step the walk ends on. The total is the step before it as well, so
+  // that it is held for a beat rather than flashing by.
   last: boolean;
 };
 
@@ -15,6 +17,7 @@ export const cumulativeWalk = (years: number[]): CumulativeStep[] => {
   if (years.length === 0) return [];
   return [
     ...years.slice(0, -1).map((year) => ({ only: year, last: false })),
+    { only: undefined, last: false },
     { only: undefined, last: true },
   ];
 };
