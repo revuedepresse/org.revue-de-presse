@@ -54,6 +54,9 @@ export type TopicRegion = {
   family?: number;
   // The press that carried this region, widest first.
   outlets?: { handle: string; articles: number }[];
+  // How many distinct titles carried it, filled in where the publications
+  // record can answer it.
+  carriers?: number;
   // Present only when the input asked for a comparison.
   years?: RegionYear[];
 };

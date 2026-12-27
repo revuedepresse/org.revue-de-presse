@@ -158,7 +158,10 @@ test.describe('the year review, arranging the map', () => {
         );
 
     const reading = await places();
-    await page.getByRole('radio', { name: 'Par volume' }).check();
+    await page
+      .locator('[data-test="arrangement"]')
+      .getByRole('radio', { name: 'Par volume' })
+      .check();
     await page.waitForTimeout(2500);
     const byVolume = await places();
 
@@ -393,6 +396,32 @@ test.describe('the year review, as it was asked for', () => {
     const said = await ground.boundingBox();
     const drawn = await drawing.boundingBox();
     expect(said!.y, 'the tally sits above the drawing').toBeGreaterThan(drawn!.y + drawn!.height - 2);
+  });
+
+  test('reads the keywords in greens, by the measure the reader picks', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /carte/i }).click();
+
+    const panel = page.getByRole('tabpanel', { name: /carte/i });
+    const dots = panel.locator('[data-test="dot"]');
+    await expect(dots.first()).toBeVisible();
+
+    const byVolume = await dots.evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('data-shade')),
+    );
+    expect(new Set(byVolume).size).toBeGreaterThan(1);
+
+    const measure = panel.locator('[data-test="measure"]');
+    await expect(measure).toBeVisible();
+    await measure.getByText(/nombre de titres/i).click();
+
+    const byTitles = await dots.evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('data-shade')),
+    );
+    expect(new Set(byTitles).size).toBeGreaterThan(1);
+    // Breadth and loudness are different questions: the drawing answers them
+    // differently, or the second measure is telling the reader nothing.
+    expect(byTitles).not.toEqual(byVolume);
   });
 
   test('says what the map is before the list it is drawn from', async ({ page }) => {

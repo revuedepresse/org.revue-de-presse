@@ -3,8 +3,9 @@
 // each region.
 
 import { publisherListFromQuery } from '../../../utils/publisher-lists';
-import { readTopicMap } from '../../utils/year-review-bundle';
+import { readTopicMap, readTopicPublications } from '../../utils/year-review-bundle';
 import { asRead } from '../../../utils/topic-map-as-read';
+import { carriersPerRegion } from '../../../utils/topic-map-carriers';
 
 export default defineEventHandler(async (event) => {
   const topics = await readTopicMap();
@@ -15,14 +16,30 @@ export default defineEventHandler(async (event) => {
   const list = publisherListFromQuery(getQuery(event).liste);
   const chosen = topics.lists.find((entry) => entry.list === list) ?? topics.lists[0];
 
+  // Breadth is counted here rather than written by the generator: the map
+  // artifact predates the measure, and the publications record it is counted
+  // from is the same one the page lists under a keyword.
+  const publications = await readTopicPublications();
+  const carriers = publications ? carriersPerRegion(publications, chosen?.list ?? list) : undefined;
+
   const closed = topics.years[1] < new Date().getUTCFullYear();
   const maxAge = closed ? 31536000 : 3600;
   setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
 
   // Served as the page reads it: the terms it was clustered on, the entities
   // it named and a headline per year are not rendered anywhere.
+  if (!chosen) return { years: topics.years, lists: [] };
+
+  const read = asRead(chosen.map);
+  const regions = carriers
+    ? read.regions.map((region) => {
+        const counted = carriers.get(region.id);
+        return counted === undefined ? region : { ...region, carriers: counted };
+      })
+    : read.regions;
+
   return {
     years: topics.years,
-    lists: chosen ? [{ list: chosen.list, map: asRead(chosen.map) }] : [],
+    lists: [{ list: chosen.list, map: { ...read, regions } }],
   };
 });

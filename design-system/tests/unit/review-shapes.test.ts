@@ -230,3 +230,24 @@ describe('the table of keywords is read, not scanned across a wall', () => {
     expect(title).toMatch(/font-weight:\s*(700|800)/);
   });
 });
+
+describe('the map reads its weights as distinct greens', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('gives every step of the scale a fill of its own', () => {
+    const fills = [0, 1, 2, 3, 4].map((step) =>
+      rule(`.rdp-topic-map__dot[data-shade='${step}']`),
+    );
+    for (const fill of fills) expect(fill).toMatch(/fill:/);
+    expect(new Set(fills).size).toBe(fills.length);
+  });
+
+  it('keeps the whole scale in the press’s own green', () => {
+    for (const step of [0, 1, 2, 3, 4]) {
+      expect(rule(`.rdp-topic-map__dot[data-shade='${step}']`)).toContain('--press-left');
+    }
+  });
+});

@@ -26,6 +26,31 @@ const map: ReadMap = {
   edges: [{ from: 0, to: 1, shared: ['Gaza', 'Israël'] }],
 };
 
+describe('a dot says how far a keyword travelled, not only how loud it was', () => {
+  it('carries the number of titles the map was read with', () => {
+    const view = topicMapViewModel(
+      {
+        articles: 10,
+        regions: [
+          { id: 0, label: 'gaza', articles: 10, x: 0.5, y: 0.5, carriers: 17 },
+          { id: 1, label: 'grève', articles: 4, x: 0.2, y: 0.2 },
+        ],
+        edges: [],
+      },
+      [2025, 2026],
+    );
+    expect(view.dots[0]?.carriers).toBe(17);
+  });
+
+  it('says nothing rather than guessing when the record has no count', () => {
+    const view = topicMapViewModel(
+      { articles: 4, regions: [{ id: 1, label: 'grève', articles: 4, x: 0.2, y: 0.2 }], edges: [] },
+      [2025, 2026],
+    );
+    expect(view.dots[0]?.carriers).toBeUndefined();
+  });
+});
+
 describe('topicMapViewModel', () => {
   const view = topicMapViewModel(map, [2025, 2026]);
 
