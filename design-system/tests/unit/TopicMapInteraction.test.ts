@@ -220,6 +220,36 @@ const carried = {
   ],
 };
 
+describe('TopicMap — what is dimmed, and for how long', () => {
+  it('dims nothing while the pointer rests nowhere', () => {
+    const page = mount(TopicMapPlot, { props });
+    expect(page.findAll('.rdp-topic-map__outlet--aside')).toHaveLength(0);
+    expect(page.findAll('.rdp-topic-map__dot--aside')).toHaveLength(0);
+  });
+
+  it('sets the rest aside while the pointer rests on one node', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    expect(page.findAll('.rdp-topic-map__outlet--aside').length).toBeGreaterThan(0);
+  });
+
+  it('lifts them again when the pointer leaves, though the panel keeps its node', async () => {
+    const page = mount(TopicMapPlot, { props });
+    const dot = page.findAll('[data-test="dot"]')[0];
+    await dot.trigger('mouseenter');
+    await dot.trigger('mouseleave');
+    expect(page.findAll('.rdp-topic-map__outlet--aside')).toHaveLength(0);
+    expect(page.findAll('.rdp-topic-map__dot--aside')).toHaveLength(0);
+    expect(page.find('[data-test="reading"]').text()).toContain('gaza, israël');
+  });
+
+  it('keeps every title at full strength when nothing is pointed at', () => {
+    const page = mount(TopicMapPlot, { props });
+    const sheet = block;
+    expect(sheet).toMatch(/\.rdp-topic-map__outlet \{[^}]*opacity:\s*1;/);
+  });
+});
+
 describe('TopicMap — asking the drawing for another arrangement', () => {
   it('offers the arrangements the data can be drawn in, reading first', () => {
     const page = mount(TopicMapPlot, { props });

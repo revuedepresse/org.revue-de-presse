@@ -26,6 +26,7 @@
       @pointermove="carry"
       @pointerup="letGo"
       @pointercancel="letGo"
+      @pointerleave="over = undefined"
       :viewBox="`0 0 ${field.width} ${field.height}`"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
@@ -76,14 +77,15 @@
         data-test="dot"
         class="rdp-topic-map__dot"
         :class="[
-          named !== undefined && named !== dot.id ? 'rdp-topic-map__dot--aside' : '',
+          rest(dot.id) ? 'rdp-topic-map__dot--aside' : '',
           dot.absent ? 'rdp-topic-map__dot--absent' : '',
         ]"
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
         :style="{ '--dot-delay': `${(order % 12) * 60}ms` }"
-        @mouseenter="named = dot.id"
+        @mouseenter="point(dot.id)"
+        @mouseleave="over = undefined"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
       </circle>
@@ -93,7 +95,7 @@
         :key="`name-${name.id}`"
         data-test="label"
         class="rdp-topic-map__label"
-        :class="named !== undefined && named !== name.id ? 'rdp-topic-map__label--aside' : ''"
+        :class="rest(name.id) ? 'rdp-topic-map__label--aside' : ''"
         :x="name.x"
         :y="name.y"
         text-anchor="middle"
@@ -104,8 +106,9 @@
         :key="mark.handle"
         data-test="outlet"
         class="rdp-topic-map__outlet"
-        :class="named !== undefined && named !== mark.handle ? 'rdp-topic-map__outlet--aside' : ''"
-        @mouseenter="named = mark.handle"
+        :class="rest(mark.handle) ? 'rdp-topic-map__outlet--aside' : ''"
+        @mouseenter="point(mark.handle)"
+        @mouseleave="over = undefined"
         @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
         <image
@@ -549,6 +552,17 @@ const exact = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR'
 // region for a reader who can see it, and the table beside it — in the
 // subjects tab — states the same for everyone.
 const named = ref<number | string | undefined>(undefined);
+
+// What the pointer rests on right now. The panel keeps the last node read,
+// which must not leave the rest of the map dimmed behind it.
+const over = ref<number | string | undefined>(undefined);
+
+const rest = (id: number | string): boolean => over.value !== undefined && over.value !== id;
+
+const point = (id: number | string): void => {
+  named.value = id;
+  over.value = id;
+};
 
 // A handful of the stored avatar addresses have gone stale on the CDN; an
 // outlet whose face 404s keeps a plain mark rather than an empty hole.
