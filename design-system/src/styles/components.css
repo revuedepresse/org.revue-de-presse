@@ -1492,6 +1492,18 @@
             clip-path: inset(50%);
             white-space: nowrap;
           }
+          /* A note is as wide as the bar and starts where the bar starts,
+             whether it is open or not: anchored to its own choice it stood
+             partly off a narrow screen, and a closed note is laid out and
+             spills just the same as an open one. */
+          .rdp-choice-bar__hint,
+          .rdp-choice-bar__choice:first-of-type .rdp-choice-bar__hint,
+          .rdp-choice-bar__choice:last-of-type .rdp-choice-bar__hint {
+            inset-inline: 0;
+            inline-size: auto;
+            max-inline-size: 100%;
+            translate: 0;
+          }
           .rdp-choice-bar__short {
             display: inline;
           }
