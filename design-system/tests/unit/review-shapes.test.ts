@@ -137,10 +137,6 @@ describe('the chrome of the map reads as one piece', () => {
     const row = rule('.rdp-topic-map__controls-row');
     expect(row).toMatch(/gap:\s*var\(--separation-1\)/);
     expect(row).toMatch(/align-items:\s*stretch/);
-    const replace = rule('.rdp-topic-map__replace');
-    // The button is cut from the same cloth as a choice in the bar beside it.
-    expect(replace).toMatch(/padding:\s*0\.35rem 0\.9rem/);
-    expect(replace).toMatch(/border-radius:\s*var\(--radius-default\)/);
   });
 
   it('starts the review near its heading, not a screenful below', () => {
@@ -178,7 +174,6 @@ describe('a figure that opens something looks the same wherever it stands', () =
       '.rdp-topic-map__count',
       '.rdp-topic-map__carrier-tally',
       '.rdp-topic-map__carrier-link',
-      '.rdp-topic-map__replace',
     ]) {
       expect(rule(selector), `${selector} does not say it can be pressed`).toMatch(
         /cursor:\s*pointer/,
@@ -239,11 +234,6 @@ describe('the table of keywords is read, not scanned across a wall', () => {
     expect(cells === '' ? sheet : cells).toBeTruthy();
   });
 
-  it('says the map’s name as a heading, not as a line of small print', () => {
-    const title = rule('.rdp-topic-map__title');
-    expect(title).toMatch(/font-size:\s*clamp\(/);
-    expect(title).toMatch(/font-weight:\s*(700|800)/);
-  });
 });
 
 describe('the map reads its weights as distinct greens', () => {
@@ -381,5 +371,21 @@ describe('the drawing has edges', () => {
 
   it('centres the title, the note and the year on one another', () => {
     expect(rule('.rdp-presses__head')).toMatch(/align-items:\s*center/);
+  });
+});
+
+describe('the way back to the map stays within reach', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('is pinned to the foot of the window, clear of its edge', () => {
+    const back = rule('.rdp-topic-map__back');
+    expect(back).toMatch(/position:\s*(sticky|fixed)/);
+    expect(back, 'it needs an inset to be pinned by').toMatch(/(inset-block-end|bottom):/);
+    // Clear of the edge: a control flush against it is hard to press and
+    // sits under a phone's own bar.
+    expect(back).toMatch(/margin-block-end:|margin-bottom:/);
   });
 });

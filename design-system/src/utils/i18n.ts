@@ -90,13 +90,26 @@ function interpolate(template: string, vars: Record<string, string | number>): s
   });
 }
 
+// A key may carry a form for a count of one under `<key>.one`. French and
+// English agree on where the line falls, and nothing here counts in a
+// language that draws it elsewhere.
+const formOf = (
+  dict: Record<string, string>,
+  key: string,
+  vars?: Record<string, string | number>,
+): string | undefined => {
+  const count = vars?.count;
+  const one = typeof count === 'number' ? count === 1 : String(count ?? '') === '1';
+  return one ? dict[`${key}.one`] : undefined;
+};
+
 export function t(
   key: string,
   vars?: Record<string, string | number>,
   locale: Locale = getLocale()
 ): string {
   const dict = dicts[locale] ?? dicts['fr-FR'];
-  const raw = dict[key];
+  const raw = formOf(dict, key, vars) ?? dict[key];
   if (raw === undefined) return key;
   return vars ? interpolate(raw, vars) : raw;
 }

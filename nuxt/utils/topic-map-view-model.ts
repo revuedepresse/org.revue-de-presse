@@ -262,6 +262,17 @@ export const topicMapViewModel = (
   }
   const counted = carriedBy.size > 0;
 
+  // The keywords each title actually carried, which is what a press on it
+  // opens. The clustering's own list says where a title sits, not what its
+  // publications say.
+  const carriedIn = new Map<string, number[]>();
+  for (const region of map.regions) {
+    for (const outlet of region.outlets ?? []) {
+      if (heldIn(outlet.years, only, outlet.articles) <= 0) continue;
+      carriedIn.set(outlet.handle, [...(carriedIn.get(outlet.handle) ?? []), region.id]);
+    }
+  }
+
   const held = (outlet: {
     handle: string;
     years?: { year: number; articles: number }[];
@@ -289,10 +300,12 @@ export const topicMapViewModel = (
   // The subjects an outlet is drawn against: those naming it as a carrier, or
   // failing that the one it stands on.
   const standsOn = (
-    outlet: { regions: number[] },
+    outlet: { handle: string; regions: number[] },
     at: { cx: number; cy: number },
   ): number[] => {
-    const named = outlet.regions.filter((id) => places.has(id));
+    const carried = (carriedIn.get(outlet.handle) ?? []).filter((id) => places.has(id));
+    if (carried.length > 0) return carried;
+    const named = counted ? [] : outlet.regions.filter((id) => places.has(id));
     if (named.length > 0) return named;
     const closest = nearest(at);
     return closest === undefined ? [] : [closest];

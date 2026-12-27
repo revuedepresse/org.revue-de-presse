@@ -7,7 +7,7 @@ const artifact: TwoPressesArtifact = {
   months: [],
   presses: [
     { list: 'fr', label: 'Presse établie' },
-    { list: 'coop-medias', label: 'Presse indépendante' },
+    { list: 'coop-medias', label: 'Sociétaires de Coop-médias' },
   ],
   weeks: [
     {
@@ -170,7 +170,7 @@ describe('twoPressesViewModel', () => {
   it('names each press world from the artifact, not from the page', () => {
     expect(weeks[0]?.sides.map((s) => s.label)).toEqual([
       'Presse établie',
-      'Presse indépendante',
+      'Sociétaires de Coop-médias',
     ]);
   });
 

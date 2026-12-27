@@ -149,7 +149,10 @@ describe('topicMapViewModel places the press among the subjects', () => {
         y: 1,
         from: '2026-05-04',
         to: '2026-05-06',
-        outlets: [{ handle: 'humanite.fr', articles: 2 }],
+        outlets: [
+          { handle: 'humanite.fr', articles: 2 },
+          { handle: 'afp.com', articles: 1 },
+        ],
         years: [
           { year: 2025, articles: 0 },
           { year: 2026, articles: 3 },
@@ -596,5 +599,41 @@ describe('a title is drawn by what it carried of the keywords', () => {
     const view = topicMapViewModel(map, [2025, 2026], { only: 2026 });
     expect(view.marks.map((mark) => mark.handle)).toEqual(['carried.fr']);
     expect(view.marks[0]?.articles).toBe(1);
+  });
+});
+
+describe('a title is joined to what it actually carried', () => {
+  const map = {
+    articles: 5,
+    regions: [
+      {
+        id: 1,
+        label: 'Gaza',
+        articles: 2,
+        x: 0.2,
+        y: 0.2,
+        years: [{ year: 2026, articles: 2 }],
+        outlets: [{ handle: 'wide.fr', articles: 2, years: [{ year: 2026, articles: 2 }] }],
+      },
+      {
+        id: 2,
+        label: 'climat',
+        articles: 3,
+        x: 0.8,
+        y: 0.8,
+        years: [{ year: 2026, articles: 3 }],
+        outlets: [{ handle: 'other.fr', articles: 3, years: [{ year: 2026, articles: 3 }] }],
+      },
+    ],
+    edges: [],
+    // The clustering filed it beside "climat"; its publications say "Gaza".
+    outlets: [{ handle: 'wide.fr', x: 0.7, y: 0.7, articles: 2, regions: [2] }],
+  };
+
+  it('opens the keywords its publications belong to, not the ones it sits near', () => {
+    const view = topicMapViewModel(map, [2025, 2026], { only: 2026 });
+    const mark = view.marks.find((one) => one.handle === 'wide.fr');
+    expect(mark?.subjects).toEqual(['Gaza']);
+    expect(view.ties.filter((tie) => tie.handle === 'wide.fr').map((tie) => tie.to)).toEqual([1]);
   });
 });

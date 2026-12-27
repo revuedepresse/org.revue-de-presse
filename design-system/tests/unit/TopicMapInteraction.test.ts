@@ -418,7 +418,6 @@ describe('TopicMap — reading a node is a decision, not a glance', () => {
   it('puts the controls above the drawing, where they are read first', () => {
     const page = mount(TopicMapPlot, { props });
     const html = page.html();
-    expect(html.indexOf('data-test="replace"')).toBeLessThan(html.indexOf('<svg'));
     expect(html.indexOf('data-test="arrangement"')).toBeLessThan(html.indexOf('<svg'));
   });
 
@@ -490,7 +489,7 @@ describe('TopicMap — what is dimmed, and for how long', () => {
 describe('TopicMap — asking the drawing for another arrangement', () => {
   it('offers the arrangements the data can be drawn in, proximity first', () => {
     const page = mount(TopicMapPlot, { props });
-    const choices = page.findAll('[data-test="arrangement"] .rdp-choice-bar__choice');
+    const choices = page.findAll('[data-test="arrangement"] .rdp-choice-bar__long');
     expect(choices.map((choice) => choice.text())).toEqual([
       'Par proximité',
       'Par famille',

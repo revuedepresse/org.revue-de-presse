@@ -1054,13 +1054,7 @@
           margin: 0;
           font-size: var(--font-size-status-text);
         }
-        .rdp-topic-map__title {
-          margin: 0 0 var(--separation-1);
-          font-size: clamp(1rem, 1.6vw, 1.3rem);
-          font-weight: 700;
-          letter-spacing: -0.01em;
-        }
-        .rdp-topic-map__caption--quiet {
+                .rdp-topic-map__caption--quiet {
           /* The page states the title above the list it is drawn from; the
              figure keeps it for anyone who hears the page. */
           position: absolute;
@@ -1092,7 +1086,7 @@
           display: flex;
           flex-wrap: wrap;
           align-items: stretch;
-          gap: var(--separation-1);
+          gap: var(--separation-1) var(--separation-2);
           margin-block: var(--separation-1) var(--separation-2);
         }
         .rdp-topic-map__arrangement {
@@ -1136,6 +1130,14 @@
           inline-size: fit-content;
         }
         .rdp-topic-map__back {
+          /* Within reach wherever the reader has got to in the list, and
+             clear of the window's edge. Sticky, so it takes its own room in
+             the flow and the page does not jump when it appears. */
+          position: sticky;
+          inset-block-end: var(--separation-1);
+          z-index: 2;
+          float: inline-end;
+          margin-block-end: var(--separation-1);
           display: inline-block;
           padding: 0.3rem 0.7rem;
           border: 1px solid var(--color-border);
@@ -1213,7 +1215,7 @@
              marks adrift on the background. */
           background: var(--color-white);
           border: 1px solid var(--color-border);
-          border-radius: calc(var(--radius-default) * 1.5);
+          border-radius: var(--radius-default);
           box-shadow:
             0 1px 2px rgb(15 23 42 / 4%),
             0 12px 32px -16px rgb(15 23 42 / 18%);
@@ -1317,9 +1319,40 @@
           min-inline-size: 0;
           max-inline-size: 100%;
           overflow-x: auto;
+          /* Not `overflow: hidden`, which would overrule the line above and
+             leave a bar too narrow for its choices with no way to reach them. */
+          overflow-y: hidden;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: var(--radius-default);
-          overflow: hidden;
+        }
+        /* A narrow screen gets the short name, where a choice has one: the
+           full label makes a bar wider than the window. */
+        .rdp-choice-bar__short {
+          display: none;
+        }
+        @media (max-width: 47.9375rem) {
+          .rdp-choice-bar__choice:has(.rdp-choice-bar__short) .rdp-choice-bar__long {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+          .rdp-choice-bar__short {
+            display: inline;
+          }
+        }
+        /* One column per choice, each as wide as the widest, so a bar reads as
+           one control. Only where there is room: the longest label is three
+           times the shortest, and equal pills on a phone would make a bar
+           wider than the window. */
+        @media (min-width: 48rem) {
+          .rdp-choice-bar {
+            display: inline-grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+          }
         }
         .rdp-choice-bar__legend {
           /* The group is named for anyone who hears it; the bar reads as one
@@ -1348,6 +1381,10 @@
           outline-offset: 2px;
         }
         .rdp-choice-bar__choice {
+          display: grid;
+          place-items: center;
+          /* Equal widths need a cell that may be narrower than its label. */
+          min-inline-size: 0;
           font: inherit;
           /* A choice is one line: wrapped, "Médias français + Coop-médias"
              made the bar three rows deep and pushed the drawing down. */
@@ -1359,6 +1396,43 @@
           padding: 0.35rem 0.9rem;
           cursor: pointer;
           opacity: 0.75;
+        }
+        .rdp-choice-bar__choice {
+          position: relative;
+        }
+        /* What a choice does, said where it is pointed at. Slid back from the
+           window's edge by the shift the component measures. */
+        .rdp-choice-bar__hint {
+          position: absolute;
+          inset-block-start: calc(100% + 0.4rem);
+          inset-inline-start: 50%;
+          translate: calc(-50% + var(--rdp-choice-hint-shift, 0px)) 0;
+          z-index: 20;
+          inline-size: max-content;
+          max-inline-size: min(22rem, calc(100vw - 2rem));
+          padding: 0.45rem 0.6rem;
+          border-radius: var(--radius-default);
+          background: var(--color-content-text);
+          color: var(--color-white);
+          font-size: var(--font-size-status-text);
+          font-weight: 400;
+          line-height: 1.35;
+          text-align: start;
+          white-space: normal;
+          box-shadow: 0 6px 18px -8px rgb(15 23 42 / 45%);
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 120ms ease-out;
+          pointer-events: none;
+        }
+        .rdp-choice-bar__hint[data-open='true'] {
+          opacity: 1;
+          visibility: visible;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rdp-choice-bar__hint {
+            transition: none;
+          }
         }
         .rdp-choice-bar__choice + .rdp-choice-bar__choice {
           border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
@@ -1373,20 +1447,6 @@
 
         .rdp-topic-map__actions {
           margin: 0 0 var(--separation-1);
-        }
-        .rdp-topic-map__replace {
-          font: inherit;
-          font-size: inherit;
-          color: inherit;
-          background: none;
-          border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-          border-radius: var(--radius-default);
-          padding: 0.35rem 0.9rem;
-          white-space: nowrap;
-          cursor: pointer;
-        }
-        .rdp-topic-map__replace:hover {
-          border-color: currentColor;
         }
         .rdp-topic-map__outlet {
           /* The press wears its own face: an outlet is recognised before it

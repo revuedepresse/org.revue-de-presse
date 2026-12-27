@@ -53,7 +53,7 @@ export type TopicRegion = {
   // The family this subject belongs to, when the map has families.
   family?: number;
   // The press that carried this region, widest first.
-  outlets?: { handle: string; articles: number }[];
+  outlets?: { handle: string; articles: number; years?: { year: number; articles: number }[] }[];
   // How many distinct titles carried it, filled in where the publications
   // record can answer it.
   carriers?: number;
