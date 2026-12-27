@@ -1006,3 +1006,74 @@ describe('TopicMap — saying that a list is on its way', () => {
     expect(page.find('[data-test="publications-loading"]').exists()).toBe(false);
   });
 });
+
+// The panel is one reading of one keyword. Pointing at a second keyword while
+// the first one's publications are up renamed the panel and left the list
+// where it was: "eau" over twelve articles that say "climat".
+describe('TopicMapPlot — the panel names what it is listing', () => {
+  const postsOf = (word: string) => [
+    {
+      id: `${word}-1`,
+      authorName: 'Libé',
+      authorHandle: 'liberation.fr',
+      body: `pour parler du ${word}, il faut`,
+      publishedAt: new Date('2026-01-02T12:02:00'),
+      metrics: { replies: 0, reposts: 61, likes: 90 },
+    },
+  ];
+
+  it('keeps the pressed keyword’s name over its own list while another is pointed at', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, publications: undefined } });
+
+    // Press the first keyword, and hand back its publications.
+    await page.findAll('[data-test="target"]')[0]!.trigger('click');
+    await page.setProps({ publications: { key: 'sujet-0', posts: postsOf('gaza') } });
+    expect(page.find('.rdp-topic-map__reading-name').text()).toContain('gaza');
+
+    // Now merely point at the second one.
+    await page.findAll('[data-test="target"]')[1]!.trigger('mouseenter');
+
+    const named = page.find('.rdp-topic-map__reading-name').text();
+    const listed = page.find('[data-test="publications"]').text();
+    expect(named, 'the panel took the name of a keyword it is not listing').toContain('gaza');
+    expect(listed).toContain('gaza');
+  });
+
+  it('names a keyword that is only pointed at, when nothing is open', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, publications: undefined } });
+    await page.findAll('[data-test="target"]')[1]!.trigger('mouseenter');
+    expect(page.find('.rdp-topic-map__reading-name').text()).toContain('grève');
+  });
+});
+
+// Both readings of the same data say the same thing: press a count in the
+// table and the list under it accounts for that count, as the drawing's
+// panel does.
+describe('TopicMapTable — the list accounts for the number pressed', () => {
+  it('states what it lists against the count the reader pressed', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, only: 2026 } });
+    const counts = page.findAll('[data-test="open-publications"]');
+    expect(counts.length).toBeGreaterThan(0);
+    await counts[0]!.trigger('click');
+
+    const asked = page.emitted('open')?.[0]?.[0] as { key: string };
+    await page.setProps({
+      publications: {
+        key: asked.key,
+        posts: [
+          {
+            id: 'a',
+            authorName: 'Libé',
+            authorHandle: 'liberation.fr',
+            body: 'à Gaza, ce vendredi',
+            publishedAt: new Date('2026-01-02T12:02:00'),
+            metrics: { replies: 0, reposts: 0, likes: 0 },
+          },
+        ],
+      },
+    });
+
+    const tally = page.find('[data-test="publications-tally"]').text();
+    expect(tally, `the list states only its own count: "${tally}"`).toMatch(/\d+\s+des\s+\d+/);
+  });
+});
