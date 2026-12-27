@@ -668,3 +668,73 @@ test.describe('what the reader chose outlives the year they read it in', () => {
     expect(new URL(page.url()).searchParams.get('par')).toBe('week');
   });
 });
+
+test.describe('the map draws the list a reader asked for', () => {
+  test('draws no title of another list under Coop-médias', async ({ page, request }) => {
+    const answer = await request.get('/api/revue-de-l-annee/carte?liste=coop-medias');
+    const coop = (await answer.json()).lists[0].map.outlets ?? [];
+    const theirs = new Set<string>(
+      coop.map((outlet: { avatar?: string }) => outlet.avatar?.match(/did:plc:[a-z0-9]+/)?.[0]).filter(Boolean),
+    );
+    expect(theirs.size, 'the list has titles of its own').toBeGreaterThan(5);
+
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="outlet"]').first()).toBeVisible();
+    await page.waitForTimeout(1200);
+
+    // Switched, not loaded fresh: a map that keeps the titles of the list
+    // before it is the defect this case exists for.
+    await page
+      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
+      .first()
+      .click();
+    await page.waitForTimeout(2500);
+
+    const drawn = await page.$$eval(
+      '.rdp-tabs__panel:not([hidden]) [data-test="outlet"] image',
+      (faces) =>
+        faces.map((face) => (face.getAttribute('href') ?? '').match(/did:plc:[a-z0-9]+/)?.[0] ?? '-'),
+    );
+    expect(drawn.length, 'the map draws the list').toBeGreaterThan(5);
+    expect(drawn.filter((did) => !theirs.has(did))).toEqual([]);
+  });
+});
+
+test.describe('a list asked for after a year is the list that is drawn', () => {
+  test('draws the list a reader picks, even after the year has been switched', async ({
+    page,
+    request,
+  }) => {
+    const answer = await request.get('/api/revue-de-l-annee/carte?liste=coop-medias');
+    const theirs = new Set<string>(
+      ((await answer.json()).lists[0].map.outlets ?? [])
+        .map((outlet: { avatar?: string }) => outlet.avatar?.match(/did:plc:[a-z0-9]+/)?.[0])
+        .filter(Boolean),
+    );
+
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="outlet"]').first()).toBeVisible();
+    await page.waitForTimeout(1200);
+
+    // Out to the other year and back: the page is pushed twice, and what
+    // answers the next question must be the page a reader is now on.
+    for (const year of ['2025', '2026']) {
+      await page.locator('.rdp-choice-bar__long:visible', { hasText: year }).first().click();
+      await page.waitForTimeout(2000);
+    }
+
+    await page
+      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
+      .first()
+      .click();
+    await page.waitForTimeout(2500);
+
+    const drawn = await page.$$eval(
+      '.rdp-tabs__panel:not([hidden]) [data-test="outlet"] image',
+      (faces) =>
+        faces.map((face) => (face.getAttribute('href') ?? '').match(/did:plc:[a-z0-9]+/)?.[0] ?? '-'),
+    );
+    expect(drawn.length, 'the map draws the list').toBeGreaterThan(5);
+    expect(drawn.filter((did) => !theirs.has(did))).toEqual([]);
+  });
+});

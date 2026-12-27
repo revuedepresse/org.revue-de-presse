@@ -475,7 +475,11 @@ describe('a press lands on the choice a reader sees', () => {
   it('keeps the hidden radio out of the pointer’s way', () => {
     const start = sheet.indexOf('.rdp-choice-bar__input {');
     const input = sheet.slice(start, sheet.indexOf('}', start) + 1);
-    expect(input).toMatch(/pointer-events:\s*none/);
+    // Out of the way by where it sits, not by refusing the pointer: a radio
+    // that takes no pointer cannot be pressed by anything that drives one.
+    expect(input).toMatch(/inset-block-start:\s*0/);
+    expect(input).toMatch(/inset-inline-start:\s*0/);
+    expect(input).not.toMatch(/pointer-events:\s*none/);
   });
 });
 
