@@ -1295,6 +1295,11 @@
              the note hanging under a choice. The choices themselves carry
              the bar's rounded ends. */
           overflow: visible;
+          /* A note hangs over whatever follows the bar — the next row of
+             choices, the search field, the table — so the bar sits above
+             them all rather than only above its own row. */
+          position: relative;
+          z-index: 30;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: var(--radius-default);
         }
@@ -1513,9 +1518,12 @@
           /* Equal widths need a cell that may be narrower than its label. */
           min-inline-size: 0;
           font: inherit;
-          /* A choice is one line: wrapped, "Médias français + Coop-médias"
-             made the bar three rows deep and pushed the drawing down. */
-          white-space: nowrap;
+          /* A label that does not fit its share of the bar wraps inside it:
+             kept on one line it ran out past the rounded end and read as a
+             broken control. */
+          white-space: normal;
+          text-wrap: balance;
+          overflow-wrap: break-word;
           font-variant-numeric: tabular-nums;
           color: inherit;
           background: none;
@@ -1533,8 +1541,8 @@
           position: absolute;
           inset-block-start: calc(100% + 0.4rem);
           inset-inline-start: 50%;
-          translate: -50% 0;
-          z-index: 20;
+          translate: calc(-50% + var(--rdp-choice-hint-shift, 0px)) 0;
+          z-index: 1;
           inline-size: max-content;
           max-inline-size: min(22rem, calc(100vw - 2rem));
           inline-size: max-content;
