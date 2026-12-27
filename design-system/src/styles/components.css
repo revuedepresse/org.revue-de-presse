@@ -1905,6 +1905,11 @@
           .rdp-topic-map__fold-mark {
             transition: transform 120ms ease;
           }
+
+          .rdp-topic-map__publications {
+            animation: rdp-publications-in 140ms ease-out;
+          }
+
         }
         .rdp-topic-map__family-tally {
           display: block;
@@ -4382,3 +4387,13 @@
 .rdp-presses__grain input {
   accent-color: var(--press-left);
 }
+
+        @keyframes rdp-publications-in {
+          from {
+            opacity: 0;
+          }
+
+          to {
+            opacity: 1;
+          }
+        }
