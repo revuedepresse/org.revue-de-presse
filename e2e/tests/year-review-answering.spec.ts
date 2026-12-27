@@ -117,3 +117,48 @@ test.describe('the year review, listing only its own year', () => {
     });
   }
 });
+
+// One panel, one keyword. The name at the top, the word the sentence quotes
+// and the publications under it all belong together — pointing at a second
+// keyword while the first is open used to put "eau" over twelve articles
+// that say "climat".
+test.describe('the year review, naming what it lists', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('keeps the name, the sentence and the list on the same keyword', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="target"]').first()).toBeAttached();
+    await page.waitForTimeout(2500);
+
+    const press = async (word: string): Promise<void> =>
+      page.evaluate((said) => {
+        [...document.querySelectorAll('[data-test="label"]')]
+          .find((text) => text.textContent?.trim() === said)
+          ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }, word);
+
+    const point = async (word: string): Promise<void> =>
+      page.evaluate((said) => {
+        [...document.querySelectorAll('[data-test="label"]')]
+          .find((text) => text.textContent?.trim() === said)
+          ?.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      }, word);
+
+    await press('climat');
+    await expect(page.locator('[data-test="publications"] li').first()).toBeAttached({
+      timeout: 15_000,
+    });
+
+    // Point at another keyword: the drawing may light it, the panel may not
+    // take its name.
+    await point('eau');
+    await page.waitForTimeout(800);
+
+    const named = (await page.locator('.rdp-topic-map__reading-name').textContent())?.trim() ?? '';
+    const said = (await page.locator('[data-test="publications-tally"]').textContent()) ?? '';
+    const quoted = said.match(/[«"“]\s*([^»"”]+?)\s*[»"”]/)?.[1] ?? '';
+
+    expect(named, 'the panel named a keyword while listing another').toContain(quoted);
+    expect(named.toLowerCase()).toContain('climat');
+  });
+});

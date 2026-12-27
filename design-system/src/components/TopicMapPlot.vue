@@ -591,6 +591,9 @@ const exact = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR'
 // subjects tab — states the same for everyone.
 const named = ref<number | string | undefined>(undefined);
 
+// What a press opened, as against what the pointer rests on.
+const chosen = ref<number | string | undefined>(undefined);
+
 // What the pointer rests on right now. The panel keeps the last node read,
 // which must not leave the rest of the map dimmed behind it.
 const over = ref<number | string | undefined>(undefined);
@@ -606,6 +609,10 @@ const point = (id: number | string): void => {
 
 const read = (id: number | string): void => {
   named.value = id;
+  // What the panel reads, until another press. Pointing may light the drawing
+  // and name a node before anything is open, but it never takes the panel
+  // away from the reading a press opened.
+  chosen.value = id;
   openPointed();
 };
 
@@ -690,17 +697,53 @@ const keywordsOf = (dot: { label: string }): string[] =>
     .filter(Boolean);
 
 const reading = computed(() => {
-  const at = pointed.value;
+  const at = subject.value;
   if (!at) return undefined;
   return {
     name: at.name,
     articles: at.articles,
-    keywords: pointedDot.value ? keywordsOf(pointedDot.value) : [],
+    keywords: readDot.value
+      ? keywordsOf(readDot.value)
+      : pointedDot.value
+        ? keywordsOf(pointedDot.value)
+        : [],
     about: at.about,
   };
 });
 
 const pointedDot = computed(() => laidOutDots.value.find((dot) => dot.id === named.value));
+
+// What the panel is reading: the keyword whose publications are on screen,
+// and only when none are, the one under the pointer. Pointing lights the
+// drawing; it does not rename a reading already open, or the panel ends up
+// calling twelve articles about the climate "eau".
+const readKey = computed(() => {
+  const press = chosen.value;
+  if (typeof press === 'number') return keyOfSubject(press);
+  if (typeof press === 'string') return keyOfPress(press);
+  return props.publications?.key ?? held.value?.key;
+});
+
+const readDot = computed(() => {
+  const key = readKey.value;
+  if (key === undefined) return undefined;
+  return laidOutDots.value.find((dot) => keyOfSubject(dot.id) === key);
+});
+
+const readMark = computed(() => {
+  const key = readKey.value;
+  const handle = key === undefined ? undefined : pressOfKey(key);
+  if (handle === undefined) return undefined;
+  return laidOutMarks.value.find((mark) => mark.handle === handle);
+});
+
+const subject = computed(() => {
+  const dot = readDot.value;
+  if (dot) return { name: dot.label, articles: dot.articles, about: carriedBy(dot) };
+  const mark = readMark.value;
+  if (mark) return { name: mark.handle, articles: mark.articles, about: covered(mark) };
+  return pointed.value;
+});
 
 const keyOfSubject = (id: number): string => `sujet-${id}`;
 
@@ -713,9 +756,9 @@ const subjectsOfPress = (handle: string): number[] =>
 // The publications last handed back, with the words they were matched on,
 // kept while the next node's travel: a list that empties and refills under
 // the reader flickers at every press.
-const held = ref<{ posts: BlueskyPost[]; words: string[]; press?: string } | undefined>(
-  undefined,
-);
+const held = ref<
+  { key: string; posts: BlueskyPost[]; words: string[]; press?: string } | undefined
+>(undefined);
 
 const pressOfKey = (key: string): string | undefined =>
   key.startsWith('presse-') ? key.slice('presse-'.length) : undefined;
@@ -731,6 +774,7 @@ watch(
   (sent) => {
     if (sent && sent.posts.length > 0) {
       held.value = {
+        key: sent.key,
         posts: sent.posts,
         words: wordsOfKey(sent.key),
         ...(pressOfKey(sent.key) ? { press: pressOfKey(sent.key) } : {}),
@@ -741,11 +785,11 @@ watch(
 );
 
 const shown = computed(() => {
-  const at = named.value;
-  if (typeof at === 'string' && props.publications?.key === keyOfPress(at)) {
-    return { posts: props.publications.posts, words: [], press: at };
+  const mark = readMark.value;
+  if (mark && props.publications?.key === keyOfPress(mark.handle)) {
+    return { posts: props.publications.posts, words: [], press: mark.handle };
   }
-  const dot = pointedDot.value;
+  const dot = readDot.value;
   if (dot && props.publications?.key === keyOfSubject(dot.id)) {
     return { posts: props.publications.posts, words: [dot.label, ...keywordsOf(dot)] };
   }
