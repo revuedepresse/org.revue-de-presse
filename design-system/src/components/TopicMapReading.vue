@@ -10,14 +10,7 @@
     </p>
     <template v-else>
       <p class="rdp-topic-map__reading-name">
-        <a
-          v-if="press"
-          data-test="reading-source"
-          class="rdp-topic-map__reading-source"
-          :href="`https://bsky.app/profile/${press}`"
-          rel="noopener"
-          >@{{ press }}</a
-        >
+        <SourceName v-if="press" :handle="press" />
         <span v-else class="rdp-topic-map__reading-word">{{ at.name }}</span>
         <span
           v-if="at.articles > 0 && cards.length === 0"
@@ -50,6 +43,7 @@
 import { computed, ref, watch } from 'vue';
 import { formatExactCount } from '../utils/intl';
 import { t, type Locale } from '../utils/i18n';
+import SourceName from './SourceName.vue';
 import TopicPublicationsList from './TopicPublicationsList.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
 

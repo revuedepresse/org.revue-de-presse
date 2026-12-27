@@ -203,6 +203,7 @@
                   :cards="cardsOf(subjectKey(row.id))"
                   :words="wordsOf(row)"
                   :attributed="openedCountOf(row)"
+                  :press="pressOpenedOn(row)"
                   :pending="pending"
                   :year="year"
                   :failed="failed"
@@ -292,6 +293,14 @@ const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 const whole = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
 
 const subjectKey = (id: number): string => `sujet-${id}`;
+
+// A row's list is opened either by a year's count or by a face. Opened by a
+// face, the list is one source's and says so.
+const pressOpenedOn = (row: Row): string | undefined => {
+  if (open.value?.key !== subjectKey(row.id)) return undefined;
+  const cell = open.value.cell;
+  return row.outlets.some((outlet) => outlet.handle === cell) ? cell : undefined;
+};
 
 // A face whose picture never arrived: the record keeps the address an outlet
 // had, and an outlet that has changed its picture leaves a broken one behind.

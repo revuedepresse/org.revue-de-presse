@@ -1,5 +1,8 @@
 <template>
   <td data-test="publications-cell" :colspan="colspan">
+    <p v-if="press" class="rdp-topic-map__cell-source">
+      <SourceName :handle="press" />
+    </p>
     <TopicPublicationsList
       :list-id="listId"
       :cards="cards"
@@ -9,6 +12,7 @@
       :year="year"
       :failed="failed"
       :attributed="attributed"
+      :press="press"
       :locale="locale"
       @again="emit('again')"
     />
@@ -17,6 +21,7 @@
 
 <script setup lang="ts">
 import type { Locale } from '../utils/i18n';
+import SourceName from './SourceName.vue';
 import TopicPublicationsList from './TopicPublicationsList.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
 
@@ -31,6 +36,8 @@ defineProps<{
   year?: number;
   failed?: boolean;
   attributed?: number;
+  // Set where a face opened the list: whose publications these are.
+  press?: string;
   locale?: Locale;
 }>();
 

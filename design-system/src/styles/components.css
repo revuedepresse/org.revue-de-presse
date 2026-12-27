@@ -1090,11 +1090,16 @@
         /* A keyword and a source are both read as something to press, so both
            carry the dashes the rest of the review marks a reading with. */
         .rdp-topic-map__reading-word,
+        [data-test='subject-name'],
         .rdp-topic-map__reading-source {
           text-decoration: underline dashed;
           text-decoration-thickness: 1px;
           text-underline-offset: 0.25em;
           color: inherit;
+        }
+        .rdp-topic-map__cell-source {
+          margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-status-text);
         }
         .rdp-topic-map__reading-source:hover,
         .rdp-topic-map__reading-source:focus-visible {
