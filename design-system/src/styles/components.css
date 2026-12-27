@@ -1039,6 +1039,13 @@
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
+        .rdp-topic-map__controls-row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.6rem;
+          margin-block-end: 0.4rem;
+        }
         .rdp-topic-map__arrangement {
           margin-block-end: 0.4rem;
         }
@@ -1050,9 +1057,6 @@
           background: color-mix(in srgb, var(--color-white) 70%, transparent);
           display: grid;
           gap: 0.35rem;
-          max-block-size: 24rem;
-          overflow-y: auto;
-          overscroll-behavior: contain;
           font-size: var(--font-size-status-text);
           line-height: 1.35;
         }
@@ -1292,9 +1296,8 @@
           display: inline-flex;
           align-items: center;
           gap: 0.3rem;
-          margin-inline-end: 0.75rem;
           /* An outlet's face, name and tally are one thing and never break
-             apart; the list of them wraps between outlets. */
+             apart. */
           white-space: nowrap;
         }
         .rdp-topic-map__carrier-face {
@@ -1308,6 +1311,7 @@
         }
         .rdp-topic-map__carrier-tally {
           font-variant-numeric: tabular-nums;
+          min-inline-size: 2.5ch;
           opacity: 0.8;
         }
         .rdp-topic-map__carrier-tally::before {
@@ -1316,12 +1320,14 @@
           opacity: 0.7;
         }
         .rdp-topic-map__carried {
-          margin-inline-end: 0.4rem;
+          justify-self: start;
         }
         .rdp-topic-map__row-outlets {
-          display: block;
-          /* The subject above holds one line; the outlets that carried it are a
-             list and take as many as they need. */
+          display: grid;
+          grid-template-columns: auto repeat(3, minmax(0, max-content));
+          justify-content: start;
+          align-items: center;
+          column-gap: 0.75rem;
           white-space: normal;
           font-weight: 400;
           font-size: var(--font-size-status-text);

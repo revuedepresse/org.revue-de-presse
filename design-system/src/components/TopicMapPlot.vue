@@ -8,17 +8,28 @@
       {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
     </p>
 
-    <ChoiceBar
-      data-test="arrangement"
-      class="rdp-topic-map__arrangement"
-      :legend="t('topic-map.arrangement', {}, locale)"
-      :chosen="how"
-      :choices="arrangements"
-      @choose="arrange"
-    />
+    <div class="rdp-topic-map__controls-row">
+      <ChoiceBar
+        data-test="arrangement"
+        class="rdp-topic-map__arrangement"
+        :legend="t('topic-map.arrangement', {}, locale)"
+        :chosen="how"
+        :choices="arrangements"
+        @choose="arrange"
+      />
+      <button
+        type="button"
+        data-test="replace"
+        class="rdp-topic-map__replace"
+        @click="replace"
+      >
+        {{ t('topic-map.replace') }}
+      </button>
+    </div>
 
     <svg
       v-if="dots.length > 0"
+      :id="`${figureId}-plot`"
       :data-arrangement="how"
       ref="plot"
       class="rdp-topic-map__plot"
@@ -83,6 +94,7 @@
         :style="{ '--dot-delay': `${(order % 12) * 60}ms` }"
         @mouseenter="point(dot.id)"
         @mouseleave="over = undefined"
+        @click="read(dot.id)"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
       </circle>
@@ -106,6 +118,7 @@
         :class="rest(mark.handle) ? 'rdp-topic-map__outlet--aside' : ''"
         @mouseenter="point(mark.handle)"
         @mouseleave="over = undefined"
+        @click="read(mark.handle)"
         @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
         <image
@@ -139,21 +152,13 @@
     <TopicMapReading
       :at="reading"
       :cards="cards"
+      :words="shown?.words"
       :open="cards.length > 0"
       :pending="pending"
+      :back-to="`${figureId}-plot`"
       :locale="locale"
     />
 
-    <p class="rdp-topic-map__actions">
-      <button
-        type="button"
-        data-test="replace"
-        class="rdp-topic-map__replace"
-        @click="replace"
-      >
-        {{ t('topic-map.replace') }}
-      </button>
-    </p>
   </figure>
 </template>
 
@@ -550,9 +555,15 @@ const over = ref<number | string | undefined>(undefined);
 
 const rest = (id: number | string): boolean => over.value !== undefined && over.value !== id;
 
+// Pointing names a node and lights what it hangs on; it opens nothing. What
+// the panel reads is a decision the reader makes by pressing.
 const point = (id: number | string): void => {
   named.value = id;
   over.value = id;
+};
+
+const read = (id: number | string): void => {
+  named.value = id;
   openPointed();
 };
 
@@ -612,37 +623,64 @@ const covered = (mark: Mark): string =>
 // so its keywords can be walked to and opened.
 const KEYWORDS = /,\s*/;
 
+// The words a subject goes by: the three it was clustered on where the
+// record kept them, else the words of its name.
+const keywordsOf = (dot: { keywords?: string[]; label: string }): string[] =>
+  dot.keywords && dot.keywords.length > 0
+    ? dot.keywords
+    : dot.label
+        .split(KEYWORDS)
+        .map((word) => word.trim())
+        .filter(Boolean);
+
 const reading = computed(() => {
   const at = pointed.value;
   if (!at) return undefined;
   return {
     name: at.name,
     articles: at.articles,
-    keywords:
-      pointedDot.value?.keywords && pointedDot.value.keywords.length > 0
-        ? pointedDot.value.keywords
-        : pointedDot.value
-          ? pointedDot.value.label
-              .split(KEYWORDS)
-              .map((word) => word.trim())
-              .filter(Boolean)
-          : [],
+    keywords: pointedDot.value ? keywordsOf(pointedDot.value) : [],
     about: at.about,
   };
 });
 
 const pointedDot = computed(() => laidOutDots.value.find((dot) => dot.id === named.value));
 
-const cards = computed(() => {
-  const dot = pointedDot.value;
-  if (!dot || props.publications?.key !== keyOfSubject(dot.id)) return [];
-  return props.publications.posts;
-});
-
 const keyOfSubject = (id: number): string => `sujet-${id}`;
 
-// The panel reads the publications of whatever the pointer rests on: there
-// is nothing left to press for them.
+// The publications last handed back, with the words they were matched on,
+// kept while the next node's travel: a list that empties and refills under
+// the reader flickers at every press.
+const held = ref<{ posts: BlueskyPost[]; words: string[] } | undefined>(undefined);
+
+const wordsOfKey = (key: string): string[] => {
+  const dot = laidOutDots.value.find((one) => keyOfSubject(one.id) === key);
+  if (!dot) return [];
+  return [dot.label, ...keywordsOf(dot)];
+};
+
+watch(
+  () => props.publications,
+  (sent) => {
+    if (sent && sent.posts.length > 0) {
+      held.value = { posts: sent.posts, words: wordsOfKey(sent.key) };
+    }
+  },
+  { immediate: true },
+);
+
+const shown = computed(() => {
+  const dot = pointedDot.value;
+  if (dot && props.publications?.key === keyOfSubject(dot.id)) {
+    return { posts: props.publications.posts, words: [dot.label, ...keywordsOf(dot)] };
+  }
+  return held.value;
+});
+
+const cards = computed(() => shown.value?.posts ?? []);
+
+
+// The panel reads the publications of the node a reader pressed.
 function openPointed(): void {
   const dot = pointedDot.value;
   if (!dot) return;

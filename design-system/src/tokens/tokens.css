@@ -57,9 +57,9 @@
   --margin-navigation: 10px;
 
   /* Foundation — radius. */
-  --radius-default: 3px;
-  --radius-date-picker: 2px;
-  --radius-selectable: 2px;
+  --radius-default: 8px;
+  --radius-date-picker: 4px;
+  --radius-selectable: 4px;
 
   /* Foundation — typography. */
   --line-height-base: 1.4em;

@@ -12,6 +12,31 @@ const post = (body: string) => ({
   metrics: { replies: 0, reposts: 164, likes: 219 },
 });
 
+describe('a card says only what it knows of when a post was written', () => {
+  const written = (extra: Record<string, unknown>) => ({
+    id: 'x',
+    authorName: 'Lemediatv',
+    authorHandle: 'lemediatv.bsky.social',
+    body: 'Les vérités d’un flic de gauche',
+    publishedAt: new Date('2025-12-29T00:00:00'),
+    metrics: { replies: 0, reposts: 57, likes: 97 },
+    ...extra,
+  });
+
+  it('leaves the hour out when only the day is known', () => {
+    const page = mount(BlueskyPostCard, { props: { post: written({ dayOnly: true }) } });
+    const stamp = page.find('.rdp-bsky-post__timestamp').text();
+    expect(stamp).toContain('29 décembre 2025');
+    expect(stamp).not.toContain('00:00');
+    expect(stamp).not.toContain('·');
+  });
+
+  it('states the hour when the post carries one', () => {
+    const page = mount(BlueskyPostCard, { props: { post: written({}) } });
+    expect(page.find('.rdp-bsky-post__timestamp').text()).toContain('00:00');
+  });
+});
+
 describe('a reproduced post body keeps the author’s spacing', () => {
   it('keeps the space between a word and the handle that follows it', () => {
     const page = mount(BlueskyPostCard, {

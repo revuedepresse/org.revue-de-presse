@@ -273,7 +273,10 @@ const fold = (id: number): void => {
 // The years the table states: both of them, or the one a reader asked for.
 const shown = computed(() => (props.only === undefined ? props.years : [props.only]));
 
-const span = computed(() => shown.value.length + (props.only === undefined ? 2 : 1));
+// The keyword, each year on screen, the total where both years are, and the
+// move: a list of publications sits under all of them, so its cards centre
+// on the table rather than on a part of it.
+const span = computed(() => shown.value.length + (props.only === undefined ? 3 : 2));
 
 // The counts of a row: each year on screen, and — where both are — the
 // region read whole. Beside a single year the total is that same figure

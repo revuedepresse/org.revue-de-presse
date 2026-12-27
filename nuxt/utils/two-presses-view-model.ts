@@ -106,6 +106,7 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
         ...(article.avatar ? { authorAvatarUrl: article.avatar } : {}),
         body: renderPostBody(article.text),
         publishedAt: dateOfYmd(article.day),
+        dayOnly: true,
         metrics: { replies: 0, reposts: article.reposts, likes: article.likes },
         hasMedia: false,
         publicationUrl: href,

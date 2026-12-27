@@ -111,6 +111,9 @@ describe('twoPressesViewModel', () => {
       metrics: { replies: 0, reposts: 441, likes: 1000 },
     });
     expect(quote?.card.publishedAt.toLocaleDateString('fr-CA')).toBe('2026-11-05');
+    // The record keeps the day a quote was published, never the hour: the
+    // card is told so rather than printing midnight.
+    expect(quote?.card.dayOnly).toBe(true);
     expect(quote?.card.publicationUrl).toBe(quote?.href);
     expect(quote?.card.id).toBeTruthy();
   });

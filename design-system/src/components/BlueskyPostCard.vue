@@ -43,7 +43,7 @@
     <MediaPlaceholder  :width="270" :height="160"  ></MediaPlaceholder>
   </template>
 
-  <footer class="rdp-bsky-post__footer"   ><a class="rdp-bsky-post__timestamp-link" rel="noreferrer nofollow noopener" target="_blank" :href="publicationUrl"  ><time class="rdp-bsky-post__timestamp"   >{{formatTime(post.publishedAt, locale ?? 'fr-FR')}} · {{formatDate(post.publishedAt, 'longDay', locale ?? 'fr-FR')}}</time></a></footer></article></div>
+  <footer class="rdp-bsky-post__footer"   ><a class="rdp-bsky-post__timestamp-link" rel="noreferrer nofollow noopener" target="_blank" :href="publicationUrl"  ><time class="rdp-bsky-post__timestamp"   >{{written}}</time></a></footer></article></div>
   </template>
 
 
@@ -75,6 +75,9 @@ metrics: {
   likes: number;
 };
 hasMedia?: boolean;
+// True when the source states the day a post was written and not the hour:
+// the card then says the day alone rather than an hour it does not know.
+dayOnly?: boolean;
 publicationUrl?: string;
 // The language of the post text, when the source states one, as a BCP 47
 // tag. Left undefined the body declares nothing and inherits the page's
@@ -106,6 +109,12 @@ href: string;
 
 
 
+
+const written = computed(() => {
+  const day = formatDate(props.post.publishedAt, 'longDay', props.locale ?? 'fr-FR');
+  if (props.post.dayOnly) return day;
+  return `${formatTime(props.post.publishedAt, props.locale ?? 'fr-FR')} · ${day}`;
+});
 
 const profileUrl = computed(() => {
 return `https://bsky.app/profile/${props.post.authorHandle}`;
