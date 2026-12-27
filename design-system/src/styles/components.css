@@ -181,6 +181,17 @@
           padding-right: var(--separation-2);
           color: var(--link-fg-on-light);
           text-decoration: none;
+          /* Never the row's slack: the header beside it is what gives way
+             when there is not enough width, as it already does for the
+             account action. A control squeezed to nothing is not a control,
+             and on a phone this is the only way out of an edition the reader
+             may not be able to read. */
+          flex: 0 0 auto;
+          white-space: nowrap;
+          /* Comfortably tappable on a touch screen without growing the
+             header's height: the padding reaches the ribbon's full height
+             rather than pushing it taller. */
+          min-height: 44px;
         }
         .rdp-edition-switch__language {
           text-decoration: underline;
@@ -199,6 +210,26 @@
         }
         .rdp-app--mobile .rdp-app__header-inner {
           max-width: 480px;
+        }
+        /* On a phone the row is tight, so the switch gives up the word and
+           keeps the flag, which is the part that reads at a glance. The
+           accessible name carries the language either way, so nothing is
+           lost to a screen reader. */
+        @media (max-width: 420px) {
+          .rdp-edition-switch {
+            padding-right: var(--separation-1);
+          }
+          .rdp-edition-switch__language {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+          .rdp-edition-switch__flag {
+            font-size: 20px;
+          }
         }
         /* Drop AppHeader’s own white bg + border so the ribbon’s full-width
            band shows through on both sides of the inner row. */

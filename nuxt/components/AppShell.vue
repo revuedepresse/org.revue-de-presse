@@ -78,8 +78,13 @@ const editionLocale = computed(() => splitEdition(route.path).locale);
 
 // Only while the US edition is published: with the toggle off there is one
 // edition, and a control offering to switch to a dark one is worse than none.
+// Through the runtime config, not process.env: the browser has no process.env
+// to read, so asking it there turns the flag off at hydration and the control
+// vanishes from a page that had just rendered it.
+const usEditionIsPublished = computed(() => useRuntimeConfig().public.usEditionEnabled === true);
+
 const editionSwitchTarget = computed(() =>
-  usEditionEnabled() ? (editionLocale.value === 'fr-FR' ? 'en-US' : 'fr-FR') : undefined,
+  usEditionIsPublished.value ? (editionLocale.value === 'fr-FR' ? 'en-US' : 'fr-FR') : undefined,
 );
 const editionSwitchHref = computed(() =>
   editionSwitchTarget.value === undefined
@@ -101,7 +106,7 @@ const pageLinks = computed(() => ({
   accessibility: pathForPage('accessibility', editionLocale.value),
 }));
 const lists = computed(() =>
-  listsForLocale(editionLocale.value, usEditionEnabled()).map(({ id, label }) => ({ id, label })),
+  listsForLocale(editionLocale.value, usEditionIsPublished.value).map(({ id, label }) => ({ id, label })),
 );
 const datedHere = computed(() => parseDatedPath(route.path));
 const sourcesHere = computed(() => parseSourcesPath(route.path));

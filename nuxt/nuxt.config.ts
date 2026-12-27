@@ -137,6 +137,11 @@ export default defineNuxtConfig({
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
+      // Whether the US edition is published. The flag has to cross to the
+      // browser: read from process.env there it is always undefined, so the
+      // server rendered the edition switch and the list picker and hydration
+      // took them straight back off again.
+      usEditionEnabled: process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true',
       offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
     },
   },
