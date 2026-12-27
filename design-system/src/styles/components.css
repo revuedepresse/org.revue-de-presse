@@ -1513,6 +1513,12 @@
           pointer-events: none;
         }
 
+        .rdp-topic-map__word-target {
+          fill: transparent;
+          stroke: none;
+          cursor: pointer;
+        }
+
         .rdp-topic-map__label--aside {
           fill-opacity: 0.3;
         }

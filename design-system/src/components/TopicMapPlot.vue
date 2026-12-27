@@ -43,6 +43,7 @@
       @pointerup="letGo"
       @pointercancel="letGo"
       @pointerleave="over = undefined"
+      @click="pressedGround"
       :viewBox="`0 0 ${field.width} ${field.height}`"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
@@ -117,6 +118,7 @@
         v-for="name in names"
         :key="`name-${name.id}`"
         data-test="label"
+        :data-id="name.id"
         class="rdp-topic-map__label"
         :class="rest(name.id) ? 'rdp-topic-map__label--aside' : ''"
         :x="name.x"
@@ -744,6 +746,43 @@ const subject = computed(() => {
   if (mark) return { name: mark.handle, articles: mark.articles, about: covered(mark) };
   return pointed.value;
 });
+
+// The word a keyword is drawn by is the largest thing on the map a finger
+// can land on, and on a phone the only one worth aiming at. It answers over
+// a box of its own, laid under the nodes so that a word crossing a
+// neighbour's circle still leaves that circle its own presses.
+// A press that lands on no node is offered to the words: the word a keyword
+// is drawn by is the largest thing on the map a finger can aim at, and on a
+// phone the only one worth aiming at. The words stay out of the way of
+// pointer events so that a word crossing a neighbour's circle leaves that
+// circle its own presses; this reads their boxes instead.
+const SPREAD = 4;
+
+const wordAt = (x: number, y: number): number | string | undefined => {
+  const drawn = plot.value?.querySelectorAll('[data-test="label"]');
+  if (!drawn) return undefined;
+  for (const word of drawn) {
+    const box = word.getBoundingClientRect();
+    if (box.width === 0) continue;
+    const inside =
+      x >= box.left - SPREAD &&
+      x <= box.right + SPREAD &&
+      y >= box.top - SPREAD &&
+      y <= box.bottom + SPREAD;
+    if (!inside) continue;
+    const said = word.getAttribute('data-id');
+    if (said === null) continue;
+    const id = Number(said);
+    return Number.isNaN(id) ? said : id;
+  }
+  return undefined;
+};
+
+const pressedGround = (event: MouseEvent): void => {
+  const said = wordAt(event.clientX, event.clientY);
+  if (said === undefined) return;
+  read(said);
+};
 
 const keyOfSubject = (id: number): string => `sujet-${id}`;
 
