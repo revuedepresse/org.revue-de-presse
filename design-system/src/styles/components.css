@@ -1025,8 +1025,9 @@
         }
         .rdp-topic-map__title {
           margin: 0 0 var(--separation-1);
-          font-size: var(--font-size-content);
-          font-weight: 600;
+          font-size: clamp(1rem, 1.6vw, 1.3rem);
+          font-weight: 700;
+          letter-spacing: -0.01em;
         }
         .rdp-topic-map__caption--quiet {
           /* The page states the title above the list it is drawn from; the
@@ -1041,8 +1042,8 @@
           white-space: nowrap;
         }
         .rdp-topic-map__ground {
-          display: inline;
-          margin: 0 0 0 0.6rem;
+          display: block;
+          margin: var(--separation-1) 0 0;
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
@@ -1079,6 +1080,11 @@
         }
         .rdp-topic-map__reading > p {
           margin: 0;
+        }
+        .rdp-topic-map__reading-tally {
+          margin-inline-start: 0.5rem;
+          font-weight: 400;
+          opacity: 0.7;
         }
         .rdp-topic-map__reading-back {
           /* The way back stays in view while a list is walked, to the side of
@@ -1451,26 +1457,6 @@
           fill-opacity: 0.3;
         }
 
-        .rdp-topic-map__family-label {
-          fill: currentColor;
-          fill-opacity: 0.55;
-          font-size: 3.4px;
-          font-weight: 700;
-          /* A name is written as the corpus writes it: in capitals "Gaza"
-             is not the word the table shows, and the capital that says it
-             is a name is lost among twelve others. */
-          letter-spacing: 0.04em;
-          /* The name crosses dots and other rings: it carries its own ground
-             behind the glyphs, like the name of a subject does. */
-          paint-order: stroke;
-          stroke: var(--topic-map-ground, var(--color-review-background));
-          stroke-width: 1px;
-          stroke-linejoin: round;
-          pointer-events: none;
-        }
-        .rdp-topic-map__family:hover .rdp-topic-map__family-label {
-          fill-opacity: 0.9;
-        }
         .rdp-topic-map__family-row th,
         .rdp-topic-map__family-row td {
           /* A family reads as the heading of the rows under it: its own line
@@ -1529,6 +1515,10 @@
         }
         .rdp-topic-map__table {
           width: 100%;
+          /* A row is a keyword, three faces and two figures: read at the width
+             of a column of text, not stretched across a desk. */
+          max-inline-size: 54rem;
+          margin-inline: auto;
           border-collapse: collapse;
           font-variant-numeric: tabular-nums;
           /* Sixty rows of subjects: the cells must wrap rather than push the
@@ -1549,9 +1539,9 @@
           white-space: nowrap;
         }
         .rdp-topic-map__table th:first-child {
-          /* Subjects are phrases and the counts are three digits: an even
-             split stacks every subject three lines deep. */
-          inline-size: 42%;
+          /* The keyword and its faces take what the figures leave, which is
+             little: three digits and a move bar. */
+          inline-size: 58%;
         }
         .rdp-topic-map__table thead th + th {
           /* The counts are end-aligned; a start-aligned heading above them

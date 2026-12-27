@@ -83,7 +83,7 @@ describe('TopicMap — subjects named on the drawing itself', () => {
     expect(names).toContain('grève, syndicats');
   });
 
-  it('never writes a subject’s name over a family’s', () => {
+  it('writes every name the ring of a family no longer crowds out', () => {
     const crowded = {
       ...props,
       families: [
@@ -101,7 +101,7 @@ describe('TopicMap — subjects named on the drawing itself', () => {
     const page = mount(TopicMapPlot, { props: crowded });
     const written = page.findAll('[data-test="label"]').map((label) => label.text());
     expect(written).toContain('gaza, israël');
-    expect(written).not.toContain('grève, syndicats');
+    expect(written).toContain('grève, syndicats');
   });
 
   it('keeps a name from catching the pointer meant for its node', () => {
@@ -220,6 +220,59 @@ const carried = {
     post('humanite.fr', 'Les hôpitaux de Gaza à bout', '2026-01-09T09:00:00'),
   ],
 };
+
+describe('TopicMap — a family groups without naming what it groups', () => {
+  it('rings the families it arranges by, and writes no name over them', () => {
+    const page = mount(TopicMapPlot, {
+      props: {
+        ...props,
+        families: [
+          { id: 0, label: 'guerre', articles: 348 },
+          { id: 1, label: 'social', articles: 100 },
+        ],
+        dots: [
+          { ...props.dots[0], family: 0 },
+          { ...props.dots[1], family: 1 },
+        ],
+      },
+    });
+    expect(page.findAll('[data-test="family"]').length).toBeGreaterThan(0);
+    expect(page.findAll('[data-test="family"]')[0].text()).toBe('');
+    expect(page.html()).not.toContain('rdp-topic-map__family-label');
+  });
+});
+
+describe('TopicMap — a node says how much it holds while pointed at', () => {
+  it('states the publications of the keyword the pointer rests on', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    const said = page.find('[data-test="reading"]').text();
+    expect(said).toContain('gaza');
+    expect(said).toMatch(/248 publications/);
+  });
+
+  it('matches the list under a keyword on the words that keyword shows', async () => {
+    const page = mount(TopicMapPlot, {
+      props: {
+        ...props,
+        // "mort" is a term the clustering kept behind "décès"; a reader
+        // comparing the name with the list reads it as a stranger.
+        dots: [{ ...props.dots[0], label: 'décès', keywords: ['décès', 'mort', 'secours'] }],
+        publications: {
+          key: 'sujet-0',
+          posts: [
+            post('liberation.fr', 'Il est mort samedi après sa prise en charge', '2026-10-22T10:32:00'),
+            post('afp.com', 'Le décès a été confirmé hier', '2026-10-23T09:00:00'),
+          ],
+        },
+      },
+    });
+    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    const said = page.find('[data-test="publications"]').text();
+    expect(said).toContain('décès');
+    expect(said).not.toContain('mort samedi');
+  });
+});
 
 describe('TopicMap — a press opens what it published, not what it did not', () => {
   it('asks for the subjects an outlet carried when its face is pressed', async () => {
@@ -348,13 +401,13 @@ describe('TopicMap — the panel reads publications, not prose', () => {
     expect(page.emitted('open')?.length).toBeGreaterThan(0);
   });
 
-  it('keeps the name, and drops the tally, the chips and the carriers', async () => {
+  it('keeps the name and what it holds, and drops the chips and the carriers', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
     const panel = page.find('[data-test="reading"]');
     expect(panel.text()).toContain('gaza');
+    expect(panel.find('.rdp-topic-map__reading-tally').text()).toMatch(/publications/);
     expect(page.findAll('[data-test="keyword"]')).toHaveLength(0);
-    expect(panel.find('.rdp-topic-map__reading-tally').exists()).toBe(false);
     expect(panel.find('.rdp-topic-map__reading-about').exists()).toBe(false);
   });
 

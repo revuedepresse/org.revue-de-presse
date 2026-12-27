@@ -4,9 +4,6 @@
       {{ caption }}
     </figcaption>
 
-    <p class="rdp-topic-map__ground">
-      {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
-    </p>
 
     <div class="rdp-topic-map__controls-row">
       <ChoiceBar
@@ -55,12 +52,6 @@
           :cy="family.y"
           :r="family.r"
         ></circle>
-        <text
-          class="rdp-topic-map__family-label"
-          :x="family.name.x"
-          :y="family.name.y"
-          text-anchor="middle"
-        >{{ family.label }}</text>
       </g>
       <line
         v-for="tie in laidOutTies"
@@ -149,6 +140,10 @@
 
     </svg>
 
+    <p class="rdp-topic-map__ground">
+      {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
+    </p>
+
     <TopicMapReading
       :at="reading"
       :cards="cards"
@@ -165,7 +160,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { enclosing, nameAt } from '../utils/family-ring';
+import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { facesLost } from '../utils/faces';
@@ -289,14 +284,6 @@ const laidOutTies = computed(() =>
 // reads as holding the subjects rather than touching them.
 const FAMILY_ROOM = 2.4;
 
-// How wide a family's name is in the drawing's units. Measured from the
-// rendered labels: at 3.4px bold with its letter-spacing, a glyph averages
-// 1.9 units, which is enough to keep a long name off the frame's edge.
-const PER_GLYPH = 2.1;
-// The name is drawn with a stroke behind it, which stands outside the
-// glyphs on either side.
-const GROUND = 1.5;
-const roomFor = (label: string): number => label.length * PER_GLYPH + GROUND;
 
 // A ring says "these subjects sit together". Arranged by volume they do not,
 // so there is nothing for a ring to hold.
@@ -309,7 +296,7 @@ const halos = computed(() =>
       .map((dot) => ({ x: dot.cx, y: dot.cy, r: dot.r }));
     const ring = enclosing(members, FAMILY_ROOM);
     return ring
-      ? [{ ...family, ...ring, name: nameAt(ring, field.value.width, roomFor(family.label)) }]
+      ? [{ ...family, ...ring }]
       : [];
   }),
 );
@@ -325,20 +312,9 @@ type NameBox = { x1: number; y1: number; x2: number; y2: number };
 const clashes = (one: NameBox, other: NameBox): boolean =>
   one.x1 < other.x2 && other.x1 < one.x2 && one.y1 < other.y2 && other.y1 < one.y2;
 
-// A family's name is written first and holds its room: at 3.4px it is the
-// larger of the two, and a subject's name crossing it loses both.
-const FAMILY_SIZE = 3.4;
 
 const names = computed(() => {
-  const taken: NameBox[] = halos.value.map((family) => {
-    const half = roomFor(family.label) / 2;
-    return {
-      x1: family.name.x - half,
-      y1: family.name.y - FAMILY_SIZE,
-      x2: family.name.x + half,
-      y2: family.name.y + 1,
-    };
-  });
+  const taken: NameBox[] = [];
   const written: { id: number; label: string; x: number; y: number }[] = [];
   const byWeight = [...laidOutDots.value].sort((a, b) => b.articles - a.articles);
   for (const dot of byWeight) {
@@ -640,15 +616,14 @@ const covered = (mark: Mark): string =>
 // so its keywords can be walked to and opened.
 const KEYWORDS = /,\s*/;
 
-// The words a subject goes by: the three it was clustered on where the
-// record kept them, else the words of its name.
-const keywordsOf = (dot: { keywords?: string[]; label: string }): string[] =>
-  dot.keywords && dot.keywords.length > 0
-    ? dot.keywords
-    : dot.label
-        .split(KEYWORDS)
-        .map((word) => word.trim())
-        .filter(Boolean);
+// The words a keyword goes by: the ones it shows, and no others. The terms
+// the clustering kept behind a node ("mort" behind "décès") read as false
+// positives to anyone comparing the name with the list under it.
+const keywordsOf = (dot: { label: string }): string[] =>
+  dot.label
+    .split(KEYWORDS)
+    .map((word) => word.trim())
+    .filter(Boolean);
 
 const reading = computed(() => {
   const at = pointed.value;

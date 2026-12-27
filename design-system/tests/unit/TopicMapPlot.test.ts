@@ -121,11 +121,13 @@ describe('TopicMap — families of subjects', () => {
     { id: 1, label: 'social', articles: 40 },
   ];
 
-  it('draws one ring per family, named, around the subjects it holds', async () => {
+  // A family is a cluster, not a subject: naming one after its heaviest term
+  // ("Poutine" over five keywords) reads as a claim the clustering never made.
+  it('draws one ring per family, unnamed, around the subjects it holds', async () => {
     const html = await render({ dots, families });
     expect(html.match(/data-test="family"/g)).toHaveLength(2);
-    expect(html).toContain('guerre');
-    expect(html).toContain('social');
+    expect(html).not.toContain('guerre');
+    expect(html).not.toContain('social');
   });
 
   it('rings nothing when the map has no families', async () => {
