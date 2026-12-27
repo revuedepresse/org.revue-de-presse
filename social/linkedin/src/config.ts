@@ -65,10 +65,10 @@ export function loadConfig(): Config {
     blueskyPublicApiUrl: process.env.BLUESKY_PUBLIC_API_URL ?? 'https://public.api.bsky.app',
     publishLists: publishLists(process.env.LINKEDIN_PUBLISH_LISTS),
     newsletterUrls: {
-      fr: process.env.NEWSLETTER_URL_FR ?? 'https://revue-de-presse.org/lettre-quotidienne',
+      fr: process.env.NEWSLETTER_URL_FR ?? 'https://revue-de-presse.org/fr-FR/lettre-quotidienne',
       'coop-medias':
         process.env.NEWSLETTER_URL_COOP_MEDIAS ??
-        'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+        'https://revue-de-presse.org/fr-FR/lettre-quotidienne-coop-medias',
     },
   };
 }

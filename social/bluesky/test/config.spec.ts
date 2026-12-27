@@ -46,8 +46,8 @@ describe('loadConfig', () => {
     expect(cfg.logLevel).toBe('info');
     expect(cfg.postFooterUrl).toContain('play.google.com');
     expect(cfg.newsletterUrls).toEqual({
-      fr: 'https://revue-de-presse.org/lettre-quotidienne',
-      'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+      fr: 'https://revue-de-presse.org/fr-FR/lettre-quotidienne',
+      'coop-medias': 'https://revue-de-presse.org/fr-FR/lettre-quotidienne-coop-medias',
     });
     // Coop-médias is built in but not published until enabled.
     expect(cfg.publishLists).toEqual(['fr']);
