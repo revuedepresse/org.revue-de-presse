@@ -22,6 +22,17 @@ describe('ReviewFrame — what the accessibility statement promises every page',
     expect(page.attributes('data-testid')).toBe('app-shell');
   });
 
+  it('offers the way back to the site above the review, not only under it', () => {
+    const page = mount(ReviewFrame, {
+      slots: { default: '<main id="contenu-principal">le-contenu-lu</main>' },
+    });
+    const back = page.find('[data-test="back-to-site"]');
+    expect(back.exists()).toBe(true);
+    expect(back.attributes('href')).toBe('/');
+    expect(back.text()).toContain('revue de presse');
+    expect(page.html().indexOf('back-to-site')).toBeLessThan(page.html().indexOf('le-contenu-lu'));
+  });
+
   it('names its own region, so a reader can leave the review for the site', () => {
     const page = mount(ReviewFrame);
     const foot = page.find('footer');

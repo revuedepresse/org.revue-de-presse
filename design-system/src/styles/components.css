@@ -116,28 +116,29 @@
         .rdp-alert--info { background: var(--color-brand); color: var(--color-white); }
         .rdp-alert--warning { background: var(--color-vanity-metric-like); color: var(--color-white); }
 
+/* Criterion 12.7. Off-screen until focused rather than hidden, so it is
+   the keyboard's first stop and nobody else's. */
+.rdp-app__skip-link {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  z-index: 100;
+  padding: var(--separation-1) var(--separation-2);
+  background: var(--color-content-background);
+  color: var(--color-content-font);
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
+  font-size: var(--font-size-content);
+  border-radius: 0 0 var(--radius-default) 0;
+  text-decoration: underline;
+}
+.rdp-app__skip-link:focus {
+  left: 0;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
 /* App */
 .rdp-app {
-        /* Criterion 12.7. Off-screen until focused rather than hidden, so
-           it is the keyboard's first stop and nobody else's. */
-        .rdp-app__skip-link {
-          position: absolute;
-          left: -10000px;
-          top: 0;
-          z-index: 100;
-          padding: var(--separation-1) var(--separation-2);
-          background: var(--color-content-background);
-          color: var(--color-content-font);
-          font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size: var(--font-size-content);
-          border-radius: 0 0 var(--radius-default) 0;
-          text-decoration: underline;
-        }
-        .rdp-app__skip-link:focus {
-          left: 0;
-          outline: 2px solid var(--focus-ring);
-          outline-offset: -2px;
-        }
         /* The skip link moves focus here; the target should not then draw a
            ring of its own, having never been a control. */
         .rdp-app__main:focus { outline: none; }
@@ -3388,6 +3389,14 @@
 
 .rdp-review-frame {
   display: flow-root;
+}
+.rdp-review-frame__top {
+  display: flex;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem) 0;
+  font-size: var(--font-size-status-text);
+}
+.rdp-review-frame__back {
+  color: inherit;
 }
 .rdp-review-frame__offline {
   margin: 0.75rem 1rem 0;
