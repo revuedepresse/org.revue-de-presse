@@ -60,7 +60,7 @@
         }}
       </p>
       <p
-        v-if="pending"
+        v-if="waiting"
         data-test="publications-loading"
         class="rdp-topic-map__publications-loading"
         role="status"
@@ -70,6 +70,7 @@
       </p>
       <ol
         :id="listId"
+        :key="batch"
         data-test="publications"
         class="rdp-topic-map__publications"
         :aria-busy="pending ? 'true' : 'false'"
@@ -83,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount } from '../utils/intl';
 import { partitionByWords } from '../utils/publications-by-words';
@@ -122,6 +123,43 @@ const shown = computed(() => {
 const said = computed(() => (props.words ?? [])[0] ?? '');
 
 const tally = computed(() => formatCount(shown.value.length, props.locale ?? 'fr-FR'));
+
+// What the list on screen holds, named so that another list comes in as an
+// element of its own and the stylesheet can fade it in.
+const batch = computed(
+  () => `${shown.value.length}-${shown.value[0]?.id ?? ''}-${shown.value.at(-1)?.id ?? ''}`,
+);
+
+// A wait is worth saying only once a reader would notice it; under this, the
+// bar appears and goes before it can be read, which is the flicker itself.
+const NOTICED = 300;
+
+const waiting = ref(false);
+let counting: ReturnType<typeof setTimeout> | undefined;
+
+const stopCounting = (): void => {
+  if (counting === undefined) return;
+  clearTimeout(counting);
+  counting = undefined;
+};
+
+watch(
+  () => props.pending,
+  (now) => {
+    stopCounting();
+    if (!now) {
+      waiting.value = false;
+      return;
+    }
+    counting = setTimeout(() => {
+      waiting.value = true;
+      counting = undefined;
+    }, NOTICED);
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(stopCounting);
 
 // Where the two counts differ, the panel states both.
 const holdsMore = computed(

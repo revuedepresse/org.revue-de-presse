@@ -6,6 +6,14 @@ import { join } from 'node:path';
 import TopicMapPlot from '../../src/components/TopicMapPlot.vue';
 import TopicMapTable from '../../src/components/TopicMapTable.vue';
 
+// The strip that says a list is on its way waits 300ms before it shows, so a
+// wait too short to read never flashes: these cases are about what it says
+// once it is there.
+const waitedOut = async (page: { vm: { $nextTick: () => Promise<void> } }): Promise<void> => {
+  await new Promise((done) => setTimeout(done, 340));
+  await page.vm.$nextTick();
+};
+
 const props = {
   figureId: 'carte-des-sujets',
   caption: 'Carte des sujets — 2025 / 2026',
@@ -940,6 +948,9 @@ describe('TopicMap — saying that a list is on its way', () => {
     });
     // Node 0 is the one the listed publications belong to.
     await page.findAll('[data-test="target"]')[0]!.trigger('click');
+    // A wait says nothing until it is long enough for a reader to notice.
+    expect(page.find('[data-test="publications-loading"]').exists()).toBe(false);
+    await waitedOut(page);
     expect(page.find('[data-test="publications-loading"]').exists()).toBe(true);
     expect(page.find('[data-test="publications"]').attributes('aria-busy')).toBe('true');
   });
@@ -974,6 +985,7 @@ describe('TopicMap — saying that a list is on its way', () => {
     expect(naming).toContain('gaza, israël');
     expect(naming).not.toContain('grève');
     expect(page.findAll('[data-testid="post-card"]').length).toBe(1);
+    await waitedOut(page);
     expect(page.find('[data-test="publications-loading"]').exists()).toBe(true);
 
     // Both change together when the answer is in.
