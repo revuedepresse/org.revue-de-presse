@@ -8,3 +8,9 @@ export {
   type RevueDePresseClient,
   type TopQuery,
 } from './revueDePresseClient.ts';
+export {
+  isDefaultLocale,
+  localeForPublisherList,
+  longDateIn,
+  type Locale,
+} from './publisherLocale.ts';
