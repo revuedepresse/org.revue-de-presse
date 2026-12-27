@@ -257,10 +257,16 @@
           .rdp-app__main {
             grid-column: 2;
           }
-          /* Present only because the guess said mobile; the viewport says
-             otherwise, so they are not shown while that is corrected. */
+        }
+        /* Chrome present only because the guess said mobile, in a window that
+           says otherwise. Hidden only where a script will arrive to replace
+           it: with scripting off the guess is final, and hiding it leaves the
+           page with no footer at all. The banner is matched as a child of
+           main, which is where the mobile layout puts it — the sidebar renders
+           one of its own, and hiding that took every heading off the page. */
+        @media (min-width: 601px) and (scripting: enabled) {
           .rdp-app__mobile-dock,
-          .rdp-banner-about {
+          .rdp-app__main > .rdp-banner-about {
             display: none;
           }
         }
@@ -271,6 +277,10 @@
           .rdp-app__content {
             display: contents;
           }
+        }
+        /* The same, the other way about: a sidebar guessed into a window too
+           narrow for it. */
+        @media (max-width: 600px) and (scripting: enabled) {
           .rdp-app__column {
             display: none;
           }
