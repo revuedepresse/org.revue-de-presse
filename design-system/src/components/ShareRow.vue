@@ -1,8 +1,29 @@
 <template>
   <nav v-if="ways.length > 0" class="rdp-share" :aria-label="t('share.label', {}, locale)">
     <p class="rdp-share__lead">{{ t('share.lead', { year: year ?? '' }, locale) }}</p>
-    <ul class="rdp-share__ways">
-      <li v-for="way in ways" :key="way.key">
+    <ul class="rdp-share__ways" data-test="share-social">
+      <li v-for="way in social" :key="way.key">
+        <a
+          :data-test="`share-${way.key}`"
+          class="rdp-share__way"
+          :href="way.href"
+          :rel="way.away ? 'noreferrer noopener' : undefined"
+          :target="way.away ? '_blank' : undefined"
+        >
+          <svg
+            class="rdp-share__mark"
+            :viewBox="way.box"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+            v-html="way.body"
+          ></svg>
+          <span>{{ way.name }}</span>
+        </a>
+      </li>
+    </ul>
+    <ul class="rdp-share__ways" data-test="share-direct">
+      <li v-for="way in direct" :key="way.key">
         <a
           :data-test="`share-${way.key}`"
           class="rdp-share__way"
@@ -87,6 +108,10 @@ const MARKS: Record<string, { box: string; body: string }> = {
   },
 };
 
+// Where a review is posted for everyone, and where it is handed to someone:
+// two different gestures, and two rows.
+const POSTED = ['bluesky', 'mastodon', 'linkedin'];
+
 const WAYS: { key: string; name: string; away: boolean }[] = [
   { key: 'bluesky', name: 'Bluesky', away: true },
   { key: 'mastodon', name: 'Mastodon', away: true },
@@ -120,6 +145,10 @@ const ways = computed(() => {
     body: MARKS[way.key]!.body,
   }));
 });
+
+const social = computed(() => ways.value.filter((way) => POSTED.includes(way.key)));
+
+const direct = computed(() => ways.value.filter((way) => !POSTED.includes(way.key)));
 
 const copied = ref(false);
 

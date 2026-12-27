@@ -1322,12 +1322,20 @@
              is told it may, whatever max-inline-size or overflow says. */
           min-inline-size: 0;
           max-inline-size: 100%;
-          overflow-x: auto;
-          /* Not `overflow: hidden`, which would overrule the line above and
-             leave a bar too narrow for its choices with no way to reach them. */
-          overflow-y: hidden;
+          /* Nothing is clipped here: a bar that hid its overflow also hid
+             the note hanging under a choice. The choices themselves carry
+             the bar's rounded ends. */
+          overflow: visible;
           border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
           border-radius: var(--radius-default);
+        }
+        .rdp-choice-bar__choice:first-of-type {
+          border-start-start-radius: var(--radius-default);
+          border-end-start-radius: var(--radius-default);
+        }
+        .rdp-choice-bar__choice:last-of-type {
+          border-start-end-radius: var(--radius-default);
+          border-end-end-radius: var(--radius-default);
         }
         /* A narrow screen gets the short name, where a choice has one: the
            full label makes a bar wider than the window. */
@@ -1449,7 +1457,6 @@
             display: flex;
             flex-wrap: wrap;
             inline-size: 100%;
-            overflow-x: visible;
           }
           .rdp-choice-bar__choice {
             flex: 1 1 auto;
@@ -1557,6 +1564,7 @@
           z-index: 20;
           inline-size: max-content;
           max-inline-size: min(22rem, calc(100vw - 2rem));
+          inline-size: max-content;
           padding: 0.45rem 0.6rem;
           border-radius: var(--radius-default);
           background: var(--color-content-text);

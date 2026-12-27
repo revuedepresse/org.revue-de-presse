@@ -30,8 +30,8 @@ export const buildTwoPresses = (input: TwoPressesArtifactInput): TwoPressesArtif
       to: weeks[weeks.length - 1]?.start ?? '',
     },
     presses: [
-      { list: ESTABLISHED, label: 'Presse établie' },
-      { list: COOPERATIVE, label: 'Sociétaires de Coop-médias' },
+      { list: ESTABLISHED, label: 'Médias français' },
+      { list: COOPERATIVE, label: 'Coop-médias' },
     ],
     // The echo — the same ISO week a year earlier — is not stored: it is one
     // of these weeks, and the view model finds it by (year - 1, week). Storing

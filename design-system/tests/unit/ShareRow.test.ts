@@ -60,3 +60,23 @@ describe('the invitation names the year it is passing on', () => {
     expect(page.find('.rdp-share__lead').text()).toBe('Partagez la revue de l’année 2026 :');
   });
 });
+
+describe('posting it and handing it on are two rows', () => {
+  it('keeps the networks apart from the messengers and the link', () => {
+    const page = mount(ShareRow, { props });
+    const named = (where: string) =>
+      page
+        .find(`[data-test="${where}"]`)
+        .findAll('.rdp-share__way')
+        .map((way) => way.text().trim());
+
+    expect(named('share-social')).toEqual(['Bluesky', 'Mastodon', 'LinkedIn']);
+    expect(named('share-direct')).toEqual([
+      'WhatsApp',
+      'Signal',
+      'Delta Chat',
+      'E-mail',
+      'Copier le lien',
+    ]);
+  });
+});
