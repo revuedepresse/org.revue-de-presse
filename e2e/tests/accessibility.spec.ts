@@ -238,11 +238,11 @@ const YEAR_REVIEW_ROUTES = [
 for (const route of YEAR_REVIEW_ROUTES) {
   test(`the year review's own markup has no violation: ${route.id}`, async ({ page }) => {
     await page.goto(route.path);
-    await expect(page.locator('.rdp-year-review')).toBeVisible();
+    await expect(page.locator('main.rdp-presses')).toBeVisible();
     await page.waitForLoadState('networkidle');
 
     const { violations } = await new AxeBuilder({ page })
-      .include('.rdp-year-review')
+      .include('main.rdp-presses')
       .withTags(RGAA_TAGS)
       .analyze();
 
@@ -254,14 +254,22 @@ for (const route of YEAR_REVIEW_ROUTES) {
 
   test(`the year review states its numbers as a table: ${route.id}`, async ({ page }) => {
     await page.goto(route.path);
-    await expect(page.locator('.rdp-year-review')).toBeVisible();
+    const review = page.locator('main.rdp-presses');
+    await expect(review).toBeVisible();
 
-    // The charts are decoration; the tables are the data. Both must be there,
-    // the drawing hidden from assistive technology and the table not.
-    const figures = page.locator('.rdp-year-review figure.rdp-chart');
-    await expect(figures).toHaveCount(3);
-    await expect(figures.first().locator('svg[aria-hidden="true"]')).toHaveCount(1);
-    await expect(figures.first().locator('table th[scope="row"]').first()).toBeAttached();
+    // The drawings are decoration; the table is the data. Every drawing is
+    // hidden from assistive technology, and what it draws is stated in a
+    // table whose rows are named — the keywords, one row each.
+    const drawings = review.locator('svg');
+    await expect(drawings.first()).toBeAttached();
+    const drawn = await drawings.count();
+    const hidden = await review.locator('svg[aria-hidden="true"]').count();
+    expect(hidden, `${drawn - hidden} of ${drawn} drawings are not hidden from a screen reader`).toBe(
+      drawn,
+    );
+
+    await expect(review.locator('table')).not.toHaveCount(0);
+    await expect(review.locator('table th[scope="row"]').first()).toBeAttached();
 
     // Exactly one first-level heading, which is what the duplicated dispatch
     // broke once already.
