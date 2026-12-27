@@ -42,7 +42,7 @@ export function brandedContentBlockedReason(privacyLevel: PrivacyLevel | null): 
     return null;
   }
 
-  return 'Un contenu sponsorisé ne peut pas être publié en « Moi uniquement ».';
+  return 'Un contenu sponsorisé ne peut pas être publié en « Moi uniquement ».';
 }
 
 export function publishBlockedReason(choices: PublishChoices): string | null {

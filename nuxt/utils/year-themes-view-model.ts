@@ -61,7 +61,7 @@ const headlineOf = (
   if (!headline) return undefined;
   const query = list === 'fr' ? '' : `?liste=${list}`;
   return {
-    quote: `« ${headline.text} »`,
+    quote: `« ${headline.text} »`,
     source: `— ${headline.handle}`,
     href: `${datedPath(headline.day)}${query}`,
     day: headline.day,

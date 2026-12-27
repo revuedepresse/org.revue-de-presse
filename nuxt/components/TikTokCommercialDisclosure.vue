@@ -22,10 +22,10 @@ const declaration = computed(() => {
     return null;
   }
   if (props.brandedContent) {
-    return 'Cette publication sera étiquetée « Contenu sponsorisé ».';
+    return 'Cette publication sera étiquetée « Contenu sponsorisé ».';
   }
   if (props.yourBrand) {
-    return 'Cette publication sera étiquetée « Contenu promotionnel ».';
+    return 'Cette publication sera étiquetée « Contenu promotionnel ».';
   }
 
   return 'Indiquez de quel type de contenu commercial il s’agit.';

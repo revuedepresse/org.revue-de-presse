@@ -50,6 +50,10 @@
     </ul>
     <p id="rdp-sources-page-footnote" class="rdp-sources-page__footnote">
       {{ t("sources.footnote") }}
+      La popularité est déduite des partages des publications sur Bluesky :
+      «&nbsp;Fin de journée&nbsp;» compte ceux de toute la journée de
+      publication, «&nbsp;Première mesure&nbsp;» ceux relevés à la première
+      collecte de chaque publication.
     </p>
     
   </article>
