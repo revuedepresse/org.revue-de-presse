@@ -1,0 +1,51 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { mount } from '@vue/test-utils';
+import ShareRow from '../../src/components/ShareRow.vue';
+
+const props = {
+  url: 'https://revue-de-presse.org/revue-de-l-annee-2026',
+  text: 'La revue de l’année 2026',
+};
+
+describe('a reader passes the review on', () => {
+  it('offers each way with the page it carries already written in', () => {
+    const page = mount(ShareRow, { props });
+    const where = (name: string) => page.find(`[data-test="share-${name}"]`).attributes('href');
+
+    expect(where('bluesky')).toContain(encodeURIComponent(props.url));
+    expect(where('bluesky')).toContain('bsky.app');
+    expect(where('whatsapp')).toContain('wa.me');
+    expect(where('whatsapp')).toContain(encodeURIComponent(props.url));
+    expect(where('signal')).toContain(encodeURIComponent(props.url));
+    expect(where('deltachat')).toContain(encodeURIComponent(props.url));
+  });
+
+  it('names each way for anyone who cannot see its mark', () => {
+    const page = mount(ShareRow, { props });
+    expect(page.find('[data-test="share-bluesky"]').text()).toContain('Bluesky');
+    expect(page.find('[data-test="share-deltachat"]').text()).toContain('Delta Chat');
+    expect(page.findAll('.rdp-share__way svg').length).toBe(4);
+  });
+
+  it('leaves nothing to press when there is no address to pass on', () => {
+    const page = mount(ShareRow, { props: { url: '', text: 'x' } });
+    expect(page.findAll('.rdp-share__way').length).toBe(0);
+  });
+});
+
+describe('the review ends with a way to pass it on', () => {
+  it('stands between the page and its footer', async () => {
+    const ReviewFrame = (await import('../../src/components/ReviewFrame.vue')).default;
+    const page = mount(ReviewFrame, {
+      props: { shareUrl: 'https://revue-de-presse.org/revue-de-l-annee-2026', shareText: 'R' },
+    });
+    expect(page.find('[data-test="share-bluesky"]').exists()).toBe(true);
+  });
+
+  it('says nothing where no address was given', async () => {
+    const ReviewFrame = (await import('../../src/components/ReviewFrame.vue')).default;
+    const page = mount(ReviewFrame, {});
+    expect(page.find('.rdp-share').exists()).toBe(false);
+  });
+});

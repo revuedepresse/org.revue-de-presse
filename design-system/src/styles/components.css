@@ -1296,6 +1296,106 @@
         }
         /* A narrow screen gets the short name, where a choice has one: the
            full label makes a bar wider than the window. */
+        .rdp-share {
+          max-inline-size: var(--review-measure);
+          margin-inline: auto;
+          padding-inline: var(--review-gutter);
+          margin-block: var(--separation-2) var(--separation-1);
+        }
+        .rdp-share__lead {
+          margin-block: 0 var(--separation-1);
+          color: var(--color-light-grey);
+          font-size: var(--font-size-status-text);
+        }
+        .rdp-share__ways {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--separation-1);
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .rdp-share__way {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.35rem 0.7rem;
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius-default);
+          background: var(--color-white);
+          color: inherit;
+          text-decoration: none;
+          font-size: var(--font-size-status-text);
+        }
+        .rdp-share__way:hover,
+        .rdp-share__way:focus-visible {
+          border-color: var(--color-content-text);
+        }
+        .rdp-share__mark {
+          inline-size: 1.1rem;
+          block-size: 1.1rem;
+        }
+        .rdp-topic-map__reloading {
+          display: flex;
+          align-items: center;
+          gap: var(--separation-1);
+          margin-block: 0 var(--separation-1);
+          color: var(--color-light-grey);
+          font-size: var(--font-size-status-text);
+        }
+        .rdp-topic-map__reloading-bar {
+          inline-size: 2.5rem;
+          block-size: 0.25rem;
+          border-radius: 999px;
+          background: linear-gradient(
+            90deg,
+            var(--color-border) 0%,
+            var(--color-content-text) 50%,
+            var(--color-border) 100%
+          );
+          background-size: 200% 100%;
+          animation: rdp-topic-map-sweep 1.1s linear infinite;
+        }
+        @keyframes rdp-topic-map-sweep {
+          from {
+            background-position: 200% 0;
+          }
+          to {
+            background-position: 0 0;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rdp-topic-map__reloading-bar {
+            animation: none;
+          }
+        }
+        .rdp-topic-map__search {
+          display: flex;
+          align-items: baseline;
+          gap: var(--separation-1);
+          margin-block-end: var(--separation-1);
+        }
+        .rdp-topic-map__search-label {
+          font-size: var(--font-size-status-text);
+          color: var(--color-light-grey);
+        }
+        .rdp-topic-map__search-field {
+          flex: 1 1 12rem;
+          min-inline-size: 0;
+          max-inline-size: 22rem;
+          padding: 0.35rem 0.6rem;
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius-default);
+          background: var(--color-white);
+          color: inherit;
+          font: inherit;
+          font-size: var(--font-size-status-text);
+        }
+        .rdp-topic-map__search-empty {
+          margin-block: 0 var(--separation-1);
+          color: var(--color-light-grey);
+          font-size: var(--font-size-status-text);
+        }
         .rdp-choice-bar__short {
           display: none;
         }

@@ -23,7 +23,7 @@ const variant = computed(() => {
   return { year, list: publisherListFromQuery(route.query.liste) };
 });
 
-const { data: topics } = await useAsyncData<TopicMapArtifact | null>(
+const { data: topics, status: topicsStatus } = await useAsyncData<TopicMapArtifact | null>(
   'year-review-topic-map',
   () => {
     if (!variant.value) return Promise.resolve(null);
@@ -164,6 +164,7 @@ const caption = computed(() => {
   <TopicMapTable
     v-else-if="!!model"
     figure-id="carte-des-sujets"
+    :reloading="topicsStatus === 'pending'"
     :caption="caption"
     :years="model.years"
     :only="only"
