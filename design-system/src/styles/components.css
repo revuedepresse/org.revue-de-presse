@@ -164,6 +164,39 @@
           margin-left: auto;
           padding-right: var(--separation-2);
         }
+        /* The edition switch sits in the header ribbon, which is outside
+           .rdp-document, so none of the document link rules reach it: left to
+           itself it rendered in the browser's own blue, next to a page using
+           the palette's. It takes the same token, so one blue runs through
+           the page.
+
+           Only the language is underlined. The flag is decorative and hidden
+           from assistive technology, and an underline running under it reads
+           as part of the link's text. */
+        .rdp-edition-switch {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--separation-0);
+          margin-left: auto;
+          padding-right: var(--separation-2);
+          color: var(--link-fg-on-light);
+          text-decoration: none;
+        }
+        .rdp-edition-switch__language {
+          text-decoration: underline;
+        }
+        .rdp-edition-switch:hover {
+          color: var(--link-fg-on-light-hover);
+        }
+        .rdp-edition-switch:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 2px;
+        }
+        /* The emoji carries its own line box; normalising it keeps the row's
+           baseline where the header's own text put it. */
+        .rdp-edition-switch__flag {
+          line-height: 1;
+        }
         .rdp-app--mobile .rdp-app__header-inner {
           max-width: 480px;
         }
