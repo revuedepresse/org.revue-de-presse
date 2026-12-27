@@ -8,8 +8,18 @@
       {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
     </p>
 
+    <ChoiceBar
+      data-test="arrangement"
+      class="rdp-topic-map__arrangement"
+      :legend="t('topic-map.arrangement', {}, locale)"
+      :chosen="how"
+      :choices="arrangements"
+      @choose="arrange"
+    />
+
     <svg
       v-if="dots.length > 0"
+      :data-arrangement="how"
       ref="plot"
       class="rdp-topic-map__plot"
       :class="dragging !== undefined ? 'rdp-topic-map__plot--dragging' : ''"
@@ -135,6 +145,9 @@
       @open="openPointed"
     />
 
+    <p data-test="arrangement-note" class="rdp-topic-map__note">
+      {{ t(`topic-map.arrangement.note.${how}`, {}, locale) }}
+    </p>
     <p class="rdp-topic-map__note">{{ t('topic-map.note') }}</p>
     <p class="rdp-topic-map__actions">
       <button
@@ -157,6 +170,8 @@ import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { settle, step, type ForceNode } from '../utils/force-layout';
 import { t, type Locale } from '../utils/i18n';
 import TopicMapReading from './TopicMapReading.vue';
+import ChoiceBar from './ChoiceBar.vue';
+import { ARRANGEMENTS, homesOf, type Arrangement } from '../utils/topic-map-arrangements';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
 import { formatCount, formatExactCount } from '../utils/intl';
 
@@ -282,8 +297,12 @@ const PER_GLYPH = 2.1;
 const GROUND = 1.5;
 const roomFor = (label: string): number => label.length * PER_GLYPH + GROUND;
 
+// A ring says "these subjects sit together". Arranged by volume they do not,
+// so there is nothing for a ring to hold.
+const RINGED: Arrangement[] = ['reading', 'families'];
+
 const halos = computed(() =>
-  (props.families ?? []).flatMap((family) => {
+  (RINGED.includes(how.value) ? (props.families ?? []) : []).flatMap((family) => {
     const members = laidOutDots.value
       .filter((dot) => dot.family === family.id)
       .map((dot) => ({ x: dot.cx, y: dot.cy, r: dot.r }));
@@ -342,22 +361,56 @@ const publish = (): void => {
   live.value = new Map(bodies.map((body) => [body.id, { x: body.x, y: body.y }]));
 };
 
+// Which arrangement the drawing is in. It is the reader's view of the same
+// subjects, so it lives here rather than in the address.
+const how = ref<Arrangement>('reading');
+
+const arrangements = computed(() =>
+  ARRANGEMENTS.map((key) => ({ key, label: t(`topic-map.arrangement.${key}`, {}, props.locale) })),
+);
+
+const arrange = (key: string): void => {
+  how.value = (ARRANGEMENTS.find((candidate) => candidate === key) ?? 'reading') as Arrangement;
+  build();
+  warm();
+};
+
 const build = (): void => {
+  const homes = homesOf(spreadDots.value, field.value, how.value);
+  const homeOf = (dot: { id: number; cx: number; cy: number }) =>
+    homes.get(dot.id) ?? { x: dot.cx, y: dot.cy };
+
+  // A title stands among the subjects it is tied to, so it travels with them
+  // rather than staying where the projection left it.
+  const standing = (handle: string, fallback: { cx: number; cy: number }) => {
+    const among = (props.ties ?? [])
+      .filter((tie) => tie.handle === handle)
+      .flatMap((tie) => {
+        const dot = spreadDots.value.find((candidate) => candidate.id === tie.to);
+        return dot ? [homeOf(dot)] : [];
+      });
+    if (among.length === 0) return { x: fallback.cx, y: fallback.cy };
+    return {
+      x: among.reduce((sum, at) => sum + at.x, 0) / among.length,
+      y: among.reduce((sum, at) => sum + at.y, 0) / among.length,
+    };
+  };
+
   bodies = [
     ...spreadDots.value.map((dot) => ({
       id: keyOfDot(dot.id),
       x: dot.cx,
       y: dot.cy,
-      homeX: dot.cx,
-      homeY: dot.cy,
+      homeX: homeOf(dot).x,
+      homeY: homeOf(dot).y,
       r: dot.r,
     })),
     ...spreadMarks.value.map((mark) => ({
       id: keyOfMark(mark.handle),
       x: mark.cx,
       y: mark.cy,
-      homeX: mark.cx,
-      homeY: mark.cy,
+      homeX: standing(mark.handle, mark).x,
+      homeY: standing(mark.handle, mark).y,
       r: mark.r,
     })),
   ];

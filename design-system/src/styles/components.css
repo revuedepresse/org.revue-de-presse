@@ -1039,6 +1039,9 @@
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
+        .rdp-topic-map__arrangement {
+          margin-block-end: 0.4rem;
+        }
         .rdp-topic-map__reading {
           margin-block-start: 0.6rem;
           padding: 0.7rem 0.9rem;

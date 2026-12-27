@@ -220,6 +220,48 @@ const carried = {
   ],
 };
 
+describe('TopicMap — asking the drawing for another arrangement', () => {
+  it('offers the arrangements the data can be drawn in, reading first', () => {
+    const page = mount(TopicMapPlot, { props });
+    const choices = page.findAll('[data-test="arrangement"] .rdp-choice-bar__choice');
+    expect(choices.map((choice) => choice.text())).toEqual([
+      'Par lecture',
+      'Par famille',
+      'Par volume',
+    ]);
+    expect(page.find('svg').attributes('data-arrangement')).toBe('reading');
+  });
+
+  it('takes the arrangement a reader picks', async () => {
+    const page = mount(TopicMapPlot, { props });
+    const radios = page.findAll('[data-test="arrangement"] input[type="radio"]');
+    await radios[2].setValue(true);
+    expect(page.find('svg').attributes('data-arrangement')).toBe('volume');
+  });
+
+  it('drops the family rings when the places no longer say where a family is', async () => {
+    const page = mount(TopicMapPlot, {
+      props: {
+        ...props,
+        families: [{ id: 0, label: 'guerre', articles: 348 }],
+        dots: props.dots.map((dot) => ({ ...dot, family: 0 })),
+      },
+    });
+    const radios = page.findAll('[data-test="arrangement"] input[type="radio"]');
+    expect(page.findAll('[data-test="family"]').length).toBeGreaterThan(0);
+    await radios[2].setValue(true);
+    expect(page.findAll('[data-test="family"]')).toHaveLength(0);
+    await radios[1].setValue(true);
+    expect(page.findAll('[data-test="family"]').length).toBeGreaterThan(0);
+  });
+
+  it('says in the figure what the places now mean', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="arrangement"] input[type="radio"]')[1].setValue(true);
+    expect(page.find('[data-test="arrangement-note"]').text()).toContain('famille');
+  });
+});
+
 describe('TopicMap — one place where what is pointed at is read', () => {
   it('waits in a place of its own, named, before anything is pointed at', () => {
     const page = mount(TopicMapPlot, { props });
