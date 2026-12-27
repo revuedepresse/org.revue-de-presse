@@ -1,6 +1,6 @@
 <template>
   <figure class="rdp-topic-map" role="group" :aria-labelledby="`${figureId}-caption`">
-    <figcaption class="rdp-topic-map__caption" :id="`${figureId}-caption`">
+    <figcaption class="rdp-topic-map__caption rdp-topic-map__caption--quiet" :id="`${figureId}-caption`">
       {{ caption }}
     </figcaption>
 
@@ -153,6 +153,7 @@
       :at="reading"
       :cards="cards"
       :words="shown?.words"
+      :press="shown?.press"
       :open="cards.length > 0"
       :pending="pending"
       :back-to="`${figureId}-plot`"
@@ -664,10 +665,21 @@ const pointedDot = computed(() => laidOutDots.value.find((dot) => dot.id === nam
 
 const keyOfSubject = (id: number): string => `sujet-${id}`;
 
+const keyOfPress = (handle: string): string => `presse-${handle}`;
+
+// The subjects an outlet carried, read from the ties the drawing holds.
+const subjectsOfPress = (handle: string): number[] =>
+  (props.ties ?? []).filter((tie) => tie.handle === handle).map((tie) => tie.to);
+
 // The publications last handed back, with the words they were matched on,
 // kept while the next node's travel: a list that empties and refills under
 // the reader flickers at every press.
-const held = ref<{ posts: BlueskyPost[]; words: string[] } | undefined>(undefined);
+const held = ref<{ posts: BlueskyPost[]; words: string[]; press?: string } | undefined>(
+  undefined,
+);
+
+const pressOfKey = (key: string): string | undefined =>
+  key.startsWith('presse-') ? key.slice('presse-'.length) : undefined;
 
 const wordsOfKey = (key: string): string[] => {
   const dot = laidOutDots.value.find((one) => keyOfSubject(one.id) === key);
@@ -679,13 +691,21 @@ watch(
   () => props.publications,
   (sent) => {
     if (sent && sent.posts.length > 0) {
-      held.value = { posts: sent.posts, words: wordsOfKey(sent.key) };
+      held.value = {
+        posts: sent.posts,
+        words: wordsOfKey(sent.key),
+        ...(pressOfKey(sent.key) ? { press: pressOfKey(sent.key) } : {}),
+      };
     }
   },
   { immediate: true },
 );
 
 const shown = computed(() => {
+  const at = named.value;
+  if (typeof at === 'string' && props.publications?.key === keyOfPress(at)) {
+    return { posts: props.publications.posts, words: [], press: at };
+  }
   const dot = pointedDot.value;
   if (dot && props.publications?.key === keyOfSubject(dot.id)) {
     return { posts: props.publications.posts, words: [dot.label, ...keywordsOf(dot)] };
@@ -696,8 +716,16 @@ const shown = computed(() => {
 const cards = computed(() => shown.value?.posts ?? []);
 
 
-// The panel reads the publications of the node a reader pressed.
+// The panel reads the publications of the node a reader pressed: a keyword's
+// own, or everything one press carried of the keywords it stands among.
 function openPointed(): void {
+  const at = named.value;
+  if (typeof at === 'string') {
+    const subjects = subjectsOfPress(at);
+    if (subjects.length === 0) return;
+    emit('open', { key: keyOfPress(at), subjects });
+    return;
+  }
   const dot = pointedDot.value;
   if (!dot) return;
   emit('open', { key: keyOfSubject(dot.id), subjects: [dot.id] });

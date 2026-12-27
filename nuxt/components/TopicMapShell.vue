@@ -94,6 +94,7 @@ const caption = computed(() => {
 </script>
 
 <template>
+  <h2 v-if="!!model" class="rdp-topic-map__title">{{ caption }}</h2>
   <div v-if="!!model" class="rdp-topic-map__controls">
   <ChoiceBar
     class="rdp-topic-map__lists"

@@ -53,6 +53,16 @@ describe('TopicMapTable — the figures, stated', () => {
   }
 
 
+  // A press whose picture never arrived keeps its place in the line of faces.
+  it('stands a disc with the outlet’s initial where a face is missing', async () => {
+    const html = await render({
+      rows: [{ ...props.rows[0], outlets: [{ handle: 'marsactu.fr', articles: 12 }] }],
+    });
+    expect(html).toContain('rdp-topic-map__carrier-stand');
+    expect(html).toContain('>M<');
+    expect(html).not.toContain('>marsactu.fr<');
+  });
+
   it('states every region in the table, with both years', async () => {
     const html = await render();
     expect(html).toContain('gaza, israël');
@@ -345,3 +355,4 @@ describe('TopicMapTable — subjects under their family', () => {
     expect(html).not.toMatch(/carrier-name">mediapart\.fr/);
   });
 });
+

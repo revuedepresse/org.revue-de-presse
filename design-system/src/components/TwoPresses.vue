@@ -2,6 +2,7 @@
 import Tabs from './Tabs.vue';
 import MetricsBar from './MetricsBar.vue';
 import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
+import ChoiceBar from './ChoiceBar.vue';
 import { t } from '../utils/i18n';
 import { computed, ref } from 'vue';
 
@@ -35,9 +36,25 @@ const props = defineProps<{
   // The reading the page wants open. Given one, the page owns it and keeps
   // it in the address; left out, the tabs keep it to themselves.
   reading?: string;
+  // The years the review was collected for, and the one on screen: the
+  // choice holds over every tab, since the whole review reads one year.
+  years?: number[];
+  year?: number;
 }>();
 
-const emit = defineEmits<{ read: [string]; moved: [] }>();
+const emit = defineEmits<{ read: [string]; moved: []; year: [number] }>();
+
+const switchable = computed(() => (props.years ?? []).length > 1);
+
+const yearChoices = computed(() =>
+  (props.years ?? []).map((year) => ({ key: String(year), label: String(year) })),
+);
+
+const chooseYear = (id: string): void => {
+  const year = Number(id);
+  if (Number.isNaN(year) || year === props.year) return;
+  emit('year', year);
+};
 
 const grain = ref(props.views[0]?.grain ?? 'week');
 const view = computed(() => props.views.find((v) => v.grain === grain.value) ?? props.views[0]);
@@ -73,6 +90,15 @@ const onKey = (event: KeyboardEvent): void => {
     <header class="rdp-presses__head">
       <h1 class="rdp-presses__title">{{ heading }}</h1>
       <p class="rdp-presses__note">{{ note }}</p>
+      <ChoiceBar
+        v-if="switchable"
+        data-test="year-switch"
+        class="rdp-presses__years"
+        :legend="t('year-review.year')"
+        :chosen="String(year ?? '')"
+        :choices="yearChoices"
+        @choose="chooseYear"
+      />
     </header>
 
     <Tabs

@@ -3,7 +3,7 @@ import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
 import { readingFromQuery } from '~/utils/year-readings';
-import { yearReviewFromParam } from '~/utils/year-reviews';
+import { YEAR_REVIEW_YEARS, yearReviewFromParam } from '~/utils/year-reviews';
 
 // Served with the figures of every period and the quotes of the one on
 // screen: a year of quotes is 440 KB and a reader is looking at one week.
@@ -51,6 +51,15 @@ const read = (onglet: string): void => {
   if (onglet === reading.value) return;
   router.push({ query: { ...route.query, onglet } });
 };
+
+// The year is chosen once for the whole review: it lives in the address, so
+// the tab and the list a reader is on travel with it.
+const years = YEAR_REVIEW_YEARS;
+
+const readYear = (year: number): void => {
+  if (year === only.value) return;
+  router.push({ path: `/revue-de-l-annee-${year}`, query: { ...route.query } });
+};
 </script>
 
 <template>
@@ -60,7 +69,10 @@ const read = (onglet: string): void => {
     :note="model.note"
     :views="model.views"
     :reading="reading"
+    :years="years"
+    :year="only"
     @read="read"
+    @year="readYear"
     @moved="year"
   >
     <template #map>

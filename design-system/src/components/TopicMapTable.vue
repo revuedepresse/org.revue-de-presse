@@ -2,7 +2,7 @@
   <div class="rdp-topic-map rdp-topic-map--table">
     <section class="rdp-topic-map__scroller" tabindex="0" :aria-label="caption">
       <table class="rdp-topic-map__table">
-      <caption class="rdp-topic-map__table-caption">
+      <caption class="rdp-topic-map__table-caption rdp-topic-map__caption--quiet">
         {{ caption }}
       </caption>
       <thead>
@@ -110,7 +110,9 @@
                           height="16"
                           @error="loseFace(outlet.avatar)"
                         />
-                        <span v-else class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
+                        <span v-else aria-hidden="true" class="rdp-topic-map__carrier-stand">{{
+                          initialOf(outlet.handle)
+                        }}</span>
                       </a>
                       <button
                         type="button"
@@ -242,6 +244,10 @@ const subjectKey = (id: number): string => `sujet-${id}`;
 // A face whose picture never arrived: the record keeps the address an outlet
 // had, and an outlet that has changed its picture leaves a broken one behind.
 const lost = ref(new Set<string>());
+
+// A press whose picture never arrived stands as a disc with its initial, so
+// the column of faces keeps its line.
+const initialOf = (handle: string): string => (handle[0] ?? '?').toUpperCase();
 
 const loseFace = (url: string): void => {
   const next = new Set(lost.value);

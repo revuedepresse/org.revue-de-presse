@@ -41,15 +41,18 @@ const props = defineProps<{
   // if it says one of them: the group an article was filed in is how the map
   // is drawn, not a promise about its words.
   words?: string[];
+  // Where a press opened the list, only what that press published is listed,
+  // whatever words it used.
+  press?: string;
   pending?: boolean;
   locale?: Locale;
 }>();
 
-const shown = computed(() =>
-  (props.words ?? []).length === 0
-    ? props.cards
-    : partitionByWords(props.cards, props.words ?? []).named,
-);
+const shown = computed(() => {
+  if (props.press) return props.cards.filter((card) => card.authorHandle === props.press);
+  if ((props.words ?? []).length === 0) return props.cards;
+  return partitionByWords(props.cards, props.words ?? []).named;
+});
 
 const said = computed(() => (props.words ?? [])[0] ?? '');
 

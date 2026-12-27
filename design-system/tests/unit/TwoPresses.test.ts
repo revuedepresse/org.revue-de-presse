@@ -88,6 +88,36 @@ const props = {
   ],
 };
 
+describe('TwoPresses — one year at a time, chosen once for the whole review', () => {
+  const years = { ...props, years: [2025, 2026], year: 2026 };
+
+  it('offers each year the review was collected for', () => {
+    const page = mount(TwoPresses, { props: years });
+    const bar = page.find('[data-test="year-switch"]');
+    expect(bar.exists()).toBe(true);
+    expect(bar.text()).toContain('2025');
+    expect(bar.text()).toContain('2026');
+  });
+
+  it('marks the year on screen as the one chosen', () => {
+    const page = mount(TwoPresses, { props: years });
+    const on = page.find('[data-test="year-switch"] .rdp-choice-bar__choice--on');
+    expect(on.text()).toContain('2026');
+  });
+
+  it('asks the page for the other year when it is pressed', async () => {
+    const page = mount(TwoPresses, { props: years });
+    const inputs = page.findAll('[data-test="year-switch"] .rdp-choice-bar__input');
+    await inputs[0].trigger('change');
+    expect(page.emitted('year')).toEqual([[2025]]);
+  });
+
+  it('says nothing of years where only one was collected', () => {
+    const page = mount(TwoPresses, { props: { ...props, years: [2026], year: 2026 } });
+    expect(page.find('[data-test="year-switch"]').exists()).toBe(false);
+  });
+});
+
 describe('TwoPresses', () => {
 
   it('names the row of steps, so it is not a second unnamed landmark', () => {
