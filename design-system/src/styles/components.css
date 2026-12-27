@@ -1315,7 +1315,7 @@
           /* The press wears its own face: an outlet is recognised before it
              is read, which a bare shape never manages among sixty dots. */
           pointer-events: all;
-          opacity: 0.8;
+          opacity: 1;
           transition: opacity 150ms ease-out;
         }
         .rdp-topic-map__outlet:hover {
