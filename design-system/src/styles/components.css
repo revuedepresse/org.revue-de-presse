@@ -569,6 +569,8 @@
           align-items: center;
           justify-content: flex-end;
           padding-right: var(--separation-2);
+          /* The rank pill's height, held whether or not the pill is there. */
+          min-height: 1.6rem;
         }
         .rdp-bsky-post {
           position: relative;
@@ -880,7 +882,8 @@
         }
         .rdp-date-grid__cell {
           padding: 6px 0;
-          height: 32px;
+          /* The row keeps this height whether or not a day falls in it. */
+          height: 36px;
           border: 1px solid var(--color-border);
           border-radius: var(--radius-selectable);
           color: var(--color-content-text);
