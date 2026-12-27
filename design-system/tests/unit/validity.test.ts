@@ -64,8 +64,8 @@ describe('one complementary region, not two nested ones', () => {
   // real one, which a validator reports and a screen-reader's landmark list
   // shows twice. The column is a <div>; Sidebar remains the landmark.
   it('the layout column is not itself a landmark', () => {
-    expect(read('App')).not.toMatch(/<aside class="rdp-app__column"/);
-    expect(read('App')).toMatch(/<div class="rdp-app__column"/);
+    expect(read('App')).not.toMatch(/<aside[^>]*class="rdp-app__column"/);
+    expect(read('App')).toMatch(/<div[^>]*class="rdp-app__column"/);
   });
 
   it('the sidebar is still the one that is', () => {

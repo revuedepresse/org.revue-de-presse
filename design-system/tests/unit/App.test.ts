@@ -11,9 +11,8 @@ describe('App newsletter views', () => {
 
   it('opens /lettre-quotidienne on both letters and /lettre-quotidienne-coop-medias on Coop-médias', () => {
     const src = vue();
-    // Once per layout (desktop, mobile).
-    expect(src.match(/currentView === 'newsletter'"[\s\S]*?edition="both"/g)).toHaveLength(2);
-    expect(src.match(/currentView === 'newsletter-coop-medias'"[\s\S]*?edition="coop-medias"/g)).toHaveLength(2);
+    expect(src.match(/currentView === 'newsletter'"[\s\S]*?edition="both"/g)).toHaveLength(1);
+    expect(src.match(/currentView === 'newsletter-coop-medias'"[\s\S]*?edition="coop-medias"/g)).toHaveLength(1);
   });
 });
 
@@ -21,7 +20,7 @@ describe('App newsletter invitation', () => {
   it('passes showNewsletter to the footer of both layouts', () => {
     const app = readFileSync(join(root, 'src/components/App.vue'), 'utf8');
     const sidebar = readFileSync(join(root, 'src/components/Sidebar.vue'), 'utf8');
-    // Desktop: through the sidebar; mobile: to BannerAbout directly.
+    // Twice: the sidebar on desktop, BannerAbout on mobile.
     expect(app.match(/:showNewsletter="showNewsletter"/g)).toHaveLength(2);
     expect(sidebar).toMatch(/:showNewsletter="showNewsletter"/);
   });
