@@ -3641,33 +3641,7 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-.rdp-presses__quote {
-  margin: 0 0 0.4rem;
-  font-size: 0.98rem;
-  line-height: 1.5;
-}
 
-.rdp-presses__filed {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-  margin: 0.35rem 0 0;
-}
-.rdp-presses__face {
-  inline-size: 1.4rem;
-  block-size: 1.4rem;
-  border-radius: 50%;
-  object-fit: cover;
-  background: color-mix(in oklab, currentColor 12%, transparent);
-}
-.rdp-presses__source {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--color-light-grey);
-  font-size: 0.85rem;
-}
 
 .rdp-presses__echo {
   margin-block-start: 2.5rem;
@@ -3681,10 +3655,6 @@
   cursor: pointer;
 }
 
-.rdp-presses__side--echo .rdp-presses__quote {
-  font-size: 0.9rem;
-  color: var(--color-content-text);
-}
 
 .rdp-presses__nav {
   display: flex;

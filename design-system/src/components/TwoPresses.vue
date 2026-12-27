@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Tabs from './Tabs.vue';
 import MetricsBar from './MetricsBar.vue';
+import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 import { t } from '../utils/i18n';
 import { computed, ref } from 'vue';
 
@@ -12,6 +13,7 @@ type Article = {
   avatar?: string;
   reposts: number;
   likes: number;
+  card: BlueskyPost;
 };
 type Side = { label: string; tally: string; width: number; articles: Article[] };
 type Period = {
@@ -152,24 +154,7 @@ const onKey = (event: KeyboardEvent): void => {
             </div>
             <ol class="rdp-presses__articles">
               <li v-for="article in side.articles" :key="article.href + article.quote">
-                <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
-                <div class="rdp-presses__filed">
-                  <a class="rdp-presses__source" :href="article.href">
-                    <img
-                      v-if="article.avatar"
-                      data-test="quote-face"
-                      class="rdp-presses__face"
-                      :src="article.avatar"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      width="28"
-                      height="28"
-                    />
-                    <span>{{ article.handle }}</span>
-                  </a>
-                  <MetricsBar :replies="0" :reposts="article.reposts" :likes="article.likes" />
-                </div>
+                <BlueskyPostCard :post="article.card" />
               </li>
             </ol>
           </article>
@@ -187,24 +172,7 @@ const onKey = (event: KeyboardEvent): void => {
               <p class="rdp-presses__tally">{{ side.tally }}</p>
               <ol class="rdp-presses__articles">
                 <li v-for="article in side.articles" :key="article.href + article.quote">
-                  <blockquote class="rdp-presses__quote">« {{ article.quote }} »</blockquote>
-                  <div class="rdp-presses__filed">
-                    <a class="rdp-presses__source" :href="article.href">
-                      <img
-                        v-if="article.avatar"
-                        data-test="quote-face"
-                        class="rdp-presses__face"
-                        :src="article.avatar"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width="28"
-                        height="28"
-                      />
-                      <span>{{ article.handle }}</span>
-                    </a>
-                    <MetricsBar :replies="0" :reposts="article.reposts" :likes="article.likes" />
-                  </div>
+                  <BlueskyPostCard :post="article.card" />
                 </li>
               </ol>
             </article>
