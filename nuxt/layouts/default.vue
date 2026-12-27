@@ -173,7 +173,7 @@ useHead(() => {
     if (!home) {
       // Neither a day nor the home page: the legal pages, the sources, the
       // newsletter. Fixed text, keyed by the view the page declares.
-      const fixed = staticPageMeta(view.value, sourcesList.value);
+      const fixed = staticPageMeta(view.value, sourcesList.value, editionLocale.value);
       if (!fixed) return {};
       // The path is the whole canonical: no static view borrows a query.
       const staticCanonical = `${SITE_ORIGIN}${route.path}`;

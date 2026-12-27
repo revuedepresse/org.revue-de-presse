@@ -17,7 +17,7 @@
 
 import type { DayVariant } from './addresses';
 import { readableDate } from './markdown-digest';
-import { localeForList } from '@revue-de-presse/addresses';
+import { localeForList, type Locale } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
@@ -98,6 +98,49 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
 // description are fixed text rather than a function of the address. Keyed by
 // the view each page declares in definePageMeta, so a new page gets its own
 // title by declaring a view rather than by editing the layout.
+type PageMeta = { title: string; description: string };
+
+// The US edition reads in English and names itself in English, so its titles
+// are not translations wearing the French site's name.
+const STATIC_PAGE_META_EN_US: Partial<Record<string, PageMeta>> = {
+  legal: {
+    title: 'Privacy policy — US press review',
+    description:
+      'What this site collects, what it receives from third-party platforms, how long ' +
+      'any of it is kept, and how to ask for it to be deleted.',
+  },
+  terms: {
+    title: 'Terms of use — US press review',
+    description:
+      'The terms this site is offered under: what it publishes, what you may reuse, ' +
+      'and on what conditions.',
+  },
+  sitemap: {
+    title: 'Site map — US press review',
+    description:
+      'Every section of the US edition: the day’s publications, the archived days, ' +
+      'the newsrooms followed, and the notices.',
+  },
+  accessibility: {
+    title: 'Accessibility — US press review',
+    description:
+      'Where this site stands on accessibility: what has been fixed, what is left to ' +
+      'do, and how to report a problem.',
+  },
+  contact: {
+    title: 'Contact us — US press review',
+    description:
+      'Write to the people behind this site: report a mistake, suggest a newsroom to ' +
+      'follow, or ask how the ranking works.',
+  },
+  support: {
+    title: 'Support us — US press review',
+    description:
+      'Support an independent, ad-free project that publishes the most shared news ' +
+      'posts every day.',
+  },
+};
+
 const STATIC_PAGE_META: Partial<Record<string, { title: string; description: string }>> = {
   legal: {
     // "Politique de confidentialité", not "Mentions légales": that is what
@@ -189,7 +232,13 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
 export const staticPageMeta = (
   view: string | undefined,
   list: PublisherListId = 'presse-francaise',
+  locale: Locale = 'fr-FR',
 ): { title: string; description: string } | undefined => {
+  // The sources page is keyed by its roster rather than by the edition: the
+  // address names a list, and the list already belongs to one edition.
   if (view === 'sources') return SOURCES_META[list];
-  return view ? STATIC_PAGE_META[view] : undefined;
+  if (!view) return undefined;
+  if (locale === 'en-US') return STATIC_PAGE_META_EN_US[view];
+
+  return STATIC_PAGE_META[view];
 };
