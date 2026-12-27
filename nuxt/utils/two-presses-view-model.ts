@@ -6,6 +6,7 @@ import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue'
 import type { TwoPressesArtifact } from './two-presses-artifact';
 import type { Grain, PressPeriod, PressSide } from './two-presses';
 import { dateOfYmd } from './weeks';
+import { reviewLabelOf } from './publisher-lists';
 
 export type PressArticleView = {
   handle: string;
@@ -199,9 +200,12 @@ export const twoPressesViewModel = (
   artifact: TwoPressesArtifact,
   { year }: TwoPressesOptions = {},
 ): TwoPressesViewModel => {
+  // The site's name for each list, never the one the capture wrote down:
+  // a review built months ago must not keep calling a list by a name the
+  // site has stopped using.
   const labels: [string, string] = [
-    artifact.presses[0]?.label ?? 'Médias français',
-    artifact.presses[1]?.label ?? 'Coop-médias',
+    reviewLabelOf(artifact.presses[0]?.list ?? 'fr'),
+    reviewLabelOf(artifact.presses[1]?.list ?? 'coop-medias'),
   ];
 
   return {
