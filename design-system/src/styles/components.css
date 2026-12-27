@@ -1176,12 +1176,6 @@
             height 420ms ease-out,
             fill-opacity 300ms ease-out;
         }
-        .rdp-topic-map__dot--absent {
-          /* The year on screen never carried this subject. It keeps its place
-             — the map is learnt by where things are — and says so by fading
-             almost out. */
-          fill-opacity: 0.12;
-        }
         .rdp-topic-map__dot--aside {
           fill-opacity: 0.3;
         }
@@ -1209,12 +1203,6 @@
           /* Three list names do not fit a phone in one row: the bar scrolls
              rather than pushing the figure sideways. */
           overflow-x: auto;
-        }
-        .rdp-year-filter {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 0.4rem 0.6rem;
         }
         .rdp-choice-bar {
           display: inline-flex;
@@ -1274,27 +1262,7 @@
           font-weight: 700;
           opacity: 1;
         }
-        .rdp-year-filter__step {
-          margin: 0;
-          align-self: center;
-          font-size: var(--font-size-status-text);
-          color: var(--color-content-text);
-          font-variant-numeric: tabular-nums;
-        }
 
-        .rdp-year-filter__play {
-          font: inherit;
-          color: inherit;
-          background: none;
-          border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-          border-radius: 999px;
-          padding: 0.35rem 0.9rem;
-          cursor: pointer;
-        }
-        .rdp-year-filter__play[aria-pressed='true'] {
-          background: color-mix(in srgb, currentColor 18%, transparent);
-          font-weight: 700;
-        }
         .rdp-topic-map__actions {
           margin: 0 0 var(--separation-1);
         }
@@ -3640,15 +3608,7 @@
   /* On a phone each bar keeps its own row and scrolls sideways within it:
      one row of everything would have hidden the years off the screen, and
      wrapping the choices made the controls three rows deep. */
-  .rdp-topic-map__lists,
-  .rdp-presses .rdp-year-filter {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    max-inline-size: 100%;
-  }
-
-  .rdp-year-filter__play {
+  .rdp-topic-map__lists {
     flex: none;
     white-space: nowrap;
   }

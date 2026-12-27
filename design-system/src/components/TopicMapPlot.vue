@@ -76,10 +76,7 @@
         :key="dot.id"
         data-test="dot"
         class="rdp-topic-map__dot"
-        :class="[
-          rest(dot.id) ? 'rdp-topic-map__dot--aside' : '',
-          dot.absent ? 'rdp-topic-map__dot--absent' : '',
-        ]"
+        :class="rest(dot.id) ? 'rdp-topic-map__dot--aside' : ''"
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
@@ -186,8 +183,6 @@ type Dot = {
   r: number;
   articles: number;
   family?: number;
-  // The year on screen never carried this subject.
-  absent?: boolean;
   // The press that carried it, widest first.
   outlets?: string[];
 };
