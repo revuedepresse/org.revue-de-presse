@@ -507,3 +507,15 @@ describe('a row of the table is one height in every list', () => {
     expect(sheet.slice(subject, sheet.indexOf('}', subject) + 1)).toMatch(/min-block-size:/);
   });
 });
+
+describe('a note stays inside a phone, open or closed', () => {
+  it('pins the note to the bar’s own edges below the wide breakpoint', () => {
+    const phone = sheet.slice(sheet.indexOf('@media (max-width: 47.9375rem)'));
+    const at = phone.indexOf('.rdp-choice-bar__hint,');
+    expect(at, 'the phone block pins the note').toBeGreaterThan(-1);
+    const rule = phone.slice(at, phone.indexOf('}', at) + 1);
+    expect(rule).toMatch(/inset-inline:\s*0/);
+    expect(rule).toMatch(/translate:\s*0/);
+    expect(rule).toMatch(/max-inline-size:\s*100%/);
+  });
+});
