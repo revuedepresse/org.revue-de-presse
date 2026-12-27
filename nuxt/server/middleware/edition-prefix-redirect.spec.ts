@@ -22,6 +22,17 @@ describe('editionPrefixRedirectFor', () => {
     );
   });
 
+  // Three launcher shortcuts installed on phones name the root with this
+  // query, and the home page reads it to pick the list: dropping it would
+  // land two of them on the French media instead of their own list.
+  it('keeps a list the root was asked for', () => {
+    expect(editionPrefixRedirectFor('/', { liste: 'coop-medias' })).toBe('/fr-FR?liste=coop-medias');
+    expect(editionPrefixRedirectFor('/', { liste: 'fr-coop-medias' })).toBe('/fr-FR?liste=fr-coop-medias');
+    expect(editionPrefixRedirectFor('/', { liste: 'coop-medias', utm_source: 'app' })).toBe(
+      '/fr-FR?liste=coop-medias&utm_source=app',
+    );
+  });
+
   it('carries what a referrer added through the redirect', () => {
     expect(editionPrefixRedirectFor('/nous-contacter', { utm_source: 'lettre' })).toBe(
       '/fr-FR/nous-contacter?utm_source=lettre',

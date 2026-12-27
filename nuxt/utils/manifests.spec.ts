@@ -55,9 +55,9 @@ describe('launcher shortcuts', () => {
   // each has an address of its own that opens it directly.
   it('open each list from the installed web app', () => {
     expect(webManifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
-      '/',
-      '/?liste=coop-medias',
-      '/?liste=fr-coop-medias',
+      '/fr-FR',
+      '/fr-FR?liste=coop-medias',
+      '/fr-FR?liste=fr-coop-medias',
     ]);
     for (const shortcut of webManifest.shortcuts) {
       // Android launcher limits: long label up to 25 characters, short label up to 10.

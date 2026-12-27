@@ -14,6 +14,19 @@ import {
 import { decodePath, requestPathFor } from '../utils/request-target';
 import { survivingQuery } from '../utils/retired-query';
 
+// The whole query, retired parameters included. The home page still reads
+// `liste` to choose a list — no path segment replaces it there — so the root
+// redirect carries it rather than dropping it.
+const wholeQuery = (query: Record<string, unknown>): string => {
+  const params = new URLSearchParams();
+  for (const [name, value] of Object.entries(query)) {
+    if (value === undefined) continue;
+    for (const one of Array.isArray(value) ? value : [value]) params.append(name, String(one));
+  }
+  const spelled = params.toString();
+  return spelled === '' ? '' : `?${spelled}`;
+};
+
 const PREFIX = `/${prefixForLocale(DEFAULT_LOCALE)}`;
 
 // The newsletters answer to no segment in the table: their signup names the
@@ -55,7 +68,7 @@ export const editionPrefixRedirectFor = (
   const decoded = decodePath(path);
   const withoutSlash = decoded.length > 1 && decoded.endsWith('/') ? decoded.slice(0, -1) : decoded;
 
-  if (withoutSlash === '/' || withoutSlash === '') return `${PREFIX}${survivingQuery(query)}`;
+  if (withoutSlash === '/' || withoutSlash === '') return `${PREFIX}${wholeQuery(query)}`;
 
   const [, head = '', ...rest] = withoutSlash.split('/');
 
