@@ -23,12 +23,31 @@ describe('counterpartPath', () => {
     expect(counterpartPath('/sources', 'fr-FR')).toBe('/sources');
   });
 
+  it('carries every page that has a name of its own across', () => {
+    expect(counterpartPath('/nous-soutenir', 'en-US')).toBe('/en-US/support-us');
+    expect(counterpartPath('/mentions-legales', 'en-US')).toBe('/en-US/legal-notice');
+    expect(counterpartPath('/conditions-utilisation', 'en-US')).toBe('/en-US/terms-of-use');
+    expect(counterpartPath('/nous-contacter', 'en-US')).toBe('/en-US/contact-us');
+    expect(counterpartPath('/accessibilite', 'en-US')).toBe('/en-US/accessibility');
+    expect(counterpartPath('/plan-du-site', 'en-US')).toBe('/en-US/sitemap');
+  });
+
+  it('carries them back the other way', () => {
+    expect(counterpartPath('/en-US/support-us', 'fr-FR')).toBe('/nous-soutenir');
+    expect(counterpartPath('/en-US/legal-notice', 'fr-FR')).toBe('/mentions-legales');
+    expect(counterpartPath('/en-US/terms-of-use', 'fr-FR')).toBe('/conditions-utilisation');
+    expect(counterpartPath('/en-US/contact-us', 'fr-FR')).toBe('/nous-contacter');
+    expect(counterpartPath('/en-US/accessibility', 'fr-FR')).toBe('/accessibilite');
+    expect(counterpartPath('/en-US/sitemap', 'fr-FR')).toBe('/plan-du-site');
+  });
+
   // A dated address spells its day in the edition's own language, so it has no
   // counterpart derivable from the address. Answering the home page is the
   // promise: never a day that does not exist.
   it('answers the home page for an address it cannot map', () => {
     expect(counterpartPath('/2026-12-26/actualites-du-samedi-26-decembre-2026', 'en-US')).toBe('/en-US');
     expect(counterpartPath('/en-US/2026-12-26/news-of-saturday-december-26-2026', 'fr-FR')).toBe('/');
-    expect(counterpartPath('/nous-soutenir', 'en-US')).toBe('/en-US');
+    // The newsletter is French-only: its signup names the French lists.
+    expect(counterpartPath('/lettre-quotidienne', 'en-US')).toBe('/en-US');
   });
 });

@@ -25,7 +25,7 @@ import {
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
 // straight back to production: navigation leaves the environment under test.
-import { DEFAULT_LOCALE, defaultListForLocale, localeForList, localeFromPrefix, localizeDateIn, prefixForLocale, segmentsFor, type Locale } from './editions';
+import { DEFAULT_LOCALE, defaultListForLocale, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, prefixForLocale, segmentsFor, type Locale } from './editions';
 
 export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 
@@ -37,14 +37,14 @@ export const editionPrefix = (list: PublisherListId): string => {
   return prefix === '' ? '' : `/${prefix}`;
 };
 
-// Splits a leading edition segment off a path. A path with none belongs to
-// the French edition, which is what every address published so far is.
+// Splits a leading edition segment off a path. A path naming no edition
+// reads as the default one.
 export const splitEdition = (path: string): { locale: Locale; rest: string } => {
   const match = /^\/([^/]+)(\/.*|)$/.exec(path);
   const head = match?.[1];
   if (head !== undefined) {
     const locale = localeFromPrefix(head);
-    if (locale !== undefined && locale !== DEFAULT_LOCALE) {
+    if (locale !== undefined) {
       const tail = match?.[2] ?? '';
       return { locale, rest: tail === '' ? '/' : tail };
     }
@@ -304,12 +304,12 @@ export const datedPathIsWellFormed = (path: string): boolean => {
 
 // The same page in the other edition, for the edition switch.
 //
-// Only the sections whose address is known in both editions are carried
-// across: the home page, the live view and the sources list. A dated
-// highlights address spells its day in the edition's own language and word
-// order, so it has no counterpart that can be derived from the address
-// alone; rather than guess at one and land the reader on a day that does not
-// exist, anything else answers the other edition's home page.
+// Every page with a name of its own is carried across by that name, so a
+// reader who switches stays where they were. A dated highlights address
+// spells its day in the edition's own language and word order, so it has no
+// counterpart that can be derived from the address alone; rather than guess
+// at one and land the reader on a day that does not exist, it answers the
+// other edition's home page.
 export const counterpartPath = (path: string, target: Locale): string => {
   const { locale, rest } = splitEdition(path);
 
@@ -325,16 +325,7 @@ export const counterpartPath = (path: string, target: Locale): string => {
     return home;
   }
 
-  const from = segmentsFor(locale);
-  const to = segmentsFor(target);
+  const page = pageForSegment(head, locale);
 
-  if (head === from.live) {
-    return `${prefix}/${to.live}`;
-  }
-
-  if (head === from.sources) {
-    return `${prefix}/${to.sources}`;
-  }
-
-  return home;
+  return page === undefined ? home : pathForPage(page, target);
 };

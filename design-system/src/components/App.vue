@@ -155,7 +155,7 @@
           </template>
 
           <template v-if="currentView === 'terms'">
-            <TermsOfServicePage></TermsOfServicePage>
+            <TermsOfServicePage :legalHref="pageLinks?.legal"></TermsOfServicePage>
           </template>
 
           <template v-if="currentView === 'contact'">
@@ -178,6 +178,7 @@
             <SitemapPage
               :recentDays="recentDays"
               :lists="sitemapLists"
+              :links="pageLinks"
             ></SitemapPage>
           </template>
 
@@ -291,7 +292,7 @@
         </template>
 
         <template v-if="currentView === 'terms'">
-          <TermsOfServicePage></TermsOfServicePage>
+          <TermsOfServicePage :legalHref="pageLinks?.legal"></TermsOfServicePage>
         </template>
 
         <template v-if="currentView === 'contact'">
@@ -314,6 +315,7 @@
           <SitemapPage
             :recentDays="recentDays"
             :lists="sitemapLists"
+            :links="pageLinks"
           ></SitemapPage>
         </template>
 
@@ -435,6 +437,7 @@ import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
 import Spinner from "./Spinner.vue";
 import EditionSwitch from "./EditionSwitch.vue";
+import type { SitemapLinks } from "./SitemapPage.vue";
 import type { BlueskyPost } from "./BlueskyPostCard.vue";
 import type { Locale } from "../utils/i18n";
 
@@ -488,6 +491,9 @@ type AppProps = {
   // Absent means there is nothing to switch to, and no control is rendered.
   editionSwitchHref?: string;
   editionSwitchTarget?: Locale;
+  // Where this edition keeps the pages its documents link to. This package
+  // knows no addresses, so the edition that renders it supplies them.
+  pageLinks?: SitemapLinks;
   initialView?: ViewKey;
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */

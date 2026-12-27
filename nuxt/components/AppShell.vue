@@ -16,7 +16,7 @@ import {
 } from '~/utils/addresses';
 import { applyConnectivity } from '~/utils/connectivity';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
-import { counterpartPath, datedPath, listForEdition, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
+import { counterpartPath, datedPath, listForEdition, listsForLocale, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -85,6 +85,20 @@ const editionSwitchHref = computed(() =>
     ? undefined
     : counterpartPath(route.path, editionSwitchTarget.value),
 );
+
+// The addresses this edition keeps its own pages at, for the documents that
+// link to one another. The newsletter is null outside French: its signup
+// names the French lists, so the US edition has none to point at.
+const pageLinks = computed(() => ({
+  home: editionLocale.value === 'fr-FR' ? '/' : `/${editionLocale.value}`,
+  sources: sourcesPath(selectedListId.value),
+  newsletter: editionLocale.value === 'fr-FR' ? '/lettre-quotidienne' : null,
+  support: pathForPage('support', editionLocale.value),
+  contact: pathForPage('contact', editionLocale.value),
+  legal: pathForPage('legal', editionLocale.value),
+  terms: pathForPage('terms', editionLocale.value),
+  accessibility: pathForPage('accessibility', editionLocale.value),
+}));
 const lists = computed(() =>
   listsForLocale(editionLocale.value, usEditionEnabled()).map(({ id, label }) => ({ id, label })),
 );
@@ -454,13 +468,16 @@ function datedUrlFor(d: Date): string {
 
 function urlForView(view: ViewKey): string {
   switch (view) {
-    case 'legal': return '/mentions-legales';
-    case 'terms': return '/conditions-utilisation';
-    case 'contact': return '/nous-contacter';
-    case 'support': return '/nous-soutenir';
+    case 'legal':
+    case 'terms':
+    case 'contact':
+    case 'support':
+    case 'accessibility':
+    case 'sitemap':
+      return pathForPage(view, editionLocale.value);
     case 'sources': return sourcesPath(selectedListId.value);
-    case 'accessibility': return '/accessibilite';
-    case 'sitemap': return '/plan-du-site';
+    // French-only: the signup names the French lists, and the US edition has
+    // one list of its own.
     case 'newsletter': return '/lettre-quotidienne';
     case 'newsletter-coop-medias': return '/lettre-quotidienne-coop-medias';
     case 'main':
@@ -613,6 +630,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :locale="editionLocale"
     :edition-switch-href="editionSwitchHref"
     :edition-switch-target="editionSwitchTarget"
+    :page-links="pageLinks"
     :layout="layout"
     :offline="offline"
     :offline-at="lastFetchedAt"
