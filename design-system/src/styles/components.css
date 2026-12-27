@@ -1040,9 +1040,14 @@
           opacity: 0.75;
         }
         .rdp-topic-map__tip {
+          --tip-half: min(8rem, 30cqw);
           position: absolute;
           z-index: 2;
-          inset-inline-start: var(--tip-left, 50%);
+          inset-inline-start: clamp(
+            calc(var(--tip-half) + 0.5rem),
+            var(--tip-left, 50%),
+            calc(100% - var(--tip-half) - 0.5rem)
+          );
           inset-block-start: var(--tip-top, 50%);
           /* The card belongs to the thing it names: it stands over it, and
              the pointer goes through it to the drawing underneath. */
