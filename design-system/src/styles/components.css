@@ -1054,10 +1054,10 @@
           padding: 0.4rem 0.6rem;
           border-radius: 0.6rem;
           border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-          background: color-mix(in srgb, var(--topic-map-ground, #10201f) 88%, transparent);
+          background: color-mix(in srgb, var(--topic-map-ground, var(--color-review-background)) 88%, transparent);
           -webkit-backdrop-filter: blur(6px);
           backdrop-filter: blur(6px);
-          box-shadow: 0 0.5rem 1.2rem rgb(0 0 0 / 0.35);
+          box-shadow: 0 0.5rem 1.2rem rgb(0 0 0 / 0.15);
           font-size: var(--font-size-status-text);
           line-height: 1.3;
         }
@@ -1269,14 +1269,14 @@
         }
         .rdp-topic-map__faceless {
           /* No avatar stored: a filled mark, still round, still the press. */
-          fill: var(--color-white, #fff);
-          fill-opacity: 0.85;
+          fill: currentColor;
+          fill-opacity: 0.55;
         }
         .rdp-topic-map__ring {
           fill: none;
-          stroke: var(--color-white, #fff);
+          stroke: currentColor;
           stroke-width: 0.35;
-          stroke-opacity: 0.9;
+          stroke-opacity: 0.4;
         }
         .rdp-topic-map__outlet--aside {
           opacity: 0.2;
@@ -1367,7 +1367,7 @@
           /* The name crosses dots and other rings: it carries its own ground
              behind the glyphs, like the name of a subject does. */
           paint-order: stroke;
-          stroke: var(--topic-map-ground, #10201f);
+          stroke: var(--topic-map-ground, var(--color-review-background));
           stroke-width: 1px;
           stroke-linejoin: round;
           pointer-events: none;
@@ -1587,13 +1587,17 @@
           border-radius: 1px;
           background: currentColor;
         }
-        .rdp-topic-map__move--up .rdp-topic-map__bar,
-        .rdp-topic-map__move--up .rdp-topic-map__delta {
-          color: var(--press-left, #0f9d7a);
+        .rdp-topic-map__move--up .rdp-topic-map__bar {
+          color: var(--press-left, #0d9170);
         }
-        .rdp-topic-map__move--down .rdp-topic-map__bar,
-        .rdp-topic-map__move--down .rdp-topic-map__delta {
+        .rdp-topic-map__move--up .rdp-topic-map__delta {
+          color: var(--press-left-text);
+        }
+        .rdp-topic-map__move--down .rdp-topic-map__bar {
           color: var(--press-right, #c75d1e);
+        }
+        .rdp-topic-map__move--down .rdp-topic-map__delta {
+          color: var(--press-right-text);
         }
         .rdp-topic-map__move--steady .rdp-topic-map__delta {
           opacity: 0.6;
@@ -3130,12 +3134,14 @@
    clear — and each bar is labelled with its year and its number, so neither
    hue nor length is ever the only telling. */
 .rdp-cards {
-  --ink: #f2f5f4;
-  --ink-dim: #9aa8a5;
-  --surface: #10201f;
-  --raised: #17302e;
-  --year-left: #0f9d7a;
-  --year-right: #c75d1e;
+  --ink: var(--color-content-text);
+  --ink-dim: var(--color-light-grey);
+  --surface: var(--color-review-background);
+  --raised: var(--color-white);
+  --year-left: var(--press-left);
+  --year-right: var(--press-right);
+  --year-left-text: var(--press-left-text);
+  --year-right-text: var(--press-right-text);
 
   display: flex;
   flex-direction: column;
@@ -3143,7 +3149,7 @@
   padding: clamp(1rem, 5vw, 3rem);
   background: var(--surface);
   color: var(--ink);
-  font-family: system-ui, sans-serif;
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
 }
 
 .rdp-cards:focus {
@@ -3250,7 +3256,7 @@
 
 .rdp-card__choice:hover,
 .rdp-card__choice:focus-visible {
-  background: #1e3b38;
+  background: color-mix(in srgb, var(--color-content-text) 7%, var(--color-white));
 }
 
 .rdp-card__skip {
@@ -3295,11 +3301,11 @@
 }
 
 .rdp-card__side[data-side='left'] .rdp-card__year {
-  color: var(--year-left);
+  color: var(--year-left-text);
 }
 
 .rdp-card__side[data-side='right'] .rdp-card__year {
-  color: var(--year-right);
+  color: var(--year-right-text);
 }
 
 .rdp-card__count {
@@ -3343,7 +3349,7 @@
 .rdp-card__headline {
   margin: 0.7rem 0 0;
   padding-inline-start: 0.8rem;
-  border-inline-start: 2px solid #24403e;
+  border-inline-start: 2px solid var(--color-border);
 }
 
 .rdp-card__quote {
@@ -3379,7 +3385,7 @@
 
 .rdp-card__nav button {
   padding: 0.6rem 1rem;
-  border: 1px solid #24403e;
+  border: 1px solid var(--color-border);
   border-radius: 0.4rem;
   background: none;
   color: var(--ink);
@@ -3394,23 +3400,16 @@
 }
 
 .rdp-card__nav button:disabled {
-  color: #3d514f;
+  color: var(--color-light-grey);
   cursor: not-allowed;
 }
 
 /* Two presses, week by week ------------------------------------------- */
 
 .rdp-presses {
-  --press-left: #0f9d7a;
-  --press-right: #c75d1e;
-  --color-vanity-metric-like: var(--color-vanity-metric-like-on-dark);
-  --color-vanity-metric-retweet: var(--color-vanity-metric-retweet-on-dark);
-  min-block-size: 100dvh;
   margin: 0;
   padding: clamp(1.25rem, 4vw, 3rem);
-  background: var(--color-review-background);
-  color: #e8efed;
-  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--color-content-text);
 }
 
 .rdp-presses:focus {
@@ -3419,6 +3418,10 @@
 
 .rdp-review-frame {
   display: flow-root;
+  min-block-size: 100dvh;
+  background: var(--color-review-background);
+  color: var(--color-content-text);
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
 }
 .rdp-review-frame__top {
   display: flex;
@@ -3459,7 +3462,7 @@
 .rdp-presses__note {
   flex: 1 1 18rem;
   margin: 0;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
   font-size: 0.85rem;
 }
 
@@ -3511,7 +3514,7 @@
 
 .rdp-presses__position {
   margin: 0;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3535,7 +3538,7 @@
 
 .rdp-presses__verdict {
   margin: 0 0 2rem;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
 }
 
 .rdp-presses__columns {
@@ -3560,7 +3563,7 @@
 
 .rdp-presses__tally {
   margin: 0 0 0.5rem;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
@@ -3569,7 +3572,7 @@
   block-size: 6px;
   margin-block-end: 1.25rem;
   border-radius: 3px;
-  background: #1b3331;
+  background: color-mix(in srgb, var(--color-light-grey) 22%, transparent);
 }
 
 .rdp-presses__bar {
@@ -3592,7 +3595,7 @@
 .rdp-presses__articles > li + li {
   margin-block-start: 1.5rem;
   padding-block-start: 1.5rem;
-  border-block-start: 1px solid #1b3331;
+  border-block-start: 1px solid var(--color-border);
 }
 
 .rdp-presses__quote {
@@ -3619,25 +3622,25 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
   font-size: 0.85rem;
 }
 
 .rdp-presses__echo {
   margin-block-start: 2.5rem;
   padding-block-start: 1.5rem;
-  border-block-start: 1px solid #1b3331;
+  border-block-start: 1px solid var(--color-border);
 }
 
 .rdp-presses__echo-label {
   margin-block-end: 1.5rem;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
   cursor: pointer;
 }
 
 .rdp-presses__side--echo .rdp-presses__quote {
   font-size: 0.9rem;
-  color: #c5d2cf;
+  color: var(--color-content-text);
 }
 
 .rdp-presses__nav {
@@ -3648,10 +3651,10 @@
 
 .rdp-presses__step {
   padding: 0.6rem 1.1rem;
-  border: 1px solid #2a4542;
+  border: 1px solid var(--color-light-grey);
   border-radius: 0.4rem;
   background: transparent;
-  color: #e8efed;
+  color: var(--color-content-text);
   font: inherit;
   cursor: pointer;
 }
@@ -3693,20 +3696,20 @@
   padding: 0;
   border: 0;
   border-radius: 1px;
-  background: #2a4542;
+  background: color-mix(in srgb, var(--color-light-grey) 35%, transparent);
   cursor: pointer;
 }
 
 .rdp-presses__spark--0 {
-  background: color-mix(in oklab, var(--press-left) 55%, #10201f);
+  background: color-mix(in oklab, var(--press-left) 80%, var(--color-review-background));
 }
 
 .rdp-presses__spark--1 {
-  background: color-mix(in oklab, var(--press-right) 55%, #10201f);
+  background: color-mix(in oklab, var(--press-right) 80%, var(--color-review-background));
 }
 
 .rdp-presses__spark--at {
-  background: #e8efed;
+  background: var(--color-content-text);
 }
 
 .rdp-presses__spark-name {
@@ -3738,7 +3741,7 @@
   float: inline-start;
   margin-inline-end: 0.75rem;
   padding: 0;
-  color: #9aa8a5;
+  color: var(--color-light-grey);
   font-size: 0.85rem;
 }
 
@@ -3746,7 +3749,7 @@
   display: inline-flex;
   gap: 0.3rem;
   align-items: center;
-  color: #c5d2cf;
+  color: var(--color-content-text);
   font-size: 0.9rem;
   cursor: pointer;
 }

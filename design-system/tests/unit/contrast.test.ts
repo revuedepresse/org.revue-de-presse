@@ -109,14 +109,20 @@ const PAIRS: Pair[] = [
   { what: 'like count on its pill', fg: '--color-vanity-metric-like', bg: '--color-vanity-metric-like-bg', min: 4.5 },
   { what: 'repost count on its pill', fg: '--color-vanity-metric-retweet', bg: '--color-vanity-metric-retweet-bg', min: 4.5 },
 
-  // The year review paints on a dark ground of its own, so every foreground
-  // it borrows from the light pages has to clear the bar again there. The
-  // counts under a quote are the pill colours without the pill, and the two
-  // press names are the only coloured headings the review draws.
-  { what: 'like count on the review’s ground', fg: '--color-vanity-metric-like-on-dark', bg: '--color-review-background', min: 4.5 },
-  { what: 'repost count on the review’s ground', fg: '--color-vanity-metric-retweet-on-dark', bg: '--color-review-background', min: 4.5 },
+  // The year review reads on the same ground as the rest of the site, so its
+  // own foregrounds clear the bar on that ground: the prose, the counts under
+  // a quote, which are the pill colours without the pill, and the two press
+  // names, the only coloured headings the review draws.
+  { what: 'the review’s prose on its ground', fg: '--color-content-text', bg: '--color-review-background', min: 4.5 },
+  { what: 'like count on the review’s ground', fg: '--color-vanity-metric-like', bg: '--color-review-background', min: 4.5 },
+  { what: 'repost count on the review’s ground', fg: '--color-vanity-metric-retweet', bg: '--color-review-background', min: 4.5 },
   { what: 'the established press name on the review’s ground', fg: '--press-left-text', bg: '--color-review-background', min: 4.5 },
   { what: 'the independent press name on the review’s ground', fg: '--press-right-text', bg: '--color-review-background', min: 4.5 },
+
+  // The two presses are told apart by colour in the sparklines and the bars
+  // as well as by name, which RGAA 3.3 holds to 3:1.
+  { what: 'the established press bar on the review’s ground', fg: '--press-left', bg: '--color-review-background', min: 3 },
+  { what: 'the independent press bar on the review’s ground', fg: '--press-right', bg: '--color-review-background', min: 3 },
 ];
 
 describe('palette contrast (RGAA 5 criteria 3.2 and 3.3)', () => {

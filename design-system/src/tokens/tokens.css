@@ -38,13 +38,14 @@
      dark colour above on top of these light backgrounds. */
   --color-vanity-metric-like-bg: #fac5d2;
   --color-vanity-metric-retweet-bg: #c5e9d5;
-  /* The year review prints the same counts with no pill under them, on its
-     own dark ground, where the dark foregrounds above are unreadable. */
-  --color-review-background: #10201f;
-  --color-vanity-metric-like-on-dark: #f58ea4;
-  --color-vanity-metric-retweet-on-dark: #5fd3b2;
-  --press-left-text: #5fd3b2;
-  --press-right-text: #e8833f;
+  /* The year review reads on the same ground as every other page; it prints
+     the counts above with no pill under them, and names its two presses in
+     the colours their bars are drawn in, taken dark enough to carry text. */
+  --color-review-background: var(--color-taupe-grey);
+  --press-left: #0d9170;
+  --press-right: #c75d1e;
+  --press-left-text: #0b6b53;
+  --press-right-text: #9a4615;
 
   /* Foundation — spacing. */
   --separation-0: 6px;
