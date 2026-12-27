@@ -1118,6 +1118,19 @@
              the edge of a phone and the text was cut off there. */
           min-inline-size: 0;
         }
+        /* A keyword and a source are both read as something to press, so both
+           carry the dashes the rest of the review marks a reading with. */
+        .rdp-topic-map__reading-word,
+        .rdp-topic-map__reading-source {
+          text-decoration: underline dashed;
+          text-decoration-thickness: 1px;
+          text-underline-offset: 0.25em;
+          color: inherit;
+        }
+        .rdp-topic-map__reading-source:hover,
+        .rdp-topic-map__reading-source:focus-visible {
+          text-decoration-style: solid;
+        }
         .rdp-topic-map__reading-tally {
           margin-inline-start: 0.5rem;
           font-weight: 400;
