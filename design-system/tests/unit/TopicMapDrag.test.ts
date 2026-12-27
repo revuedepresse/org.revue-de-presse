@@ -133,13 +133,12 @@ describe('TopicMapPlot — the map under a thumb', () => {
     expect(page.find('[data-test="reading"]').text()).toContain('gaza');
   });
 
-  it('keeps the name when the finger leaves, so its keywords can be tapped', async () => {
+  it('keeps the name when the finger leaves, so what it holds can be read', async () => {
     const page = mount(TopicMapPlot, { props });
     await page.findAll('[data-test="dot"]')[0]!.trigger('pointerdown', { clientX: 30, clientY: 30, pointerId: 1 });
     await page.find('svg').trigger('pointerup', { pointerId: 1 });
     await page.find('svg').trigger('pointerleave');
     expect(page.find('[data-test="reading"]').text()).toContain('gaza');
-    expect(page.find('[data-test="keyword"]').exists()).toBe(true);
   });
 });
 

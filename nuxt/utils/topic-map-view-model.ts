@@ -34,6 +34,8 @@ export type TopicMapDot = {
   outlets: string[];
   // The family this subject sits in, which the drawing rings behind it.
   family?: number;
+  // The words the subject is matched on when a reader opens its publications.
+  keywords: string[];
 };
 
 export type TopicMapLink = {
@@ -75,6 +77,8 @@ export type TopicMapCarrier = { handle: string; articles: number; avatar?: strin
 export type TopicMapRow = {
   id: number;
   label: string;
+  // The words the subject is matched on when a reader opens its publications.
+  keywords: string[];
   articles: number;
   years: ReadYear[];
   direction: 'up' | 'down' | 'steady';
@@ -114,6 +118,16 @@ export type TopicMapView = {
   rows: TopicMapRow[];
   groups: TopicMapGroup[];
 };
+
+// What a subject is matched on: the three words it was clustered on, or the
+// words of its own name when the map named none.
+const wordsOf = (region: { terms?: string[]; label: string }): string[] =>
+  region.terms && region.terms.length > 0
+    ? region.terms.slice(0, 3)
+    : region.label
+        .split(/[,/·]+/)
+        .map((word) => word.trim())
+        .filter(Boolean);
 
 const radiusOf = (articles: number, widest: number): number => {
   if (widest <= 0) return MIN_RADIUS;
@@ -194,6 +208,7 @@ export const topicMapViewModel = (
       articles: carried(region),
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
       ...(region.family !== undefined ? { family: region.family } : {}),
+      keywords: wordsOf(region),
     };
   });
 
@@ -297,6 +312,7 @@ export const topicMapViewModel = (
     .map((region) => ({
       id: region.id,
       label: region.label,
+      keywords: wordsOf(region),
       articles: carried(region),
       years: (region.years ?? []).map((entry) => ({
         year: entry.year,

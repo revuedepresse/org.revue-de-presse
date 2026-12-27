@@ -7,9 +7,15 @@ import { yearReviewFromParam } from '~/utils/year-reviews';
 
 // Served with the figures of every period and the quotes of the one on
 // screen: a year of quotes is 440 KB and a reader is looking at one week.
+const route = useRoute();
+
+// The review of a year walks that year. The corpus reaches back into the one
+// before, which the echo under each period still reads.
+const only = computed<number | undefined>(() => yearReviewFromParam(route.params.year));
+
 const { data: presses } = await useAsyncData<TwoPressesArtifact | null>('two-presses', () =>
   $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses', {
-    query: { ouverture: 1 },
+    query: { ouverture: 1, ...(only.value ? { annee: only.value } : {}) },
   }).catch(() => null),
 );
 
@@ -30,12 +36,6 @@ const year = (): void => {
       asked.value = false;
     });
 };
-
-const route = useRoute();
-
-// The review of a year walks that year. The corpus reaches back into the one
-// before, which the echo under each period still reads.
-const only = computed<number | undefined>(() => yearReviewFromParam(route.params.year));
 
 const model = computed(() =>
   presses.value

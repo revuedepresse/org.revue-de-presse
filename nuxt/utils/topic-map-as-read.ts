@@ -14,6 +14,9 @@ export type ReadYear = { year: number; articles: number };
 export type ReadRegion = {
   id: number;
   label: string;
+  // The three words the subject was clustered on: what a publication is
+  // matched against when a reader opens it.
+  terms?: string[];
   articles: number;
   x: number;
   y: number;
@@ -42,6 +45,7 @@ export const asRead = (map: TopicMap): ReadMap => ({
   regions: map.regions.map((region) => ({
     id: region.id,
     label: region.label,
+    ...(region.terms && region.terms.length > 0 ? { terms: region.terms.slice(0, 3) } : {}),
     articles: region.articles,
     x: region.x,
     y: region.y,

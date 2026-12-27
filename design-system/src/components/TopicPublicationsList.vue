@@ -7,20 +7,19 @@
     {{ t('topic-map.publications.pending', {}, locale) }}
   </p>
   <template v-else-if="cards.length > 0">
-    <p data-test="publications-tally" class="rdp-topic-map__publications-state">
-      {{ t('topic-map.publications.tally', { count: tally }, locale) }}
+    <p
+      v-if="shown.length === 0"
+      data-test="publications-none"
+      class="rdp-topic-map__publications-state"
+    >
+      {{ t('topic-map.publications.none', { word: said }, locale) }}
     </p>
-    <ol :id="listId" data-test="publications" class="rdp-topic-map__publications">
-      <li v-for="card in first" :key="card.id" class="rdp-topic-map__publication">
-        <BlueskyPostCard :post="card" :locale="locale" />
-      </li>
-    </ol>
-    <template v-if="rest.length > 0">
-      <p data-test="publications-others" class="rdp-topic-map__publications-state">
-        {{ t('topic-map.publications.others', { word: said }, locale) }}
+    <template v-else>
+      <p data-test="publications-tally" class="rdp-topic-map__publications-state">
+        {{ t('topic-map.publications.tally', { count: tally }, locale) }}
       </p>
-      <ol data-test="publications-rest" class="rdp-topic-map__publications">
-        <li v-for="card in rest" :key="card.id" class="rdp-topic-map__publication">
+      <ol :id="listId" data-test="publications" class="rdp-topic-map__publications">
+        <li v-for="card in shown" :key="card.id" class="rdp-topic-map__publication">
           <BlueskyPostCard :post="card" :locale="locale" />
         </li>
       </ol>
@@ -38,20 +37,21 @@ import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 const props = defineProps<{
   listId?: string;
   cards: BlueskyPost[];
-  // The words the subject goes by. Those publications that say one of them
-  // are read first; the rest follow, said to be the subject's neighbours.
+  // The keyword, and the words it goes by. A publication is listed here only
+  // if it says one of them: the group an article was filed in is how the map
+  // is drawn, not a promise about its words.
   words?: string[];
   pending?: boolean;
   locale?: Locale;
 }>();
 
-const split = computed(() => partitionByWords(props.cards, props.words ?? []));
-
-const first = computed(() => (split.value.named.length > 0 ? split.value.named : props.cards));
-
-const rest = computed(() => (split.value.named.length > 0 ? split.value.others : []));
+const shown = computed(() =>
+  (props.words ?? []).length === 0
+    ? props.cards
+    : partitionByWords(props.cards, props.words ?? []).named,
+);
 
 const said = computed(() => (props.words ?? [])[0] ?? '');
 
-const tally = computed(() => formatCount(props.cards.length, props.locale ?? 'fr-FR'));
+const tally = computed(() => formatCount(shown.value.length, props.locale ?? 'fr-FR'));
 </script>

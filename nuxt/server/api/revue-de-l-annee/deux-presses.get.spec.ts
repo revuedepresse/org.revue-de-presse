@@ -75,6 +75,20 @@ describe('GET /api/revue-de-l-annee/deux-presses', () => {
     expect(body.weeks.map((w: PressPeriod) => w.sides[0].articles_count)).toEqual([40, 40]);
   });
 
+  it('opens on the first week of the year the review reads', async () => {
+    const wider = {
+      ...whole,
+      weeks: [period('week', 2025, 10), period('week', 2026, 1), period('week', 2026, 52)],
+    };
+    vi.doMock('../../utils/year-review-bundle', () => ({ readTwoPresses: async () => wider }));
+    vi.resetModules();
+
+    const body = await call({ ouverture: '1', annee: '2026' });
+
+    expect(body.weeks[1].sides[0].articles).toHaveLength(1);
+    expect(body.weeks[2].sides[0].articles).toEqual([]);
+  });
+
   it('leaves the quotes of the rest of the year out of that opening', async () => {
     const wider = {
       ...whole,

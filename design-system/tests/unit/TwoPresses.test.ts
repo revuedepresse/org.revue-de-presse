@@ -308,7 +308,7 @@ describe('TwoPresses — the review’s three readings', () => {
     expect(withReadings().findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
       'Chronologie',
       'Carte',
-      'Sujets',
+      'Mots-clefs',
     ]);
   });
 

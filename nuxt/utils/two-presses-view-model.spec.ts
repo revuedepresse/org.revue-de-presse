@@ -161,7 +161,7 @@ describe('twoPressesViewModel', () => {
   });
 
   it('spells the counts the way the rest of the site does', () => {
-    expect(weeks[0]?.sides[0]?.tally).toBe('70 articles, 10\u202f685 relais');
+    expect(weeks[0]?.sides[0]?.tally).toBe('10\u202f685 relais');
   });
 
   it('names each press world from the artifact, not from the page', () => {

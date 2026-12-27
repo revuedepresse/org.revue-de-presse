@@ -29,7 +29,9 @@ describe('the map as the page reads it', () => {
     const pared = asRead(map);
     const region = pared.regions[0]!;
 
-    expect(region).not.toHaveProperty('terms');
+    // The three words a publication is matched against are read; the rest of
+    // the clustering vocabulary is not.
+    expect(region.terms?.length ?? 0).toBeLessThanOrEqual(3);
     expect(region).not.toHaveProperty('entities');
     expect(region).not.toHaveProperty('headline');
     expect(region).not.toHaveProperty('from');
@@ -59,5 +61,37 @@ describe('the map as the page reads it', () => {
     expect(JSON.stringify(asRead(map)).length).toBeLessThan(
       JSON.stringify(map).length / 2,
     );
+  });
+});
+
+describe('the words a subject goes by', () => {
+  it('keeps three of them, to match a publication against', () => {
+    const map = {
+      articles: 1,
+      regions: [
+        {
+          id: 0,
+          label: 'Paris',
+          terms: ['france', 'français', 'française', 'paris', 'bsky'],
+          entities: ['France'],
+          articles: 1,
+          x: 0.1,
+          y: 0.2,
+        },
+      ],
+      edges: [],
+    } as never;
+
+    expect(asRead(map).regions[0]?.terms).toEqual(['france', 'français', 'française']);
+  });
+
+  it('says nothing when the generator named none', () => {
+    const map = {
+      articles: 1,
+      regions: [{ id: 0, label: 'Paris', articles: 1, x: 0.1, y: 0.2 }],
+      edges: [],
+    } as never;
+
+    expect(asRead(map).regions[0]?.terms).toBeUndefined();
   });
 });

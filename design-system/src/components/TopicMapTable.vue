@@ -69,7 +69,7 @@
               :list-id="`${figureId}-${section.key}-${open?.cell}`"
               :colspan="span"
               :cards="cardsOf(section.key)"
-              :words="[section.label]"
+              :words="section.label.split(/[,/·]+/).map((word) => word.trim()).filter(Boolean)"
               :pending="pending"
               :locale="locale"
             />
@@ -93,17 +93,25 @@
                       data-test="carrier"
                       class="rdp-topic-map__carrier"
                     >
-                      <img
-                        v-if="outlet.avatar"
-                        class="rdp-topic-map__carrier-face"
-                        :src="outlet.avatar"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width="16"
-                        height="16"
-                      />
-                      <span class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
+                      <a
+                        class="rdp-topic-map__carrier-link"
+                        rel="noreferrer nofollow noopener"
+                        target="_blank"
+                        :href="`https://bsky.app/profile/${outlet.handle}`"
+                        :title="outlet.handle"
+                      >
+                        <img
+                          v-if="outlet.avatar"
+                          class="rdp-topic-map__carrier-face"
+                          :src="outlet.avatar"
+                          :alt="outlet.handle"
+                          loading="lazy"
+                          decoding="async"
+                          width="16"
+                          height="16"
+                        />
+                        <span v-else class="rdp-topic-map__carrier-name">{{ outlet.handle }}</span>
+                      </a>
                       <span class="rdp-topic-map__carrier-tally">{{ count(outlet.articles) }}</span>
                     </span>
                   </span>
@@ -143,7 +151,7 @@
                   :list-id="`${figureId}-${subjectKey(row.id)}-${open?.cell}`"
                   :colspan="span"
                   :cards="cardsOf(subjectKey(row.id))"
-                  :words="[row.label]"
+                  :words="wordsOf(row)"
                   :pending="pending"
                   :locale="locale"
                 />
@@ -243,6 +251,16 @@ const opened = ref(new Set<number>());
 
 // A table with no families has nothing to fold: its one section is always
 // open.
+// What a subject is matched on: the words the map clustered it under, or the
+// words of its own name when the map named none.
+const wordsOf = (row: { keywords?: string[]; label: string }): string[] =>
+  row.keywords && row.keywords.length > 0
+    ? row.keywords
+    : row.label
+        .split(/[,/·]+/)
+        .map((word) => word.trim())
+        .filter(Boolean);
+
 const shut = (section: { id: number; label: string }): boolean =>
   section.label !== '' && !opened.value.has(section.id);
 

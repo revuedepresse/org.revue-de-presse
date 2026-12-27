@@ -69,12 +69,14 @@ export const quotedPeriods = (
   return { ...artifact, weeks: pare(artifact.weeks), months: pare(artifact.months) };
 };
 
-// What a reader sees first: the period the scrubber starts on — the oldest,
-// where the record begins — the one it echoes a year earlier, and the same
-// for months, since the grain is one switch away.
-export const openingPeriods = (artifact: TwoPressesArtifact): string[] => {
+// What a reader sees first: the period the scrubber starts on — the first of
+// the year being read, or the oldest of the record when no year is named —
+// the one it echoes a year earlier, and the same for months, since the grain
+// is one switch away.
+export const openingPeriods = (artifact: TwoPressesArtifact, year?: number): string[] => {
   const opening = (periods: PressPeriod[]): string[] => {
-    const first = periods[0];
+    const first =
+      year === undefined ? periods[0] : periods.find((period) => period.year === year);
     if (!first) return [];
     return [periodKey(first), `${first.grain}-${first.year - 1}-${first.index}`];
   };

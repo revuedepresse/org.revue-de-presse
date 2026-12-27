@@ -89,7 +89,7 @@ const caption = computed(() => {
   const data = topics.value;
   if (!data) return '';
   const read = only.value === undefined ? `${data.years[0]} / ${data.years[1]}` : String(only.value);
-  return `Carte des sujets — ${read}`;
+  return `Carte des mots-clefs — ${read}`;
 });
 </script>
 

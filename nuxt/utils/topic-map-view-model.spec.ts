@@ -411,3 +411,36 @@ describe('topicMapViewModel — one year at a time', () => {
     expect(both.dots).toHaveLength(3);
   });
 });
+
+describe('the words a subject is matched on', () => {
+  const map = {
+    articles: 10,
+    regions: [
+      {
+        id: 0,
+        label: 'Paris',
+        terms: ['france', 'français', 'paris'],
+        articles: 10,
+        x: 0.2,
+        y: 0.3,
+      },
+      { id: 1, label: 'grève, syndicats', articles: 5, x: 0.6, y: 0.7 },
+    ],
+    edges: [],
+  } as never;
+
+  const view = topicMapViewModel(map, [2025, 2026]);
+
+  it('hands the drawing and the table the three words it was clustered on', () => {
+    expect(view.dots[0]?.keywords).toEqual(['france', 'français', 'paris']);
+    expect(view.rows.find((row) => row.id === 0)?.keywords).toEqual([
+      'france',
+      'français',
+      'paris',
+    ]);
+  });
+
+  it('falls back on the words of the name when the map named none', () => {
+    expect(view.dots[1]?.keywords).toEqual(['grève', 'syndicats']);
+  });
+});

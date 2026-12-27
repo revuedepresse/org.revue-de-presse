@@ -17,7 +17,10 @@ export default defineEventHandler(async (event) => {
 
   // An opening is what the page is served with: every period's figures, and
   // the quotes of the reading on screen only.
-  const opening = getQuery(event).ouverture !== undefined;
+  const query = getQuery(event);
+  const opening = query.ouverture !== undefined;
+  const asked = Number(query.annee);
+  const year = Number.isInteger(asked) ? asked : undefined;
 
-  return opening ? quotedPeriods(presses, openingPeriods(presses)) : presses;
+  return opening ? quotedPeriods(presses, openingPeriods(presses, year)) : presses;
 });
