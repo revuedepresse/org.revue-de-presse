@@ -261,12 +261,16 @@ test.describe('the year review, as it was asked for', () => {
     expect(await cards.count()).toBeGreaterThan(3);
   });
 
-  test('offers no year to switch to, and walks no years', async ({ page }) => {
+  // A year is chosen once, for the whole review; nothing walks the years
+  // inside a reading, and no filter cumulates them.
+  test('switches the year in one place, and walks no years inside a reading', async ({
+    page,
+  }) => {
     await open(page);
 
     await expect(page.locator('.rdp-year-filter')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /dérouler/i })).toHaveCount(0);
-    await expect(page.getByRole('radio', { name: /^2025$/ })).toHaveCount(0);
+    await expect(page.locator('[data-test="year-switch"]')).toHaveCount(1);
   });
 
   test('states a span inside the year it reads', async ({ page }) => {
@@ -344,6 +348,41 @@ test.describe('the year review, as it was asked for', () => {
     await expect(page.locator('[data-test="reading"]')).toBeVisible();
     await page.locator('.rdp-presses__note').first().hover();
     await expect(page.locator('.rdp-topic-map__outlet--aside')).toHaveCount(0);
+  });
+
+  test('reads one year, chosen once for every tab', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /carte/i }).click();
+
+    const bar = page.locator('[data-test="year-switch"]');
+    await expect(bar).toBeVisible();
+    await bar.getByText('2025', { exact: true }).click();
+
+    await expect(page).toHaveURL(/revue-de-l-annee-2025/);
+    // The tab a reader was on travels with the year, and so does the figure.
+    await expect(page.getByRole('tab', { name: /carte/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tabpanel', { name: /carte/i }).locator('.rdp-topic-map__title'))
+      .toContainText('2025');
+    await expect(page.locator('.rdp-presses__week-label')).toContainText('2025');
+  });
+
+  test('says what the map is before the list it is drawn from', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: /carte/i }).click();
+
+    const panel = page.getByRole('tabpanel', { name: /carte/i });
+    const title = panel.locator('.rdp-topic-map__title');
+    await expect(title).toBeVisible();
+    await expect(title).toContainText('2026');
+
+    const picker = panel.locator('.rdp-topic-map__lists');
+    const above = await title.boundingBox();
+    const below = await picker.boundingBox();
+    expect(above!.y, 'the title sits under the list picker').toBeLessThan(below!.y);
+    expect(above!.x, 'the title is not flush with the picker').toBeCloseTo(below!.x, -1);
   });
 
   test('calls what it lists keywords, not subjects', async ({ page }) => {

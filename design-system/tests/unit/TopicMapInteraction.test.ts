@@ -221,6 +221,26 @@ const carried = {
   ],
 };
 
+describe('TopicMap — a press opens what it published, not what it did not', () => {
+  it('asks for the subjects an outlet carried when its face is pressed', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await page.findAll('[data-test="outlet"]')[0].trigger('click');
+    const asked = page.emitted('open')?.[0]?.[0] as { key: string; subjects: number[] };
+    expect(asked.key).toBe('presse-mediapart.fr');
+    expect(asked.subjects.length).toBeGreaterThan(0);
+  });
+
+  it('lists under a face only what that press published', async () => {
+    const page = mount(TopicMapPlot, {
+      props: { ...props, publications: { key: 'presse-mediapart.fr', posts: carried.posts } },
+    });
+    await page.findAll('[data-test="outlet"]')[0].trigger('click');
+    const said = page.find('[data-test="publications"]').text();
+    expect(said).toContain('mediapart.fr');
+    expect(said).not.toContain('humanite.fr');
+  });
+});
+
 describe('TopicMap — a list never holds what it was not asked for', () => {
   it('lists under a node only the publications that say its keyword', async () => {
     const page = mount(TopicMapPlot, {

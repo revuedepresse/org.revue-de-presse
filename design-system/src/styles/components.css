@@ -1023,6 +1023,23 @@
           margin: 0;
           font-size: var(--font-size-status-text);
         }
+        .rdp-topic-map__title {
+          margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-content);
+          font-weight: 600;
+        }
+        .rdp-topic-map__caption--quiet {
+          /* The page states the title above the list it is drawn from; the
+             figure keeps it for anyone who hears the page. */
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
         .rdp-topic-map__ground {
           display: inline;
           margin: 0 0 0 0.6rem;
@@ -1331,6 +1348,11 @@
              apart. */
           white-space: nowrap;
         }
+        .rdp-topic-map__carrier-link {
+          display: inline-flex;
+          align-items: center;
+          cursor: pointer;
+        }
         .rdp-topic-map__carrier-face {
           inline-size: 1rem;
           block-size: 1rem;
@@ -1340,15 +1362,36 @@
              same outlet. */
           box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
         }
+        .rdp-topic-map__carrier-stand {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          inline-size: 1rem;
+          block-size: 1rem;
+          border-radius: 50%;
+          background: color-mix(in srgb, currentColor 12%, transparent);
+          box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+          font-size: 0.6rem;
+          line-height: 1;
+        }
         .rdp-topic-map__carrier-tally {
+          /* The figure beside a face opens a list, and says so the way the
+             figure in a year column does. */
+          font: inherit;
+          color: inherit;
+          background: none;
+          border: 0;
+          padding: 0.1rem 0.2rem;
+          cursor: pointer;
+          text-decoration: underline;
+          text-decoration-style: dotted;
+          text-underline-offset: 0.2em;
           font-variant-numeric: tabular-nums;
           min-inline-size: 2.5ch;
-          opacity: 0.8;
         }
-        .rdp-topic-map__carrier-tally::before {
-          content: '·';
-          margin-inline-end: 0.3rem;
-          opacity: 0.7;
+        .rdp-topic-map__carrier-tally:hover,
+        .rdp-topic-map__carrier-tally[aria-expanded='true'] {
+          text-decoration-style: solid;
         }
         .rdp-topic-map__carried {
           justify-self: start;
@@ -3494,11 +3537,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
-  padding: 1.5rem 1rem 2rem;
+  padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 2rem;
   font-size: var(--font-size-status-text);
 }
 .rdp-review-frame__foot a {
   color: inherit;
+}
+.rdp-presses__years {
+  margin-block-start: var(--separation-1);
 }
 .rdp-presses__head {
   display: flex;

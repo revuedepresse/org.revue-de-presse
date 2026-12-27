@@ -154,3 +154,54 @@ describe('the chrome of the map reads as one piece', () => {
     );
   });
 });
+
+describe('a figure that opens something looks the same wherever it stands', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('reads a carrier’s tally as the year’s figure reads: underlined, unframed', () => {
+    const tally = rule('.rdp-topic-map__carrier-tally');
+    expect(tally).toMatch(/border:\s*0/);
+    expect(tally).toMatch(/background:\s*none/);
+    expect(tally).toMatch(/text-decoration:\s*underline/);
+    expect(tally).toMatch(/text-decoration-style:\s*dotted/);
+    expect(tally).toMatch(/cursor:\s*pointer/);
+  });
+
+  it('puts the pointer’s hand on everything a reader can press here', () => {
+    for (const selector of [
+      '.rdp-topic-map__count',
+      '.rdp-topic-map__carrier-tally',
+      '.rdp-topic-map__carrier-link',
+      '.rdp-topic-map__replace',
+    ]) {
+      expect(rule(selector), `${selector} does not say it can be pressed`).toMatch(
+        /cursor:\s*pointer/,
+      );
+    }
+  });
+
+  it('drops the dot that separated a face from its tally', () => {
+    expect(sheet).not.toMatch(/\.rdp-topic-map__carrier-tally::before/);
+  });
+});
+
+describe('the frame of the review lines its edges up', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  const inlinePadding = (block: string): string =>
+    /padding(?:-inline)?:[^;]*/.exec(block)?.[0] ?? '';
+
+  it('starts the links at the foot where the link at the top starts', () => {
+    const top = inlinePadding(rule('.rdp-review-frame__top'));
+    const foot = inlinePadding(rule('.rdp-review-frame__foot'));
+    const edge = /clamp\(1\.25rem, 4vw, 3rem\)/;
+    expect(top).toMatch(edge);
+    expect(foot).toMatch(edge);
+  });
+});

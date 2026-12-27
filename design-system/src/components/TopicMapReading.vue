@@ -13,6 +13,7 @@
       <TopicPublicationsList
         :cards="cards"
         :words="said"
+        :press="press"
         :pending="pending"
         :locale="locale"
       />
@@ -36,6 +37,8 @@ const props = defineProps<{
   words?: string[];
   open?: boolean;
   pending?: boolean;
+  // The press whose own publications are listed, where a face opened them.
+  press?: string;
   // The id of the drawing, so a reader deep in a list can go back to it.
   backTo?: string;
   locale?: Locale;
@@ -47,6 +50,8 @@ const cards = computed(() => props.cards ?? []);
 // keep is matched on its own name, never on nothing: a list matched on
 // nothing holds whatever the page sent back.
 const said = computed(() => {
+  // A press is read by what it published, not by a word it must also say.
+  if (props.press) return [];
   const given = (props.words ?? []).filter((word) => word.trim() !== '');
   if (given.length > 0) return given;
   const at = props.at;
