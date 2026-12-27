@@ -1,5 +1,5 @@
 <template>
-  <fieldset class="rdp-choice-bar">
+  <fieldset class="rdp-choice-bar" :data-telling="open === undefined ? 'false' : 'true'">
     <legend class="rdp-choice-bar__legend">{{ legend }}</legend>
     <label
       v-for="choice in choices"

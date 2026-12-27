@@ -113,3 +113,16 @@ describe('a press always says what was pressed', () => {
     expect(page.emitted('choose')).toEqual([['coop'], ['coop']]);
   });
 });
+
+describe('the bar telling a reader something rises above the others', () => {
+  it('says so while a note is open, and stops saying so when it closes', async () => {
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    expect(page.find('fieldset').attributes('data-telling')).toBe('false');
+
+    await page.findAll('.rdp-choice-bar__choice')[0]!.trigger('pointerenter');
+    expect(page.find('fieldset').attributes('data-telling')).toBe('true');
+
+    await page.findAll('.rdp-choice-bar__choice')[0]!.trigger('pointerleave');
+    expect(page.find('fieldset').attributes('data-telling')).toBe('false');
+  });
+});
