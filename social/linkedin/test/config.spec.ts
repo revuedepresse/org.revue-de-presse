@@ -58,6 +58,7 @@ describe('loadConfig', () => {
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://revue-de-presse.org/lettre-quotidienne',
       'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
   });
 
@@ -89,7 +90,11 @@ describe('loadConfig', () => {
     expect(cfg.tz).toBe('UTC');
     expect(cfg.postFooterUrl).toBe('https://example.org/digest');
     expect(cfg.postHashtag).toBe('#MyDigest');
-    expect(cfg.newsletterUrls).toEqual({ fr: 'https://example.org/fr', 'coop-medias': 'https://example.org/coop' });
+    expect(cfg.newsletterUrls).toEqual({
+      fr: 'https://example.org/fr',
+      'coop-medias': 'https://example.org/coop',
+      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
+    });
   });
 
   it('throws listing a single missing key', async () => {

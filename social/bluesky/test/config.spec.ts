@@ -48,6 +48,7 @@ describe('loadConfig', () => {
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://revue-de-presse.org/lettre-quotidienne',
       'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
     // Coop-médias is built in but not published until enabled.
     expect(cfg.publishLists).toEqual(['fr']);
