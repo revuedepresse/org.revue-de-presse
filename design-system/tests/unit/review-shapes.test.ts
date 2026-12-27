@@ -16,13 +16,15 @@ const px = (name: string): number => {
 const CARD_COLUMN = 600;
 
 describe('the shapes of the review', () => {
-  it('rounds a corner just enough to soften it', () => {
-    expect(px('--radius-default')).toBeLessThanOrEqual(3);
-    expect(px('--radius-selectable')).toBeLessThanOrEqual(3);
-    expect(px('--radius-date-picker')).toBeLessThanOrEqual(3);
+  // The card is the daily review's own, down to its corners: the review of
+  // the year reuses it rather than restyling it.
+  it('keeps the corner the daily review gives a card', () => {
+    expect(px('--radius-default')).toBe(8);
+    expect(px('--radius-selectable')).toBe(4);
+    expect(px('--radius-date-picker')).toBe(4);
   });
 
-  it('rounds nothing in the review more than the tokens do', () => {
+  it('rounds nothing of the review’s own more than a touch', () => {
     const rounder = /border-radius:\s*([0-9.]+)rem/g;
     const rems = [...sheet.matchAll(rounder)].map((found) => Number(found[1]));
     for (const rem of rems) expect(rem).toBeLessThanOrEqual(0.2);
@@ -74,5 +76,24 @@ describe('the shapes of the review', () => {
   it('counts keywords under a family, not subjects', () => {
     expect(fr['topic-map.family.subjects']).toContain('mots-clefs');
     expect(fr['topic-map.family.subjects']).not.toContain('sujets');
+  });
+});
+
+describe('the faces of the press line up down the table', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    if (start < 0) return '';
+    return sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('lays the carriers of a subject out in columns, not in a run of words', () => {
+    const outlets = rule('.rdp-topic-map__row-outlets');
+    expect(outlets).toMatch(/display:\s*grid/);
+    expect(outlets).toMatch(/grid-template-columns/);
+  });
+
+  it('gives every tally the same width, so the next face starts in line', () => {
+    expect(rule('.rdp-topic-map__carrier-tally')).toMatch(/tabular-nums/);
+    expect(rule('.rdp-topic-map__carrier')).not.toMatch(/margin-inline-end/);
   });
 });

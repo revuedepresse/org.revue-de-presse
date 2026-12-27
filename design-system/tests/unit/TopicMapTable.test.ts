@@ -52,6 +52,7 @@ describe('TopicMapTable — the figures, stated', () => {
     );
   }
 
+
   it('states every region in the table, with both years', async () => {
     const html = await render();
     expect(html).toContain('gaza, israël');

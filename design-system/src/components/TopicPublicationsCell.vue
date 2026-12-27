@@ -1,5 +1,5 @@
 <template>
-  <td :colspan="colspan">
+  <td data-test="publications-cell" :colspan="colspan">
     <TopicPublicationsList
       :list-id="listId"
       :cards="cards"

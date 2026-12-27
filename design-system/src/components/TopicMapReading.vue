@@ -5,9 +5,14 @@
     </p>
     <template v-else>
       <p class="rdp-topic-map__reading-name">{{ at.name }}</p>
+      <p v-if="backTo && cards.length > 0" class="rdp-topic-map__reading-back">
+        <a data-test="back-to-map" class="rdp-topic-map__back" :href="`#${backTo}`">
+          {{ t('topic-map.back', {}, locale) }}
+        </a>
+      </p>
       <TopicPublicationsList
         :cards="cards"
-        :words="[at.name, ...at.keywords]"
+        :words="words ?? [at.name, ...at.keywords]"
         :pending="pending"
         :locale="locale"
       />
@@ -26,8 +31,13 @@ const props = defineProps<{
   // a title with the subjects it stands among.
   at?: { name: string; articles: number; keywords: string[]; about: string };
   cards?: BlueskyPost[];
+  // The words the cards on screen were matched on, which stay with them
+  // while the next node's travel.
+  words?: string[];
   open?: boolean;
   pending?: boolean;
+  // The id of the drawing, so a reader deep in a list can go back to it.
+  backTo?: string;
   locale?: Locale;
 }>();
 

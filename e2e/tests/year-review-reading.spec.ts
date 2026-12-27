@@ -91,7 +91,7 @@ test.describe('the year review, family by family', () => {
 });
 
 test.describe('the year review, pointing at the map', () => {
-  test('reads the pointed subject in its own place, and opens its publications', async ({
+  test('reads the pressed subject in its own place, and opens its publications', async ({
     page,
   }) => {
     await page.goto('/revue-de-l-annee-2026');
@@ -103,8 +103,14 @@ test.describe('the year review, pointing at the map', () => {
     const before = await reading.boundingBox();
     expect(before, 'the reading panel has no box').not.toBeNull();
 
-    await page.locator('[data-test="dot"]').first().hover();
-    await expect(reading.locator('[data-test="publications"], [data-test="publications-none"], [data-test="publications-pending"]').first()).toBeVisible();
+    await page.locator('[data-test="dot"]').first().click();
+    await expect(
+      reading
+        .locator(
+          '[data-test="publications"], [data-test="publications-none"], [data-test="publications-pending"]',
+        )
+        .first(),
+    ).toBeVisible();
 
     const box = await reading.boundingBox();
     expect(box!.x, 'the panel runs off the left of the page').toBeGreaterThanOrEqual(0);
