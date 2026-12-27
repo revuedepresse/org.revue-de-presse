@@ -469,3 +469,66 @@ describe('the words a subject is matched on', () => {
     expect(view.dots[1]?.keywords).toEqual(['grève', 'syndicats']);
   });
 });
+
+describe('the tallies beside a count decompose that count', () => {
+  const region = {
+    id: 1,
+    label: 'Gaza',
+    articles: 9,
+    x: 0.5,
+    y: 0.5,
+    years: [
+      { year: 2025, articles: 6 },
+      { year: 2026, articles: 3 },
+    ],
+    outlets: [
+      {
+        handle: 'a.fr',
+        articles: 5,
+        years: [
+          { year: 2025, articles: 4 },
+          { year: 2026, articles: 1 },
+        ],
+      },
+      { handle: 'b.fr', articles: 2, years: [{ year: 2025, articles: 2 }] },
+      { handle: 'c.fr', articles: 2, years: [{ year: 2026, articles: 2 }] },
+    ],
+  };
+  const map = { articles: 9, regions: [region], edges: [] };
+
+  it('tallies each title for the year on screen, not for both', () => {
+    const view = topicMapViewModel(map, [2025, 2026], { only: 2025 });
+    expect(view.rows[0]?.outlets).toEqual([
+      { handle: 'a.fr', articles: 4 },
+      { handle: 'b.fr', articles: 2 },
+    ]);
+    // c.fr carried nothing in 2025 and is not listed as carrying it.
+    expect(view.rows[0]?.outlets.map((outlet) => outlet.handle)).not.toContain('c.fr');
+  });
+
+  it('says how many the shown titles leave out, so the tallies close', () => {
+    const wide = {
+      ...map,
+      regions: [
+        {
+          ...region,
+          // Two more titles in 2025, so the year holds eight.
+          articles: 11,
+          years: [
+            { year: 2025, articles: 8 },
+            { year: 2026, articles: 3 },
+          ],
+          outlets: [
+            ...region.outlets,
+            { handle: 'd.fr', articles: 1, years: [{ year: 2025, articles: 1 }] },
+            { handle: 'e.fr', articles: 1, years: [{ year: 2025, articles: 1 }] },
+          ],
+        },
+      ],
+    };
+    const view = topicMapViewModel(wide, [2025, 2026], { only: 2025 });
+    const row = view.rows[0]!;
+    const shown = row.outlets.slice(0, 3).reduce((sum, outlet) => sum + outlet.articles, 0);
+    expect(shown + row.othersArticles).toBe(row.articles);
+  });
+});

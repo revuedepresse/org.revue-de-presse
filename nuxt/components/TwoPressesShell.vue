@@ -61,6 +61,16 @@ const read = (onglet: string): void => {
 // the tab and the list a reader is on travel with it.
 const years = YEAR_REVIEW_YEARS;
 
+const grain = computed(() => {
+  const asked = route.query.par;
+  return typeof asked === 'string' ? asked : undefined;
+});
+
+const readGrain = (next: string): void => {
+  if (next === grain.value) return;
+  router.replace({ query: { ...route.query, par: next } });
+};
+
 const readYear = (year: number): void => {
   if (year === only.value) return;
   // The page is served with the quotes of one period, the first of the year
@@ -80,8 +90,10 @@ const readYear = (year: number): void => {
     :reading="reading"
     :years="years"
     :year="only"
+    :grain="grain"
     @read="read"
     @year="readYear"
+    @grain="readGrain"
     @moved="year"
   >
     <template #map>

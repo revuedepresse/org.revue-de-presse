@@ -29,7 +29,7 @@ describe('ReviewFrame — what the accessibility statement promises every page',
     const back = page.find('[data-test="back-to-site"]');
     expect(back.exists()).toBe(true);
     expect(back.attributes('href')).toBe('/');
-    expect(back.text()).toContain('revue de presse');
+    expect(back.text()).toContain('revue-de-presse.org');
     expect(page.html().indexOf('back-to-site')).toBeLessThan(page.html().indexOf('le-contenu-lu'));
   });
 
