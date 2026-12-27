@@ -224,6 +224,31 @@ export const topicMapViewModel = (
     0,
   );
 
+  const nearest = (from: { cx: number; cy: number }): number | undefined => {
+    let found: number | undefined;
+    let closest = Infinity;
+    for (const [id, place] of places) {
+      const away = (place.cx - from.cx) ** 2 + (place.cy - from.cy) ** 2;
+      if (away < closest) {
+        closest = away;
+        found = id;
+      }
+    }
+    return found;
+  };
+
+  // The subjects an outlet is drawn against: those naming it as a carrier, or
+  // failing that the one it stands on.
+  const standsOn = (
+    outlet: { regions: number[] },
+    at: { cx: number; cy: number },
+  ): number[] => {
+    const named = outlet.regions.filter((id) => places.has(id));
+    if (named.length > 0) return named;
+    const closest = nearest(at);
+    return closest === undefined ? [] : [closest];
+  };
+
   const marks: TopicMapMark[] = (map.outlets ?? []).map((outlet) => {
     const r =
       loudestOutlet <= 0
@@ -240,10 +265,12 @@ export const topicMapViewModel = (
       cy: r + outlet.y * span.y,
       r,
       articles: held(outlet),
-      subjects: outlet.regions.flatMap((id) => {
-        const label = named.get(id);
-        return label === undefined ? [] : [label];
-      }),
+      subjects: standsOn(outlet, { cx: r + outlet.x * span.x, cy: r + outlet.y * span.y }).flatMap(
+        (id) => {
+          const label = named.get(id);
+          return label === undefined ? [] : [label];
+        },
+      ),
     };
   });
 
@@ -253,7 +280,7 @@ export const topicMapViewModel = (
   const ties: TopicMapTie[] = (map.outlets ?? []).flatMap((outlet) => {
     const from = marked.get(outlet.handle);
     if (!from) return [];
-    return outlet.regions.flatMap((id) => {
+    return standsOn(outlet, from).flatMap((id) => {
       const to = places.get(id);
       if (!to) return [];
       return [{ handle: outlet.handle, to: id, x1: from.cx, y1: from.cy, x2: to.cx, y2: to.cy }];
