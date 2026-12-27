@@ -82,3 +82,20 @@ export const homesOf = (dots: Dot[], field: Field, how: Arrangement): Map<number
     dots.map((dot) => [dot.id, inside(raw.get(dot.id) ?? { x: dot.cx, y: dot.cy }, dot, field)]),
   );
 };
+
+// What a reader picks goes to the middle, and the arrangement travels with
+// it: the distances and directions between keywords are what the drawing
+// says, so moving them apart to centre one would say something else.
+export const centredOn = (
+  homes: Map<number, Spot>,
+  field: Field,
+  picked: number | undefined,
+): Map<number, Spot> => {
+  if (picked === undefined) return homes;
+  const at = homes.get(picked);
+  if (at === undefined) return homes;
+  const by = { x: field.width / 2 - at.x, y: field.height / 2 - at.y };
+  return new Map(
+    [...homes].map(([id, spot]) => [id, { x: spot.x + by.x, y: spot.y + by.y }]),
+  );
+};
