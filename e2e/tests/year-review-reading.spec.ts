@@ -141,3 +141,79 @@ test.describe('the year review, arranging the map', () => {
     await expect(page.locator('[data-test="arrangement-note"]')).toContainText('volume');
   });
 });
+
+// The timeline is the review's first screen, and all of it is interaction:
+// ninety-five bars, two groupings and two steps. A page that is served but
+// never wakes up looks exactly like one that works, until something is
+// pressed — so these press each control and read what moved.
+test.describe('the year review, working its timeline', () => {
+  const position = (page: import('@playwright/test').Page) =>
+    page.locator('.rdp-presses__position').first();
+
+  test('moves the reading to the bar that was pressed', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+
+    const label = page.locator('.rdp-presses__week-label');
+    const opened = await label.innerText();
+    await expect(position(page)).toHaveText(/^1 \//);
+
+    await page.locator('[data-test="spark"]').nth(20).click();
+
+    await expect(position(page)).toHaveText(/^21 \//);
+    await expect(label).not.toHaveText(opened);
+  });
+
+  test('regroups the year by month, and back by week', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+
+    const bars = page.locator('[data-test="spark"]');
+    const byWeek = await bars.count();
+    expect(byWeek).toBeGreaterThan(50);
+
+    await page.getByRole('radio', { name: 'Mois' }).check();
+    await expect(page.locator('.rdp-presses__live')).toHaveText(/\d{4}$/);
+    const byMonth = await bars.count();
+    expect(byMonth, 'a month holds several weeks, so there are fewer of them').toBeLessThan(byWeek);
+    await expect(position(page)).toHaveText(new RegExp(`/ ${byMonth}$`));
+
+    await page.getByRole('radio', { name: 'Semaine' }).check();
+    await expect(page.locator('.rdp-presses__live')).toHaveText(/^semaine du/);
+    expect(await bars.count()).toBe(byWeek);
+  });
+
+  test('steps to the next period and back, and stops at the first', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+
+    const back = page.getByRole('button', { name: /précédente/i });
+    const on = page.getByRole('button', { name: /suivante/i });
+    await expect(back).toBeDisabled();
+
+    await on.click();
+    await expect(position(page)).toHaveText(/^2 \//);
+    await expect(back).toBeEnabled();
+
+    await back.click();
+    await expect(position(page)).toHaveText(/^1 \//);
+    await expect(back).toBeDisabled();
+  });
+
+  test('serves every file the review asks of it', async ({ page }) => {
+    const missing: string[] = [];
+    page.on('response', (answer) => {
+      const url = new URL(answer.url());
+      const ours = url.host === new URL(page.url() || 'http://localhost').host;
+      if (answer.status() >= 400 && (ours || url.pathname.startsWith('/_nuxt/'))) {
+        missing.push(`${answer.status()} ${url.pathname}`);
+      }
+    });
+
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+
+    expect(missing, 'the page is served with files it cannot fetch').toEqual([]);
+  });
+});
