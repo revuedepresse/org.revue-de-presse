@@ -45,7 +45,16 @@ describe('skip link (RGAA 5 criterion 12.7)', () => {
   it('the skip link is reachable rather than hidden from assistive tech', () => {
     const source = read('App');
     expect(source).not.toMatch(/class="rdp-app__skip-link"[^>]*aria-hidden/);
-    expect(stylesFor('App')).toMatch(/\.rdp-app__skip-link:focus/);
+    expect(styleSheet()).toMatch(/^\.rdp-app__skip-link:focus/m);
+  });
+
+  it('the year review carries the same link, under the same rules', () => {
+    const source = read('ReviewFrame');
+    expect(source).toMatch(/class="rdp-app__skip-link"/);
+    expect(source).not.toMatch(/class="rdp-app__skip-link"[^>]*aria-hidden/);
+    const target = source.match(/class="rdp-app__skip-link"[\s\S]*?href="#([\w-]+)"/);
+    expect(target, 'skip link has no href').not.toBeNull();
+    expect(styleSheet()).toMatch(/^\.rdp-app__skip-link \{/m);
   });
 
   it('the skip link is translated in both dictionaries', () => {

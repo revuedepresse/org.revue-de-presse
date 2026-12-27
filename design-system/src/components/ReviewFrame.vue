@@ -1,6 +1,11 @@
 <template>
   <div data-testid="app-shell" class="rdp-review-frame">
     <a class="rdp-app__skip-link" href="#contenu-principal">{{ t('app.skip-to-content') }}</a>
+    <nav class="rdp-review-frame__top" :aria-label="t('review-frame.top')">
+      <a data-test="back-to-site" class="rdp-review-frame__back" href="/">
+        {{ t('review-frame.home') }}
+      </a>
+    </nav>
     <OfflineNotice v-if="offline" class="rdp-review-frame__offline" :locale="locale" />
     <slot />
     <footer class="rdp-review-frame__foot" :aria-label="t('review-frame.foot')">

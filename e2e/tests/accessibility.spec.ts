@@ -72,19 +72,40 @@ test('the skip link is the first thing the keyboard reaches, and it works', asyn
   await page.goto('/');
   await expect(appShell(page)).toBeVisible();
   await hydrated(page);
+const SKIPS = [
+  { id: 'the site', path: '/' },
+  { id: 'the year review', path: '/revue-de-l-annee-2026' },
+];
 
-  await page.keyboard.press('Tab');
+for (const route of SKIPS) {
+  test(`the skip link on ${route.id} is the first thing the keyboard reaches, and it works`, async ({
+    page,
+  }) => {
+    await page.goto(route.path);
+    await expect(appShell(page)).toBeVisible();
 
-  const skipLink = page.locator('.rdp-app__skip-link');
-  await expect(skipLink).toBeFocused();
-  // Criterion 12.7 asks for a link that can be seen once it is reached, not
-  // merely one that exists: off-screen until focused, on-screen after.
-  await expect(skipLink).toBeVisible();
+    const skipLink = page.locator('.rdp-app__skip-link');
+    const parked = await skipLink.boundingBox();
+    expect(parked, `the skip link has no box on ${route.path}`).not.toBeNull();
+    expect(
+      (parked?.x ?? 0) + (parked?.width ?? 0),
+      `the skip link sits on screen before it is focused on ${route.path}`,
+    ).toBeLessThanOrEqual(0);
 
-  await expect(page.locator('#contenu-principal')).toHaveCount(1);
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#contenu-principal$/);
-});
+    await page.keyboard.press('Tab');
+    await expect(skipLink).toBeFocused();
+    // Criterion 12.7 asks for a link that can be seen once it is reached, not
+    // merely one that exists: off-screen until focused, on-screen after.
+    await expect(skipLink).toBeVisible();
+    const reached = await skipLink.boundingBox();
+    expect(reached?.x ?? -1, `the skip link stays off screen once focused on ${route.path}`)
+      .toBeGreaterThanOrEqual(0);
+
+    await expect(page.locator('#contenu-principal')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#contenu-principal$/);
+  });
+}
 
 test('every interactive element keeps a visible focus indicator', async ({ page }) => {
   await page.goto('/');
