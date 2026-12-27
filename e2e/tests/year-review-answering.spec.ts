@@ -257,7 +257,7 @@ test.describe('the year review, changing the list under an open keyword', () => 
 
     // The same keyword, read against another list of titles.
     await page
-      .locator('.rdp-choice-bar__choice:visible', { hasText: /^Coop-médias$/ })
+      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
       .first()
       .click();
     await page.waitForTimeout(3000);

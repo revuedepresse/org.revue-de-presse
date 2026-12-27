@@ -333,12 +333,18 @@ watch(
 const open = ref<{ key: string; cell: string } | undefined>(undefined);
 
 // What was opened was opened about one publisher list. Another list means
-// other publications, so the row closes rather than standing with an answer
-// about a list the reader has left.
+// other publications: the reading stays where the reader put it when the new
+// list carries that keyword too — the shell asks again for it, so what stands
+// is about the list now read — and closes when the keyword is not there.
 watch(
   () => props.rows,
   () => {
-    open.value = undefined;
+    const standing = open.value;
+    if (standing === undefined) return;
+    const carried =
+      props.rows.some((row) => subjectKey(row.id) === standing.key) ||
+      sections.value.some((section) => section.key === standing.key);
+    if (!carried) open.value = undefined;
   },
 );
 
