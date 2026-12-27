@@ -10,7 +10,7 @@ const dicts: Record<Locale, Record<string, string>> = {
   'en-US': enUS as Record<string, string>,
 };
 
-import { AsyncLocalStorage } from 'node:async_hooks';
+import type { AsyncLocalStorage } from 'node:async_hooks';
 
 let currentLocale: Locale = 'fr-FR';
 
@@ -22,10 +22,33 @@ let currentLocale: Locale = 'fr-FR';
 const STORE = Symbol.for('revue-de-presse.i18n.per-rendering');
 const globals = globalThis as unknown as Record<symbol, AsyncLocalStorage<Locale> | undefined>;
 
-export function perRenderingStore(): AsyncLocalStorage<Locale> | undefined {
-  if (typeof AsyncLocalStorage !== 'function') return undefined;
+type AsyncLocalStorageClass = new () => AsyncLocalStorage<Locale>;
 
-  return globals[STORE] ?? (globals[STORE] = new AsyncLocalStorage<Locale>());
+// This module is bundled for the browser too, where a static import of
+// node:async_hooks is replaced by a stub that throws on any access — a
+// `typeof` on the imported binding included. Reaching the class through the
+// runtime instead keeps the name out of the bundle, so a browser simply
+// finds nothing here.
+function asyncLocalStorageClass(): AsyncLocalStorageClass | undefined {
+  const runtime = globalThis as {
+    AsyncLocalStorage?: AsyncLocalStorageClass;
+    process?: { getBuiltinModule?: (id: string) => unknown };
+  };
+
+  if (typeof runtime.AsyncLocalStorage === 'function') return runtime.AsyncLocalStorage;
+
+  const builtin = runtime.process?.getBuiltinModule?.('node:async_hooks') as
+    | { AsyncLocalStorage?: AsyncLocalStorageClass }
+    | undefined;
+
+  return typeof builtin?.AsyncLocalStorage === 'function' ? builtin.AsyncLocalStorage : undefined;
+}
+
+export function perRenderingStore(): AsyncLocalStorage<Locale> | undefined {
+  const Store = asyncLocalStorageClass();
+  if (Store === undefined) return undefined;
+
+  return globals[STORE] ?? (globals[STORE] = new Store());
 }
 
 export function setLocale(locale: Locale): void {
