@@ -1570,10 +1570,12 @@
         }
         .rdp-choice-bar__input {
           position: absolute;
-          /* The radio is there for the keyboard and for anyone listening; a
-             pointer lands on the label, which is what a reader sees. Left
-             alive it sat over the label's middle and swallowed the press. */
-          pointer-events: none;
+          /* Pinned to the corner, out of the way of the press: left at its
+             static place the radio sat over the middle of its own label and
+             swallowed presses aimed there. It stays operable — a keyboard,
+             a screen reader and a test can all still reach it. */
+          inset-block-start: 0;
+          inset-inline-start: 0;
           opacity: 0;
           inline-size: 1px;
           block-size: 1px;

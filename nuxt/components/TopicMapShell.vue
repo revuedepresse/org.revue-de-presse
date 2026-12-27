@@ -23,15 +23,21 @@ const variant = computed(() => {
   return { year, list: publisherListFromQuery(route.query.liste) };
 });
 
-const { data: topics, status: topicsStatus } = await useAsyncData<TopicMapArtifact | null>(
-  'year-review-topic-map',
-  () => {
-    if (!variant.value) return Promise.resolve(null);
-    return $fetch<TopicMapArtifact>('/api/revue-de-l-annee/carte', {
-      query: { liste: variant.value.list },
-    }).catch(() => null);
+// Asked for by address, with the list in the address: one stored answer per
+// list, and the question is re-read from the page a reader is on. Under one
+// key, with the list taken from a computed, a page left behind by the year
+// switch kept answering for the list it was built with.
+const listAsked = computed(() => variant.value?.list);
+
+const { data: topics, status: topicsStatus } = await useFetch<TopicMapArtifact | null>(
+  '/api/revue-de-l-annee/carte',
+  {
+    query: { liste: listAsked },
+    default: () => null,
+    // A map that cannot be fetched leaves the page standing with what it
+    // has; the panel says so.
+    onResponseError: () => undefined,
   },
-  { watch: [variant] },
 );
 
 // The review of a year reads that year. The corpus holds the year before it
