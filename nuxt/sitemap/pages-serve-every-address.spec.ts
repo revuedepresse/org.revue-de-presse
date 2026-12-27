@@ -113,7 +113,7 @@ const routePatterns = (): { file: string; pattern: RegExp }[] => {
     ];
 
     return spellings.map((spelling) => ({
-      file: (route as { file: string }).file,
+      file: (route as unknown as { file: string }).file,
       pattern: patternFor(spelling),
     }));
   });
