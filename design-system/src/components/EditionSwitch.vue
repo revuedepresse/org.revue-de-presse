@@ -7,6 +7,10 @@ type EditionSwitchProps = {
   locale?: Locale;
   href: string;
   target: Locale;
+  // The app may route to the other edition itself rather than let the
+  // browser fetch the document again. The href stays either way: it is what
+  // a middle click, a copied link and a reader without scripting follow.
+  onNavigate?: (href: string) => void;
 };
 
 const props = defineProps<EditionSwitchProps>();
@@ -29,6 +33,18 @@ const language = computed(() => t(`edition.language.${props.target}`, undefined,
 const languageInProse = computed(() =>
   t(`edition.language-in-prose.${props.target}`, undefined, props.locale),
 );
+
+// A plain left click is the only one we take over. Anything the reader means
+// as "open this somewhere else" — a modifier, the middle button — is left to
+// the browser, which already does it correctly.
+const navigate = (event: MouseEvent): void => {
+  if (props.onNavigate === undefined) return;
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  event.preventDefault();
+  props.onNavigate(props.href);
+};
 </script>
 
 <template>
@@ -38,6 +54,7 @@ const languageInProse = computed(() =>
     :hreflang="target"
     :lang="target"
     :aria-label="t('edition.switch.aria-label', { language: languageInProse }, locale)"
+    @click="navigate"
   >
     <span class="rdp-edition-switch__flag" aria-hidden="true">{{ flag }}</span>
     <span class="rdp-edition-switch__language">{{ language }}</span>

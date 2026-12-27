@@ -92,6 +92,14 @@ const editionSwitchHref = computed(() =>
     : counterpartPath(route.path, editionSwitchTarget.value),
 );
 
+// The switch is a real link, so without this the browser fetches the whole
+// document again and the reader waits through a cold render for a page the
+// app could have drawn itself. The locale plugin already follows every route
+// change, so the new edition's language arrives with the route.
+const goToOtherEdition = (href: string): void => {
+  void router.push(href);
+};
+
 // The addresses this edition keeps its own pages at, for the documents that
 // link to one another. The newsletter is null outside French: its signup
 // names the French lists, so the US edition has none to point at.
@@ -636,6 +644,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :locale="editionLocale"
     :edition-switch-href="editionSwitchHref"
     :edition-switch-target="editionSwitchTarget"
+    :on-edition-switch="goToOtherEdition"
     :page-links="pageLinks"
     :layout="layout"
     :offline="offline"

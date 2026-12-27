@@ -161,68 +161,53 @@
           flex: 0 0 auto;
           display: flex;
           align-items: center;
-          padding-right: var(--separation-2);
+          /* This takes the row's slack for the whole trailing group. The
+             switch beside it must not take any, or the two share the spare
+             width and both drift towards the middle. */
+          margin-left: auto;
         }
-        /* The edition switch sits in the header ribbon, which is outside
-           .rdp-document, so none of the document link rules reach it: left to
-           itself it rendered in the browser's own blue, next to a page using
-           the palette's. It takes the same token, so one blue runs through
-           the page.
-
-           Only the language is underlined. The flag is decorative and hidden
-           from assistive technology, and an underline running under it reads
-           as part of the link's text. */
+        /* The edition switch sits in the header ribbon, outside
+           .rdp-document, so no document link rule reaches it and it has to
+           carry its own appearance. */
         .rdp-edition-switch {
           display: inline-flex;
           align-items: center;
           gap: var(--separation-0);
-          /* The switch alone takes the row's slack, which carries it and the
-             action to the trailing edge together and seats the switch
-             immediately left of the action. Giving both an automatic margin
-             splits the slack between them, which is what left this drifting
-             along the row as the wordmark grew and shrank. */
-          margin-left: auto;
-          padding-left: var(--separation-2);
-          padding-right: var(--separation-1);
-          color: var(--link-fg-on-light);
+          /* The action takes the row's slack and the switch follows it, so
+             the pair holds the trailing edge together rather than drifting
+             into the middle of the banner as the wordmark changes width. */
+          margin-left: var(--separation-1);
+          margin-right: var(--separation-2);
+          /* Reads as a sibling of the live button beside it: same pill, same
+             green, same weight. Its own colours, not the link tokens, since
+             it no longer sits on the white band. */
+          padding: 0.4rem 0.7rem;
+          border-radius: 999px;
+          background: var(--color-brand);
+          color: var(--color-white);
+          font: 600 0.78rem/1 system-ui, sans-serif;
           text-decoration: none;
-          /* Never the row's slack: the header beside it is what gives way
-             when there is not enough width, as it already does for the
-             account action. A control squeezed to nothing is not a control,
-             and on a phone this is the only way out of an edition the reader
-             may not be able to read. */
           flex: 0 0 auto;
           white-space: nowrap;
-          /* Comfortably tappable on a touch screen without growing the
-             header's height: the padding reaches the ribbon's full height
-             rather than pushing it taller. */
-          min-height: 44px;
         }
-        .rdp-edition-switch__language {
-          text-decoration: underline;
-        }
-        .rdp-edition-switch:hover {
-          color: var(--link-fg-on-light-hover);
+        .rdp-edition-switch:hover,
+        .rdp-edition-switch:focus-visible {
+          background: var(--link-fg-on-light-hover);
+          color: var(--color-white);
         }
         .rdp-edition-switch:focus-visible {
           outline: 2px solid var(--focus-ring);
           outline-offset: 2px;
         }
-        /* The emoji carries its own line box; normalising it keeps the row's
-           baseline where the header's own text put it. */
         .rdp-edition-switch__flag {
           line-height: 1;
         }
-        .rdp-app--mobile .rdp-app__header-inner {
-          max-width: 480px;
-        }
-        /* On a phone the row is tight, so the padding tightens with it. The
-           label itself stays: two letters cost almost nothing, and a flag on
-           its own names a country rather than a language. */
+
+        /* On a phone the row is tight, so the margins tighten with it. */
         @media (max-width: 420px) {
           .rdp-edition-switch {
-            padding-left: var(--separation-1);
-            padding-right: var(--separation-1);
+            margin-left: var(--separation-0);
+            margin-right: var(--separation-1);
           }
         }
         /* Drop AppHeader’s own white bg + border so the ribbon’s full-width

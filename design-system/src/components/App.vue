@@ -13,15 +13,16 @@
           :authenticated="false"
           :onLogoClick="(event) => goHome()"
         ></AppHeader>
+        <div v-if="$slots['header-action']" class="rdp-app__header-action">
+          <slot name="header-action"></slot>
+        </div>
         <EditionSwitch
           v-if="editionSwitchHref !== undefined && editionSwitchTarget !== undefined"
           :locale="locale"
           :href="editionSwitchHref"
           :target="editionSwitchTarget"
+          :onNavigate="onEditionSwitch"
         ></EditionSwitch>
-        <div v-if="$slots['header-action']" class="rdp-app__header-action">
-          <slot name="header-action"></slot>
-        </div>
       </div>
     </div>
     <template v-if="showPopularNews === true">
@@ -498,6 +499,7 @@ type AppProps = {
   // Absent means there is nothing to switch to, and no control is rendered.
   editionSwitchHref?: string;
   editionSwitchTarget?: Locale;
+  onEditionSwitch?: (href: string) => void;
   // Where this edition keeps the pages its documents link to. This package
   // knows no addresses, so the edition that renders it supplies them.
   pageLinks?: SitemapLinks;
