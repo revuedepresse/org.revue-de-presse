@@ -164,6 +164,9 @@
              switch beside it must not take any, or the two share the spare
              width and both drift towards the middle. */
           margin-left: auto;
+          /* Ends where .rdp-app__content ends: the two share a width cap,
+             but only the content insets itself by this step. */
+          padding-right: var(--separation-2);
         }
         /* The edition switch sits in the header ribbon, outside
            .rdp-document, so no document link rule reaches it and it has to
