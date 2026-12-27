@@ -56,8 +56,8 @@ describe('loadConfig', () => {
     // Coop-médias is built in but not posted until enabled.
     expect(cfg.publishLists).toEqual(['fr']);
     expect(cfg.newsletterUrls).toEqual({
-      fr: 'https://revue-de-presse.org/lettre-quotidienne',
-      'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+      fr: 'https://revue-de-presse.org/fr-FR/lettre-quotidienne',
+      'coop-medias': 'https://revue-de-presse.org/fr-FR/lettre-quotidienne-coop-medias',
       'us': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
   });

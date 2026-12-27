@@ -90,19 +90,19 @@ describe('buildLegacySitemapUrls', () => {
   it('includes the fixed pages with their legacy lastmods', async () => {
     const urls = await buildLegacySitemapUrls();
     const byLoc = new Map(urls.map((u) => [u.loc, u]));
-    expect(byLoc.get('/mentions-legales')?.lastmod).toBe(
+    expect(byLoc.get('/fr-FR/mentions-legales')?.lastmod).toBe(
       new Date('2026-05-27').toISOString(),
     );
-    expect(byLoc.get('/conditions-utilisation')?.lastmod).toBe(
+    expect(byLoc.get('/fr-FR/conditions-utilisation')?.lastmod).toBe(
       new Date('2026-05-27').toISOString(),
     );
-    expect(byLoc.get('/nous-contacter')?.lastmod).toBe(
+    expect(byLoc.get('/fr-FR/nous-contacter')?.lastmod).toBe(
       new Date('2023-03-02').toISOString(),
     );
-    expect(byLoc.get('/nous-soutenir')?.lastmod).toBe(
+    expect(byLoc.get('/fr-FR/nous-soutenir')?.lastmod).toBe(
       new Date('2023-03-07').toISOString(),
     );
-    expect(byLoc.get('/sources')?.lastmod).toBe(
+    expect(byLoc.get('/fr-FR/sources')?.lastmod).toBe(
       new Date('2025-03-08').toISOString(),
     );
   });
@@ -152,7 +152,7 @@ describe('buildLegacySitemapUrls', () => {
       return `${y}-${m}-${day}`;
     })();
     const matchingYesterday = urls.filter((u) =>
-      u.loc.startsWith(`/${yesterdayIso}/actualites-du-`),
+      u.loc.startsWith(`/fr-FR/${yesterdayIso}/actualites-du-`),
     );
     // Once per list and ranking, and no more: days() still filters yesterday
     // out of the archive.
@@ -169,9 +169,9 @@ describe('buildLegacySitemapUrls', () => {
       expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(segment))).toBe(true);
     }
     expect(SOURCES_PATHS).toEqual([
-      '/sources',
-      '/sources/medias-societaires-coop-medias',
-      '/sources/presse-francaise-et-medias-societaires-coop-medias',
+      '/fr-FR/sources',
+      '/fr-FR/sources/medias-societaires-coop-medias',
+      '/fr-FR/sources/presse-francaise-et-medias-societaires-coop-medias',
       '/en-US/sources',
     ]);
     for (const path of SOURCES_PATHS) expect(locs).toContain(path);
@@ -198,10 +198,10 @@ describe('buildLegacySitemapUrls', () => {
   it('archives every day once per list and ranking', async () => {
     const urls = await buildLegacySitemapUrls();
     const dated = urls.filter((u) => u.loc.includes('/actualites-du-'));
-    const firstDay = dated.filter((u) => u.loc.startsWith('/2025-03-04/'));
+    const firstDay = dated.filter((u) => u.loc.startsWith('/fr-FR/2025-03-04/'));
 
     expect(
-      firstDay.map((u) => u.loc.replace(/^\/2025-03-04\/actualites-du-[^/]+/, '')),
+      firstDay.map((u) => u.loc.replace(/^\/fr-FR\/2025-03-04\/actualites-du-[^/]+/, '')),
     ).toEqual(DAY_VARIANT_SEGMENTS);
     expect(dated.length % DAY_VARIANT_SEGMENTS.length).toBe(0);
     // A day carries the same lastmod whichever list and ranking read it.
@@ -216,7 +216,7 @@ describe('buildLegacySitemapUrls', () => {
   it('carries both rankings of a day, the default spelled by its absence', async () => {
     const urls = await buildLegacySitemapUrls();
     const locs = urls.map((u) => u.loc);
-    const day = '/2025-03-04/actualites-du-mardi-4-mars-2025';
+    const day = '/fr-FR/2025-03-04/actualites-du-mardi-4-mars-2025';
 
     expect(DAY_VARIANT_SEGMENTS).toEqual([
       '',
@@ -256,7 +256,7 @@ describe('buildLegacySitemapUrls', () => {
 
   it('gives a day one lastmod across every address it has', async () => {
     const urls = await buildLegacySitemapUrls();
-    const day = '/2025-03-04/';
+    const day = '/fr-FR/2025-03-04/';
     const lastmods = new Set(
       urls.filter((u) => u.loc.startsWith(day)).map((u) => u.lastmod),
     );
@@ -277,7 +277,7 @@ describe('buildLegacySitemapUrls', () => {
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     })();
-    const matchingToday = urls.filter((u) => u.loc.startsWith(`/${todayIso}/`));
+    const matchingToday = urls.filter((u) => u.loc.startsWith(`/fr-FR/${todayIso}/`));
     expect(matchingToday.length).toBe(0);
   });
 
@@ -307,7 +307,7 @@ describe('a list that started later', () => {
     for (const list of PUBLISHER_LISTS) {
       const [y, m, d] = list.firstDay;
       const first = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const prefix = list.locale === 'fr-FR' ? '' : `/${list.locale}`;
+      const prefix = `/${list.locale}`;
       const datedForList = urls
         .filter((u) => u.loc.includes('/actualites-du-') && u.loc.startsWith(`${prefix}/2`))
         .map((u) => u.loc.slice(prefix.length + 1, prefix.length + 11));

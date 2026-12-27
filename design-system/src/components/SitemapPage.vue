@@ -1,19 +1,19 @@
 <template>
   <article class="rdp-document rdp-document--prose rdp-sitemap-page">
-    <h1>Plan du site</h1>
-    <h2 id="map-publications">Les publications</h2>
+    <h1>{{ t("sitemap.heading") }}</h1>
+    <h2 id="map-publications">{{ t("sitemap.publications.heading") }}</h2>
     <ul aria-labelledby="map-publications">
       <li>
-        <a href="/">Les publications du jour</a> — les dix publications médias
-        les plus relayées la veille.
+        <a :href="links?.home ?? '/'">{{ t("sitemap.publications.today.label") }}</a>
+        — {{ t("sitemap.publications.today.text") }}
       </li>
       <li>
-        Chaque journée a sa page, à l'adresse <code>/aaaa-mm-jj</code>. Le
-        calendrier de la barre latérale ouvre n'importe quelle journée depuis le
-        4&nbsp;mars&nbsp;2025.
+        {{ t("sitemap.publications.by-day.before") }}
+        <code>{{ t("sitemap.publications.by-day.pattern") }}</code
+        >. {{ t("sitemap.publications.by-day.after") }}
       </li>
       <li>
-        Les dernières journées, directement&nbsp;:
+        {{ t("sitemap.publications.recent") }}&nbsp;:
         <ul class="rdp-sitemap-page__days">
           <template v-if="recentDays">
             <template :key="day.href" v-for="(day, index) in recentDays">
@@ -25,10 +25,13 @@
         </ul>
       </li>
       <li>
-        Trois listes sont proposées pour chaque journée&nbsp;: médias français,
-        Coop-médias, et les deux réunies. Le sélecteur de listes se trouve sous
-        le calendrier — et, sur un téléphone, derrière le bouton des filtres,
-        qu'un script ouvre. Les voici donc en clair&nbsp;:
+        {{
+          t(
+            (lists?.length ?? 0) === 1
+              ? "sitemap.publications.lists.sole"
+              : "sitemap.publications.lists"
+          )
+        }}
         <ul class="rdp-sitemap-page__days">
           <template v-if="lists">
             <template :key="list.href" v-for="(list, index) in lists">
@@ -40,43 +43,47 @@
         </ul>
       </li>
     </ul>
-    <h2 id="map-about">À propos du site</h2>
+    <h2 id="map-about">{{ t("sitemap.about.heading") }}</h2>
     <ul aria-labelledby="map-about">
       <li>
-        <a href="/sources">Sources des brèves</a> — les comptes suivis et d'où
-        vient chaque liste.
+        <a :href="links?.sources ?? '/sources'">{{ t("sitemap.about.sources.label") }}</a>
+        — {{ t("sitemap.about.sources.text") }}
+      </li>
+      <li v-if="links?.newsletter !== null">
+        <a :href="links?.newsletter ?? '/fr-FR/lettre-quotidienne'">{{
+          t("sitemap.about.newsletter.label")
+        }}</a>
+        — {{ t("sitemap.about.newsletter.text") }}
       </li>
       <li>
-        <a href="/lettre-quotidienne">La lettre quotidienne</a> — s'abonner au
-        résumé du jour.
+        <a :href="links?.support ?? '/fr-FR/nous-soutenir'">{{ t("sitemap.about.support.label") }}</a>
+        — {{ t("sitemap.about.support.text") }}
       </li>
       <li>
-        <a href="/nous-soutenir">Nous soutenir</a> — comment le site est
-        financé.
-      </li>
-      <li>
-        <a href="/nous-contacter">Nous contacter</a> — signaler une erreur ou
-        poser une question.
+        <a :href="links?.contact ?? '/fr-FR/nous-contacter'">{{ t("sitemap.about.contact.label") }}</a>
+        — {{ t("sitemap.about.contact.text") }}
       </li>
     </ul>
-    <h2 id="map-legal">Mentions et conformité</h2>
+    <h2 id="map-legal">{{ t("sitemap.legal.heading") }}</h2>
     <ul aria-labelledby="map-legal">
       <li>
-        <a href="/mentions-legales"
-          >Mentions légales et politique de confidentialité</a
-        >
+        <a :href="links?.legal ?? '/fr-FR/mentions-legales'">{{ t("sitemap.legal.notice") }}</a>
       </li>
-      <li><a href="/conditions-utilisation">Conditions d'utilisation</a></li>
       <li>
-        <a href="/accessibilite">Accessibilité</a> — état de conformité,
-        fonctionnalités disponibles et comment signaler un problème.
+        <a :href="links?.terms ?? '/fr-FR/conditions-utilisation'">{{ t("sitemap.legal.terms") }}</a>
+      </li>
+      <li>
+        <a :href="links?.accessibility ?? '/fr-FR/accessibilite'">{{
+          t("sitemap.legal.accessibility.label")
+        }}</a>
+        — {{ t("sitemap.legal.accessibility.text") }}
       </li>
     </ul>
-    
   </article>
 </template>
 
 <script setup lang="ts">
+import { t } from "../utils/i18n";
 // The site map, and the second navigation system criterion 12.1 asks for: it
 // wants two of {menu, plan du site, moteur de recherche}, and the footer menu
 // was the only one.
@@ -118,9 +125,26 @@ export type SitemapList = {
   href: string;
   label: string;
 };
+// The addresses of the pages this map names, in the edition being served.
+// This package knows no addresses, so whoever renders it supplies them; a
+// null newsletter marks an edition that has none.
+export type SitemapLinks = {
+  home?: string;
+  sources?: string;
+  newsletter?: string | null;
+  support?: string;
+  contact?: string;
+  legal?: string;
+  terms?: string;
+  accessibility?: string;
+  // The map does not link to itself; the footer does.
+  sitemap?: string;
+};
+
 export interface SitemapPageProps {
   recentDays?: SitemapDay[];
   lists?: SitemapList[];
+  links?: SitemapLinks;
 }
 
 const props = defineProps<SitemapPageProps>();

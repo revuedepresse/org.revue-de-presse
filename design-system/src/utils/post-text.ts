@@ -29,7 +29,10 @@ const MIN_WORDS_IN_A_CITATION = 4;
 
 const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
-const withoutTrailingSpaces = (s: string): string => s.replace(/[ \t]+$/gm, '');
+// Only where a line actually ends. This runs on each run of text the card
+// splits out, so an end-of-string anchor would eat the space that separates
+// a word from the mention or link beginning the next run.
+const withoutTrailingSpaces = (s: string): string => s.replace(/[ \t]+(?=\r?\n)/g, '');
 
 export const refinePostText = (raw: string): TextPiece[] => {
   const value = withoutTrailingSpaces(raw);

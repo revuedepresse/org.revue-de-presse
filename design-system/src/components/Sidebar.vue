@@ -44,6 +44,15 @@
       :onSitemapClick="(event) => onSitemapClick?.()"
       :onNewsletterClick="(event) => onNewsletterClick?.()"
       :showNewsletter="showNewsletter"
+      :singleNewsletter="locale === 'en-US'"
+      :legalNoticeHref="pageLinks?.legal"
+      :termsOfServiceHref="pageLinks?.terms"
+      :contactHref="pageLinks?.contact"
+      :supportHref="pageLinks?.support"
+      :sourcesHref="pageLinks?.sources"
+      :accessibilityHref="pageLinks?.accessibility"
+      :sitemapHref="pageLinks?.sitemap"
+      :newsletterHref="pageLinks?.newsletter ?? undefined"
     ></BannerAbout
     >
   </aside>
@@ -88,6 +97,20 @@ type SidebarProps = {
   onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
+  // The addresses this edition keeps its own pages at. Without them the
+  // banner below falls back to the French ones, which is how the US edition
+  // came to send every reader of its footer into the French site.
+  pageLinks?: {
+    home?: string;
+    sources?: string;
+    newsletter?: string | null;
+    support?: string;
+    contact?: string;
+    legal?: string;
+    terms?: string;
+    accessibility?: string;
+    sitemap?: string;
+  };
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and
   // the visitor do not share a timezone, so a visitor far enough west saw the

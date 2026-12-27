@@ -8,12 +8,12 @@ import { setTimezone } from './dates';
 
 export type Locale = 'fr-FR' | 'en-US';
 
-// The edition a reader reaches by saying nothing. Its addresses carry no
-// prefix, so nothing published before the US edition existed has to move.
+// The edition an address belongs to when it names none.
 export const DEFAULT_LOCALE: Locale = 'fr-FR';
 
+// Every edition has a prefix, and every address built here carries it.
 const PREFIXES: Record<Locale, string> = {
-  'fr-FR': '',
+  'fr-FR': 'fr-FR',
   'en-US': 'en-US',
 };
 
@@ -23,9 +23,7 @@ export function prefixForLocale(locale: Locale): string {
 
 export function localeFromPrefix(segment: string): Locale | undefined {
   if (segment === '') return DEFAULT_LOCALE;
-  return (Object.keys(PREFIXES) as Locale[]).find(
-    (locale) => PREFIXES[locale] !== '' && PREFIXES[locale] === segment,
-  );
+  return (Object.keys(PREFIXES) as Locale[]).find((locale) => PREFIXES[locale] === segment);
 }
 
 export function localeForList(id: PublisherListId): Locale {
@@ -51,12 +49,65 @@ export function listForEdition(locale: Locale, value: unknown): PublisherListId 
   return localeForList(named) === locale ? named : defaultListForLocale(locale);
 }
 
-export type EditionSegments = { highlights: string; live: string; sources: string };
-
-const SEGMENTS: Record<Locale, EditionSegments> = {
-  'fr-FR': { highlights: 'actualites-du-', live: 'en-direct', sources: 'sources' },
-  'en-US': { highlights: 'news-of-', live: 'live', sources: 'sources' },
+export type EditionSegments = {
+  highlights: string;
+  live: string;
+  sources: string;
+  legal: string;
+  terms: string;
+  contact: string;
+  support: string;
+  accessibility: string;
+  sitemap: string;
 };
+
+// Every address the site offers, in the words of the edition that serves it.
+// One table, so an edition cannot acquire a page in one place and lack its
+// address in another.
+const SEGMENTS: Record<Locale, EditionSegments> = {
+  'fr-FR': {
+    highlights: 'actualites-du-',
+    live: 'en-direct',
+    sources: 'sources',
+    legal: 'mentions-legales',
+    terms: 'conditions-utilisation',
+    contact: 'nous-contacter',
+    support: 'nous-soutenir',
+    accessibility: 'accessibilite',
+    sitemap: 'plan-du-site',
+  },
+  'en-US': {
+    highlights: 'news-of-',
+    live: 'live',
+    sources: 'sources',
+    legal: 'legal-notice',
+    terms: 'terms-of-use',
+    contact: 'contact-us',
+    support: 'support-us',
+    accessibility: 'accessibility',
+    sitemap: 'sitemap',
+  },
+};
+
+// The pages that exist in every edition under a name of their own. The
+// newsletter is deliberately absent: its signup offers the French lists by
+// name, and the US edition has one list of its own, so an English page there
+// would offer subscriptions that do not exist.
+export type EditionPage = keyof Omit<EditionSegments, 'highlights'>;
+
+export function pathForPage(page: EditionPage, locale: Locale): string {
+  return `/${prefixForLocale(locale)}/${SEGMENTS[locale][page]}`;
+}
+
+// Which page an address names in its own edition, if any. The inverse of
+// pathForPage, and what lets one address be carried to another edition.
+export function pageForSegment(segment: string, locale: Locale): EditionPage | undefined {
+  const segments = SEGMENTS[locale];
+
+  return (Object.keys(segments) as (keyof EditionSegments)[]).find(
+    (page): page is EditionPage => page !== 'highlights' && segments[page] === segment,
+  );
+}
 
 export function segmentsFor(locale: Locale): EditionSegments {
   return SEGMENTS[locale];

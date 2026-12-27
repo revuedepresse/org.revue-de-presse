@@ -16,6 +16,13 @@
         <div v-if="$slots['header-action']" class="rdp-app__header-action">
           <slot name="header-action"></slot>
         </div>
+        <EditionSwitch
+          v-if="editionSwitchHref !== undefined && editionSwitchTarget !== undefined"
+          :locale="locale"
+          :href="editionSwitchHref"
+          :target="editionSwitchTarget"
+          :onNavigate="onEditionSwitch"
+        ></EditionSwitch>
       </div>
     </div>
     <template v-if="showPopularNews === true">
@@ -52,8 +59,11 @@
             :onSourcesClick="(event) => goTo('sources')"
             :onAccessibilityClick="(event) => goTo('accessibility')"
             :onSitemapClick="(event) => goTo('sitemap')"
-            :onNewsletterClick="(event) => goTo('newsletter')"
+            :onNewsletterClick="
+              (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
+            "
             :showNewsletter="showNewsletter"
+            :pageLinks="pageLinks"
           ></Sidebar>
         </div>
         <main
@@ -70,7 +80,7 @@
               class="rdp-app__back"
               @click="async (event) => goTo('main')"
             >
-              ← Retour aux publications
+              {{ t("nav.back-to-publications") }}
             </button>
           </template>
 
@@ -149,7 +159,7 @@
           </template>
 
           <template v-if="currentView === 'terms'">
-            <TermsOfServicePage></TermsOfServicePage>
+            <TermsOfServicePage :legalHref="pageLinks?.legal"></TermsOfServicePage>
           </template>
 
           <template v-if="currentView === 'contact'">
@@ -172,6 +182,7 @@
             <SitemapPage
               :recentDays="recentDays"
               :lists="sitemapLists"
+              :links="pageLinks"
             ></SitemapPage>
           </template>
 
@@ -180,6 +191,14 @@
               edition="both"
               :action="newsletterSubscribeUrl"
               :frenchMediaOnly="!showNewsletter"
+            ></NewsletterPage>
+          </template>
+
+          <template v-if="currentView === 'newsletter-us'">
+            <NewsletterPage
+              soleEdition="us"
+              :action="newsletterSubscribeUrl"
+              :privacyPolicyHref="pageLinks?.legal"
             ></NewsletterPage>
           </template>
 
@@ -208,7 +227,7 @@
             class="rdp-app__back"
             @click="async (event) => goTo('main')"
           >
-            ← Retour aux publications
+            {{ t("nav.back-to-publications") }}
           </button>
         </template>
 
@@ -285,7 +304,7 @@
         </template>
 
         <template v-if="currentView === 'terms'">
-          <TermsOfServicePage></TermsOfServicePage>
+          <TermsOfServicePage :legalHref="pageLinks?.legal"></TermsOfServicePage>
         </template>
 
         <template v-if="currentView === 'contact'">
@@ -308,6 +327,7 @@
           <SitemapPage
             :recentDays="recentDays"
             :lists="sitemapLists"
+            :links="pageLinks"
           ></SitemapPage>
         </template>
 
@@ -316,6 +336,14 @@
             edition="both"
             :action="newsletterSubscribeUrl"
             :frenchMediaOnly="!showNewsletter"
+          ></NewsletterPage>
+        </template>
+
+        <template v-if="currentView === 'newsletter-us'">
+          <NewsletterPage
+            soleEdition="us"
+            :action="newsletterSubscribeUrl"
+            :privacyPolicyHref="pageLinks?.legal"
           ></NewsletterPage>
         </template>
 
@@ -334,8 +362,19 @@
           :onSourcesClick="(event) => goTo('sources')"
           :onAccessibilityClick="(event) => goTo('accessibility')"
           :onSitemapClick="(event) => goTo('sitemap')"
-          :onNewsletterClick="(event) => goTo('newsletter')"
+          :onNewsletterClick="
+            (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
+          "
           :showNewsletter="showNewsletter"
+          :singleNewsletter="locale === 'en-US'"
+          :newsletterHref="pageLinks?.newsletter ?? undefined"
+          :legalNoticeHref="pageLinks?.legal"
+          :termsOfServiceHref="pageLinks?.terms"
+          :contactHref="pageLinks?.contact"
+          :supportHref="pageLinks?.support"
+          :sourcesHref="pageLinks?.sources"
+          :accessibilityHref="pageLinks?.accessibility"
+          :sitemapHref="pageLinks?.sitemap"
         ></BannerAbout>
       </main>
 
@@ -428,6 +467,8 @@ import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
 import Spinner from "./Spinner.vue";
+import EditionSwitch from "./EditionSwitch.vue";
+import type { SitemapLinks } from "./SitemapPage.vue";
 import type { BlueskyPost } from "./BlueskyPostCard.vue";
 import type { Locale } from "../utils/i18n";
 
@@ -445,7 +486,8 @@ type ViewKey =
   | "accessibility"
   | "sitemap"
   | "newsletter"
-  | "newsletter-coop-medias";
+  | "newsletter-coop-medias"
+  | "newsletter-us";
 type AppProps = {
   // Passed through to the site map, which lists them as plain links: the
   // calendar it used to point at needs a script on the mobile layout.
@@ -477,6 +519,14 @@ type AppProps = {
   noticeMessageKey?: string;
   showPopularNews?: boolean;
   locale?: Locale;
+  // Where the same page lives in the other edition, and which edition that is.
+  // Absent means there is nothing to switch to, and no control is rendered.
+  editionSwitchHref?: string;
+  editionSwitchTarget?: Locale;
+  onEditionSwitch?: (href: string) => void;
+  // Where this edition keeps the pages its documents link to. This package
+  // knows no addresses, so the edition that renders it supplies them.
+  pageLinks?: SitemapLinks;
   initialView?: ViewKey;
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */

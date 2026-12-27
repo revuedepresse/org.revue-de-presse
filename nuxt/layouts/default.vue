@@ -14,7 +14,8 @@ import {
   parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
-import { prefixForLocale, splitEdition } from '@revue-de-presse/addresses';
+import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
+import { editionHomePath, isEditionHome } from '~/utils/edition-home';
 import { t } from '@design-system/utils/i18n';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
@@ -25,10 +26,7 @@ import { selectedRankingChoice } from '~/utils/rankings';
 // panel instead of unmounting and rebuilding the header, calendar and sidebar.
 const route = useCurrentRoute();
 const editionLocale = computed(() => splitEdition(route.path ?? '/').locale);
-const editionHome = computed(() => {
-  const prefix = prefixForLocale(editionLocale.value);
-  return prefix === '' ? '/' : `/${prefix}`;
-});
+const editionHome = computed(() => editionHomePath(editionLocale.value));
 const config = useRuntimeConfig();
 
 const view = computed<ViewKey>(() => route.meta.view ?? 'main');
@@ -59,7 +57,9 @@ const siteToday = computed(() => {
 // The day in progress, as opposed to the settled day `/` shows.
 const isLive = computed(() => parseLivePath(route.path) !== undefined);
 
-const liveHref = computed(() => livePath(sourcesList.value ?? publisherListFromQuery(route.query.liste)));
+const liveHref = computed(() =>
+  livePath(sourcesList.value ?? listForEdition(editionLocale.value, route.query.liste)),
+);
 
 const liveListLabel = computed(() => {
   const id = parseLivePath(route.path)?.list ?? publisherListFromQuery(route.query.liste);
@@ -72,7 +72,7 @@ const initialDate = computed(() => {
   // `/` shows, taken from the same pinned value so the two cannot disagree.
   if (isLive.value) return siteToday.value;
   // `/` always means yesterday's top 10, even when arriving from another day.
-  if (route.path === '/') return dateFromYmd(homeDay.value);
+  if (isEditionHome(route.path)) return dateFromYmd(homeDay.value);
   const day = route.params.day;
   if (typeof day !== 'string') return undefined;
   return dateFromYmd(day);
@@ -110,14 +110,14 @@ const liveNotReadyLabel = computed(() =>
 );
 
 const showsLiveSwitch = computed(
-  () => isLive.value || route.path === '/' || datedVariant.value !== undefined,
+  () => isLive.value || isEditionHome(route.path) || datedVariant.value !== undefined,
 );
 
 const homeVariant = computed<DayVariant | undefined>(() => {
-  if (route.path !== '/') return undefined;
+  if (!isEditionHome(route.path)) return undefined;
   return {
     day: homeDay.value,
-    list: publisherListFromQuery(route.query.liste),
+    list: listForEdition(editionLocale.value, route.query.liste),
     ranking: selectedRankingChoice(
       route.query.classement,
       config.public.defaultRanking as string,
@@ -173,7 +173,7 @@ useHead(() => {
     if (!home) {
       // Neither a day nor the home page: the legal pages, the sources, the
       // newsletter. Fixed text, keyed by the view the page declares.
-      const fixed = staticPageMeta(view.value, sourcesList.value);
+      const fixed = staticPageMeta(view.value, sourcesList.value, editionLocale.value);
       if (!fixed) return {};
       // The path is the whole canonical: no static view borrows a query.
       const staticCanonical = `${SITE_ORIGIN}${route.path}`;

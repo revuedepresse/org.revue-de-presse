@@ -1,13 +1,13 @@
 <template>
   <article class="rdp-document rdp-sources-page">
-    <h1>Sources des brèves</h1>
+    <h1>{{ t("sources.heading") }}</h1>
     <p>
-      Les brèves de publications sont&nbsp;
+      {{ t("sources.intro.before") }}&nbsp;
       <a
         class="rdp-sources-page__internal-link"
         href="#rdp-sources-page-footnote"
-        >triées par popularité</a
-      >, au choix en fin de journée ou à leur première mesure. Elles proviennent
+        >{{ t("sources.intro.link") }}</a
+      >{{ t("sources.intro.after") }}
 
       <template v-if="!sources.originLink">{{ sources.origin + "." }}</template>
 
@@ -49,10 +49,7 @@
       </template>
     </ul>
     <p id="rdp-sources-page-footnote" class="rdp-sources-page__footnote">
-      La popularité est déduite des partages des publications sur Bluesky : «
-      Fin de journée » compte ceux de toute la journée de publication, «
-      Première mesure » ceux relevés à la première collecte de chaque
-      publication.
+      {{ t("sources.footnote") }}
     </p>
     
   </article>
@@ -61,6 +58,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import { t } from "../utils/i18n";
 import type { SourceRow } from "../utils/sources";
 import { sourcesOf } from "../utils/sources";
 

@@ -106,12 +106,12 @@ describe('buildCaption — where a reader can go next', () => {
   const coop = buildCaption(highlights20260501, '2026-12-17', 'coop-medias');
 
   it('points at the day\u2019s canonical address, the one the page declares', () => {
-    expect(fr).toContain('revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026');
+    expect(fr).toContain('revue-de-presse.org/fr-FR/2026-12-17/actualites-du-jeudi-17-decembre-2026');
   });
 
   it('points a Coop-médias video at that list for that day', () => {
     expect(coop).toContain(
-      'revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026/medias-societaires-coop-medias',
+      'revue-de-presse.org/fr-FR/2026-12-17/actualites-du-jeudi-17-decembre-2026/medias-societaires-coop-medias',
     );
   });
 

@@ -28,13 +28,17 @@
       <template v-if="showNewsletter === true">
         <span class="rdp-banner-about__newsletter"
           ><span class="rdp-banner-about__newsletter-pitch">{{
-            t("footer.newsletter.pitch")
+            t(
+              singleNewsletter === true
+                ? "footer.newsletter.pitch.us"
+                : "footer.newsletter.pitch"
+            )
           }}</span
           ><a
             class="rdp-banner-about__newsletter-link"
             data-testid="view-button"
             data-view="newsletter"
-            :href="newsletterHref ?? '/lettre-quotidienne'"
+            :href="newsletterHref ?? '/fr-FR/lettre-quotidienne'"
             @click="async (event) => handleNewsletterClick(event)"
             >{{ t("footer.newsletter.label") }}</a
           ></span
@@ -54,28 +58,28 @@
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="legal"
-          :href="legalNoticeHref ?? '/mentions-legales'"
+          :href="legalNoticeHref ?? '/fr-FR/mentions-legales'"
           @click="async (event) => handleLegalClick(event)"
           >{{ t("footer.about.privacy-policy") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="terms"
-          :href="termsOfServiceHref ?? '/conditions-utilisation'"
+          :href="termsOfServiceHref ?? '/fr-FR/conditions-utilisation'"
           @click="async (event) => handleTermsClick(event)"
           >{{ t("footer.about.terms-of-service") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="contact"
-          :href="contactHref ?? '/nous-contacter'"
+          :href="contactHref ?? '/fr-FR/nous-contacter'"
           @click="async (event) => handleContactClick(event)"
           >{{ t("footer.about.contact") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="support"
-          :href="supportHref ?? '/nous-soutenir'"
+          :href="supportHref ?? '/fr-FR/nous-soutenir'"
           @click="async (event) => handleSupportClick(event)"
           >{{ t("footer.about.support") }}</a
         ><br /><a
@@ -89,14 +93,14 @@
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="accessibility"
-          :href="accessibilityHref ?? '/accessibilite'"
+          :href="accessibilityHref ?? '/fr-FR/accessibilite'"
           @click="async (event) => handleAccessibilityClick(event)"
           >{{ t("footer.about.accessibility") }}</a
         ><br /><a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="sitemap"
-          :href="sitemapHref ?? '/plan-du-site'"
+          :href="sitemapHref ?? '/fr-FR/plan-du-site'"
           @click="async (event) => handleSitemapClick(event)"
           >{{ t("footer.about.sitemap") }}</a
         ><br />
@@ -181,6 +185,9 @@ type BannerAboutProps = {
   sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
+  // The US edition follows one list, so the pitch names that letter rather
+  // than the menu of French ones the default text describes.
+  singleNewsletter?: boolean;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
   showNewsletter?: boolean;
   onLegalNoticeClick?: (event?: Event) => void;

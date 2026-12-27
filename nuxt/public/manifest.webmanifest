@@ -5,7 +5,7 @@
   "description": "Les publications les plus relayées des médias francophones, classées chaque jour.",
   "lang": "fr",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/fr-FR",
   "scope": "/",
   "display": "standalone",
   "categories": [
@@ -44,7 +44,7 @@
     {
       "name": "Médias français",
       "short_name": "Français",
-      "url": "/",
+      "url": "/fr-FR",
       "icons": [
         {
           "src": "/revue-de-presse_96x96_006663.png",
@@ -56,7 +56,7 @@
     {
       "name": "Coop-médias",
       "short_name": "Coop",
-      "url": "/?liste=coop-medias",
+      "url": "/fr-FR?liste=coop-medias",
       "icons": [
         {
           "src": "/revue-de-presse_96x96_006663.png",
@@ -68,7 +68,7 @@
     {
       "name": "Français + Coop-médias",
       "short_name": "Fr + Coop",
-      "url": "/?liste=fr-coop-medias",
+      "url": "/fr-FR?liste=fr-coop-medias",
       "icons": [
         {
           "src": "/revue-de-presse_96x96_006663.png",

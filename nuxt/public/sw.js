@@ -1,4 +1,4 @@
-const BUILD = 'v1';
+const BUILD = new URL(self.location.href).searchParams.get('build') ?? 'unstamped';
 
 const PAGES = `rdp-pages-${BUILD}`;
 const ASSETS = `rdp-assets-${BUILD}`;
@@ -6,7 +6,12 @@ const AVATARS = `rdp-avatars-${BUILD}`;
 const SHELL = `rdp-shell-${BUILD}`;
 
 const FALLBACK = '/offline';
-const KEPT = [FALLBACK, '/manifest.webmanifest'];
+const KEPT = [
+  FALLBACK,
+  '/manifest.webmanifest',
+  '/revue-de-presse_512x512_006663.png',
+  '/logo-revue-de-presse.svg',
+];
 const TIMEOUT = 5000;
 const AVATAR_PREFIX = 'https://cdn.bsky.app/img/';
 

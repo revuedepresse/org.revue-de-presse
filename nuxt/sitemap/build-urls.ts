@@ -7,7 +7,14 @@
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
 import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS, isDefaultList } from '../utils/publisher-lists';
-import { DEFAULT_LOCALE, isPublished, localeForList, publishedLists } from '@revue-de-presse/addresses';
+import {
+  DEFAULT_LOCALE,
+  isPublished,
+  localeForList,
+  pathForPage,
+  publishedLists,
+  type EditionPage,
+} from '@revue-de-presse/addresses';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
 import { RANKING_CHOICES, type RankingChoice } from '../utils/rankings';
 import {
@@ -90,6 +97,18 @@ export const days = (until: Date | undefined = undefined): string[] => {
   return out.map((d) => `/${formatYmd(d)}`);
 };
 
+// Each edition names these pages itself, so the address follows the edition
+// rather than being spelled here. Only the French edition is listed: the US
+// one is excluded from the sitemap while it is dark (see nuxt.config.ts).
+const PAGE_LASTMODS: [EditionPage, string][] = [
+  ['legal', '2026-05-27'],
+  ['terms', '2026-05-27'],
+  ['contact', '2023-03-02'],
+  ['support', '2023-03-07'],
+  ['accessibility', '2026-12-18'],
+  ['sitemap', '2026-12-19'],
+];
+
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
   const yestStr = formatYmd(yest);
@@ -113,12 +132,10 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const fixed: SitemapUrl[] = [
     ...yesterdayPages,
     ...perList,
-    { loc: '/mentions-legales', lastmod: new Date('2026-05-27').toISOString() },
-    { loc: '/conditions-utilisation', lastmod: new Date('2026-05-27').toISOString() },
-    { loc: '/nous-contacter',   lastmod: new Date('2023-03-02').toISOString() },
-    { loc: '/nous-soutenir',    lastmod: new Date('2023-03-07').toISOString() },
-    { loc: '/accessibilite',    lastmod: new Date('2026-12-18').toISOString() },
-    { loc: '/plan-du-site',     lastmod: new Date('2026-12-19').toISOString() },
+    ...PAGE_LASTMODS.map(([page, lastmod]) => ({
+      loc: pathForPage(page, DEFAULT_LOCALE),
+      lastmod: new Date(lastmod).toISOString(),
+    })),
     // The newsletter pages (/lettre-quotidienne…) are reachable but stay out
     // of the sitemap until they are advertised (see nuxt.config.ts).
   ];

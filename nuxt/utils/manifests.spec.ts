@@ -55,9 +55,9 @@ describe('launcher shortcuts', () => {
   // each has an address of its own that opens it directly.
   it('open each list from the installed web app', () => {
     expect(webManifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
-      '/',
-      '/?liste=coop-medias',
-      '/?liste=fr-coop-medias',
+      '/fr-FR',
+      '/fr-FR?liste=coop-medias',
+      '/fr-FR?liste=fr-coop-medias',
     ]);
     for (const shortcut of webManifest.shortcuts) {
       // Android launcher limits: long label up to 25 characters, short label up to 10.
@@ -89,10 +89,10 @@ describe('launcher shortcuts', () => {
 describe('Android app version', () => {
   // Three fields carry it, and Play rejects an upload whose code does not
   // exceed the last one. The bump before this left appVersion behind.
-  it('moves to 31, the version of the bundle built for Play', () => {
-    expect(twaManifest.appVersionCode).toBe(31);
-    expect(twaManifest.appVersionName).toBe('31');
-    expect(twaManifest.appVersion).toBe('31');
+  it('moves to 32, the version of the bundle built for Play', () => {
+    expect(twaManifest.appVersionCode).toBe(32);
+    expect(twaManifest.appVersionName).toBe('32');
+    expect(twaManifest.appVersion).toBe('32');
   });
 
   it('carries the same number in all three fields', () => {

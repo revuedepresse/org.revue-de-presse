@@ -59,9 +59,9 @@ export function loadConfig(): Config {
     postHashtag: process.env.POST_HASHTAG ?? '#RevueDePresse',
     publishLists: publishLists(process.env.BLUESKY_PUBLISH_LISTS),
     newsletterUrls: {
-      fr: process.env.NEWSLETTER_URL ?? 'https://revue-de-presse.org/lettre-quotidienne',
+      fr: process.env.NEWSLETTER_URL ?? 'https://revue-de-presse.org/fr-FR/lettre-quotidienne',
       'coop-medias':
-        process.env.NEWSLETTER_URL_COOP_MEDIAS ?? 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+        process.env.NEWSLETTER_URL_COOP_MEDIAS ?? 'https://revue-de-presse.org/fr-FR/lettre-quotidienne-coop-medias',
       'us':
         process.env.NEWSLETTER_URL_US ?? 'https://revue-de-presse.org/en-US/daily-newsletter',
     },

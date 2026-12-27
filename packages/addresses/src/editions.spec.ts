@@ -9,9 +9,13 @@ import {
 } from './editions';
 
 describe('editions', () => {
-  it('gives the French edition no prefix, so its addresses do not move', () => {
-    expect(prefixForLocale(DEFAULT_LOCALE)).toBe('');
+  it('gives the French edition a prefix like any other', () => {
+    expect(prefixForLocale(DEFAULT_LOCALE)).toBe('fr-FR');
     expect(DEFAULT_LOCALE).toBe('fr-FR');
+  });
+
+  it('reads an unprefixed address as the default edition', () => {
+    expect(localeFromPrefix('')).toBe(DEFAULT_LOCALE);
   });
 
   it('addresses the US edition under en-US', () => {

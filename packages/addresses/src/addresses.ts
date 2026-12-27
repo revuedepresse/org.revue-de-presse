@@ -25,26 +25,24 @@ import {
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
 // straight back to production: navigation leaves the environment under test.
-import { DEFAULT_LOCALE, defaultListForLocale, localeForList, localeFromPrefix, localizeDateIn, prefixForLocale, segmentsFor, type Locale } from './editions';
+import { DEFAULT_LOCALE, defaultListForLocale, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, prefixForLocale, segmentsFor, type Locale } from './editions';
 
 export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 
 // The segment that names a list's edition, empty for the French one. Every
 // address a list appears in carries it, so two editions can each have a
 // default list without their addresses colliding.
-export const editionPrefix = (list: PublisherListId): string => {
-  const prefix = prefixForLocale(localeForList(list));
-  return prefix === '' ? '' : `/${prefix}`;
-};
+export const editionPrefix = (list: PublisherListId): string =>
+  `/${prefixForLocale(localeForList(list))}`;
 
-// Splits a leading edition segment off a path. A path with none belongs to
-// the French edition, which is what every address published so far is.
+// Splits a leading edition segment off a path. A path naming no edition
+// reads as the default one.
 export const splitEdition = (path: string): { locale: Locale; rest: string } => {
   const match = /^\/([^/]+)(\/.*|)$/.exec(path);
   const head = match?.[1];
   if (head !== undefined) {
     const locale = localeFromPrefix(head);
-    if (locale !== undefined && locale !== DEFAULT_LOCALE) {
+    if (locale !== undefined) {
       const tail = match?.[2] ?? '';
       return { locale, rest: tail === '' ? '/' : tail };
     }
@@ -141,7 +139,7 @@ export const htmlPathFor = (variant: DayVariant): string =>
 
 // `.md` ends the whole address, after the variant segments.
 export const markdownPathFor = (variant: DayVariant): string =>
-  `${editionPrefix(variant.list)}${datedPath(variant.day)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
+  `${datedPath(variant.day, variant.list)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
 
 export const htmlUrlFor = (variant: DayVariant): string =>
   `${SITE_ORIGIN}${htmlPathFor(variant)}`;
@@ -300,4 +298,31 @@ export const datedPathIsWellFormed = (path: string): boolean => {
   const day = new Date(`${parsed.day}T00:00:00`);
   if (Number.isNaN(day.getTime()) || formatYmd(day) !== parsed.day) return false;
   return parsed.localizedDate === localizeDate(parsed.day);
+};
+
+// The same page in the other edition, for the edition switch.
+//
+// Every page with a name of its own is carried across by that name, so a
+// reader who switches stays where they were. A dated highlights address
+// spells its day in the edition's own language and word order, so it has no
+// counterpart that can be derived from the address alone; rather than guess
+// at one and land the reader on a day that does not exist, it answers the
+// other edition's home page.
+export const counterpartPath = (path: string, target: Locale): string => {
+  const { locale, rest } = splitEdition(path);
+
+  if (locale === target) {
+    return path;
+  }
+
+  const home = `/${prefixForLocale(target)}`;
+  const head = rest.replace(/^\//, '').split('/')[0] ?? '';
+
+  if (head === '') {
+    return home;
+  }
+
+  const page = pageForSegment(head, locale);
+
+  return page === undefined ? home : pathForPage(page, target);
 };

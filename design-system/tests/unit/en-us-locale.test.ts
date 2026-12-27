@@ -11,7 +11,8 @@ describe('the US edition has a dictionary of its own', () => {
   });
 
   // Coop-médias is the list's own name, not a phrase: a name stays as it is
-  // in every edition.
+  // in every edition. The edition switch needs no entry here any more — it
+  // reads "Fr" and "En", which carry no accent to catch.
   const PROPER_NOUNS = ['Coop-médias'];
 
   it('leaves no French phrase untranslated', () => {

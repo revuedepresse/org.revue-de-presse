@@ -3,11 +3,27 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
+import enUS from '../../src/locales/en-US.json';
+import frFR from '../../src/locales/fr-FR.json';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(
   join(__dirname, '../../src/components/LegalNoticePage.vue'),
   'utf8',
 );
+
+// Everything the page says now lives in the dictionaries, so that is where
+// the policy has to be read. Each edition serves the page at an address of
+// its own and a reviewer may follow either one, so both are held to the same
+// disclosures rather than only the edition that was reviewed first.
+const policyIn = (dict: Record<string, string>): string =>
+  Object.entries(dict)
+    .filter(([key]) => key.startsWith('legal.'))
+    .map(([, value]) => value)
+    .join('\n');
+
+const FRENCH = policyIn(frFR as Record<string, string>);
+const ENGLISH = policyIn(enUS as Record<string, string>);
 
 // The page is the privacy policy a platform review follows a link to. Until
 // 2026-12-13 it said, in full, that the site "ne collecte aucune donnée
@@ -20,23 +36,29 @@ const source = readFileSync(
 // here rather than left to a reviewer's goodwill.
 describe('LegalNoticePage content', () => {
   it('no longer claims the site collects nothing at all', () => {
-    expect(source).not.toContain('ne collecte aucune donnée');
+    expect(FRENCH).not.toContain('ne collecte aucune donnée');
   });
 
   it('describes what the daily letter takes', () => {
-    expect(source).toMatch(/adresse e-mail/i);
-    expect(source).toMatch(/désabonn/i);
+    expect(FRENCH).toMatch(/adresse e-mail/i);
+    expect(FRENCH).toMatch(/désabonn/i);
+    expect(ENGLISH).toMatch(/email address/i);
+    expect(ENGLISH).toMatch(/unsubscrib/i);
   });
 
+  // The scope names are the platforms' own identifiers, so they read the same
+  // in every edition.
   it('names each kind of TikTok data the published scopes give access to', () => {
     for (const scope of ['user.info.basic', 'video.list', 'video.upload']) {
-      expect(source).toContain(scope);
+      expect(FRENCH).toContain(scope);
+      expect(ENGLISH).toContain(scope);
     }
   });
 
   it('names each kind of Threads data the requested scopes give access to', () => {
     for (const scope of ['threads_basic', 'threads_content_publish', 'threads_delete']) {
-      expect(source).toContain(scope);
+      expect(FRENCH).toContain(scope);
+      expect(ENGLISH).toContain(scope);
     }
   });
 
@@ -45,8 +67,10 @@ describe('LegalNoticePage content', () => {
   });
 
   it('says how access is withdrawn and what that erases', () => {
-    expect(source).toMatch(/révoqu/i);
-    expect(source).toMatch(/supprim/i);
+    expect(FRENCH).toMatch(/révoqu/i);
+    expect(FRENCH).toMatch(/supprim/i);
+    expect(ENGLISH).toMatch(/revok/i);
+    expect(ENGLISH).toMatch(/delet/i);
   });
 
   it('keeps a reachable address for exercising those rights', () => {
