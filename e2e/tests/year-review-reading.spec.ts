@@ -84,7 +84,12 @@ test.describe('the year review, keyword by keyword', () => {
 
   test('opens what one press carried of a keyword, from the tally by its face', async ({
     page,
+    isMobile,
   }) => {
+    // The faces and their tallies are a column the table drops below 30rem:
+    // five columns want 459 points where a phone offers 350. There is nothing
+    // to press there, by design, so this reads the wide layout.
+    test.skip(isMobile === true, 'the carriers column is not shown on a phone');
     await openTopics(page);
 
     const subject = page.locator('[data-test="subject-row"]').first();
@@ -478,5 +483,58 @@ test.describe('the year review, as it was asked for', () => {
         expect(words.some((word) => plainly(body).includes(word))).toBe(true);
       }
     }
+  });
+});
+
+// The reading panel on a phone: the one place in the review where a card is
+// laid out inside a grid the drawing sizes. A grid item is as wide as its
+// content unless it is told otherwise, so a long card used to push the panel
+// past the screen and the text was cut off at the right edge.
+test.describe('the year review, read on a phone', () => {
+  // 320px is the narrowest screen the review states it fits; the figure has
+  // its own case at that width and the reading panel had none.
+  test.use({ viewport: { width: 320, height: 720 } });
+
+  test('keeps the cards and the way back inside the screen', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.getByRole('tab', { name: /carte/i }).click();
+    const panel = page.getByRole('tabpanel', { name: /carte/i });
+    await expect(panel.locator('[data-test="dot"]').first()).toBeVisible();
+    await panel.locator('[data-test="dot"]').first().click();
+
+    const card = panel.locator('[data-testid="post-card"]').first();
+    await expect(card).toBeVisible();
+
+    const width = page.viewportSize()!.width;
+    const reading = (await panel.locator('[data-test="reading"]').boundingBox())!;
+    const first = (await card.boundingBox())!;
+
+    expect(reading.x + reading.width, 'the panel stays on screen').toBeLessThanOrEqual(width + 1);
+    expect(first.x + first.width, 'a card stays inside the panel').toBeLessThanOrEqual(
+      reading.x + reading.width + 1,
+    );
+    expect(
+      await page.evaluate(() => document.scrollingElement!.scrollWidth <= window.innerWidth + 1),
+      'the page scrolls down, never sideways',
+    ).toBe(true);
+
+    // The way back is a control, not a lid: on a narrow screen it sits above
+    // the cards rather than over the first one.
+    const back = (await panel.locator('[data-test="back"]').boundingBox())!;
+    expect(back.y + back.height, 'the way back clears the first card').toBeLessThanOrEqual(
+      first.y + 1,
+    );
+    expect(back.x + back.width, 'the way back stays on screen').toBeLessThanOrEqual(width + 1);
+
+    // One node, one count: the name line names it and the list says how many
+    // publications it holds — of the year the page is reading.
+    await expect(panel.locator('.rdp-topic-map__reading-tally')).toHaveCount(0);
+    const tally = await panel.locator('[data-test="publications-tally"]').textContent();
+    const listed = await panel.locator('[data-testid="post-card"]').count();
+    expect(Number((tally ?? '').replace(/[^0-9]/g, '')), 'the count is the list').toBe(listed);
+    const years = await panel
+      .locator('[data-testid="post-card"] .rdp-bsky-post__timestamp')
+      .evaluateAll((nodes) => nodes.map((node) => node.textContent ?? ''));
+    for (const said of years) expect(said).toContain('2026');
   });
 });

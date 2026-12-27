@@ -55,8 +55,13 @@ export const deriveAuthorName = (handle: string): string => {
   return stem.charAt(0).toUpperCase() + stem.slice(1);
 };
 
-export const publicationCards = (records: PublicationRecord[]): BlueskyPost[] =>
-  records.map((record, order) => ({
+export const publicationCards = (
+  records: PublicationRecord[],
+  only?: number,
+): BlueskyPost[] =>
+  records
+    .filter((record) => only === undefined || Number(record.at.slice(0, 4)) === only)
+    .map((record, order) => ({
     id: record.url ?? `${record.handle}-${record.at}-${order}`,
     authorName: deriveAuthorName(record.handle),
     authorHandle: record.handle,
@@ -65,5 +70,5 @@ export const publicationCards = (records: PublicationRecord[]): BlueskyPost[] =>
     publishedAt: new Date(record.at),
     metrics: { replies: 0, reposts: record.reposts, likes: record.likes },
     hasMedia: false,
-    ...(record.url ? { publicationUrl: record.url } : {}),
-  }));
+      ...(record.url ? { publicationUrl: record.url } : {}),
+    }));

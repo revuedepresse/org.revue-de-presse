@@ -105,3 +105,28 @@ describe('publicationCards', () => {
     expect(new Set(cards.map((card) => card.id)).size).toBe(2);
   });
 });
+
+describe('the list of a year holds that year', () => {
+  const record = (at: string) => ({
+    handle: 'afp.com',
+    text: 'un mot',
+    at,
+    likes: 1,
+    reposts: 1,
+  });
+
+  it('keeps only the publications of the year being read', () => {
+    const cards = publicationCards(
+      [record('2025-06-08T10:41:00'), record('2026-10-22T10:32:00')],
+      2026,
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0]?.publishedAt.getUTCFullYear()).toBe(2026);
+  });
+
+  it('keeps every year when none is asked for', () => {
+    expect(
+      publicationCards([record('2025-06-08T10:41:00'), record('2026-10-22T10:32:00')]),
+    ).toHaveLength(2);
+  });
+});

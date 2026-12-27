@@ -65,7 +65,7 @@ const openSubject = async ({
       '/api/revue-de-l-annee/carte/publications',
       { query: { liste: variant.value.list, sujets: subjects.join(',') } },
     );
-    opened.value = { key, posts: publicationCards(answer.posts) };
+    opened.value = { key, posts: publicationCards(answer.posts, only.value) };
   } catch {
     opened.value = { key, posts: [] };
   } finally {
