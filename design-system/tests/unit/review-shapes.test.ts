@@ -551,3 +551,13 @@ describe('the way back rides the window', () => {
     );
   });
 });
+
+describe('a note on a phone is as wide as the bar', () => {
+  it('measures it against the bar by letting the choice go static', () => {
+    const base = sheet.indexOf('.rdp-choice-bar__hint {');
+    const phone = sheet.slice(base);
+    const at = phone.indexOf('.rdp-choice-bar__choice {');
+    expect(at, 'the phone block frees the choice').toBeGreaterThan(-1);
+    expect(phone.slice(at, phone.indexOf('}', at) + 1)).toMatch(/position:\s*static/);
+  });
+});
