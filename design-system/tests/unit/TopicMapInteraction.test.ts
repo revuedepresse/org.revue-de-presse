@@ -75,6 +75,54 @@ const props = {
 const sheet = readFileSync(join(process.cwd(), 'src/styles/components.css'), 'utf-8');
 const block = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* Checkbox */'));
 
+describe('TopicMap — subjects named on the drawing itself', () => {
+  it('writes each subject’s name beside its node, with nothing hovered', () => {
+    const page = mount(TopicMapPlot, { props });
+    const names = page.findAll('[data-test="label"]').map((label) => label.text());
+    expect(names).toContain('gaza, israël');
+    expect(names).toContain('grève, syndicats');
+  });
+
+  it('never writes a subject’s name over a family’s', () => {
+    const crowded = {
+      ...props,
+      families: [
+        { id: 0, label: 'guerre', articles: 348 },
+        { id: 1, label: 'social', articles: 100 },
+      ],
+      dots: [
+        { ...props.dots[0], cx: 50, cy: 60, r: 6, family: 0 },
+        { ...props.dots[1], cx: 50, cy: 42, r: 3, family: 1 },
+      ],
+      links: [],
+      marks: [],
+      ties: [],
+    };
+    const page = mount(TopicMapPlot, { props: crowded });
+    const written = page.findAll('[data-test="label"]').map((label) => label.text());
+    expect(written).toContain('gaza, israël');
+    expect(written).not.toContain('grève, syndicats');
+  });
+
+  it('keeps a name from catching the pointer meant for its node', () => {
+    expect(block).toMatch(/\.rdp-topic-map__label\s*\{[^}]*pointer-events:\s*none/);
+  });
+
+  it('writes the name under the node, clear of it', () => {
+    const page = mount(TopicMapPlot, { props });
+    const dot = page.findAll('[data-test="dot"]')[0];
+    const label = page.findAll('[data-test="label"]')[0];
+    const below = Number(dot.attributes('cy')) + Number(dot.attributes('r'));
+    expect(Number(label.attributes('y'))).toBeGreaterThan(below);
+  });
+
+  it('draws the name over the ties, so it is read and not crossed out', () => {
+    const page = mount(TopicMapPlot, { props });
+    const html = page.html();
+    expect(html.indexOf('data-test="tie"')).toBeLessThan(html.indexOf('data-test="label"'));
+  });
+});
+
 describe('TopicMap — naming a region on the drawing', () => {
   it('names no region until one is pointed at', () => {
     const page = mount(TopicMapPlot, { props });

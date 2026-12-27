@@ -80,6 +80,17 @@
       >
       </circle>
 
+      <text
+        v-for="name in names"
+        :key="`name-${name.id}`"
+        data-test="label"
+        class="rdp-topic-map__label"
+        :class="named !== undefined && named !== name.id ? 'rdp-topic-map__label--aside' : ''"
+        :x="name.x"
+        :y="name.y"
+        text-anchor="middle"
+      >{{ name.label }}</text>
+
       <g
         v-for="mark in laidOutMarks"
         :key="mark.handle"
@@ -283,6 +294,44 @@ const halos = computed(() =>
       : [];
   }),
 );
+
+// A subject's name, written under its node. Measured from the rendered
+// labels at 2.6px: a glyph averages 1.35 units wide.
+const NAME_SIZE = 2.6;
+const NAME_GLYPH = 1.35;
+const NAME_GAP = 1.2;
+
+type NameBox = { x1: number; y1: number; x2: number; y2: number };
+
+const clashes = (one: NameBox, other: NameBox): boolean =>
+  one.x1 < other.x2 && other.x1 < one.x2 && one.y1 < other.y2 && other.y1 < one.y2;
+
+// A family's name is written first and holds its room: at 3.4px it is the
+// larger of the two, and a subject's name crossing it loses both.
+const FAMILY_SIZE = 3.4;
+
+const names = computed(() => {
+  const taken: NameBox[] = halos.value.map((family) => {
+    const half = roomFor(family.label) / 2;
+    return {
+      x1: family.name.x - half,
+      y1: family.name.y - FAMILY_SIZE,
+      x2: family.name.x + half,
+      y2: family.name.y + 1,
+    };
+  });
+  const written: { id: number; label: string; x: number; y: number }[] = [];
+  const byWeight = [...laidOutDots.value].sort((a, b) => b.articles - a.articles);
+  for (const dot of byWeight) {
+    const half = (dot.label.length * NAME_GLYPH) / 2;
+    const y = dot.cy + dot.r + NAME_GAP + NAME_SIZE;
+    const box: NameBox = { x1: dot.cx - half, y1: y - NAME_SIZE, x2: dot.cx + half, y2: y + 1 };
+    if (taken.some((other) => clashes(other, box))) continue;
+    taken.push(box);
+    written.push({ id: dot.id, label: dot.label, x: dot.cx, y });
+  }
+  return written;
+});
 
 // The bodies the simulation moves, and the ties between them.
 let bodies: ForceNode[] = [];
