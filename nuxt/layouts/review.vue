@@ -56,7 +56,7 @@ useHead(() => {
 </script>
 
 <template>
-  <ReviewFrame :share-url="shareUrl" :share-text="shareText">
+  <ReviewFrame :share-url="shareUrl" :share-text="shareText" :share-year="variant?.year">
     <slot />
   </ReviewFrame>
 </template>

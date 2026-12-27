@@ -13,6 +13,7 @@
       class="rdp-review-frame__share"
       :url="shareUrl"
       :text="shareText ?? ''"
+      :year="shareYear"
       :locale="locale"
     />
     <footer class="rdp-review-frame__foot" :aria-label="t('review-frame.foot')">
@@ -28,7 +29,7 @@ import OfflineNotice from './OfflineNotice.vue';
 import ShareRow from './ShareRow.vue';
 import { t, type Locale } from '../utils/i18n';
 
-defineProps<{ locale?: Locale; shareUrl?: string; shareText?: string }>();
+defineProps<{ locale?: Locale; shareUrl?: string; shareText?: string; shareYear?: number }>();
 
 // The server knows nothing of the reader's connection, so the notice starts
 // hidden and the browser decides on mount: a reader who is connected is never

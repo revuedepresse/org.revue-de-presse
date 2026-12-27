@@ -1335,7 +1335,7 @@
           max-inline-size: var(--review-measure);
           margin-inline: auto;
           padding-inline: var(--review-gutter);
-          margin-block: var(--separation-2) var(--separation-1);
+          margin-block: var(--separation-1);
         }
         .rdp-share__lead {
           margin-block: 0 var(--separation-1);
@@ -1404,21 +1404,29 @@
             animation: none;
           }
         }
+        /* What is being read is ringed, and holds its colour while the
+           keywords it does not touch step back. */
+        .rdp-topic-map__dot[data-read='true'] {
+          stroke: var(--color-content-text);
+          stroke-width: 3;
+          paint-order: stroke;
+          opacity: 1;
+        }
         .rdp-topic-map__search {
           display: flex;
-          align-items: baseline;
+          align-items: center;
           gap: var(--separation-1);
           margin-block-end: var(--separation-1);
         }
         .rdp-topic-map__search-label {
           font-size: var(--font-size-status-text);
+          line-height: 1.4;
           color: var(--color-light-grey);
         }
         .rdp-topic-map__search-field {
-          flex: 1 1 12rem;
+          flex: 0 1 18rem;
           min-inline-size: 0;
-          max-inline-size: 22rem;
-          padding: 0.35rem 0.6rem;
+          padding: 0.3rem 0.6rem;
           border: 1px solid var(--color-border);
           border-radius: var(--radius-default);
           background: var(--color-white);
@@ -1435,6 +1443,25 @@
           display: none;
         }
         @media (max-width: 47.9375rem) {
+          /* A phone has no room for one row of choices: they wrap, and a
+             label wraps with them, rather than being cut off at the edge. */
+          .rdp-choice-bar {
+            display: flex;
+            flex-wrap: wrap;
+            inline-size: 100%;
+            overflow-x: visible;
+          }
+          .rdp-choice-bar__choice {
+            flex: 1 1 auto;
+            white-space: normal;
+            text-align: center;
+          }
+          .rdp-topic-map__search {
+            flex-wrap: wrap;
+          }
+          .rdp-topic-map__search-field {
+            flex: 1 1 100%;
+          }
           .rdp-choice-bar__choice:has(.rdp-choice-bar__short) .rdp-choice-bar__long {
             position: absolute;
             inline-size: 1px;
