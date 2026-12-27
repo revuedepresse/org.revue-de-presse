@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ARRANGEMENTS, homesOf } from '../../src/utils/topic-map-arrangements';
+import { t } from '../../src/utils/i18n';
 
 const field = { width: 160, height: 90 };
 
@@ -59,5 +60,22 @@ describe('the arrangements a reader can ask the map for', () => {
   it('places a subject with no family of its own, rather than dropping it', () => {
     const loose = [...dots, { id: 5, cx: 5, cy: 5, r: 2, articles: 10 }];
     expect(homesOf(loose, field, 'families').get(5)).toBeDefined();
+  });
+});
+
+describe('the words under "par volume" say what the drawing does', () => {
+  it('spirals the loudest keyword to the middle, and says so in both tongues', () => {
+    const homes = homesOf(dots, field, 'volume');
+    const middle = { x: field.width / 2, y: field.height / 2 };
+    const loudest = apart(homes.get(0)!, middle);
+    const quietest = apart(homes.get(4)!, middle);
+    expect(loudest, 'the loudest sits nearer the middle than the quietest').toBeLessThan(quietest);
+
+    // The note promised a left-to-right ranking the drawing never made.
+    for (const locale of ['fr-FR', 'en-GB'] as const) {
+      const hint = t('topic-map.arrangement.volume.hint', undefined, locale);
+      expect(hint).not.toMatch(/gauche à droite|left to right/i);
+      expect(hint).toMatch(/centre|middle/i);
+    }
   });
 });

@@ -217,3 +217,20 @@ describe('the note under the heading says what a link does', () => {
     expect(note.split('\n')).toHaveLength(2);
   });
 });
+
+describe('the sides carry the site’s name for the list, not the capture’s', () => {
+  it('calls the lists Médias français and Coop-médias whatever the artifact says', () => {
+    const stale = {
+      ...artifact,
+      presses: [
+        { list: 'fr' as const, label: 'Presse établie' },
+        { list: 'coop-medias' as const, label: 'Presse indépendante' },
+      ],
+    };
+
+    const view = twoPressesViewModel(stale, {});
+
+    const names = view.views[0]!.periods[0]!.sides.map((side) => side.label);
+    expect(names).toEqual(['Médias français', 'Coop-médias']);
+  });
+});

@@ -420,7 +420,7 @@
   "topic-map.arrangement.reading.hint": "Chaque mot-clef se range près de ceux qu'il côtoie dans les mêmes publications.",
   "topic-map.arrangement.reading.short": "Proximité",
   "topic-map.arrangement.volume": "Par volume",
-  "topic-map.arrangement.volume.hint": "Les mots-clefs se classent du plus relayé au moins relayé, de gauche à droite.",
+  "topic-map.arrangement.volume.hint": "Les mots-clefs les plus relayés occupent le centre, les moins relayés s'en éloignent.",
   "topic-map.arrangement.volume.short": "Volume",
   "topic-map.back": "Revenir à la carte",
   "topic-map.carried-by": "Porté par {outlets}",

@@ -420,7 +420,7 @@
   "topic-map.arrangement.reading.hint": "Each keyword settles near the ones it shares publications with.",
   "topic-map.arrangement.reading.short": "Proximity",
   "topic-map.arrangement.volume": "By volume",
-  "topic-map.arrangement.volume.hint": "Keywords line up from the most relayed to the least, left to right.",
+  "topic-map.arrangement.volume.hint": "The most relayed keywords sit at the middle; the least relayed spiral away from it.",
   "topic-map.arrangement.volume.short": "Volume",
   "topic-map.back": "Back to the map",
   "topic-map.carried-by": "Carried by {outlets}",
