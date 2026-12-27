@@ -56,9 +56,9 @@ describe('loadConfig', () => {
     // Coop-médias is built in but not posted until enabled.
     expect(cfg.publishLists).toEqual(['fr']);
     expect(cfg.newsletterUrls).toEqual({
-      fr: 'https://revue-de-presse.org/fr-FR/lettre-quotidienne',
-      'coop-medias': 'https://revue-de-presse.org/fr-FR/lettre-quotidienne-coop-medias',
-      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
+      fr: 'https://revue-de-presse.org/lettre-quotidienne',
+      'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
+      'us': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
   });
 
@@ -93,7 +93,7 @@ describe('loadConfig', () => {
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://example.org/fr',
       'coop-medias': 'https://example.org/coop',
-      'us-media': 'https://revue-de-presse.org/en-US/daily-newsletter',
+      'us': 'https://revue-de-presse.org/en-US/daily-newsletter',
     });
   });
 
@@ -177,5 +177,33 @@ describe('loadConfig', () => {
       const cfg = loadConfig();
       expect(cfg.linkedinRotatedRefreshTokenFile).toBe('/tmp/rotated.txt');
     });
+  });
+});
+
+describe('the French lists are not moved by the US edition', () => {
+  const original = { ...process.env };
+
+  beforeEach(() => {
+    for (const key of Object.keys(process.env)) {
+      if (key.startsWith('NEWSLETTER_URL')) delete process.env[key];
+    }
+    Object.assign(process.env, REQUIRED);
+  });
+
+  afterEach(() => { process.env = { ...original }; });
+
+  it('keeps every French newsletter default on an address the site answers today', async () => {
+    const { loadConfig } = await import('../src/config.ts');
+    const urls = loadConfig().newsletterUrls;
+
+    for (const list of ['fr', 'coop-medias'] as const) {
+      expect(urls[list]).toBeDefined();
+      expect(urls[list]).not.toContain('/fr-FR/');
+    }
+  });
+
+  it('leaves the US default on its own edition, the only one the site does not serve yet', async () => {
+    const { loadConfig } = await import('../src/config.ts');
+    expect(loadConfig().newsletterUrls['us']).toContain('/en-US/');
   });
 });

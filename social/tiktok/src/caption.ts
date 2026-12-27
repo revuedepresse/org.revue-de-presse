@@ -41,7 +41,7 @@ const HEADLINE: Record<PublisherList, (count: number, day: string) => string> = 
     `Top ${count} des publications de presse parmi les plus relayées sur Bluesky le ${day}.`,
   'coop-medias': (count, day) =>
     `Top ${count} des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day}.`,
-  'us-media': (count, day) =>
+  'us': (count, day) =>
     `Top ${count} of the most shared posts from US media outlets on Bluesky on ${day}.`,
 };
 

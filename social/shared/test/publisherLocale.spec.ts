@@ -7,8 +7,8 @@ import {
 
 describe('the language a list publishes in', () => {
   it('reads the US list as English', () => {
-    expect(localeForPublisherList('us-media')).toBe('en-US');
-    expect(isDefaultLocale('us-media')).toBe(false);
+    expect(localeForPublisherList('us')).toBe('en-US');
+    expect(isDefaultLocale('us')).toBe(false);
   });
 
   it('reads the French lists as French, by canonical id or legacy one', () => {

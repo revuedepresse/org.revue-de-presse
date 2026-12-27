@@ -10,7 +10,7 @@ describe('a list is published only when the site serves its page', () => {
   it('refuses a list whose page answers 404, naming the address', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('', { status: 404 }));
 
-    await expect(assertEditionPublished(BASE, '2026-12-26', 'us-media', fetchMock as never))
+    await expect(assertEditionPublished(BASE, '2026-12-26', 'us', fetchMock as never))
       .rejects.toThrow(EditionNotPublishedError);
 
     const url = String(fetchMock.mock.calls[0][0]);

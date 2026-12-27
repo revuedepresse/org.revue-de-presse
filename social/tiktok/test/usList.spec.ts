@@ -9,7 +9,7 @@ import { PUBLISHER_LISTS as LINKEDIN_LISTS } from '../../linkedin/src/types.ts';
 describe('every publisher knows the lists the site publishes', () => {
   it('admits the US list alongside the French ones', () => {
     for (const lists of [BLUESKY_LISTS, LINKEDIN_LISTS]) {
-      expect(lists).toContain('us-media');
+      expect(lists).toContain('us');
       expect(lists).toContain('fr');
       expect(lists).toContain('coop-medias');
     }

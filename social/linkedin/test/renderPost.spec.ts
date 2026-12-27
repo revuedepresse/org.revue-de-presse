@@ -259,7 +259,7 @@ describe('renderPost', () => {
       [{ screenName: 'propublica.org', text: 'a story', url: 'https://x/1' }] as never,
       '2026-12-26',
       {
-        list: 'us-media',
+        list: 'us',
         newsletterUrl: 'https://revue-de-presse.org/en-US/newsletter',
         footerUrl: 'https://revue-de-presse.org/en-US/2026-12-26/news-of-saturday-december-26-2026',
       },

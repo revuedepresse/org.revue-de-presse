@@ -14,7 +14,7 @@ export type Sources = {
     | 'presse-francaise'
     | 'medias-societaires-coop-medias'
     | 'presse-francaise-et-medias-societaires-coop-medias'
-    | 'us-media';
+    | 'us';
   // Completes "… proviennent <origin>" in French, "They come from <origin>"
   // in English: the list's own edition decides which, so the sentence is
   // written in the language that list is read in.
@@ -148,9 +148,9 @@ export function sourcesOf(list: string | undefined): Sources {
   // The US edition. Without this branch it fell through to the French media
   // below, so the US sources page listed French outlets and described them in
   // French — the one page of that edition that contradicted every other.
-  if (list === 'us-media' || list === 'us') {
+  if (list === 'us' || list === 'us') {
     return {
-      list: 'us-media',
+      list: 'us',
       origin: 'the Bluesky accounts of US news organizations',
       roster: byName(US_MEDIA),
     };

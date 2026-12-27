@@ -32,14 +32,14 @@ const HEADINGS: Record<PublisherList, (day: string) => string> = {
   fr: (day) => `Top 10 des publications de presse parmi les plus relayées sur Bluesky le ${day} :`,
   'coop-medias': (day) =>
     `Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
-  'us-media': (day) =>
+  'us': (day) =>
     `Top 10 of the most shared posts from US media outlets on Bluesky on ${day}:`,
 };
 
 const NEWSLETTERS: Record<PublisherList, string> = {
   fr: "la lettre d'information des médias français",
   'coop-medias': "la lettre d'information dédiée à Coop-médias (coop-medias.org)",
-  'us-media': 'the US media newsletter',
+  'us': 'the US media newsletter',
 };
 
 const SUBSCRIBE: Record<Locale, (what: string, url: string) => string> = {

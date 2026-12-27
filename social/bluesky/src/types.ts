@@ -7,10 +7,10 @@ import type {
 // The lists this publisher posts to, narrowed from the site's own vocabulary.
 export type PublisherList = Extract<
   PublisherListId | LegacyPublisherListId,
-  'fr' | 'coop-medias' | 'us-media'
+  'fr' | 'coop-medias' | 'us'
 >;
 
-export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias', 'us-media'];
+export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias', 'us'];
 
 export type { Highlight } from '@revue-de-presse/social-shared/revueDePresseClient';
 

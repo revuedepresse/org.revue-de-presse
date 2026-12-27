@@ -4,12 +4,12 @@ import { publishedLists, isPublished } from './editions';
 describe('an edition stays hidden until it is ready', () => {
   it('leaves the US list out while the flag is off', () => {
     const ids = publishedLists(false).map((list) => list.id);
-    expect(ids).not.toContain('us-media');
+    expect(ids).not.toContain('us');
     expect(ids).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias']);
   });
 
   it('includes it once the flag is on', () => {
-    expect(publishedLists(true).map((list) => list.id)).toContain('us-media');
+    expect(publishedLists(true).map((list) => list.id)).toContain('us');
   });
 
   it('never hides a French list, whatever the flag says', () => {
@@ -18,7 +18,7 @@ describe('an edition stays hidden until it is ready', () => {
   });
 
   it('answers for the US list according to the flag', () => {
-    expect(isPublished('us-media', false)).toBe(false);
-    expect(isPublished('us-media', true)).toBe(true);
+    expect(isPublished('us', false)).toBe(false);
+    expect(isPublished('us', true)).toBe(true);
   });
 });

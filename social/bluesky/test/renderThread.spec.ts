@@ -244,7 +244,7 @@ describe('truncateGraphemes (URL-append degradation budget)', () => {
       ] as never,
       '2026-12-26',
       {
-        list: 'us-media',
+        list: 'us',
         footerUrl: 'https://play.google.com/store/apps/details?id=org.revue_2_presse',
         newsletterUrl: 'https://revue-de-presse.org/en-US/newsletter',
       },
