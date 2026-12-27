@@ -7,7 +7,7 @@ import { createServer, type Server } from 'node:http';
 import { listFromUid } from '@revue-de-presse/addresses/publisher-lists';
 import { getFixture } from '../fixtures/highlights';
 
-export const UPSTREAM_PORT = 4000;
+export const UPSTREAM_PORT = Number(process.env.E2E_UPSTREAM_PORT ?? 4000);
 export const UPSTREAM_URL = `http://localhost:${UPSTREAM_PORT}`;
 
 export function startMockUpstream(): Promise<Server> {
