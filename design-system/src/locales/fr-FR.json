@@ -236,5 +236,15 @@
   "edition.language.fr-FR": "Français",
   "edition.language.en-US": "English",
   "edition.language.en-GB": "English",
-  "edition.switch.aria-label": "Lire cette page en {language}"
+  "edition.switch.aria-label": "Lire cette page en {language}",
+  "contact.heading": "Nous contacter",
+  "contact.intro": "Il est possible de prendre contact avec nous à l'adresse suivante :",
+  "sources.heading": "Sources des brèves",
+  "sources.intro.before": "Les brèves de publications sont",
+  "sources.intro.link": "triées par popularité",
+  "sources.intro.after": ", au choix en fin de journée ou à leur première mesure. Elles proviennent",
+  "sources.footnote": "La popularité est déduite des partages des publications sur Bluesky : « Fin de journée » compte ceux de toute la journée de publication, « Première mesure » ceux relevés à la première collecte de chaque publication.",
+  "edition.language-in-prose.fr-FR": "français",
+  "edition.language-in-prose.en-US": "anglais",
+  "edition.language-in-prose.en-GB": "anglais"
 }

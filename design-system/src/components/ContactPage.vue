@@ -1,8 +1,8 @@
 <template>
   <article class="rdp-document rdp-contact-page">
-    <h1>Nous contacter</h1>
+    <h1>{{ t("contact.heading") }}</h1>
     <p>
-      Il est possible de prendre contact avec nous à l'adresse suivante&nbsp;:
+      {{ t("contact.intro") }}
       <br /><a
         class="rdp-contact-page__email"
         :href="`mailto:${email ?? 'contact@revue-de-presse.org'}`"
@@ -14,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import { t } from "../utils/i18n";
+
 type ContactPageProps = {
   email?: string;
 };

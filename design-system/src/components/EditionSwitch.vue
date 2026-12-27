@@ -21,7 +21,14 @@ const FLAGS: Record<string, string> = {
 };
 
 const flag = computed(() => FLAGS[props.target] ?? "");
+// The link's own text is the endonym, read in the language it offers: a
+// reader who cannot read this page can still read "English".
 const language = computed(() => t(`edition.language.${props.target}`, undefined, props.target));
+// The label around it is prose for the reader where they are, so it names the
+// other language in the language they are already reading.
+const languageInProse = computed(() =>
+  t(`edition.language-in-prose.${props.target}`, undefined, props.locale),
+);
 </script>
 
 <template>
@@ -30,7 +37,7 @@ const language = computed(() => t(`edition.language.${props.target}`, undefined,
     :href="href"
     :hreflang="target"
     :lang="target"
-    :aria-label="t('edition.switch.aria-label', { language }, locale)"
+    :aria-label="t('edition.switch.aria-label', { language: languageInProse }, locale)"
   >
     <span class="rdp-edition-switch__flag" aria-hidden="true">{{ flag }}</span>
     <span class="rdp-edition-switch__language">{{ language }}</span>

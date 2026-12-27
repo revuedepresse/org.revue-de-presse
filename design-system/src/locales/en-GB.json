@@ -236,5 +236,15 @@
   "edition.language.fr-FR": "Français",
   "edition.language.en-US": "English",
   "edition.language.en-GB": "English",
-  "edition.switch.aria-label": "Read this page in {language}"
+  "edition.switch.aria-label": "Read this page in {language}",
+  "contact.heading": "Contact us",
+  "contact.intro": "You can reach us at the following address:",
+  "sources.heading": "Where the dispatches come from",
+  "sources.intro.before": "Dispatches are",
+  "sources.intro.link": "ranked by popularity",
+  "sources.intro.after": ", either at the end of the day or at their first measure. They come from",
+  "sources.footnote": "Popularity is drawn from how often a publication is shared on Bluesky: “End of day” counts the shares of the whole publication day, “First measure” those recorded at each publication's first collection.",
+  "edition.language-in-prose.fr-FR": "French",
+  "edition.language-in-prose.en-US": "English",
+  "edition.language-in-prose.en-GB": "English"
 }
