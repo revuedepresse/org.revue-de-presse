@@ -16,7 +16,7 @@ import {
 } from '~/utils/addresses';
 import { applyConnectivity } from '~/utils/connectivity';
 import { emptyMessageKeyFor } from '~/utils/empty-state';
-import { datedPath, listForEdition, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
+import { counterpartPath, datedPath, listForEdition, listsForLocale, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -74,6 +74,17 @@ const rankingChoices = computed(() =>
 );
 
 const editionLocale = computed(() => splitEdition(route.path).locale);
+
+// Only while the US edition is published: with the toggle off there is one
+// edition, and a control offering to switch to a dark one is worse than none.
+const editionSwitchTarget = computed(() =>
+  usEditionEnabled() ? (editionLocale.value === 'fr-FR' ? 'en-US' : 'fr-FR') : undefined,
+);
+const editionSwitchHref = computed(() =>
+  editionSwitchTarget.value === undefined
+    ? undefined
+    : counterpartPath(route.path, editionSwitchTarget.value),
+);
 const lists = computed(() =>
   listsForLocale(editionLocale.value, usEditionEnabled()).map(({ id, label }) => ({ id, label })),
 );
@@ -600,6 +611,8 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
 <template>
   <App
     :locale="editionLocale"
+    :edition-switch-href="editionSwitchHref"
+    :edition-switch-target="editionSwitchTarget"
     :layout="layout"
     :offline="offline"
     :offline-at="lastFetchedAt"

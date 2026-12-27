@@ -13,6 +13,12 @@
           :authenticated="false"
           :onLogoClick="(event) => goHome()"
         ></AppHeader>
+        <EditionSwitch
+          v-if="editionSwitchHref !== undefined && editionSwitchTarget !== undefined"
+          :locale="locale"
+          :href="editionSwitchHref"
+          :target="editionSwitchTarget"
+        ></EditionSwitch>
         <div v-if="$slots['header-action']" class="rdp-app__header-action">
           <slot name="header-action"></slot>
         </div>
@@ -428,6 +434,7 @@ import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
 import Spinner from "./Spinner.vue";
+import EditionSwitch from "./EditionSwitch.vue";
 import type { BlueskyPost } from "./BlueskyPostCard.vue";
 import type { Locale } from "../utils/i18n";
 
@@ -477,6 +484,10 @@ type AppProps = {
   noticeMessageKey?: string;
   showPopularNews?: boolean;
   locale?: Locale;
+  // Where the same page lives in the other edition, and which edition that is.
+  // Absent means there is nothing to switch to, and no control is rendered.
+  editionSwitchHref?: string;
+  editionSwitchTarget?: Locale;
   initialView?: ViewKey;
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */

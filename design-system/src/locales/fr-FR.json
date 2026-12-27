@@ -219,5 +219,22 @@
   "rank.move.same": "inchangée",
   "rank.move.new": "nouvelle entrée",
   "noscript.disabled": "JavaScript est désactivé.",
-  "noscript.body": "Les brèves du jour et les pages de ce site restent lisibles, et le calendrier reste navigable. Le changement de liste et l'inscription à la lettre demandent JavaScript."
+  "noscript.body": "Les brèves du jour et les pages de ce site restent lisibles, et le calendrier reste navigable. Le changement de liste et l'inscription à la lettre demandent JavaScript.",
+  "support.heading": "Nous soutenir",
+  "support.open.heading": "Projet citoyen, ouvert et libre",
+  "support.open.what": "Revue de presse s'appuie sur l'API de Bluesky et relaie des brèves de presse en provenance exclusive de médias Français d'après le succès rencontré par ses brèves auprès du public.",
+  "support.open.ranking": "En effet, un classement s'appuyant sur les partages, offre chaque jour une visibilité sur 10 publications médias.",
+  "support.open.licence": "L'intégralité du code source du projet est proposée sous licence libre (GNU General Public License v3.0) et est hébergée par l'organisation « Revue de Presse » :",
+  "support.take-part.heading": "Soyez partie prenante du projet",
+  "support.take-part.contribute": "Contribuez directement au",
+  "support.take-part.contribute-link": "projet",
+  "support.take-part.contribute-after": "en nous offrant de la visibilité autour de vous lorsque vous :",
+  "support.take-part.follow": "vous abonnez à",
+  "support.take-part.follow-after": "sur Bluesky",
+  "support.take-part.share": "partagez les publications et la mission du projet sur les réseaux sociaux",
+  "support.take-part.suggest": "nous suggérez de nouveaux médias de la presse française pas encore référencés",
+  "edition.language.fr-FR": "Français",
+  "edition.language.en-US": "English",
+  "edition.language.en-GB": "English",
+  "edition.switch.aria-label": "Lire cette page en {language}"
 }

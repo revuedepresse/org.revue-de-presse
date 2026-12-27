@@ -301,3 +301,40 @@ export const datedPathIsWellFormed = (path: string): boolean => {
   if (Number.isNaN(day.getTime()) || formatYmd(day) !== parsed.day) return false;
   return parsed.localizedDate === localizeDate(parsed.day);
 };
+
+// The same page in the other edition, for the edition switch.
+//
+// Only the sections whose address is known in both editions are carried
+// across: the home page, the live view and the sources list. A dated
+// highlights address spells its day in the edition's own language and word
+// order, so it has no counterpart that can be derived from the address
+// alone; rather than guess at one and land the reader on a day that does not
+// exist, anything else answers the other edition's home page.
+export const counterpartPath = (path: string, target: Locale): string => {
+  const { locale, rest } = splitEdition(path);
+
+  if (locale === target) {
+    return path;
+  }
+
+  const prefix = target === DEFAULT_LOCALE ? '' : `/${prefixForLocale(target)}`;
+  const home = prefix === '' ? '/' : prefix;
+  const head = rest.replace(/^\//, '').split('/')[0] ?? '';
+
+  if (head === '') {
+    return home;
+  }
+
+  const from = segmentsFor(locale);
+  const to = segmentsFor(target);
+
+  if (head === from.live) {
+    return `${prefix}/${to.live}`;
+  }
+
+  if (head === from.sources) {
+    return `${prefix}/${to.sources}`;
+  }
+
+  return home;
+};

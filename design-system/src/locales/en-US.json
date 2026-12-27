@@ -219,5 +219,22 @@
   "rank.move.same": "unchanged",
   "rank.move.new": "new entry",
   "noscript.disabled": "JavaScript is turned off.",
-  "noscript.body": "The day’s posts and this site’s pages stay readable, and the calendar stays navigable. Switching list and signing up to the letter need JavaScript."
+  "noscript.body": "The day’s posts and this site’s pages stay readable, and the calendar stays navigable. Switching list and signing up to the letter need JavaScript.",
+  "support.heading": "Support us",
+  "support.open.heading": "A civic project, open and free",
+  "support.open.what": "Revue de presse builds on the Bluesky API and relays press dispatches from French media alone, following the reception its dispatches have met with readers.",
+  "support.open.ranking": "A ranking drawn from shares gives ten media publications visibility every day.",
+  "support.open.licence": "The whole of the project's source code is released under a free license (GNU General Public License v3.0) and hosted by the “Revue de Presse” organization:",
+  "support.take-part.heading": "Take part in the project",
+  "support.take-part.contribute": "Contribute directly to the",
+  "support.take-part.contribute-link": "project",
+  "support.take-part.contribute-after": "by giving us visibility around you when you:",
+  "support.take-part.follow": "follow",
+  "support.take-part.follow-after": "on Bluesky",
+  "support.take-part.share": "share the publications and the project's mission on social media",
+  "support.take-part.suggest": "suggest French press outlets we have not listed yet",
+  "edition.language.fr-FR": "Français",
+  "edition.language.en-US": "English",
+  "edition.language.en-GB": "English",
+  "edition.switch.aria-label": "Read this page in {language}"
 }
