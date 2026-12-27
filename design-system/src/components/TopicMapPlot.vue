@@ -122,7 +122,7 @@
         @pointerdown.prevent="takeHold(keyOfMark(mark.handle), $event)"
       >
         <image
-          v-if="mark.avatar && !broken.has(mark.handle)"
+          v-if="mark.avatar && !broken.has(mark.handle) && !lost.has(mark.avatar)"
           class="rdp-topic-map__face"
           :href="mark.avatar"
           :x="mark.cx - mark.r"
@@ -167,6 +167,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { enclosing, nameAt } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { settle, step, type ForceNode } from '../utils/force-layout';
+import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
@@ -571,6 +572,21 @@ const read = (id: number | string): void => {
 // outlet whose face 404s keeps a plain mark rather than an empty hole.
 const broken = reactive(new Set<string>());
 
+// SVG reports nothing when a picture fails to arrive, so each face is asked
+// for once and the ones that never come are drawn as plain discs.
+const lost = ref(new Set<string>());
+
+watch(
+  () => laidOutMarks.value.map((mark) => mark.avatar ?? '').join('|'),
+  async () => {
+    lost.value = await facesLost(
+      laidOutMarks.value.map((mark) => mark.avatar ?? ''),
+      lost.value,
+    );
+  },
+  { immediate: true },
+);
+
 // A subject or an outlet: both are named the same way, and the drawing holds
 // one name at a time.
 const pointed = computed(() => {
@@ -656,7 +672,7 @@ const held = ref<{ posts: BlueskyPost[]; words: string[] } | undefined>(undefine
 const wordsOfKey = (key: string): string[] => {
   const dot = laidOutDots.value.find((one) => keyOfSubject(one.id) === key);
   if (!dot) return [];
-  return [dot.label, ...keywordsOf(dot)];
+  return [dot.label, ...keywordsOf(dot)].filter((word) => word.trim() !== '');
 };
 
 watch(

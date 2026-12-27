@@ -97,3 +97,60 @@ describe('the faces of the press line up down the table', () => {
     expect(rule('.rdp-topic-map__carrier')).not.toMatch(/margin-inline-end/);
   });
 });
+
+describe('the review stacks its cards the way the daily review does', () => {
+  // The daily review puts --separation-2 between two frames and nothing else:
+  // the review of the year reads the same list, so it leaves the same air.
+  const stacked = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('leaves between two publications what the daily review leaves', () => {
+    for (const rule of [
+      '.rdp-presses__articles > li + li',
+      '.rdp-topic-map__publication + .rdp-topic-map__publication',
+    ]) {
+      const block = stacked(rule);
+      expect(block, `${rule} is not in the sheet`).not.toBe('');
+      expect(block).toMatch(/margin-block-start:\s*var\(--separation-2\)/);
+      expect(block, `${rule} pads a card on top of its margin`).not.toMatch(/padding/);
+    }
+  });
+});
+
+describe('the chrome of the map reads as one piece', () => {
+  const rule = (selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    return start < 0 ? '' : sheet.slice(start, sheet.indexOf('}', start) + 1);
+  };
+
+  it('keeps the way back to the map in view, beside the reading', () => {
+    const back = rule('.rdp-topic-map__reading-back');
+    expect(back).toMatch(/position:\s*sticky/);
+    expect(back).toMatch(/inset-block-start/);
+    // It stands to one side of the cards, which are centred under it.
+    expect(back).toMatch(/justify-self:\s*end|margin-inline-start:\s*auto/);
+  });
+
+  it('gives the controls above the drawing one height and one gap', () => {
+    const row = rule('.rdp-topic-map__controls-row');
+    expect(row).toMatch(/gap:\s*var\(--separation-1\)/);
+    expect(row).toMatch(/align-items:\s*stretch/);
+    const replace = rule('.rdp-topic-map__replace');
+    // The button is cut from the same cloth as a choice in the bar beside it.
+    expect(replace).toMatch(/padding:\s*0\.35rem 0\.9rem/);
+    expect(replace).toMatch(/border-radius:\s*var\(--radius-default\)/);
+  });
+
+  it('starts the review near its heading, not a screenful below', () => {
+    const page = rule('.rdp-presses');
+    expect(page).toMatch(/padding-block-start:\s*var\(--separation-3\)/);
+  });
+
+  it('lays the faces of one row in columns of one width', () => {
+    expect(rule('.rdp-topic-map__row-outlets')).toMatch(
+      /grid-template-columns:\s*repeat\(3,\s*[0-9.]+rem\)/,
+    );
+  });
+});

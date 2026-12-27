@@ -125,7 +125,6 @@ const caption = computed(() => {
     :years="model.years"
     :only="only"
     :rows="model.rows"
-    :groups="model.groups"
     :publications="opened"
     :pending="pending"
     @open="openSubject"

@@ -221,6 +221,49 @@ const carried = {
   ],
 };
 
+describe('TopicMap — a list never holds what it was not asked for', () => {
+  it('lists under a node only the publications that say its keyword', async () => {
+    const page = mount(TopicMapPlot, {
+      props: {
+        ...props,
+        dots: props.dots.map((dot) => ({ ...dot, keywords: [] })),
+        publications: carried,
+      },
+    });
+    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    const said = page.find('[data-test="reading"]').text().toLowerCase();
+    expect(said).not.toContain('twin peaks');
+    for (const card of page.findAll('[data-test="publications"] li')) {
+      expect(card.text().toLowerCase()).toContain('gaza');
+    }
+  });
+});
+
+describe('TopicMap — a tally is the way into what that press carried', () => {
+  it('says nothing before the faces: the figures speak for themselves', () => {
+    const page = mount(TopicMapTable, { props: { ...props, only: 2026 } });
+    expect(page.find('[data-test="row-outlets"]').text()).not.toContain('Porté par');
+  });
+
+  it('asks for a subject when the tally beside a face is pressed', async () => {
+    const page = mount(TopicMapTable, { props: { ...props, only: 2026 } });
+    await page.find('[data-test="open-carried"]').trigger('click');
+    expect(page.emitted('open')?.[0]).toEqual([
+      { key: 'sujet-0', subjects: [0], cell: 'mediapart.fr' },
+    ]);
+  });
+
+  it('lists under the row only what that press carried of the subject', async () => {
+    const page = mount(TopicMapTable, {
+      props: { ...props, only: 2026, publications: carried },
+    });
+    await page.find('[data-test="open-carried"]').trigger('click');
+    const said = page.find('[data-test="publications"]').text();
+    expect(said).toContain('mediapart.fr');
+    expect(said).not.toContain('humanite.fr');
+  });
+});
+
 describe('TopicMap — reading a node is a decision, not a glance', () => {
   // A list of publications sits under the whole table: its cards then centre
   // on the table rather than on a part of it.

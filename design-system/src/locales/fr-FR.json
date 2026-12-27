@@ -415,7 +415,6 @@
   "topic-map.arrangement.note.families": "Les nœuds sont regroupés par famille, une famille par case.",
   "topic-map.arrangement.note.volume": "Les nœuds sont placés par volume : le mot-clef le plus porté au centre, le moins porté au bord.",
   "topic-map.carried-by": "Porté par {outlets}",
-  "topic-map.carried-by-label": "Porté par",
   "topic-map.covering": "Sur {subjects}",
   "topic-map.dot-tally": "{articles} articles",
   "topic-map.elsewhere": "Le détail de chaque mot-clef se lit dans l’onglet Mots-clefs.",
