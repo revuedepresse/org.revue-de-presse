@@ -498,3 +498,12 @@ describe('a note is above every bar, not only its own', () => {
     expect(sheet.slice(at, sheet.indexOf('}', at) + 1)).toMatch(/z-index:\s*60/);
   });
 });
+
+describe('a row of the table is one height in every list', () => {
+  it('keeps the tail of titles on one line and the keyword cell at one height', () => {
+    const others = sheet.indexOf('.rdp-topic-map__carrier-others {');
+    expect(sheet.slice(others, sheet.indexOf('}', others) + 1)).toMatch(/white-space:\s*nowrap/);
+    const subject = sheet.indexOf('.rdp-topic-map__subject {');
+    expect(sheet.slice(subject, sheet.indexOf('}', subject) + 1)).toMatch(/min-block-size:/);
+  });
+});

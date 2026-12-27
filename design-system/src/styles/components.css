@@ -1678,6 +1678,10 @@
           line-height: 1;
         }
         .rdp-topic-map__carrier-others {
+          /* On one line, and the row on one height: wrapped, a keyword with
+             a long tail of titles stood taller than its neighbours and the
+             table read as two tables. */
+          white-space: nowrap;
   align-self: center;
   color: var(--color-light-grey);
   font-size: 0.8em;
@@ -1987,6 +1991,9 @@
           opacity: 0.75;
         }
         .rdp-topic-map__subject {
+          /* The faces and their tallies, whether a keyword has three or
+             none: a row is the same height in every list. */
+          min-block-size: 3.6rem;
           font-weight: 600;
           /* A subject is one word and reads as one: broken over two lines a
              phone turns "agriculture" into "agricu / lture". The table
