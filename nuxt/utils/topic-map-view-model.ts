@@ -32,6 +32,8 @@ export type TopicMapDot = {
   articles: number;
   // The press that carried it, so pointing at a subject says whose it is.
   outlets: string[];
+  // How many distinct titles carried it: breadth where `articles` is loudness.
+  carriers?: number;
   // The family this subject sits in, which the drawing rings behind it.
   family?: number;
   // The words the subject is matched on when a reader opens its publications.
@@ -207,6 +209,7 @@ export const topicMapViewModel = (
       r,
       articles: carried(region),
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
+      ...(region.carriers !== undefined ? { carriers: region.carriers } : {}),
       ...(region.family !== undefined ? { family: region.family } : {}),
       keywords: wordsOf(region),
     };

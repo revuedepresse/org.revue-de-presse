@@ -221,6 +221,41 @@ const carried = {
   ],
 };
 
+describe('TopicMap — the green says how much, and by which measure', () => {
+  const weighed = {
+    ...props,
+    dots: [
+      { ...props.dots[0], articles: 200, carriers: 3 },
+      { ...props.dots[1], articles: 20, carriers: 40 },
+    ],
+  };
+
+  it('paints each keyword a shade of its own', () => {
+    const page = mount(TopicMapPlot, { props: weighed });
+    const shades = page.findAll('[data-test="dot"]').map((dot) => dot.attributes('data-shade'));
+    expect(shades).toEqual(['4', '0']);
+  });
+
+  it('turns the shades around when the reader asks for the titles instead', async () => {
+    const page = mount(TopicMapPlot, { props: weighed });
+    const measure = page.findAll('[data-test="measure"] .rdp-choice-bar__input');
+    await measure[1]!.trigger('change');
+
+    const shades = page.findAll('[data-test="dot"]').map((dot) => dot.attributes('data-shade'));
+    expect(shades).toEqual(['0', '4']);
+  });
+
+  it('offers both measures, volume first', () => {
+    const page = mount(TopicMapPlot, { props: weighed });
+    const labels = page
+      .findAll('[data-test="measure"] .rdp-choice-bar__choice')
+      .map((choice) => choice.text());
+    expect(labels).toHaveLength(2);
+    expect(labels[0]).toMatch(/volume/i);
+    expect(labels[1]).toMatch(/nombre de titres/i);
+  });
+});
+
 describe('TopicMap — a family groups without naming what it groups', () => {
   it('rings the families it arranges by, and writes no name over them', () => {
     const page = mount(TopicMapPlot, {

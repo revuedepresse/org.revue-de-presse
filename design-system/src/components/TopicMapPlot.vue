@@ -14,6 +14,14 @@
         :choices="arrangements"
         @choose="arrange"
       />
+      <ChoiceBar
+        data-test="measure"
+        class="rdp-topic-map__measure"
+        :legend="t('topic-map.measure', {}, locale)"
+        :chosen="weighed"
+        :choices="measures"
+        @choose="weigh"
+      />
       <button
         type="button"
         data-test="replace"
@@ -79,6 +87,7 @@
         data-test="dot"
         class="rdp-topic-map__dot"
         :class="rest(dot.id) ? 'rdp-topic-map__dot--aside' : ''"
+        :data-shade="shade(dot)"
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
@@ -168,6 +177,7 @@ import { t, type Locale } from '../utils/i18n';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import { ARRANGEMENTS, homesOf, type Arrangement } from '../utils/topic-map-arrangements';
+import { shadeOf, type Measure } from '../utils/topic-map-shades';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
 import { formatCount, formatExactCount } from '../utils/intl';
 
@@ -178,6 +188,8 @@ type Dot = {
   cy: number;
   r: number;
   articles: number;
+  // How many distinct titles carried it: the breadth beside the loudness.
+  carriers?: number;
   family?: number;
   // The words it is matched on when its publications are read.
   keywords?: string[];
@@ -341,6 +353,23 @@ const publish = (): void => {
 // Which arrangement the drawing is in. It is the reader's view of the same
 // subjects, so it lives here rather than in the address.
 const how = ref<Arrangement>('reading');
+
+// Which weight the green reads. Volume is what the radius already says, so
+// the drawing opens agreeing with itself; breadth is the question a reader
+// asks next.
+const MEASURES: Measure[] = ['volume', 'carriers'];
+const weighed = ref<Measure>('volume');
+
+const measures = computed(() =>
+  MEASURES.map((key) => ({ key, label: t(`topic-map.measure.${key}`, {}, props.locale) })),
+);
+
+const weigh = (key: string): void => {
+  weighed.value = (MEASURES.find((candidate) => candidate === key) ?? 'volume') as Measure;
+};
+
+const shade = (dot: { id: number; articles: number; carriers?: number }): number =>
+  shadeOf(dot, props.dots, weighed.value);
 
 const arrangements = computed(() =>
   ARRANGEMENTS.map((key) => ({ key, label: t(`topic-map.arrangement.${key}`, {}, props.locale) })),
