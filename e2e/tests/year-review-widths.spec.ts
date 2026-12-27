@@ -49,6 +49,19 @@ test.describe('the year review, at every width it claims to fit', () => {
       expect(await sideways(page), `nothing spills at ${width}`).toEqual([]);
       expect(await scrollsSideways(page), `the page scrolls down at ${width}`).toBe(false);
 
+      // What a panel lists stays inside the panel. A cap on its height with
+      // nothing said about the overflow let the list pour out of its box and
+      // paint over the footer, which reads as a broken page rather than as a
+      // panel that is too short.
+      const box = await page.locator('[data-test="reading"]').boundingBox();
+      const listed = await page.locator('[data-test="publications"]').boundingBox();
+      if (box && listed) {
+        expect(
+          Math.round(listed.y + listed.height),
+          `the list stays in its panel at ${width}`,
+        ).toBeLessThanOrEqual(Math.round(box.y + box.height) + 1);
+      }
+
       // The table of keywords, which carries the widest row of all.
       await page.getByRole('tab', { name: /mots-clefs/i }).click();
       await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
