@@ -373,7 +373,7 @@ async function publish(): Promise<void> {
   min-height: 100vh;
   padding: 2rem 1.5rem 4rem;
   background: var(--color-taupe-grey);
-  font-family: Roboto, sans-serif;
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
   color: var(--color-content-text);
 }
 
@@ -384,7 +384,7 @@ async function publish(): Promise<void> {
 
 .studio__eyebrow {
   margin: 0;
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -393,7 +393,7 @@ async function publish(): Promise<void> {
 
 .studio__title {
   margin: 0.25rem 0 0;
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1.75rem;
   font-weight: 600;
 }
@@ -462,7 +462,7 @@ async function publish(): Promise<void> {
 }
 
 .field__label {
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 0.9375rem;
 }
 
@@ -499,7 +499,7 @@ async function publish(): Promise<void> {
 .interactions__legend {
   padding: 0;
   margin-bottom: 0.5rem;
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 0.9375rem;
 }
 
@@ -525,7 +525,7 @@ async function publish(): Promise<void> {
 }
 
 .publish {
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1rem;
   padding: 0.75rem 1rem;
   color: var(--color-white);

@@ -327,3 +327,22 @@ describe('the reading panel holds what it lists', () => {
     expect(panel.slice(0, panel.indexOf('}') + 1)).not.toMatch(/max-block-size/);
   });
 });
+
+describe('what the review reserves before its content arrives', () => {
+  it('lays the week sparks on tracks the count declares, not on what has arrived', () => {
+    const sparks = sheet.match(/\.rdp-presses__sparks \{([^}]*)\}/)?.[1] ?? '';
+    expect(sparks, 'the spark row divides itself among whatever has streamed in').toMatch(
+      /grid-template-columns:\s*repeat\(var\(--weeks/,
+    );
+  });
+});
+
+describe('the two columns of a week', () => {
+  it('keeps the second column’s track while its content is still arriving', () => {
+    // auto-fit collapses a track with nothing in it yet, so the first column
+    // sits in the middle and jumps aside when the second one lands.
+    const columns = sheet.match(/\.rdp-presses__columns \{([^}]*)\}/)?.[1] ?? '';
+    expect(columns).toMatch(/grid-template-columns:\s*repeat\(auto-fill/);
+    expect(columns).not.toMatch(/auto-fit/);
+  });
+});

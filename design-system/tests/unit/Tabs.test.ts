@@ -143,3 +143,19 @@ describe('Tabs — a tab that can be linked to', () => {
     expect(page.findAll('[role="tab"]')[1]?.attributes('aria-selected')).toBe('true');
   });
 });
+
+describe('Tabs — each tab says which panel it opens', () => {
+  it('points every tab at the panel it shows', () => {
+    const page = mountTabs();
+    const tabs = page.findAll('[role="tab"]');
+    const panels = page.findAll('[role="tabpanel"]');
+
+    expect(tabs).toHaveLength(panels.length);
+    for (const [index, tab] of tabs.entries()) {
+      const named = tab.attributes('aria-controls');
+      expect(named, `tab ${index} opens a panel it does not name`).toBe(
+        panels[index].attributes('id'),
+      );
+    }
+  });
+});

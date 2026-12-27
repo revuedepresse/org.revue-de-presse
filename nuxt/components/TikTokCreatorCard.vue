@@ -43,7 +43,7 @@ defineProps<{
   place-items: center;
   background: var(--color-brand);
   color: var(--color-white);
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1.25rem;
   text-transform: uppercase;
 }
@@ -54,7 +54,7 @@ defineProps<{
 
 .creator__name {
   margin: 0;
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1rem;
   color: var(--color-content-text);
 }

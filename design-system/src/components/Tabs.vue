@@ -9,6 +9,7 @@
         type="button"
         role="tab"
         class="rdp-tabs__tab"
+        :aria-controls="idOf(tab.id)"
         :aria-selected="tab.id === at ? 'true' : 'false'"
         :tabindex="tab.id === at ? 0 : -1"
         @click="at = tab.id"
