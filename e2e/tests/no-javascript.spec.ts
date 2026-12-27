@@ -176,12 +176,12 @@ test('subscribing to the letter is a plain form post', async ({ page }) => {
 test('the year review shows a week of both presses without JavaScript', async ({ page }) => {
   await page.goto('/revue-de-l-annee-2026', { waitUntil: 'domcontentloaded' });
 
-  const quotes = page.locator('.rdp-presses__quote');
+  const quotes = page.locator('.rdp-presses__week [data-testid="post-card"] .rdp-bsky-post__body');
   expect(await quotes.count(), 'no quote is served without JavaScript').toBeGreaterThan(3);
 
   const sides = page.locator('.rdp-presses__side-label');
   expect(await sides.count(), 'the two presses are not both served').toBeGreaterThanOrEqual(2);
 
-  const sourced = page.locator('.rdp-presses__source[href]');
+  const sourced = page.locator('.rdp-presses__week .rdp-bsky-post__bluesky[href]');
   expect(await sourced.count(), 'the quotes lead nowhere').toBeGreaterThan(3);
 });

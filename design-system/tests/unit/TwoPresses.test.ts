@@ -16,6 +16,16 @@ const side = (label: string, handle: string, quote: string, width = 100) => ({
       avatar: `https://cdn.bsky.app/img/avatar/plain/${handle}/x@jpeg`,
       reposts: 441,
       likes: 1000,
+      card: {
+        id: `${handle}-2026-11-05`,
+        authorName: handle.replace(/\..*$/, ''),
+        authorHandle: handle,
+        authorAvatarUrl: `https://cdn.bsky.app/img/avatar/plain/${handle}/x@jpeg`,
+        body: quote,
+        publishedAt: new Date('2026-11-05T09:00:00'),
+        metrics: { replies: 0, reposts: 441, likes: 1000 },
+        publicationUrl: `/2026-11-05/actualites-du-jeudi-5-novembre-2026`,
+      },
     },
   ],
 });
@@ -99,13 +109,14 @@ describe('TwoPresses', () => {
     expect(page.emitted('read')?.[0]).toEqual(['sujets']);
   });
 
-  it('shows the face of the outlet that filed each quote, and what it carried', () => {
+  it('reads each quote on the card the rest of the review reads it on', () => {
     const page = mount(TwoPresses, { props });
-    const face = page.findAll('[data-test="quote-face"]')[0];
-    expect(face?.attributes('src')).toContain('cdn.bsky.app');
-    // The outlet is named as well as pictured: a face alone identifies nobody
-    // to a reader who does not know the logo.
-    expect(page.findAll('.rdp-presses__source')[0]?.text()).toContain('humanite.fr');
+    const cards = page.findAll('[data-testid="post-card"]');
+    expect(cards.length).toBeGreaterThan(1);
+    const first = cards[0];
+    expect(first?.text()).toContain('humanite.fr');
+    expect(first?.text()).toContain('Cnews expulsée');
+    expect(first?.find('.rdp-bsky-post__avatar img').attributes('src')).toContain('cdn.bsky.app');
     // Shares and likes, in the bar the daily review uses.
     const metrics = page.findAll('.rdp-metrics-bar')[0]?.text() ?? '';
     expect(metrics).toContain('441');

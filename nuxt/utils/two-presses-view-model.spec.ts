@@ -75,6 +75,20 @@ const artifact: TwoPressesArtifact = {
 };
 
 describe('twoPressesViewModel', () => {
+  it('hands each quote the card the daily review reads it on', () => {
+    const quote = twoPressesViewModel(artifact).views[0]?.periods[0]?.sides[0]?.articles[0];
+    expect(quote?.card).toMatchObject({
+      authorHandle: 'humanite.fr',
+      authorName: 'Humanite',
+      authorAvatarUrl: 'https://cdn.bsky.app/img/avatar/plain/did:plc:h/x@jpeg',
+      body: 'Cnews expulsée',
+      metrics: { replies: 0, reposts: 441, likes: 1000 },
+    });
+    expect(quote?.card.publishedAt.toLocaleDateString('fr-CA')).toBe('2026-11-05');
+    expect(quote?.card.publicationUrl).toBe(quote?.href);
+    expect(quote?.card.id).toBeTruthy();
+  });
+
   it('hands each quote the face of the outlet and the two counts', () => {
     const quote = twoPressesViewModel(artifact).views[0]?.periods[0]?.sides[0]?.articles[0];
     expect(quote?.avatar).toBe('https://cdn.bsky.app/img/avatar/plain/did:plc:h/x@jpeg');

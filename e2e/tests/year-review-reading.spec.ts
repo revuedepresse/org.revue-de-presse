@@ -9,7 +9,7 @@ test.describe('the year review, week by week', () => {
     await page.goto('/revue-de-l-annee-2026');
     await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
 
-    const quotes = page.locator('.rdp-presses__week .rdp-presses__quote');
+    const quotes = page.locator('.rdp-presses__week [data-testid="post-card"]');
     await expect(quotes.first()).toBeVisible();
     expect(await quotes.count()).toBeGreaterThan(3);
   });
@@ -26,10 +26,12 @@ test.describe('the year review, week by week', () => {
 
     // The quotes of a week nobody had asked for: these arrive with the year,
     // fetched because the reader moved.
-    const quotes = page.locator('.rdp-presses__week .rdp-presses__quote');
+    const quotes = page.locator('.rdp-presses__week [data-testid="post-card"]');
     await expect(quotes.first()).toBeVisible({ timeout: 10_000 });
     expect(await quotes.count()).toBeGreaterThan(3);
-    await expect(page.locator('.rdp-presses__source').first()).toHaveAttribute('href', /bsky\.app/);
+    await expect(
+      page.locator('.rdp-presses__week .rdp-bsky-post__bluesky').first(),
+    ).toHaveAttribute('href', /bsky\.app/);
   });
 
   test('walks on to the next week without asking for the year again', async ({ page }) => {
@@ -41,7 +43,7 @@ test.describe('the year review, week by week', () => {
     await page.goto('/revue-de-l-annee-2026');
     await expect(page.locator('[data-testid="app-shell"]')).toBeVisible();
     await page.locator('.rdp-presses__slider').fill('40');
-    await expect(page.locator('.rdp-presses__week .rdp-presses__quote').first()).toBeVisible({
+    await expect(page.locator('.rdp-presses__week [data-testid="post-card"]').first()).toBeVisible({
       timeout: 10_000,
     });
     await page.locator('.rdp-presses__slider').fill('41');

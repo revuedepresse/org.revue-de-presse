@@ -1,5 +1,8 @@
 import { datedPath } from './addresses';
 import { bskyPostUrl } from './bluesky-posts';
+import { renderPostBody } from './clean-text';
+import { deriveAuthorName } from './topic-publications-view-model';
+import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import type { TwoPressesArtifact } from './two-presses-artifact';
 import type { Grain, PressPeriod, PressSide } from './two-presses';
 import { dateOfYmd } from './weeks';
@@ -12,6 +15,9 @@ export type PressArticleView = {
   avatar?: string;
   reposts: number;
   likes: number;
+  // The same card the daily review and the subjects tab read a publication
+  // on, so one publication looks the same wherever the review shows it.
+  card: BlueskyPost;
 };
 
 export type PressSideView = {
@@ -84,15 +90,29 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
     side.articles_count === 0
       ? 'rien de collecté'
       : `${number(side.articles_count)} articles, ${number(side.engagement)} relais`,
-  articles: side.articles.map((article) => ({
-    handle: article.handle,
-    quote: article.text,
-    href: bskyPostUrl(article.uri) ?? datedPath(article.day),
-    day: article.day,
-    reposts: article.reposts,
-    likes: article.likes,
-    ...(article.avatar ? { avatar: article.avatar } : {}),
-  })),
+  articles: side.articles.map((article, order) => {
+    const href = bskyPostUrl(article.uri) ?? datedPath(article.day);
+    return {
+      handle: article.handle,
+      quote: article.text,
+      href,
+      day: article.day,
+      reposts: article.reposts,
+      likes: article.likes,
+      ...(article.avatar ? { avatar: article.avatar } : {}),
+      card: {
+        id: article.uri ?? `${article.handle}-${article.day}-${order}`,
+        authorName: deriveAuthorName(article.handle),
+        authorHandle: article.handle,
+        ...(article.avatar ? { authorAvatarUrl: article.avatar } : {}),
+        body: renderPostBody(article.text),
+        publishedAt: dateOfYmd(article.day),
+        metrics: { replies: 0, reposts: article.reposts, likes: article.likes },
+        hasMedia: false,
+        publicationUrl: href,
+      },
+    };
+  }),
   width: loudest > 0 ? Math.round((side.engagement / loudest) * 100) : 0,
 });
 

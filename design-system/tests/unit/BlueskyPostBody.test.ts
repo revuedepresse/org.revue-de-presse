@@ -1,0 +1,33 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { mount } from '@vue/test-utils';
+import BlueskyPostCard from '../../src/components/BlueskyPostCard.vue';
+
+const post = (body: string) => ({
+  id: 'x',
+  authorName: 'Mediapart',
+  authorHandle: 'mediapart.fr',
+  body,
+  publishedAt: new Date('2025-04-29T14:47:00'),
+  metrics: { replies: 0, reposts: 164, likes: 219 },
+});
+
+describe('a reproduced post body keeps the author’s spacing', () => {
+  it('keeps the space between a word and the handle that follows it', () => {
+    const page = mount(BlueskyPostCard, {
+      props: { post: post('Révélations de @mathildegoanec.bsky.social, @davidperrotin.bsky.social et @anttonrouget.bsky.social') },
+    });
+    const read = page.find('.rdp-bsky-post__body').text().replace(/\s+/g, ' ');
+    expect(read).toContain('de @mathildegoanec.bsky.social');
+    expect(read).toContain('social, @davidperrotin.bsky.social');
+    expect(read).toContain('et @anttonrouget.bsky.social');
+  });
+
+  it('keeps the space before a link, too', () => {
+    const page = mount(BlueskyPostCard, {
+      props: { post: post('À lire ici https://example.org/papier et nulle part ailleurs') },
+    });
+    const read = page.find('.rdp-bsky-post__body').text().replace(/\s+/g, ' ');
+    expect(read).toContain('ici example.org/papier');
+  });
+});
