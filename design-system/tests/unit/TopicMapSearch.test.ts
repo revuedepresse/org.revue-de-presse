@@ -21,7 +21,7 @@ const row = (id: number, label: string, articles: number) => ({
 const props = {
   caption: 'Les mots-clefs',
   years: [2025, 2026],
-  rows: [row(1, 'climat', 40), row(2, 'école', 22), row(3, 'santé publique', 11)],
+  rows: [row(1, 'climat', 40), row(2, 'éducation', 22), row(3, 'santé publique', 11)],
 };
 
 describe('a reader looks a keyword up instead of scrolling for it', () => {
@@ -37,9 +37,9 @@ describe('a reader looks a keyword up instead of scrolling for it', () => {
 
   it('ignores accents and case, as the rest of the review does', async () => {
     const page = mount(TopicMapTable, { props });
-    await page.find('[data-test="subject-search"]').setValue('ECOLE');
+    await page.find('[data-test="subject-search"]').setValue('EDUCATION');
     const kept = page.findAll('[data-test="subject-row"] [data-test="subject-name"]');
-    expect(kept.map((name) => name.text())).toEqual(['école']);
+    expect(kept.map((name) => name.text())).toEqual(['éducation']);
   });
 
   it('says so when nothing is named, rather than showing an empty table', async () => {
