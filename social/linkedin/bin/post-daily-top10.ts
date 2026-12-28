@@ -15,6 +15,7 @@ import { hasPostedFor, recordPost, StateFileError } from '../src/stateStore.ts';
 import { renderPost } from '../src/renderPost.ts';
 import { escapeLittleText } from '../src/littleText.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
+import { localeForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
 import { PUBLISHER_LISTS, type Highlight, type PublisherList } from '../src/types.ts';
 
 // How many publications a post carries.
@@ -132,8 +133,8 @@ async function main(): Promise<number> {
     renderPost(highlights, targetDate, {
       list,
       newsletterUrl: cfg.newsletterUrls[list],
-      footerUrl: cfg.postFooterUrl,
-      hashtag: cfg.postHashtag,
+      footerUrl: cfg.postFooterUrls[localeForPublisherList(list)],
+      hashtag: cfg.postHashtags[localeForPublisherList(list)],
       escapeText,
     });
 

@@ -58,10 +58,18 @@ export function loadConfig(): Config {
     apiClientSecret: process.env.API_CLIENT_SECRET!,
     logLevel: process.env.LOG_LEVEL ?? 'info',
     tz: process.env.TZ ?? 'Europe/Paris',
-    postFooterUrl:
-      process.env.POST_FOOTER_URL ??
-      'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=fr',
-    postHashtag: process.env.POST_HASHTAG ?? '#RevueDePresse',
+    postFooterUrls: {
+      'fr-FR':
+        process.env.POST_FOOTER_URL ??
+        'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=fr',
+      'en-US':
+        process.env.POST_FOOTER_URL_EN_US ??
+        'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=en',
+    },
+    postHashtags: {
+      'fr-FR': process.env.POST_HASHTAG ?? '#RevueDePresse',
+      'en-US': process.env.POST_HASHTAG_EN_US ?? '#PressReview',
+    },
     blueskyPublicApiUrl: process.env.BLUESKY_PUBLIC_API_URL ?? 'https://public.api.bsky.app',
     publishLists: publishLists(process.env.LINKEDIN_PUBLISH_LISTS),
     newsletterUrls: {

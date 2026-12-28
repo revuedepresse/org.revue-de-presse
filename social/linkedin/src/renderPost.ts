@@ -33,7 +33,7 @@ const HEADINGS: Record<PublisherList, (day: string) => string> = {
   'coop-medias': (day) =>
     `Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
   'us': (day) =>
-    `Top 10 of the most shared posts from US media outlets on Bluesky on ${day}:`,
+    `The 10 most-shared posts from US news outlets on Bluesky, ${day}:`,
 };
 
 const NEWSLETTERS: Record<PublisherList, string> = {
@@ -46,7 +46,7 @@ const SUBSCRIBE: Record<Locale, (what: string, url: string) => string> = {
   'fr-FR': (what, url) =>
     `Pour recevoir ce top 10 chaque matin, inscrivez-vous à ${what} : ${url}`,
   'en-US': (what, url) =>
-    `To get this top 10 every morning, subscribe to ${what}: ${url}`,
+    `To get this list every morning, subscribe to ${what}: ${url}`,
 };
 
 const FULL_REVIEW: Record<Locale, (url: string) => string> = {

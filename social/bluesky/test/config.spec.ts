@@ -20,7 +20,7 @@ let saved: NodeJS.ProcessEnv;
 beforeEach(() => {
   saved = { ...process.env };
   for (const k of Object.keys(process.env)) {
-    if (k.startsWith('BLUESKY_') || k.startsWith('API_') || k === 'POST_FOOTER_URL' || k === 'POST_HASHTAG' || k.startsWith('NEWSLETTER_URL') || k === 'TZ' || k === 'LOG_LEVEL') {
+    if (k.startsWith('BLUESKY_') || k.startsWith('API_') || k.startsWith('POST_FOOTER_URL') || k.startsWith('POST_HASHTAG') || k.startsWith('NEWSLETTER_URL') || k === 'TZ' || k === 'LOG_LEVEL') {
       delete process.env[k];
     }
   }
@@ -44,7 +44,8 @@ describe('loadConfig', () => {
     expect(cfg.blueskyPdsUrl).toBe('https://bsky.social');
     expect(cfg.tz).toBe('Europe/Paris');
     expect(cfg.logLevel).toBe('info');
-    expect(cfg.postFooterUrl).toContain('play.google.com');
+    expect(cfg.postFooterUrls['fr-FR']).toContain('play.google.com');
+    expect(cfg.postFooterUrls['en-US']).toContain('hl=en');
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://revue-de-presse.org/lettre-quotidienne',
       'coop-medias': 'https://revue-de-presse.org/lettre-quotidienne-coop-medias',
@@ -52,7 +53,8 @@ describe('loadConfig', () => {
     });
     // Coop-médias is built in but not published until enabled.
     expect(cfg.publishLists).toEqual(['fr']);
-    expect(cfg.postHashtag).toBe('#RevueDePresse');
+    expect(cfg.postHashtags['fr-FR']).toBe('#RevueDePresse');
+    expect(cfg.postHashtags['en-US']).toBe('#PressReview');
   });
 
   it('env mode does not require BLUESKY_SESSION_FILE / BLUESKY_STATE_FILE', () => {

@@ -3,6 +3,7 @@ import type {
   PublisherListId,
 } from '@revue-de-presse/addresses/publisher-lists';
 import type { Highlight as ApiHighlight } from '@revue-de-presse/social-shared/revueDePresseClient';
+import type { Locale } from '@revue-de-presse/social-shared/publisherLocale';
 
 // The publisher lists the API ranks a top 10 for (`?list=`); one LinkedIn
 // post and one newsletter each.
@@ -54,8 +55,10 @@ export type Config = {
   apiClientSecret: string;
   logLevel: string;
   tz: string;
-  postFooterUrl: string;
-  postHashtag: string;
+  // The review link and the closing hashtag, in each edition's own language:
+  // an English post carries neither a French tag nor a French store page.
+  postFooterUrls: Record<Locale, string>;
+  postHashtags: Record<Locale, string>;
   blueskyPublicApiUrl: string;
   // Lists posted each morning; the others are built but not posted.
   publishLists: PublisherList[];

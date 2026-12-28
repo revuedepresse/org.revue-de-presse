@@ -265,8 +265,8 @@ describe('renderPost', () => {
       },
     );
 
-    expect(post).toContain('Top 10 of the most shared posts from US media outlets on Bluesky on December 26, 2026:');
-    expect(post).toContain('To get this top 10 every morning, subscribe to');
+    expect(post).toContain('The 10 most-shared posts from US news outlets on Bluesky, December 26, 2026:');
+    expect(post).toContain('To get this list every morning, subscribe to the US media newsletter:');
     expect(post).toContain('Read the full press review:');
     expect(post).not.toContain('Pour recevoir');
     expect(post).not.toContain('Retrouvez');

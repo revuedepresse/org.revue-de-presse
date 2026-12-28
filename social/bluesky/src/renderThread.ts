@@ -20,12 +20,12 @@ const LEAD: Record<PublisherList, (day: string) => string> = {
   'coop-medias': (day) =>
     `Top 3 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
   'us': (day) =>
-    `Top 3 of the most shared posts from US media outlets on Bluesky on ${day}:`,
+    `The 3 most-shared posts from US news outlets on Bluesky, ${day}:`,
 };
 
 const INSTALL_APP: Record<Locale, (url: string) => string> = {
   'fr-FR': (url) => `Installez l'application depuis votre téléphone Android : ${url}`,
-  'en-US': (url) => `Install the app from your Android phone: ${url}`,
+  'en-US': (url) => `Install the app on your Android phone: ${url}`,
 };
 
 const SUBSCRIBE: Record<PublisherList, (url: string) => string> = {
@@ -34,7 +34,7 @@ const SUBSCRIBE: Record<PublisherList, (url: string) => string> = {
   'coop-medias': (url) =>
     `Pour recevoir chaque matin le top 10 des médias de Coop-médias par e-mail, inscrivez-vous à la lettre d'information : ${url}`,
   'us': (url) =>
-    `To get the top 10 US media posts by e-mail every morning, subscribe to the newsletter: ${url}`,
+    `To get the day's 10 most-shared posts by email every morning, subscribe to the US media newsletter: ${url}`,
 };
 
 const MAX_GRAPHEMES = 300;

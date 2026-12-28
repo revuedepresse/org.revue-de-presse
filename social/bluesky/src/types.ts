@@ -2,6 +2,7 @@ import type {
   LegacyPublisherListId,
   PublisherListId,
 } from '@revue-de-presse/addresses/publisher-lists';
+import type { Locale } from '@revue-de-presse/social-shared/publisherLocale';
 
 // The publisher lists the API ranks a top 3 for (`?list=`), one thread each.
 // The lists this publisher posts to, narrowed from the site's own vocabulary.
@@ -69,8 +70,10 @@ export type Config = {
   apiClientSecret: string;
   logLevel: string;
   tz: string;
-  postFooterUrl: string;
-  postHashtag: string;
+  // The app link and the closing hashtag, in each edition's own language:
+  // an English post carries neither a French tag nor a French store page.
+  postFooterUrls: Record<Locale, string>;
+  postHashtags: Record<Locale, string>;
   // Lists published each morning; the others are built but not posted.
   publishLists: PublisherList[];
   // Partial: a list with no newsletter of its own has no entry, and the

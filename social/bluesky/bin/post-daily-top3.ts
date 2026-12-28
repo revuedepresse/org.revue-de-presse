@@ -29,6 +29,7 @@ import {
 } from '../src/stateStore.ts';
 import { hasAuthoredTodayInTz } from '../src/dailyGuard.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
+import { localeForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
 import { EXIT, worstExit } from '../src/exitCodes.ts';
 import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
 
@@ -215,8 +216,8 @@ async function main(): Promise<number> {
     let draft;
     try {
       draft = renderThread(highlights, targetDate, {
-        footerUrl: cfg.postFooterUrl,
-        hashtag: cfg.postHashtag,
+        footerUrl: cfg.postFooterUrls[localeForPublisherList(list)],
+        hashtag: cfg.postHashtags[localeForPublisherList(list)],
         list,
         newsletterUrl: cfg.newsletterUrls[list],
       });
