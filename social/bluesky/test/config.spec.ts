@@ -57,6 +57,17 @@ describe('loadConfig', () => {
     expect(cfg.postHashtags['en-US']).toBe('#PressReview');
   });
 
+  // The template ships every deployment-owned value empty, and an empty TZ
+  // reaches Intl as a timezone name rather than as an absence.
+  it('reads an empty TZ as unset, not as a timezone', () => {
+    Object.assign(process.env, FILE_ENV, { TZ: '' });
+    const cfg = loadConfig();
+    expect(cfg.tz).toBe('Europe/Paris');
+    expect(() =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz }).format(new Date()),
+    ).not.toThrow();
+  });
+
   it('env mode does not require BLUESKY_SESSION_FILE / BLUESKY_STATE_FILE', () => {
     Object.assign(process.env, BASE_ENV, { BLUESKY_OAUTH_SESSION: 'b64-blob' });
     const cfg = loadConfig();

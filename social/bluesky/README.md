@@ -14,7 +14,9 @@ verified per atproto rules (DNS TXT or `/.well-known/atproto-did`).
 ```bash
 cd social/bluesky
 make install                 # pnpm install + seeds .env.local (mode 0600) from .env.local.dist
-# fill in BLUESKY_HANDLE, BLUESKY_CLIENT_METADATA_URL, BLUESKY_REDIRECT_URI, API_* values in .env.local
+# the template chooses nothing: fill in BLUESKY_HANDLE, BLUESKY_CLIENT_METADATA_URL,
+# BLUESKY_REDIRECT_URI, API_*, BLUESKY_PUBLISH_LISTS and the optional POST_*/NEWSLETTER_URL*
+# values in .env.local. A blank optional drops its line; a blank required one is refused by name.
 make bluesky-keygen          # one-time: ES256 client key -> JWKS + BLUESKY_PRIVATE_JWK
 # commit nuxt/public/bluesky-jwks.json and deploy, so jwks_uri resolves
 # verify nuxt is serving nuxt/public/bluesky-client-metadata.json at the URL above
