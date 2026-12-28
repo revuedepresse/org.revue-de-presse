@@ -1452,11 +1452,21 @@
           inline-size: 1.1rem;
           block-size: 1.1rem;
         }
+        .rdp-topic-map__redrawing {
+          /* The box the strip is placed in: over the table, never above it. */
+          position: relative;
+        }
         .rdp-topic-map__reloading {
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-start: 0;
+          z-index: 1;
           display: flex;
           align-items: center;
           gap: var(--separation-1);
-          margin-block: 0 var(--separation-1);
+          margin: 0;
+          padding-inline-end: var(--separation-1);
+          background: var(--color-review-background);
           color: var(--color-light-grey);
           font-size: var(--font-size-status-text);
         }

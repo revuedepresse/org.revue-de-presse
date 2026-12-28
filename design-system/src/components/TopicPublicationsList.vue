@@ -84,9 +84,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount } from '../utils/intl';
+import { noticedWait } from '../utils/noticed-wait';
 import { partitionByWords } from '../utils/publications-by-words';
 import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 
@@ -130,36 +131,7 @@ const batch = computed(
   () => `${shown.value.length}-${shown.value[0]?.id ?? ''}-${shown.value.at(-1)?.id ?? ''}`,
 );
 
-// A wait is worth saying only once a reader would notice it; under this, the
-// bar appears and goes before it can be read, which is the flicker itself.
-const NOTICED = 300;
-
-const waiting = ref(false);
-let counting: ReturnType<typeof setTimeout> | undefined;
-
-const stopCounting = (): void => {
-  if (counting === undefined) return;
-  clearTimeout(counting);
-  counting = undefined;
-};
-
-watch(
-  () => props.pending,
-  (now) => {
-    stopCounting();
-    if (!now) {
-      waiting.value = false;
-      return;
-    }
-    counting = setTimeout(() => {
-      waiting.value = true;
-      counting = undefined;
-    }, NOTICED);
-  },
-  { immediate: true },
-);
-
-onBeforeUnmount(stopCounting);
+const waiting = noticedWait(() => props.pending);
 
 // Where the two counts differ, the panel states both.
 const holdsMore = computed(

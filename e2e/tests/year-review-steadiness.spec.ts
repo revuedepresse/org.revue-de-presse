@@ -152,3 +152,64 @@ test.describe('the year review, as it loads', () => {
     });
   }
 });
+
+// A filter answers in about fifty milliseconds. What a reader must not see in
+// that time is the table shoved down the page and pulled back by a strip that
+// says it is being redrawn.
+test.describe('the year review, filtering the table of keywords', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('does not move the table while it answers', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    await expect(page.locator('[data-test="subject-row"]').first()).toBeAttached();
+    await page.waitForTimeout(2000);
+
+    await page.evaluate(() => {
+      const watched = window as unknown as { tops: number[]; strip: number };
+      watched.tops = [];
+      watched.strip = 0;
+      setInterval(() => {
+        const panel = document.querySelector('.rdp-tabs__panel:not([hidden])');
+        const table = panel?.querySelector('.rdp-topic-map__table');
+        if (table) watched.tops.push(Math.round(table.getBoundingClientRect().top + window.scrollY));
+        if (panel?.querySelector('[data-test="table-loading"]')) watched.strip += 1;
+      }, 40);
+    });
+
+    const named = () =>
+      page
+        .locator('.rdp-tabs__panel:not([hidden]) [data-test="subject-name"]')
+        .first()
+        .innerText();
+    const before = await named();
+
+    await page
+      .locator('.rdp-tabs__panel:not([hidden]) .rdp-choice-bar__long:visible', {
+        hasText: /^Coop-médias$/,
+      })
+      .first()
+      .click();
+
+    await expect
+      .poll(named, { timeout: 10_000 })
+      .not.toBe(before);
+    await page.waitForTimeout(600);
+
+    const { tops, strip } = await page.evaluate(() => {
+      const watched = window as unknown as { tops: number[]; strip: number };
+      return { tops: watched.tops, strip: watched.strip };
+    });
+
+    const highest = Math.max(...tops);
+    const lowest = Math.min(...tops);
+    expect(
+      highest - lowest,
+      `the table moved ${highest - lowest}px while the filter answered`,
+    ).toBeLessThanOrEqual(1);
+
+    // An answer this quick is not worth a word: the strip is for a wait a
+    // reader would otherwise think had failed.
+    expect(strip, 'the strip showed for an answer too quick to read it').toBe(0);
+  });
+});
+

@@ -17,7 +17,8 @@
     <p v-if="nothingNamed" data-test="search-empty" class="rdp-topic-map__search-empty">
       {{ t('topic-map.search.none', { sought }) }}
     </p>
-    <p v-if="reloading" data-test="table-loading" class="rdp-topic-map__reloading" role="status">
+    <div class="rdp-topic-map__redrawing">
+    <p v-if="redrawing" data-test="table-loading" class="rdp-topic-map__reloading" role="status">
       <span class="rdp-topic-map__reloading-bar" aria-hidden="true"></span>
       {{ t('topic-map.reloading') }}
     </p>
@@ -217,6 +218,7 @@
       </template>
       </table>
     </section>
+    </div>
   </div>
 </template>
 
@@ -224,6 +226,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale } from '../utils/i18n';
+import { noticedWait } from '../utils/noticed-wait';
 import { plain, wordsOfLabel } from '../utils/publications-by-words';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
 import TopicPublicationsCell from './TopicPublicationsCell.vue';
@@ -291,6 +294,12 @@ const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
 // A family runs into the thousands, where the compact form ("1,1 k") costs
 // the reader the figure.
 const whole = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
+
+// The table is redrawn in about fifty milliseconds: a strip that comes and
+// goes inside that is the flicker itself, so it is said only once a reader
+// would have time to read it. What assistive technology is told does not
+// wait — `aria-busy` is set from `reloading` itself.
+const redrawing = noticedWait(() => props.reloading);
 
 const subjectKey = (id: number): string => `sujet-${id}`;
 
