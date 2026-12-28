@@ -59,10 +59,9 @@ const UNMOVED = [
 // cost a reader two hops.
 const GATED: EditionPage[] = ['live', 'sources'];
 
-// A second name a page answers to, and the page it names. The privacy
-// policy is the legal notice: one document, asked for under the name each
-// form uses. The name is kept and the document is not duplicated — this
-// sends it to the page, whichever spelling the flag makes canonical.
+// A second name a page answers to, and the page it names. An entry here is
+// redirected to that page, in the spelling the flag makes canonical, and is
+// never a route of its own.
 const ALIASES: Record<string, EditionPage> = {
   'politique-de-confidentialite': 'legal',
 };

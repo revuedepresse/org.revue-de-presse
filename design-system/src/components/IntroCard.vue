@@ -18,9 +18,8 @@ import Logo from "./Logo.vue";
 import { t } from "../utils/i18n";
 import type { Locale } from "../utils/i18n";
 
-// The edition this card is read in. A prop rather than the ambient locale:
-// the shell stays mounted across an edition switch, and a prop is what
-// gives Vue a reason to draw the sentence again.
+// The edition this card is drawn in. Load-bearing: the prop is what redraws
+// the card when a reader crosses editions without the page reloading.
 defineProps<{
   locale?: Locale;
 }>();
