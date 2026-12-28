@@ -474,6 +474,8 @@
   "web-intents.repost.aria-label": "Repost",
   "web-intents.share.aria-label": "Share",
   "year-review.map": "Map",
+  "year-review.spread": "Widen the map to the whole screen",
+  "year-review.narrow": "Back to the reading width",
   "year-review.readings": "The year read three ways",
   "year-review.steps": "Previous and next week",
   "year-review.timeline": "Timeline",

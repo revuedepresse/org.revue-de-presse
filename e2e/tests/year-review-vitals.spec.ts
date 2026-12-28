@@ -76,6 +76,16 @@ test.describe('the year review meets the core web vitals', () => {
         await page.getByRole('tab', { name: label }).first().click();
         await page.waitForTimeout(700);
       }
+      // Taking the whole screen and giving it back is the heaviest press
+      // the review answers: the drawing is laid out again both times.
+      const spread = page.locator('[data-test="spread"]');
+      if (await spread.isVisible()) {
+        await spread.click();
+        await page.waitForTimeout(900);
+        await spread.click();
+        await page.waitForTimeout(900);
+      }
+
       const subject = page.locator('[data-test="dot"]').first();
       await subject.waitFor();
       await subject.click();

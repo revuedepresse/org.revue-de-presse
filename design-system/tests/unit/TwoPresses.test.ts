@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import TwoPresses from '../../src/components/TwoPresses.vue';
+import { styleSheet } from './_styles';
 
 const side = (label: string, handle: string, quote: string, width = 100) => ({
   label,
@@ -425,5 +426,73 @@ describe('TwoPresses — telling the page a reader has moved', () => {
     await page.find('main.rdp-presses').trigger('keydown', { key: 'ArrowLeft' });
 
     expect(page.emitted('moved')).toBeUndefined();
+  });
+});
+
+describe('TwoPresses — the map, given the whole screen', () => {
+  const onMap = { ...props, reading: 'carte' };
+
+  // Comments sit inside these rules, so a block is read whole rather than
+  // matched as one run of text.
+  const blockFor = (selector: string): string => {
+    const sheet = styleSheet();
+    const at = sheet.indexOf(`${selector} {`);
+    if (at < 0) return '';
+    let depth = 0;
+    for (let i = sheet.indexOf('{', at); i < sheet.length; i += 1) {
+      if (sheet[i] === '{') depth += 1;
+      if (sheet[i] === '}') {
+        depth -= 1;
+        if (depth === 0) return sheet.slice(at, i + 1);
+      }
+    }
+    return '';
+  };
+
+  it('offers the room only where the drawing can use it', () => {
+    const map = mount(TwoPresses, { props: onMap });
+    expect(map.find('[data-test="spread"]').exists()).toBe(true);
+
+    for (const reading of ['chronologie', 'sujets']) {
+      const other = mount(TwoPresses, { props: { ...props, reading } });
+      expect(other.find('[data-test="spread"]').exists(), reading).toBe(false);
+    }
+  });
+
+  it('says whether the room is taken, and takes it when pressed', async () => {
+    const page = mount(TwoPresses, { props: onMap });
+    const button = page.find('[data-test="spread"]');
+
+    expect(button.attributes('aria-pressed')).toBe('false');
+    expect(page.find('.rdp-presses').classes()).not.toContain('rdp-presses--spread');
+
+    await button.trigger('click');
+
+    expect(button.attributes('aria-pressed')).toBe('true');
+    expect(page.find('.rdp-presses').classes()).toContain('rdp-presses--spread');
+  });
+
+  it('gives the room back when the reader leaves the map', async () => {
+    const page = mount(TwoPresses, { props: onMap });
+    await page.find('[data-test="spread"]').trigger('click');
+    expect(page.find('.rdp-presses').classes()).toContain('rdp-presses--spread');
+
+    await page.setProps({ reading: 'sujets' });
+
+    expect(page.find('.rdp-presses').classes()).not.toContain('rdp-presses--spread');
+  });
+
+  it('widens the measure the whole review is read down', () => {
+    // The frame holds the measure, so one rule widens the review and
+    // everything standing in it, the drawing included.
+    expect(blockFor('.rdp-review-frame:has(.rdp-presses--spread)')).toMatch(/--review-measure: 100%/);
+  });
+
+  it('draws the control across the width it is offering', () => {
+    expect(blockFor('.rdp-presses__spread')).toMatch(/inline-size: 100%/);
+    // Below the measure there is no room to offer, so nothing is offered.
+    expect(blockFor('@media (width < 1100px)')).toMatch(
+      /\.rdp-presses__spread \{[^}]*display: none/,
+    );
   });
 });
