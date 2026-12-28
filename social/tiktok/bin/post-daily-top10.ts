@@ -11,14 +11,21 @@ import {
   RenderNavigationError,
   RenderArtifactError,
 } from '../src/render/recordScroll.ts';
-import { captureColumn } from '../src/render/captureColumn.ts';
+import { captureColumn, type CapturedColumn } from '../src/render/captureColumn.ts';
 import {
   EditionNotPublishedError,
   assertEditionPublished,
 } from '../src/render/editionPublished.ts';
 import { planPan } from '../src/render/panPlan.ts';
 import { renderPan, RenderPanError } from '../src/render/renderPan.ts';
-import { createRevueDePresseClient } from '@revue-de-presse/social-shared/revueDePresseClient';
+import {
+  RankingDisagreementError,
+  assertRankingAgrees,
+} from '../src/render/photographedPublications.ts';
+import {
+  PAGE_ITEMS_PER_PAGE,
+  createRevueDePresseClient,
+} from '@revue-de-presse/social-shared/revueDePresseClient';
 import { buildCaption } from '../src/caption.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';
@@ -81,12 +88,14 @@ async function main(): Promise<number> {
       : `${date}-${list}`;
   const mp4Path = resolve(OUT_DIR, `${fileBase}.mp4`);
 
+  let column: CapturedColumn;
+
   try {
     // Before the browser: a list whose page the site does not serve yet has
     // nothing to record, and that is a turn not come rather than a failure.
     await assertEditionPublished(env.NUXT_CAPTURE_URL, date, list);
 
-    const column = await captureColumn({
+    column = await captureColumn({
       baseUrl: env.NUXT_CAPTURE_URL,
       date,
       list,
@@ -94,6 +103,13 @@ async function main(): Promise<number> {
       outDir: OUT_DIR,
       fileBase,
     });
+    const client = createRevueDePresseClient({
+      baseUrl: env.API_BASE_URL,
+      clientSecret: env.API_CLIENT_SECRET,
+    });
+    const ranked = await client.fetchTop(date, { list, limit: PAGE_ITEMS_PER_PAGE });
+    assertRankingAgrees(column.publications, ranked.map((h) => h.screenName), { date, list });
+
     const plan = planPan({
       distancePx: column.distancePx,
       targetPanMs: column.targetPanMs,
@@ -125,16 +141,19 @@ async function main(): Promise<number> {
     if (e instanceof RenderNavigationError) { logger.error({ err: e.message }, 'nav'); return 11; }
     if (e instanceof RenderArtifactError) { logger.error({ err: e.message }, 'artifact'); return 12; }
     if (e instanceof RenderPanError) { logger.error({ err: e.message }, 'pan'); return 15; }
+    if (e instanceof RankingDisagreementError) {
+      logger.error({ err: e.message, list, date }, 'the page captured is not showing the day\'s ranking');
+      return 16;
+    }
     logger.error({ err: (e as Error).message }, 'render');
     return 1;
   }
 
-  const client = createRevueDePresseClient({
-    baseUrl: env.API_BASE_URL,
-    clientSecret: env.API_CLIENT_SECRET,
-  });
-  const highlights = await client.fetchTop(date, { list, limit: env.ITEMS_PER_VIDEO });
-  const caption = buildCaption(highlights, date, list);
+  const caption = buildCaption(
+    column.publications.map((screenName) => ({ screenName })),
+    date,
+    list,
+  );
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
   process.stdout.write(caption);
   process.stdout.write('\n--- end caption ---\n');

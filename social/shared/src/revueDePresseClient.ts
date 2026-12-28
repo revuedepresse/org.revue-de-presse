@@ -35,6 +35,10 @@ export type TopQuery = {
 
 export const DEFAULT_LIMIT = 3;
 
+// How many posts the site's own day page is built from: what
+// nuxt/server/api/highlights.get.ts asks for.
+export const PAGE_ITEMS_PER_PAGE = 10;
+
 export type RevueDePresseClient = {
   fetchTop: (isoDate: string, query?: TopQuery) => Promise<Highlight[]>;
 };

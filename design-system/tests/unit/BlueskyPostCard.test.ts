@@ -68,3 +68,44 @@ describe('BlueskyPostCard — reproduced text keeps the spacing its author wrote
     expect(text).not.toContain('ligne   \n');
   });
 });
+
+describe('BlueskyPostCard — the author link names the handle a reader of the page can read back', () => {
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+
+  async function renderCard(authorHandle: string): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+
+    return renderToString(
+      createSSRApp({
+        render: () =>
+          h(component, {
+            post: {
+              id: 'a-post',
+              authorName: 'Le Monde',
+              authorHandle,
+              body: 'Un titre.',
+              publishedAt: new Date('2026-12-24T12:38:00Z'),
+              metrics: { replies: 0, reposts: 0, likes: 0 },
+            },
+          }),
+      }),
+    );
+  }
+
+  it('spells the profile address the publisher parses', async () => {
+    const html = await renderCard('lemonde.fr');
+
+    expect(html).toMatch(
+      /class="rdp-bsky-post__author"[^>]*href="https:\/\/bsky\.app\/profile\/lemonde\.fr"/,
+    );
+  });
+
+  it('carries the handle itself, not the prefixed form shown beside it', async () => {
+    const html = await renderCard('artefr.bsky.social');
+
+    expect(html).toContain('href="https://bsky.app/profile/artefr.bsky.social"');
+    expect(html).not.toContain('href="https://bsky.app/profile/@artefr.bsky.social"');
+  });
+});

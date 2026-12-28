@@ -63,6 +63,14 @@ Daily 9:16 scroll capture of the Revue de presse top-10 publications, auto-poste
 |---|---|
 | `inbox` (the only value) | Video lands in the `@revue_2_presse` TikTok inbox; finalise the post in the app. The CLI prints the suggested caption to stdout and writes it beside the video as `<date>[-<list>].caption.txt`. |
 
+The caption names the publications the capture photographed, read off the
+page's own profile links as the pan reaches them, so it covers the video and
+can cover nothing else. Before the render, the day's ranking is read from the
+API and compared with what the page showed: a page answering with another
+reading — a cache that has not caught up, a ranking the day did not have yet —
+stops the run (exit 16) rather than producing a video the caption, the
+newsletter and the site all disagree with.
+
 Posting publicly is the studio page's job (`/studio/tiktok`), which holds the
 `video.publish` scope and the privacy choice TikTok requires a human to make.
 Any other `PUBLISH_MODE` is rejected by env validation (exit 2) and nothing is
@@ -133,6 +141,7 @@ likely clerical failures, not every one.
 | 13 | `ffmpeg` failed |
 | 14 | Caption file could not be written |
 | 15 | The pan render failed |
+| 16 | The page captured does not show the ranking the API serves for that day — nothing rendered, nothing posted |
 | 20 | `refresh_token` rejected — re-run `make tiktok-bootstrap` |
 | 21 | `client_key` / `client_secret` rejected |
 | 22 | TikTok init non-2xx |

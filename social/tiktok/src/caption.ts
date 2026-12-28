@@ -52,8 +52,9 @@ const LINE_UP: Record<Locale, string> = {
   'en-US': "Today's line-up:",
 };
 
+// Only the source of each publication is read.
 export function buildCaption(
-  highlights: Highlight[],
+  highlights: readonly Pick<Highlight, 'screenName'>[],
   isoDate: string,
   list: PublisherList = 'fr',
   accounts: Record<string, TikTokAccount> = TIKTOK_ACCOUNTS,
