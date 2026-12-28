@@ -4368,13 +4368,28 @@
 }
 .rdp-review-frame__top {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--separation-2);
   max-inline-size: var(--review-measure);
   margin-inline: auto;
   padding: 0.75rem var(--review-gutter) 0;
   font-size: var(--font-size-status-text);
 }
 .rdp-review-frame__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--separation-1);
   color: inherit;
+}
+.rdp-review-frame__mark {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex: 0 0 auto;
+}
+.rdp-review-frame__edition {
+  margin-inline-start: auto;
 }
 .rdp-review-frame__offline {
   margin: 0.75rem 1rem 0;
