@@ -213,3 +213,56 @@ test.describe('the year review, filtering the table of keywords', () => {
   });
 });
 
+// Pressing one node after another replaces the cards below. The replacement
+// must be a single step: a fade with nothing fading out under it leaves the
+// panel blank for its length, which is the blink this guards against.
+test.describe('the year review, reading one node after another', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('changes the cards in one step, with no blank in between', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="target"]').first()).toBeAttached();
+    await page.waitForTimeout(2500);
+
+    const press = async (which: number): Promise<void> =>
+      page.evaluate((at) => {
+        document
+          .querySelectorAll('[data-test="target"]')
+          [at]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }, which);
+
+    await press(0);
+    const cards = page.locator('[data-test="publications"] li');
+    await expect(cards.first()).toBeAttached({ timeout: 10_000 });
+    await page.waitForTimeout(600);
+
+    // A mark on the element itself: a list that comes back as a new element
+    // leaves the mark behind, and the fade starts over with it.
+    const held = await cards.count();
+    await page.evaluate(() => {
+      const list = document.querySelector('[data-test="publications"]') as HTMLElement;
+      list.dataset.watched = 'held';
+      const watched = window as unknown as { faintest: number };
+      watched.faintest = 1;
+      setInterval(() => {
+        const now = document.querySelector('[data-test="publications"]');
+        if (!now) return;
+        watched.faintest = Math.min(watched.faintest, Number(getComputedStyle(now).opacity));
+      }, 25);
+    });
+
+    await press(4);
+    await expect.poll(() => cards.count(), { timeout: 10_000 }).not.toBe(held);
+    await page.waitForTimeout(600);
+
+    const { marked, faintest } = await page.evaluate(() => ({
+      marked:
+        (document.querySelector('[data-test="publications"]') as HTMLElement | null)?.dataset
+          .watched ?? 'gone',
+      faintest: (window as unknown as { faintest: number }).faintest,
+    }));
+
+    expect(marked, 'the list came back as another element, so the fade ran again').toBe('held');
+    expect(faintest, `the list faded to ${faintest} with nothing under it`).toBeGreaterThan(0.99);
+  });
+});

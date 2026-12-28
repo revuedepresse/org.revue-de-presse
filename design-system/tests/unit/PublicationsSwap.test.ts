@@ -28,13 +28,29 @@ const list = (props: Record<string, unknown> = {}) =>
   });
 
 describe('a list that changes under a reader', () => {
-  it('comes in as its own element, so the swap is a fade and not a cut', async () => {
+  it('stays the element it was, so the cards change in one step', async () => {
     const page = list();
     const before = page.get('[data-test="publications"]').element;
 
     await page.setProps({ cards: [post('2', 'le climat en justice')] });
 
-    expect(page.get('[data-test="publications"]').element).not.toBe(before);
+    // A fresh element starts the fade again, and a fade with nothing fading
+    // out under it leaves the panel blank for its length: the reader sees the
+    // old list go, a gap, then the new one. The cards simply change instead.
+    expect(page.get('[data-test="publications"]').element).toBe(before);
+    expect(page.findAll('[data-test="publications"] li')).toHaveLength(1);
+    expect(page.get('[data-test="publications"]').text()).toContain('climat');
+  });
+
+  it('comes in as a new element when the panel opens on a keyword', async () => {
+    // Nothing was listed a moment ago, so there is nothing to fade out: the
+    // fade on the way in is what a reader wants here.
+    const page = list({ cards: [] });
+    expect(page.find('[data-test="publications"]').exists()).toBe(false);
+
+    await page.setProps({ cards: [post('1', 'une enquête sur la justice')] });
+
+    expect(page.find('[data-test="publications"]').exists()).toBe(true);
   });
 
   it('fades a list in where motion is welcome', () => {
