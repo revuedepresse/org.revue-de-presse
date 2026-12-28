@@ -14,7 +14,10 @@ export const mergeTopicMaps = (
   if (!second) return first;
 
   const held = new Map(first.lists.map((entry) => [entry.list, entry]));
-  for (const entry of second.lists) held.set(entry.list, entry);
+  for (const entry of second.lists) {
+    if (entry.map.regions.length === 0 && held.has(entry.list)) continue;
+    held.set(entry.list, entry);
+  }
 
   return { ...first, ...second, lists: [...held.values()] };
 };
@@ -40,7 +43,12 @@ export const mergeTopicPublications = (
   }));
 
   const held = new Map(first.lists.map((entry) => [entry.list, entry]));
-  for (const entry of moved) held.set(entry.list, entry);
+  for (const entry of moved) {
+    // A run that drew nothing for a list says nothing about it; the other
+    // file's entry stands rather than being emptied by this one.
+    if (Object.keys(entry.regions).length === 0 && held.has(entry.list)) continue;
+    held.set(entry.list, entry);
+  }
 
   return {
     ...first,

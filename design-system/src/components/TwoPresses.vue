@@ -23,7 +23,9 @@ type Period = {
   height: number;
   leader?: 0 | 1;
   title: string;
-  sides: [Side, Side];
+  // One per press: two side by side, or one on its own in an edition that
+  // reads a single list.
+  sides: Side[];
   verdict: string;
 };
 
@@ -190,7 +192,7 @@ const onKey = (event: KeyboardEvent): void => {
       <template #chronologie>
         <p class="rdp-presses__position">{{ at + 1 }} / {{ periods.length }}</p>
         <fieldset class="rdp-presses__grains">
-          <legend class="rdp-presses__grains-legend">Regrouper par</legend>
+          <legend class="rdp-presses__grains-legend">{{ t('two-presses.grain') }}</legend>
           <label v-for="option in views" :key="option.grain" class="rdp-presses__grain">
             <input
               type="radio"
@@ -240,7 +242,10 @@ const onKey = (event: KeyboardEvent): void => {
         <h2 class="rdp-presses__week-label">{{ current.label }}</h2>
         <p class="rdp-presses__verdict">{{ current.verdict }}</p>
 
-        <div class="rdp-presses__columns">
+        <div
+          class="rdp-presses__columns"
+          :class="current.sides.length < 2 ? 'rdp-presses__columns--alone' : ''"
+        >
           <article
             v-for="(side, index) in current.sides"
             :key="side.label"
@@ -270,7 +275,7 @@ const onKey = (event: KeyboardEvent): void => {
           :disabled="at === 0"
           @click="go(at - 1)"
         >
-          {{ view?.grain === 'month' ? 'Mois précédent' : 'Semaine précédente' }}
+          {{ t(`two-presses.step.previous.${view?.grain === 'month' ? 'month' : 'week'}`) }}
         </button>
         <button
           type="button"
@@ -279,7 +284,7 @@ const onKey = (event: KeyboardEvent): void => {
           :disabled="at === periods.length - 1"
           @click="go(at + 1)"
         >
-          {{ view?.grain === 'month' ? 'Mois suivant' : 'Semaine suivante' }}
+          {{ t(`two-presses.step.next.${view?.grain === 'month' ? 'month' : 'week'}`) }}
         </button>
       </nav>
       </template>

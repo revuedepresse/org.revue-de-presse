@@ -319,7 +319,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import OfflineNotice from "./OfflineNotice.vue";
 import RankMoveIcon from "./RankMoveIcon.vue";
 
-import { ordinal, t } from "../utils/i18n";
+import { ordinal, t, getLocale } from "../utils/i18n";
 import { formatLegacyShortDay } from "../utils/intl";
 import AppHeader from "./AppHeader.vue";
 import BlueskyPostCard from "./BlueskyPostCard.vue";
@@ -515,9 +515,9 @@ const popularNewsLine = computed(() => {
   return t(
     "header.popular-news",
     {
-      date: formatLegacyShortDay(props.pickedDate, props.locale ?? "fr-FR"),
+      date: formatLegacyShortDay(props.pickedDate, props.locale ?? getLocale()),
     },
-    props.locale ?? "fr-FR"
+    props.locale ?? getLocale()
   );
 });
 const hasFilters = computed(() => {

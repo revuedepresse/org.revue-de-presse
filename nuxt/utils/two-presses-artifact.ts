@@ -20,19 +20,33 @@ export type TwoPressesArtifactInput = {
   cooperative: PressDay[];
 };
 
-export const buildTwoPresses = (input: TwoPressesArtifactInput): TwoPressesArtifact => {
-  const weeks = twoPressesOf(input, 'week');
-  const months = twoPressesOf(input, 'month');
+// An edition that reads a single list: one press, one column, no comparison.
+export type PressesArtifactInput = { presses: { list: PublisherListId; days: PressDay[] }[] };
+
+export const buildTwoPresses = (
+  input: TwoPressesArtifactInput | PressesArtifactInput,
+): TwoPressesArtifact => {
+  const given =
+    'presses' in input
+      ? input
+      : {
+          presses: [
+            { list: ESTABLISHED, days: input.established },
+            { list: COOPERATIVE, days: input.cooperative },
+          ],
+        };
+  const sides = { sides: given.presses.map((press) => press.days) };
+  const weeks = twoPressesOf(sides, 'week');
+  const months = twoPressesOf(sides, 'month');
 
   return {
     span: {
       from: weeks[0]?.start ?? '',
       to: weeks[weeks.length - 1]?.start ?? '',
     },
-    presses: [
-      { list: ESTABLISHED, label: 'Médias français' },
-      { list: COOPERATIVE, label: 'Coop-médias' },
-    ],
+    // The label is the list's, read from the site's own table on the page:
+    // storing one here would freeze a name in the artifact's language.
+    presses: given.presses.map((press) => ({ list: press.list, label: press.list })),
     // The echo — the same ISO week a year earlier — is not stored: it is one
     // of these weeks, and the view model finds it by (year - 1, week). Storing
     // it would write 43 of the 95 weeks twice.
@@ -48,10 +62,7 @@ export const periodKey = (period: PressPeriod): string =>
 
 const withoutQuotes = (period: PressPeriod): PressPeriod => ({
   ...period,
-  sides: [
-    { ...period.sides[0], articles: [] },
-    { ...period.sides[1], articles: [] },
-  ],
+  sides: period.sides.map((side) => ({ ...side, articles: [] })),
 });
 
 // The whole year's quotes weigh 440 KB and a reader is looking at one week.

@@ -56,7 +56,7 @@
   import  { displayUrl, isTruncatedUrl } from '../utils/display-url';
 import  { refinePostText } from '../utils/post-text';
 import  { faceLoads } from '../utils/faces';
-import  { t } from '../utils/i18n';
+import  { t, getLocale } from '../utils/i18n';
 import  { formatDate, formatTime } from '../utils/intl';
 import  MetricsBar from './MetricsBar.vue';
 import  MediaPlaceholder from './MediaPlaceholder.vue';
@@ -121,9 +121,9 @@ watch(
 );
 
 const written = computed(() => {
-  const day = formatDate(props.post.publishedAt, 'longDay', props.locale ?? 'fr-FR');
+  const day = formatDate(props.post.publishedAt, 'longDay', props.locale ?? getLocale());
   if (props.post.dayOnly) return day;
-  return `${formatTime(props.post.publishedAt, props.locale ?? 'fr-FR')} · ${day}`;
+  return `${formatTime(props.post.publishedAt, props.locale ?? getLocale())} · ${day}`;
 });
 
 const profileUrl = computed(() => {

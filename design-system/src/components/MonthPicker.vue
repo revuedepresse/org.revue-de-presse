@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { t } from "../utils/i18n";
+import { t, getLocale } from "../utils/i18n";
 import { localizedMonthLong } from "../utils/intl";
 import type { Locale } from "../utils/i18n";
 
@@ -58,7 +58,7 @@ const months = computed(() => {
     {
       length: 12,
     },
-    (_, i) => localizedMonthLong(i, props.locale ?? "fr-FR")
+    (_, i) => localizedMonthLong(i, props.locale ?? getLocale())
   );
 });
 

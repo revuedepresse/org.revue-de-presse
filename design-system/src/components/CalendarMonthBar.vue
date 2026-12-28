@@ -9,7 +9,7 @@
           {
             label: title,
           },
-          locale ?? 'fr-FR'
+          locale ?? getLocale()
         )
       "
       @click="async (event) => onTitleClick?.()"
@@ -21,7 +21,7 @@
       <button
         type="button"
         class="rdp-calendar-month-bar__btn rdp-calendar-month-bar__btn--prev"
-        :aria-label="t(prevAriaKey, undefined, locale ?? 'fr-FR')"
+        :aria-label="t(prevAriaKey, undefined, locale ?? getLocale())"
         :aria-disabled="prevDisabled === true ? 'true' : undefined"
         :disabled="prevDisabled === true"
         @click="
@@ -46,7 +46,7 @@
       ><button
         type="button"
         class="rdp-calendar-month-bar__btn rdp-calendar-month-bar__btn--next"
-        :aria-label="t(nextAriaKey, undefined, locale ?? 'fr-FR')"
+        :aria-label="t(nextAriaKey, undefined, locale ?? getLocale())"
         :aria-disabled="nextDisabled === true ? 'true' : undefined"
         :disabled="nextDisabled === true"
         @click="
@@ -78,7 +78,7 @@
 import { computed } from "vue";
 
 import type { ViewMode } from "../types";
-import { t } from "../utils/i18n";
+import { t, getLocale } from "../utils/i18n";
 import { localizedMonthLong } from "../utils/intl";
 import Icon from "./Icon.vue";
 import type { Locale } from "../utils/i18n";
@@ -99,7 +99,7 @@ const props = defineProps<CalendarMonthBarProps>();
 
 const title = computed(() => {
   const m: ViewMode = props.viewMode ?? "day";
-  const loc = props.locale ?? "fr-FR";
+  const loc = props.locale ?? getLocale();
   const year = props.focusedYear ?? new Date().getFullYear();
   if (m === "month") return String(year);
   if (m === "year") return t("calendar.year-picker.heading", undefined, loc);

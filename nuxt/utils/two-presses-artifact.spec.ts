@@ -51,8 +51,8 @@ describe('buildTwoPresses', () => {
 
   it('counts the same articles under both grains', () => {
     const built = buildTwoPresses(input);
-    const weekly = built.weeks.reduce((n, w) => n + w.sides[0].articles_count, 0);
-    const monthly = built.months.reduce((n, m) => n + m.sides[0].articles_count, 0);
+    const weekly = built.weeks.reduce((n, w) => n + w.sides[0]!.articles_count, 0);
+    const monthly = built.months.reduce((n, m) => n + m.sides[0]!.articles_count, 0);
     expect(monthly).toBe(weekly);
   });
 
@@ -106,18 +106,18 @@ describe('what the page has to carry to show one week', () => {
     const slim = quotedPeriods(whole, ['week-2026-52']);
     const other = slim.weeks[0]!;
 
-    expect(other.sides[0].articles_count).toBe(40);
-    expect(other.sides[0].engagement).toBe(900);
+    expect(other.sides[0]!.articles_count).toBe(40);
+    expect(other.sides[0]!.engagement).toBe(900);
     expect(other.start).toBe('2026-12-21');
   });
 
   it('carries the quotes of the periods asked for, and of no other', () => {
     const slim = quotedPeriods(whole, ['week-2026-52', 'month-2026-12']);
 
-    expect(slim.weeks[2]!.sides[0].articles).toHaveLength(1);
-    expect(slim.months[0]!.sides[1].articles).toHaveLength(1);
-    expect(slim.weeks[0]!.sides[0].articles).toEqual([]);
-    expect(slim.weeks[1]!.sides[1].articles).toEqual([]);
+    expect(slim.weeks[2]!.sides[0]!.articles).toHaveLength(1);
+    expect(slim.months[0]!.sides[1]!.articles).toHaveLength(1);
+    expect(slim.weeks[0]!.sides[0]!.articles).toEqual([]);
+    expect(slim.weeks[1]!.sides[1]!.articles).toEqual([]);
   });
 
   it('names the period a reader opens on, with the week it echoes', () => {

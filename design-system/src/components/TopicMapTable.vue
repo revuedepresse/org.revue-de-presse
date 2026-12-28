@@ -225,7 +225,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
-import { t, type Locale } from '../utils/i18n';
+import { t, type Locale, getLocale } from '../utils/i18n';
 import { noticedWait } from '../utils/noticed-wait';
 import { plain, wordsOfLabel } from '../utils/publications-by-words';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
@@ -289,11 +289,11 @@ const emit = defineEmits<{
   again: [];
 }>();
 
-const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
+const count = (n: number): string => formatCount(n, props.locale ?? getLocale());
 
 // A family runs into the thousands, where the compact form ("1,1 k") costs
 // the reader the figure.
-const whole = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
+const whole = (n: number): string => formatExactCount(n, props.locale ?? getLocale());
 
 // The table is redrawn in about fifty milliseconds: a strip that comes and
 // goes inside that is the flicker itself, so it is said only once a reader
@@ -528,7 +528,7 @@ const cardsOf = (key: string): BlueskyPost[] => {
   return carried.posts.filter((post) => String(post.publishedAt.getFullYear()) === cell);
 };
 
-const signed = (n: number): string => formatSigned(n, props.locale ?? 'fr-FR');
+const signed = (n: number): string => formatSigned(n, props.locale ?? getLocale());
 
 // The bar grows from the middle of its column: to the right for a subject
 // the second year carried more of, to the left for one it carried less. Half

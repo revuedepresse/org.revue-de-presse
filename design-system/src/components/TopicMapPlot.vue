@@ -186,7 +186,7 @@ import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { heatAt, settle, SETTLING, step, type ForceNode } from '../utils/force-layout';
 import { facesLost } from '../utils/faces';
-import { t, type Locale } from '../utils/i18n';
+import { t, type Locale, getLocale } from '../utils/i18n';
 import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
@@ -581,8 +581,8 @@ const letGo = (): void => {
   warm();
 };
 
-const count = (n: number): string => formatCount(n, props.locale ?? 'fr-FR');
-const exact = (n: number): string => formatExactCount(n, props.locale ?? 'fr-FR');
+const count = (n: number): string => formatCount(n, props.locale ?? getLocale());
+const exact = (n: number): string => formatExactCount(n, props.locale ?? getLocale());
 
 // Which region the pointer rests on. The drawing is decoration: this names a
 // region for a reader who can see it, and the table beside it — in the

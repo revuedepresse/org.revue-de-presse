@@ -4400,6 +4400,10 @@
   gap: 2rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 }
+.rdp-presses__columns--alone {
+  grid-template-columns: minmax(0, 34rem);
+  justify-content: center;
+}
 
 .rdp-presses__side-label {
   margin: 0 0 0.25rem;

@@ -16,6 +16,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { YEAR_REVIEWS, YEAR_REVIEW_YEARS } from '../utils/year-reviews';
+import { listsForLocale } from '@revue-de-presse/addresses';
 import { apiIdOf, type PublisherListId } from '../utils/publisher-lists';
 import { buildYearThemes, type YearThemesInput } from '../utils/year-themes-artifact';
 import {
@@ -181,7 +182,14 @@ const main = (): void => {
 
   writeComparisonGrid(dir);
   writeYearThemes(dir);
-  writeTwoPresses(dir);
+  // One artifact per edition: the French pair side by side, the US list on
+  // its own. An edition reading a single list has nothing to compare it to.
+  writeTwoPresses(dir, [ESTABLISHED, COOPERATIVE]);
+  for (const locale of ['en-US'] as const) {
+    const lists = listsForLocale(locale).map((entry) => entry.id);
+    if (lists.length === 0) continue;
+    writeTwoPresses(dir, lists, `.${apiIdOf(lists[0]!)}`);
+  }
 };
 
 // The comparison grid: the last two years, every list, every ranking.
@@ -263,10 +271,10 @@ const writeYearThemes = (dir: string): void => {
 // titles on one side, the independent and cooperative ones on the other, with
 // the same ISO week a year earlier underneath. No classification is involved —
 // only who published, when, how much it was relayed, and the sentence itself.
-const writeTwoPresses = (dir: string): void => {
+const writeTwoPresses = (dir: string, presses: PublisherListId[], suffix = ''): void => {
   const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b);
 
-  const daysOf = (list: typeof ESTABLISHED | typeof COOPERATIVE) =>
+  const daysOf = (list: PublisherListId) =>
     years.flatMap((year) =>
       daysFor(dir, year, list, DEFAULT_RANKING)
         .map((day) => ({ day, records: readDay(dir, day, list, DEFAULT_RANKING) }))
@@ -274,18 +282,17 @@ const writeTwoPresses = (dir: string): void => {
     );
 
   const built = buildTwoPresses({
-    established: daysOf(ESTABLISHED),
-    cooperative: daysOf(COOPERATIVE),
+    presses: presses.map((list) => ({ list, days: daysOf(list) })),
   });
 
-  writeFileSync(join(outputDir, 'two-presses.json'), JSON.stringify(built));
+  writeFileSync(join(outputDir, `two-presses${suffix}.json`), JSON.stringify(built));
 
   const keys = new Set(built.weeks.map((week) => `${week.year}-${week.index}`));
   const withEcho = built.weeks.filter((week) =>
     keys.has(`${week.year - 1}-${week.index}`),
   ).length;
   process.stdout.write(
-    `  two-presses.json: ${built.span.from} → ${built.span.to}, ` +
+    `  two-presses${suffix}.json: ${built.span.from} → ${built.span.to}, ` +
       `${built.weeks.length} semaines, ${built.months.length} mois, ` +
       `${withEcho} semaines avec un écho\n`,
   );
