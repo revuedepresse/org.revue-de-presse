@@ -165,6 +165,26 @@ describe('mail-captions.sh, selecting and composing', () => {
     expect(body).toMatch(/^coop-medias — 2026-12-19\n\n/m);
   });
 
+  it('carries every edition the day produced, the US one included', async () => {
+    const US = "The 10 most-shared posts from US news outlets on Bluesky.\n";
+    const at = bed({
+      captions: {
+        '2026-12-19.caption.txt': FR,
+        '2026-12-19-coop-medias.caption.txt': COOP,
+        '2026-12-19-us.caption.txt': US,
+      },
+    });
+    const { exitCode, stdout } = await run(at, ['--print', '2026-12-19']);
+
+    expect(exitCode).toBe(0);
+
+    const body = bodyOf(stdout);
+    expect(body).toContain('us — 2026-12-19');
+    expect(body).toContain(US.trimEnd());
+    expect(body).toContain(FR.trimEnd());
+    expect(body).toContain(COOP.trimEnd());
+  });
+
   it('names the day a caption belongs to, not merely the day it was mailed', async () => {
     const at = bed({ captions: { '2026-12-19-coop-medias.caption.txt': COOP } });
     const { stdout } = await run(at, ['--print', '2026-12-19']);
