@@ -11,6 +11,7 @@
   "packageManager": "pnpm@11.20.0",
   "scripts": {
     "post": "tsx bin/post-daily-top10.ts",
+    "vet": "tsx bin/vet-tiktok-accounts.ts",
     "post:dry": "DRY_RUN=true tsx bin/post-daily-top10.ts",
     "bootstrap": "tsx bin/bootstrap-auth.ts",
     "test": "vitest",
