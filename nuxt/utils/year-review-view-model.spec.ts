@@ -89,8 +89,12 @@ describe('yearReviewViewModel', () => {
 describe('yearReviewSitemapEntries', () => {
   it('lists every year and list the registry carries', () => {
     const entries = yearReviewSitemapEntries();
-    expect(entries).toHaveLength(6);
-    expect(entries.every((e) => e.href.startsWith('/fr-FR/revue-de-l-annee-'))).toBe(true);
+
+    // Six French (two years, three lists) and the US review of 2026, which
+    // the suite sees because it runs with the edition flag set.
+    expect(entries).toHaveLength(7);
+    expect(entries.filter((e) => e.href.startsWith('/fr-FR/revue-de-l-annee-'))).toHaveLength(6);
+    expect(entries.map((e) => e.href)).toContain('/en-US/year-in-review-2026');
   });
 
   it('names the year and the list in each label', () => {

@@ -11,7 +11,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const list = publisherListFromQuery(getQuery(event).liste);
-  const chosen = themes.lists.find((entry) => entry.list === list) ?? themes.lists[0];
+  // As with the map: another list's themes under this list's name would be
+  // read as this list's.
+  const chosen = themes.lists.find((entry) => entry.list === list);
 
   const closed = themes.years[1] < new Date().getUTCFullYear();
   const maxAge = closed ? 31536000 : 3600;

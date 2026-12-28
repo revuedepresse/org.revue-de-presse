@@ -7,7 +7,12 @@ import {
   splitEdition,
 } from '@revue-de-presse/addresses/addresses';
 import { listFromSlug, slugForList, type PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
-import { defaultListForLocale, localeForList } from '@revue-de-presse/addresses/editions';
+import {
+  DEFAULT_LOCALE,
+  defaultListForLocale,
+  localeForList,
+  segmentsFor,
+} from '@revue-de-presse/addresses/editions';
 
 // ---------------------------------------------------------------------------
 // The year review: /fr-FR/revue-de-l-annee-2026
@@ -25,12 +30,17 @@ import { defaultListForLocale, localeForList } from '@revue-de-presse/addresses/
 
 export type YearReviewVariant = { year: number; list: PublisherListId };
 
-export const YEAR_REVIEW_SEGMENT = 'revue-de-l-annee-';
+// Each edition writes the year after its own word for the review, as it does
+// for a dated page.
+export const yearReviewSegment = (list: PublisherListId): string =>
+  segmentsFor(localeForList(list)).review;
+
+export const YEAR_REVIEW_SEGMENT = segmentsFor(DEFAULT_LOCALE).review;
 
 export const yearReviewPath = (
   year: number,
   list: PublisherListId = 'presse-francaise',
-): string => `${editionPrefix(list)}/${YEAR_REVIEW_SEGMENT}${year}`;
+): string => `${editionPrefix(list)}/${yearReviewSegment(list)}${year}`;
 
 // Only the list, and only when it is not the edition's default — the same
 // rule the dated addresses follow, so the French media carry no segment.
@@ -63,7 +73,10 @@ export const parseYearReviewPath = (
   path: string,
 ): { year: number; list: PublisherListId; markdown: boolean } | undefined => {
   const { locale, rest } = splitEdition(path);
-  const m = /^\/revue-de-l-annee-(\d{4})(?:\/([^/.]+))?(\.md)?$/.exec(rest);
+  // Its own edition's word for it: the French review is no address of the US
+  // edition, and the other way round.
+  const word = segmentsFor(locale).review.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp(`^/${word}(\\d{4})(?:/([^/.]+))?(\\.md)?$`).exec(rest);
   if (!m) return undefined;
 
   const slug = m[2];

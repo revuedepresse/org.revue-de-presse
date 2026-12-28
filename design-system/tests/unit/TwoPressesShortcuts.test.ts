@@ -140,6 +140,23 @@ describe('the shortcuts sheet is opaque and the page behind it is still', () => 
     expect(rule('.rdp-presses__shortcuts')).toMatch(/overscroll-behavior:\s*contain/);
   });
 
+  it('lines the keys up in a column of their own, beside what they do', () => {
+    // Keys of different widths read as a ragged list; one column of keys and
+    // one of meanings is a table of two columns, which is what it is.
+    const group = rule('.rdp-presses__shortcuts-group dd');
+
+    expect(group).toMatch(/display:\s*grid/);
+    expect(group).toMatch(/grid-template-columns:\s*[^;]*4\.5rem/);
+    expect(group).toMatch(/gap:/);
+  });
+
+  it('gives each group air, and the title the weight of a title', () => {
+    expect(rule('.rdp-presses__shortcuts-title')).toMatch(
+      /font-size:\s*var\(--font-size-dialog-title\)/,
+    );
+    expect(rule('.rdp-presses__shortcuts-group')).toMatch(/display:\s*grid/);
+  });
+
   it('lays the map controls out side by side', () => {
     expect(rule('.rdp-presses__controls-row')).toMatch(/display:\s*flex/);
   });

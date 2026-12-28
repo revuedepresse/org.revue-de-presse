@@ -110,3 +110,16 @@ describe('the map counts what says the keyword', () => {
     expect(served.lists[0]!.map.articles, 'three publications say a keyword').toBe(3);
   });
 });
+
+describe('a list with no map of its own', () => {
+  it('says it has none rather than drawing another list’s', async () => {
+    const handler = (await import('./carte.get')).default;
+
+    // The map is of the French list; asking for the US one and being handed
+    // this is worse than being handed nothing: the reader is told, under the
+    // name they chose, what another list was reading.
+    const served = await handler({ __query: { liste: 'us' } } as any);
+
+    expect(served.lists).toEqual([]);
+  });
+});

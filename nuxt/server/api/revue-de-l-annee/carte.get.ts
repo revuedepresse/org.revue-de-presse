@@ -28,13 +28,16 @@ export default defineEventHandler(async (event) => {
   }
 
   const list = publisherListFromQuery(getQuery(event).liste);
-  const chosen = topics.lists.find((entry) => entry.list === list) ?? topics.lists[0];
+  // No fallback to another list: a reader shown the French subjects under
+  // the name of the list they chose is misinformed, where an empty map says
+  // plainly that this list has none.
+  const chosen = topics.lists.find((entry) => entry.list === list);
 
   // Breadth is counted here rather than written by the generator: the map
   // artifact predates the measure, and the publications record it is counted
   // from is the same one the page lists under a keyword.
   const publications = await readTopicPublications();
-  const carriers = publications ? carriersPerRegion(publications, chosen?.list ?? list) : undefined;
+  const carriers = publications ? carriersPerRegion(publications, list) : undefined;
 
   const closed = topics.years[1] < new Date().getUTCFullYear();
   const maxAge = closed ? 31536000 : 3600;

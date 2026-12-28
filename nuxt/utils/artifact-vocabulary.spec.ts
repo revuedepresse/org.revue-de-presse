@@ -3,7 +3,12 @@
 // site's name back, or every lookup by list silently misses.
 
 import { describe, expect, it } from 'vitest';
-import { listFromApiId, inSiteVocabulary } from './artifact-vocabulary';
+import {
+  listFromApiId,
+  inSiteVocabulary,
+  listOfSnapshot,
+  partsOfSnapshot,
+} from './artifact-vocabulary';
 
 describe('an artifact speaks the API\'s vocabulary', () => {
   it('reads each of the API\'s names back as the site\'s', () => {
@@ -45,6 +50,30 @@ describe('an artifact speaks the API\'s vocabulary', () => {
     expect(inSiteVocabulary({ lang: 'fr', list: 'fr' })).toEqual({
       lang: 'fr',
       list: 'presse-francaise',
+    });
+  });
+});
+
+describe('a snapshot file names its list the way the API did', () => {
+  it('reads the name out of a file name, as the site spells it', () => {
+    expect(listOfSnapshot('2026-12-26.fr.end-of-day.json')).toBe('presse-francaise');
+    expect(listOfSnapshot('2026-12-26.coop-medias.end-of-day.json')).toBe(
+      'medias-societaires-coop-medias',
+    );
+    expect(listOfSnapshot('2026-12-26.us.end-of-day.json')).toBe('us');
+  });
+
+  it('knows a file that names no list of ours', () => {
+    expect(listOfSnapshot('2026-12-26.json')).toBeUndefined();
+    expect(listOfSnapshot('2026-12-26.retired.end-of-day.json')).toBeUndefined();
+    expect(listOfSnapshot('index.json')).toBeUndefined();
+  });
+
+  it('reads the day and the ranking beside it', () => {
+    expect(partsOfSnapshot('2026-12-26.us.first-sighting.json')).toEqual({
+      day: '2026-12-26',
+      list: 'us',
+      ranking: 'first-sighting',
     });
   });
 });

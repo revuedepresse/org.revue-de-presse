@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { YEAR_REVIEWS, YEAR_REVIEW_YEARS } from '../utils/year-reviews';
-import type { PublisherListId } from '../utils/publisher-lists';
+import { apiIdOf, type PublisherListId } from '../utils/publisher-lists';
 import { buildYearThemes, type YearThemesInput } from '../utils/year-themes-artifact';
 import {
   buildTwoPresses,
@@ -87,7 +87,9 @@ const daysFor = (
   list: PublisherListId,
   ranking: Ranking = DEFAULT_RANKING,
 ): string[] => {
-  const suffix = `.${list}.${ranking}.json`;
+  // The files name a list as the API did, which is what snapshotFilename
+  // writes and what this has to look for.
+  const suffix = `.${apiIdOf(list)}.${ranking}.json`;
   return readdirSync(dir)
     .filter((name) => name.startsWith(`${year}-`) && name.endsWith(suffix))
     .map((name) => name.slice(0, 10))
@@ -169,7 +171,9 @@ const main = (): void => {
       );
     }
 
-    if (written.length > 0) index.years.push({ year, lists: written });
+    // Named as the files are, in the API's words: the index is this
+    // directory's own record of what it holds.
+    if (written.length > 0) index.years.push({ year, lists: written.map(apiIdOf) });
   }
 
   writeFileSync(join(outputDir, 'index.json'), JSON.stringify(index));

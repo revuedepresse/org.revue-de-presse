@@ -10,10 +10,11 @@ const whole = (): { years: [number, number]; map: TopicMap } => {
   const file = JSON.parse(
     readFileSync(join(__dirname, '../server/assets/revue-de-l-annee/topic-map.json'), 'utf8'),
   );
-  // The artifact names the list as the API does, which is not how the site
-  // spells it.
-  const entry = file.lists.find(
-    (list: { list: string }) => list.list === apiIdOf('presse-francaise'),
+  // A map written since the lists were renamed names them as the site does;
+  // one written before names them as the API did, and is read through the
+  // translation. Either spelling is this list.
+  const entry = file.lists.find((list: { list: string }) =>
+    ['presse-francaise', apiIdOf('presse-francaise')].includes(list.list),
   );
   return { years: file.years, map: entry.map };
 };
