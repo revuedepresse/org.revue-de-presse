@@ -104,18 +104,35 @@ async function fromStore(request, store) {
   return answer;
 }
 
-async function fromNetwork(request, store, navigating) {
-  try {
-    const answer = await withTimeout(fetch(request), TIMEOUT);
-    if (answer.ok) {
-      const open = await caches.open(store);
-      await open.put(request, answer.clone());
-    }
+async function keepIfOk(request, answer, store) {
+  if (answer.ok) {
+    const open = await caches.open(store);
+    await open.put(request, answer.clone());
+  }
 
-    return answer;
+  return answer;
+}
+
+async function fromNetwork(request, store, navigating) {
+  // Started once and never abandoned: the timeout decides how long to wait
+  // before offering something kept, not whether the request is allowed to
+  // finish.
+  const live = fetch(request);
+  live.catch(() => {});
+
+  try {
+    return await keepIfOk(request, await withTimeout(live, TIMEOUT), store);
   } catch (failure) {
     const kept = await caches.match(request);
     if (kept !== undefined) return kept;
+
+    if (failure && failure.slow === true) {
+      try {
+        return await keepIfOk(request, await live, store);
+      } catch (lost) {
+        void lost;
+      }
+    }
 
     if (navigating) {
       const page = await caches.match(FALLBACK);
@@ -129,6 +146,12 @@ async function fromNetwork(request, store, navigating) {
 function withTimeout(answer, ms) {
   return Promise.race([
     answer,
-    new Promise((resolve, reject) => setTimeout(() => reject(new Error('slow')), ms)),
+    new Promise((resolve, reject) =>
+      setTimeout(() => {
+        const slow = new Error('slow');
+        slow.slow = true;
+        reject(slow);
+      }, ms),
+    ),
   ]);
 }

@@ -16,7 +16,7 @@ import {
 } from '~/utils/addresses';
 import { applyConnectivity } from '~/utils/connectivity';
 import { editionHomePath } from '~/utils/edition-home';
-import { emptyMessageKeyFor } from '~/utils/empty-state';
+import { emptyMessageKeyFor, UNREADABLE_DAY_KEY } from '~/utils/empty-state';
 import { counterpartPath, datedPath, listForEdition, listsForLocale, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
@@ -238,6 +238,12 @@ const { posts, loading, error: highlightsError, refresh, fetchQuietly } = useHig
 // Without this the shell shows the same line whether the day held nothing or
 // the API refused: the reader is told there was no news.
 const emptyStateKey = computed(() => props.emptyMessageKey ?? emptyMessageKeyFor(highlightsError.value));
+
+// Only a day that could not be read is worth asking for again; a day that
+// held nothing would answer the same however often it is asked.
+const emptyRetryKey = computed(() =>
+  emptyStateKey.value === UNREADABLE_DAY_KEY ? 'alert.retry' : undefined,
+);
 
 // View transitions are a progressive enhancement, and TypeScript's DOM library
 // does not describe them yet.
@@ -671,6 +677,8 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :rankings-disabled="props.live === true"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="emptyStateKey"
+    :empty-retry-key="emptyRetryKey"
+    @retry="() => { void refresh(); }"
     :notice-message-key="props.noticeMessageKey"
     :newsletter-subscribe-url="newsletterSubscribeUrl"
     :show-newsletter="true"

@@ -113,6 +113,8 @@
           <Alert
             variant="empty"
             :messageKey="emptyMessageKey ?? 'alert.empty.no-content-for-date'"
+            :retryKey="emptyRetryKey"
+            @retry="emit('retry')"
           ></Alert>
         </template>
 
@@ -368,6 +370,9 @@ type AppProps = {
   minDate?: Date;
   loading?: boolean;
   emptyMessageKey?: string;
+  // Set only where asking again can help: a day that held nothing is not a
+  // day to ask for again.
+  emptyRetryKey?: string;
   // A message shown in the main panel instead of any post (e.g. an unknown
   // address), inside the usual header, calendar and sidebar.
   noticeMessageKey?: string;
@@ -407,6 +412,7 @@ type AppProps = {
 };
 
 const props = defineProps<AppProps>();
+const emit = defineEmits<{ retry: [] }>();
 
 // Which chrome is present follows the request's guess, so that only one set of
 // landmarks is ever in the document; its geometry follows the viewport.

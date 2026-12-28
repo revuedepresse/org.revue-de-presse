@@ -94,6 +94,10 @@ export function useHighlights(
       };
     }),
     default: () => null,
+    // A single refused or slow request is not news a reader needs: ask again
+    // before the page says the day could not be read.
+    retry: 2,
+    retryDelay: 500,
     watch: [date, ...(list ? [list] : []), ...(ranking ? [ranking] : [])],
   });
 
