@@ -964,7 +964,17 @@
         }
 
 /* Tabs */
-.rdp-tabs__list {
+@property --rdp-tabs-fade-start {
+          syntax: '<length>';
+          inherits: false;
+          initial-value: 0px;
+        }
+        @property --rdp-tabs-fade-end {
+          syntax: '<length>';
+          inherits: false;
+          initial-value: 0px;
+        }
+        .rdp-tabs__list {
           display: flex;
           gap: 0.25rem;
           /* One row, scrolled when it does not fit: wrapped rows make the
@@ -973,6 +983,52 @@
           scrollbar-width: none;
           margin-block-end: var(--separation-2);
           border-block-end: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+          --rdp-tabs-fade-size: 2rem;
+          /* Gradient directions and mask positions are physical, so they are
+             flipped below for a right-to-left reading. */
+          --rdp-tabs-fade-dir: right;
+          --rdp-tabs-fade-at-start: 0;
+          --rdp-tabs-fade-at-end: 100%;
+          /* An opaque layer less a band at each end: masking the bands alone
+             leaves everything else, a focus ring included, as it is. */
+          mask:
+            linear-gradient(black, black) no-clip subtract,
+            linear-gradient(to var(--rdp-tabs-fade-dir), black, transparent)
+              var(--rdp-tabs-fade-at-start) 0 / var(--rdp-tabs-fade-start) 100% no-repeat no-clip,
+            linear-gradient(to var(--rdp-tabs-fade-dir), transparent, black)
+              var(--rdp-tabs-fade-at-end) 0 / var(--rdp-tabs-fade-end) 100% no-repeat no-clip;
+          /* Each band grows as the reader scrolls away from its end. Where
+             the row fits, the timeline is inactive and there is no fade. */
+          animation: rdp-tabs-reveal-start linear both, rdp-tabs-hide-end linear both;
+          animation-timeline: scroll(self inline);
+          animation-range: 0 var(--rdp-tabs-fade-size),
+            calc(100% - var(--rdp-tabs-fade-size)) 100%;
+          /* So a tab the keyboard reaches never stops inside a fade. */
+          scroll-padding-inline: var(--rdp-tabs-fade-size);
+        }
+        .rdp-tabs__list:dir(rtl) {
+          --rdp-tabs-fade-dir: left;
+          --rdp-tabs-fade-at-start: 100%;
+          --rdp-tabs-fade-at-end: 0;
+        }
+        @keyframes rdp-tabs-reveal-start {
+          to {
+            --rdp-tabs-fade-start: var(--rdp-tabs-fade-size);
+          }
+        }
+        @keyframes rdp-tabs-hide-end {
+          from {
+            --rdp-tabs-fade-end: var(--rdp-tabs-fade-size);
+          }
+        }
+        /* Where the browser cannot animate on a scroll position, the row says
+           which of its ends has more beyond it and the same bands are drawn
+           from that. */
+        .rdp-tabs__list[data-more-start='true'] {
+          --rdp-tabs-fade-start: var(--rdp-tabs-fade-size);
+        }
+        .rdp-tabs__list[data-more-end='true'] {
+          --rdp-tabs-fade-end: var(--rdp-tabs-fade-size);
         }
         .rdp-tabs__tab {
           position: relative;

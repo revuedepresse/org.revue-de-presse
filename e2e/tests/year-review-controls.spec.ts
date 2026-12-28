@@ -25,14 +25,15 @@ test.describe('the year review, under the reader’s thumb', () => {
         page.locator('[role="tab"][aria-selected="true"]'),
         `pressing ${tab} left another tab selected`,
       ).toHaveText(new RegExp(tab));
-      // The panel it names must be the one on show, not merely marked. It
-      // cannot be asked whether it is visible: the panels are laid out with
-      // content-visibility, which reads as hidden. What it can be asked is
-      // whether it is the one not hidden, and whether it has anything in it.
-      const named = await page
+      // The panel named by the selected tab must be the one on show, not
+      // merely marked. It cannot be asked whether it is visible: the panels
+      // are laid out with content-visibility, which reads as hidden. What it
+      // can be asked is whether it is the one not hidden, and whether it has
+      // anything in it. The panel names its tab, not the other way round.
+      const names = await page
         .locator('[role="tab"][aria-selected="true"]')
-        .getAttribute('aria-controls');
-      const panel = page.locator(`#${named}`);
+        .getAttribute('id');
+      const panel = page.locator(`[role="tabpanel"][aria-labelledby="${names}"]`);
       await expect(panel).toBeAttached();
       await expect(panel, `the panel ${tab} names is hidden`).not.toHaveAttribute('hidden', /.*/);
       expect(
