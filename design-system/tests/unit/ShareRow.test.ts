@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import ShareRow from '../../src/components/ShareRow.vue';
+import { styleSheet } from './_styles';
 
 const props = {
   url: 'https://revue-de-presse.org/revue-de-l-annee-2026',
@@ -93,5 +94,25 @@ describe('the ways are a single step apart, row to row', () => {
     );
     const ways = sheet.indexOf('.rdp-share__ways {');
     expect(sheet.slice(ways, sheet.indexOf('}', ways) + 1)).toMatch(/gap:\s*var\(--separation-1\)/);
+  });
+});
+
+describe('the ways to share are cut to one width', () => {
+  // The share row's rules live in the sheet the whole system shares.
+  const styles = (): string => styleSheet();
+
+  it('lays each row of ways out on one set of tracks', () => {
+    const row = styles().slice(styles().indexOf('.rdp-share__ways {'));
+    const rule = row.slice(0, row.indexOf('}') + 1);
+
+    expect(rule).toMatch(/display: grid/);
+    // auto-fill, not auto-fit: a row of three would stretch to fill the line
+    // under auto-fit and come out wider than the row of five beneath it.
+    expect(rule).toMatch(/repeat\(auto-fill, minmax\(min\(100%, 10rem\), 1fr\)\)/);
+  });
+
+  it('lets a way fill the track it is given', () => {
+    expect(styles()).toMatch(/\.rdp-share__ways > li \{[^}]*display: grid/);
+    expect(styles()).toMatch(/\.rdp-share__way \{[^}]*justify-content: center/);
   });
 });

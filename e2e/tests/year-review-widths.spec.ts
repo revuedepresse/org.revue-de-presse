@@ -169,3 +169,38 @@ test.describe('the choices in a bar are cut to one width', () => {
     });
   }
 });
+
+// Eight ways to share, two rows of them: ragged buttons read as eight
+// different kinds of thing rather than one row of choices.
+test.describe('the ways to share are cut to one width', () => {
+  for (const width of [1280, 768, 390]) {
+    test(`stand equal at ${width} points`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/revue-de-l-annee-2026');
+      await expect(page.locator('.rdp-share__way').first()).toBeVisible();
+
+      const ways = await page.evaluate(() =>
+        [...document.querySelectorAll('.rdp-share__way')].map((way) => ({
+          name: way.textContent?.trim() ?? '',
+          width: Math.round(way.getBoundingClientRect().width),
+        })),
+      );
+
+      expect(ways.length).toBeGreaterThan(5);
+      const widest = Math.max(...ways.map((way) => way.width));
+      const narrowest = Math.min(...ways.map((way) => way.width));
+      expect(
+        widest - narrowest,
+        `the ways are ragged: ${ways.map((way) => `${way.name} ${way.width}`).join(' | ')}`,
+      ).toBeLessThanOrEqual(1);
+
+      // Equal, and still inside the page.
+      expect(
+        await page.evaluate(
+          () => document.scrollingElement!.scrollWidth > window.innerWidth + 1,
+        ),
+        'the page scrolls sideways',
+      ).toBe(false);
+    });
+  }
+});
