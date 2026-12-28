@@ -63,3 +63,29 @@ describe('the disc and the picture share one place', () => {
     expect(styles()).toMatch(/img\[data-shown='false'\] \{[^}]*opacity: 0/);
   });
 });
+
+// A picture the browser already holds fires its load event before the card
+// is hydrated, so a reveal that waits for that event waits for ever and the
+// reader is left with a wall of initials.
+describe('a face that was already in before the card was', () => {
+  it('is shown without waiting for an event that has been and gone', async () => {
+    // The element hydration is handed: already loaded, with no event left
+    // to fire. Standing in for the browser's own cache.
+    const was = {
+      complete: Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete'),
+      naturalWidth: Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'naturalWidth'),
+    };
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', { get: () => true, configurable: true });
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { get: () => 400, configurable: true });
+
+    try {
+      const page = card('https://cdn.example/face.jpg');
+      await page.vm.$nextTick();
+
+      expect(page.get('.rdp-bsky-post__avatar img').attributes('data-shown')).toBe('true');
+    } finally {
+      if (was.complete) Object.defineProperty(HTMLImageElement.prototype, 'complete', was.complete);
+      if (was.naturalWidth) Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', was.naturalWidth);
+    }
+  });
+});
