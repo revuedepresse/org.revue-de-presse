@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { segmentsFor, localizeDateIn, rankingSegment } from './editions';
+import { segmentsFor, localizeDateIn, rankingSegment, rankingFromSegment } from './editions';
 
 describe('path segments follow the edition they belong to', () => {
   it('spells the French segments as the site always has', () => {
@@ -36,8 +36,20 @@ describe('path segments follow the edition they belong to', () => {
   });
 
   it('spells the ranking segment in the edition language', () => {
-    expect(rankingSegment('first-sighting', 'fr-FR')).toBe('premiere-mesure');
-    expect(rankingSegment('first-sighting', 'en-US')).toBe('first-measure');
-    expect(rankingSegment('end-of-day', 'en-US')).toBe('end-of-day');
+    expect(rankingSegment('premiere-mesure', 'fr-FR')).toBe('premiere-mesure');
+    expect(rankingSegment('fin-de-journee', 'fr-FR')).toBe('fin-de-journee');
+    expect(rankingSegment('premiere-mesure', 'en-US')).toBe('first-measure');
+    expect(rankingSegment('fin-de-journee', 'en-US')).toBe('end-of-day');
+  });
+
+  it('reads a ranking segment back, in either edition language', () => {
+    expect(rankingFromSegment('premiere-mesure', 'fr-FR')).toBe('premiere-mesure');
+    expect(rankingFromSegment('first-measure', 'en-US')).toBe('premiere-mesure');
+    expect(rankingFromSegment('end-of-day', 'en-US')).toBe('fin-de-journee');
+    // The English edition shipped its first days spelled in French, so the
+    // French segment stays readable there — that is what the redirect needs.
+    expect(rankingFromSegment('premiere-mesure', 'en-US')).toBe('premiere-mesure');
+    expect(rankingFromSegment('first-measure', 'fr-FR')).toBeUndefined();
+    expect(rankingFromSegment('nothing-like-it', 'en-US')).toBeUndefined();
   });
 });

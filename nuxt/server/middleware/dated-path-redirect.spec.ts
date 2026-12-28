@@ -8,6 +8,18 @@ const DATED = `/fr-FR/${DAY}/actualites-du-${SUFFIX}`;
 // The same reading as it was addressed before the edition prefix existed.
 const LEGACY = `/${DAY}/actualites-du-${SUFFIX}`;
 
+describe('the English edition retires the French spelling of a reading', () => {
+  const EN = '/en-US/2025-03-04/news-of-tuesday-march-4-2025';
+
+  it('sends the French segment to the English one', () => {
+    expect(redirectTargetFor(`${EN}/premiere-mesure`, {})).toBe(`${EN}/first-measure`);
+  });
+
+  it('leaves the English segment where it is', () => {
+    expect(redirectTargetFor(`${EN}/first-measure`, {})).toBeUndefined();
+  });
+});
+
 describe('redirectTargetFor', () => {
   it('turns a legacy query form into its path, in one hop', () => {
     expect(

@@ -5,6 +5,7 @@ import {
   type PublisherListId,
 } from './publisher-lists';
 import { setTimezone } from './dates';
+import { RANKING_CHOICES, type RankingChoice } from './rankings';
 
 export type Locale = 'fr-FR' | 'en-US';
 
@@ -152,13 +153,32 @@ export function localizeDateIn(date: string, locale: Locale): string {
     .replace(/\s+/g, '-');
 }
 
-const RANKING_SEGMENTS: Record<Locale, Record<string, string>> = {
-  'fr-FR': { 'first-sighting': 'premiere-mesure', 'end-of-day': 'fin-de-journee' },
-  'en-US': { 'first-sighting': 'first-measure', 'end-of-day': 'end-of-day' },
+const RANKING_SEGMENTS: Record<Locale, Record<RankingChoice['id'], string>> = {
+  'fr-FR': { 'premiere-mesure': 'premiere-mesure', 'fin-de-journee': 'fin-de-journee' },
+  'en-US': { 'premiere-mesure': 'first-measure', 'fin-de-journee': 'end-of-day' },
 };
 
-export function rankingSegment(ranking: string, locale: Locale): string {
-  return RANKING_SEGMENTS[locale][ranking] ?? ranking;
+export function rankingSegment(ranking: RankingChoice['id'], locale: Locale): string {
+  return RANKING_SEGMENTS[locale][ranking];
+}
+
+/**
+ * The reading a segment names, or undefined when it names none.
+ *
+ * Every edition reads the French spelling, whatever its own is: those are the
+ * addresses the English edition published before it had English ones, and a
+ * reader who follows one has to arrive somewhere the redirect can send on.
+ */
+export function rankingFromSegment(
+  segment: string,
+  locale: Locale,
+): RankingChoice['id'] | undefined {
+  const entries = Object.entries(RANKING_SEGMENTS[locale]) as [RankingChoice['id'], string][];
+  const spelled = entries.find(([, spelling]) => spelling === segment);
+  if (spelled !== undefined) return spelled[0];
+  return RANKING_CHOICES.some((choice) => choice.id === segment)
+    ? (segment as RankingChoice['id'])
+    : undefined;
 }
 
 // An edition is built in the open but stays out of the site until it is
