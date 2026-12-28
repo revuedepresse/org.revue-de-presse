@@ -78,3 +78,17 @@ describe('the year review asks for motion rather than taking it back', () => {
     expect(welcomed).toMatch(/r 420ms/);
   });
 });
+
+describe('the row of readings hints at the readings off its edge', () => {
+  const tabs = () => stylesFor('Tabs');
+
+  it('registers the fade widths, so they interpolate instead of jumping', () => {
+    expect(styleSheet()).toMatch(/@property --rdp-tabs-fade-start/);
+    expect(styleSheet()).toMatch(/@property --rdp-tabs-fade-end/);
+  });
+
+  it('fades each edge the row has more tabs beyond', () => {
+    expect(tabs()).toMatch(/mask:/);
+    expect(tabs()).toMatch(/animation-timeline:\s*scroll\(self inline\)/);
+  });
+});

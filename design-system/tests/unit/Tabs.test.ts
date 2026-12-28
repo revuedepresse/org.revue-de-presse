@@ -113,8 +113,19 @@ describe('Tabs', () => {
     expect(page.findAll('[role="tab"]')[2].attributes('aria-selected')).toBe('true');
   });
 
-  it('gives each panel a tab stop, since a panel may hold nothing focusable', () => {
-    expect(mountTabs().findAll('[role="tabpanel"]')[0].attributes('tabindex')).toBe('0');
+  it('gives the panel on show a tab stop, and only that one', async () => {
+    const page = mountTabs();
+    expect(page.findAll('[role="tabpanel"]').map((panel) => panel.attributes('tabindex'))).toEqual([
+      '0',
+      undefined,
+      undefined,
+    ]);
+    await page.findAll('[role="tab"]')[1].trigger('click');
+    expect(page.findAll('[role="tabpanel"]').map((panel) => panel.attributes('tabindex'))).toEqual([
+      undefined,
+      '0',
+      undefined,
+    ]);
   });
 });
 
@@ -144,18 +155,38 @@ describe('Tabs — a tab that can be linked to', () => {
   });
 });
 
-describe('Tabs — each tab says which panel it opens', () => {
-  it('points every tab at the panel it shows', () => {
+describe('Tabs — the tab and its panel name each other once', () => {
+  it('leaves the naming to the panel, which is the end screen readers read', () => {
     const page = mountTabs();
     const tabs = page.findAll('[role="tab"]');
     const panels = page.findAll('[role="tabpanel"]');
 
     expect(tabs).toHaveLength(panels.length);
     for (const [index, tab] of tabs.entries()) {
-      const named = tab.attributes('aria-controls');
-      expect(named, `tab ${index} opens a panel it does not name`).toBe(
-        panels[index].attributes('id'),
-      );
+      expect(tab.attributes('aria-controls'), `tab ${index} carries aria-controls`).toBeUndefined();
+      expect(panels[index].attributes('aria-labelledby')).toBe(tab.attributes('id'));
+    }
+  });
+});
+
+describe('Tabs — a reading off the edge of the row', () => {
+  it('brings the chosen tab into the row, without scrolling the page', async () => {
+    const asked: { from: Element; how: unknown }[] = [];
+    const was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function into(this: Element, how?: unknown): void {
+      asked.push({ from: this, how });
+    };
+
+    try {
+      const page = mountTabs();
+      await page.findAll('[role="tab"]')[2].trigger('click');
+      await page.vm.$nextTick();
+
+      const last = asked.at(-1);
+      expect(last?.from).toBe(page.findAll('[role="tab"]')[2].element);
+      expect(last?.how).toMatchObject({ inline: 'nearest', container: 'nearest' });
+    } finally {
+      Element.prototype.scrollIntoView = was;
     }
   });
 });
