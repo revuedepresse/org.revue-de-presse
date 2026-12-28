@@ -12,6 +12,9 @@ const STATIC_HASHTAGS: Record<Locale, string[]> = {
 };
 const COOP_MEMBERS_URL = 'https://coop-medias.org/les-medias-independants/';
 
+// How many of the day's sources the tail credits, by hashtag and by mention.
+export const SOURCES_TAGGED = 3;
+
 function dayUrl(isoDate: string, list: PublisherList): string {
   return htmlUrlFor({ day: isoDate, list });
 }
@@ -70,18 +73,20 @@ export function buildCaption(
   const nameBeforeAddress = locale === 'en-US';
   const sourceList = sources
     .map((handle) => {
-      const mention = mentionFor(handle, accounts, asOf);
-      if (mention !== undefined && mention !== null) return mention;
-
       const name = knownDisplayName(handle);
       if (nameBeforeAddress && name !== undefined) return name;
 
       return websiteFor(handle) ?? handleToDisplayName(handle);
     })
     .join(' · ');
-  const sourceHashtags = uniqueInOrder(sources.map(handleToHashtag));
+
+  const tagged = sources.slice(0, SOURCES_TAGGED);
+  const sourceHashtags = uniqueInOrder(tagged.map(handleToHashtag));
   const staticTags = STATIC_HASHTAGS[locale].filter((t) => !sourceHashtags.includes(t));
   const hashtags = [...sourceHashtags, ...staticTags].join(' ');
+  const mentions = uniqueInOrder(
+    tagged.map((handle) => mentionFor(handle, accounts, asOf)).filter((m): m is string => m !== null),
+  ).join(' ');
 
   const caption = [
     HEADLINE[list](highlights.length, longDateIn(locale, isoDate, { weekday: true })),
@@ -93,6 +98,7 @@ export function buildCaption(
     `📱 ${PLAY_STORE_URL}`,
     '',
     hashtags,
+    ...(mentions === '' ? [] : [mentions]),
   ].join('\n');
 
   if (caption.length > 2200) {
