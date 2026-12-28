@@ -2,8 +2,16 @@ name: tests
 
 on:
   push:
+    branches: [main]
+    tags: ['*']
   pull_request:
     branches: [main]
+
+# A branch pushed again while its checks are still running does not need the
+# answer about the commit it has just replaced.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
