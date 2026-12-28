@@ -4092,6 +4092,24 @@
      only reading with more to show for the room. */
   --review-measure: 100%;
 }
+.rdp-presses__about {
+  margin-block-start: var(--separation-3);
+  padding-block-start: var(--separation-2);
+  border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  font-size: var(--font-size-status-text);
+  color: var(--color-light-grey);
+}
+.rdp-presses__about p {
+  margin-block: 0 0.5rem;
+  /* A note is read, not scanned: it is held to a line a reader can follow
+     even when the drawing beside it has taken the whole screen. */
+  max-inline-size: 68ch;
+}
+.rdp-presses__about-title {
+  margin-block: 0 0.5rem;
+  font-size: 1rem;
+  color: var(--color-content-text);
+}
 .rdp-presses__spread {
   /* Across the width it is offering, so the offer and what it does to the
      page are the same shape. */
