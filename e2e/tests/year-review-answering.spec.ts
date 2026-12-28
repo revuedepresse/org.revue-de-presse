@@ -217,19 +217,20 @@ test.describe('the year review, counting what it lists', () => {
 
     // A handful across the range, the widest keyword included.
     for (const said of [words[0]!, words[Math.floor(words.length / 2)]!, words.at(-1)!]) {
-      const where = await page.evaluate((word) => {
-        const label = [...document.querySelectorAll('[data-test="label"]')].find(
-          (drawn) => (drawn.textContent ?? '').trim() === word,
-        );
-        if (!label) return null;
-        label.scrollIntoView({ block: 'center' });
-        const box = label.getBoundingClientRect();
-        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-      }, said);
-      if (!where) continue;
+      // Dispatched on the keyword itself rather than aimed at a remembered
+      // point. The drawing never comes fully to rest, so coordinates read a
+      // moment earlier land on whichever keyword has drifted under them, and
+      // a click that waits for the element to stop waits for ever. What this
+      // test asks is whether the count matches the list, not where the
+      // pointer landed; pressing by its word is covered on its own below.
+      const label = page.locator('[data-test="label"]', { hasText: new RegExp(`^${said}$`) }).first();
+      if ((await label.count()) === 0) continue;
 
-      await page.mouse.click(where.x, where.y);
-      await expect(page.locator('[data-test="publications-tally"]')).toBeAttached({
+      await label.dispatchEvent('click');
+      // The tally of the keyword before is still on screen the instant after
+      // the press: waiting for it to name this one is what makes the count
+      // and the cards below it the same keyword's.
+      await expect(page.locator('[data-test="publications-tally"]')).toContainText(said, {
         timeout: 15_000,
       });
 

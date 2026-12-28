@@ -58,7 +58,7 @@ export default defineConfig({
       use: { ...devices['Pixel 5'], baseURL: NUXT_URL },
     },
     {
-      name: 'nuxt-editions',
+      name: 'nuxt-editions-functional',
       testDir: './editions',
       use: {
         ...devices['Desktop Chrome'],
