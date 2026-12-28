@@ -24,9 +24,12 @@ export class ConfigError extends Error {
 // "fr,coop-medias": the Coop-médias post is ready but off by default.
 function publishLists(raw: string | undefined): PublisherList[] {
   const names = (raw ?? 'fr').split(',').map((s) => s.trim()).filter(Boolean);
+  if (names.length === 0) {
+    throw new ConfigError([], `LINKEDIN_PUBLISH_LISTS names no list; set it to one or more of: ${PUBLISHER_LISTS.join(', ')}`);
+  }
   const unknown = names.filter((n) => !PUBLISHER_LISTS.includes(n as PublisherList));
-  if (unknown.length > 0 || names.length === 0) {
-    throw new ConfigError([], `LINKEDIN_PUBLISH_LISTS names unknown lists: ${unknown.join(', ') || '(none)'}; known: ${PUBLISHER_LISTS.join(', ')}`);
+  if (unknown.length > 0) {
+    throw new ConfigError([], `LINKEDIN_PUBLISH_LISTS names unknown lists: ${unknown.join(', ')}; known: ${PUBLISHER_LISTS.join(', ')}`);
   }
   return [...new Set(names)] as PublisherList[];
 }
@@ -57,7 +60,7 @@ export function loadConfig(): Config {
     apiBaseUrl: process.env.API_BASE_URL!,
     apiClientSecret: process.env.API_CLIENT_SECRET!,
     logLevel: process.env.LOG_LEVEL ?? 'info',
-    tz: process.env.TZ ?? 'Europe/Paris',
+    tz: process.env.TZ || 'Europe/Paris',
     postFooterUrls: {
       'fr-FR':
         process.env.POST_FOOTER_URL ??

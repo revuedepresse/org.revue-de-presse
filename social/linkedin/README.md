@@ -33,7 +33,9 @@ new admin in, re-run `make linkedin-bootstrap` as that person.
 ```bash
 cd social/linkedin
 make install                 # pnpm install + seeds .env.local from .env.local.dist
-# fill in the LINKEDIN_*, API_* values in .env.local
+# the template chooses nothing: fill in the LINKEDIN_*, API_*, LINKEDIN_PUBLISH_LISTS and
+# the optional POST_*/NEWSLETTER_URL* values in .env.local. A blank optional drops its
+# line; a blank required one is refused by name.
 make linkedin-bootstrap      # one-time interactive OAuth (writes .linkedin-token.json)
 make linkedin-post-dry       # smoke-test: render and log, no LinkedIn call
 make linkedin-post           # production cron entry — posts yesterday's top 10
@@ -44,7 +46,7 @@ make linkedin-post           # production cron entry — posts yesterday's top 1
 ```
 post-daily-top10 [--date YYYY-MM-DD] [--list fr|coop-medias] [--force] [--dry-run]
   --date     Override the default (yesterday in $TZ).
-  --list     Post one list only (default: the lists in LINKEDIN_PUBLISH_LISTS, `fr` unless set).
+  --list     Post one list only (default: the lists in LINKEDIN_PUBLISH_LISTS, which must name at least one).
   --force    Post even if the state file shows this date was already posted.
   --dry-run  Render the commentary and log it; do not call LinkedIn.
 ```

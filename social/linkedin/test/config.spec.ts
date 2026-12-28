@@ -68,6 +68,18 @@ describe('loadConfig', () => {
     });
   });
 
+  // The template ships every deployment-owned value empty, and an empty TZ
+  // reaches Intl as a timezone name rather than as an absence.
+  it('reads an empty TZ as unset, not as a timezone', async () => {
+    Object.assign(process.env, REQUIRED, { TZ: '' });
+    const { loadConfig } = await import('../src/config.ts');
+    const cfg = loadConfig();
+    expect(cfg.tz).toBe('Europe/Paris');
+    expect(() =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz }).format(new Date()),
+    ).not.toThrow();
+  });
+
   it('posts the lists LINKEDIN_PUBLISH_LISTS names, refusing unknown ones', async () => {
     Object.assign(process.env, REQUIRED, { LINKEDIN_PUBLISH_LISTS: 'fr, coop-medias' });
     const { loadConfig, ConfigError } = await import('../src/config.ts');
