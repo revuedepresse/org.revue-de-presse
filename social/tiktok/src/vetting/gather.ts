@@ -1,4 +1,6 @@
 import { websiteFor } from '../websiteFor.ts';
+import { handleToDisplayName } from '../displayNames.ts';
+import { PUBLISHER_WEBSITES } from './publisherWebsites.ts';
 import {
   DECLARATION_PATHS,
   oembedUrlFor,
@@ -51,14 +53,35 @@ export function guessedUsername(website: string): string {
   return website.replace(/\.[a-z.]+$/i, '').replace(/[^a-z0-9_.]/gi, '').toLowerCase();
 }
 
+// The name the publisher goes by, probed alongside the address so a plainer
+// sibling of a language edition is seen rather than missed.
+export function guessedFromHandle(publisherHandle: string): string {
+  return publisherHandle.split('.')[0]?.replace(/[^a-z0-9_]/gi, '').toLowerCase() ?? '';
+}
+
+// A page confirms an address when it prints the publisher's name, which is
+// what stops a wrong entry in the lookup from vetting another outlet's
+// account.
+export function pageNamesPublisher(html: string, publisherHandle: string): boolean {
+  const name = handleToDisplayName(publisherHandle).toLowerCase();
+  if (name.length < 4) return false;
+
+  const flattened = html.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+  return flattened.includes(name.replace(/[^a-z0-9]+/g, ' ').trim());
+}
+
 export async function gatherEvidence(
   publisherHandle: string,
   fetchImpl: Fetcher = fetch,
 ): Promise<Evidence> {
-  const website = websiteFor(publisherHandle);
+  const fromHandle = websiteFor(publisherHandle);
+  const website = fromHandle ?? PUBLISHER_WEBSITES[publisherHandle] ?? null;
+  const websiteSource = fromHandle === null && website !== null ? 'mapping' : 'handle';
   const evidence: Evidence = {
     publisherHandle,
     website,
+    websiteSource,
+    websiteNamesPublisher: websiteSource === 'handle',
     declarations: [],
     resolutions: [],
     pagesRead: [],
@@ -75,6 +98,9 @@ export async function gatherEvidence(
       continue;
     }
     evidence.pagesRead.push(url);
+    if (websiteSource === 'mapping' && pageNamesPublisher(html, publisherHandle)) {
+      evidence.websiteNamesPublisher = true;
+    }
 
     const strong = new Set(sameAsUsernames(html));
     for (const username of usernamesIn(html)) {
@@ -88,7 +114,11 @@ export async function gatherEvidence(
   }
   evidence.declarations = [...declared.values()];
 
-  const candidates = new Set([...declared.keys(), guessedUsername(website)]);
+  const candidates = new Set(
+    [...declared.keys(), guessedUsername(website), guessedFromHandle(publisherHandle)].filter(
+      (username) => username !== '',
+    ),
+  );
   for (const username of candidates) {
     evidence.resolutions.push(await resolveUsername(username, fetchImpl));
   }

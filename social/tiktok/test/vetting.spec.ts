@@ -7,7 +7,13 @@ import {
 } from '../src/vetting/evidence.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
 import { mentionFor } from '../src/tiktokMentions.ts';
-import { gatherEvidence, guessedUsername, type Fetcher } from '../src/vetting/gather.ts';
+import {
+  gatherEvidence,
+  guessedFromHandle,
+  guessedUsername,
+  pageNamesPublisher,
+  type Fetcher,
+} from '../src/vetting/gather.ts';
 import { accountsFromRows } from '../src/vetting/accountStore.ts';
 
 describe('reading a TikTok account off a publisher\u2019s own page', () => {
@@ -104,11 +110,22 @@ describe('gathering the evidence a judgement is made from', () => {
     expect(evidence.pagesFailed).toHaveLength(4);
   });
 
-  it('checks nothing for a publisher with no website of its own', async () => {
-    const evidence = await gatherEvidence('artefr.bsky.social', fakeWeb({}, []));
+  it('checks nothing for a publisher with no address, read or looked up', async () => {
+    const evidence = await gatherEvidence('nobody-knows-this.bsky.social', fakeWeb({}, []));
 
     expect(evidence.website).toBeNull();
     expect(evidence.pagesFailed).toEqual([]);
+  });
+
+  it('falls back to the address held for a publisher the handle cannot give one', async () => {
+    const evidence = await gatherEvidence(
+      'telerama.bsky.social',
+      fakeWeb({ 'https://telerama.fr/': '<title>Télérama</title>' }, []),
+    );
+
+    expect(evidence.website).toBe('telerama.fr');
+    expect(evidence.websiteSource).toBe('mapping');
+    expect(evidence.websiteNamesPublisher).toBe(true);
   });
 });
 
@@ -318,5 +335,36 @@ describe('mentionFor — recency may be measured or merely confirmed', () => {
 
   it('still refuses an account with neither a post nor a confirmation', () => {
     expect(mentionFor('outlet.org', { 'outlet.org': account }, asOf)).toBeNull();
+  });
+});
+
+describe('an address looked up rather than read off the handle', () => {
+  it('reads the publisher\u2019s name as the guess alongside the address', () => {
+    expect(guessedFromHandle('artefr.bsky.social')).toBe('artefr');
+    expect(guessedFromHandle('histoires-crepues.bsky.social')).toBe('histoirescrepues');
+  });
+
+  it('accepts a page that prints the publisher\u2019s name', () => {
+    expect(pageNamesPublisher('<title>Télérama — toute la culture</title>', 'telerama.bsky.social')).toBe(true);
+  });
+
+  it('refuses a page that never names the publisher', () => {
+    expect(pageNamesPublisher('<title>Another Paper</title>', 'telerama.bsky.social')).toBe(false);
+  });
+
+  it('refuses every account on an address that does not name the publisher', () => {
+    const verdict = proposeVerdict({
+      publisherHandle: 'telerama.bsky.social',
+      website: 'somewhere-else.fr',
+      websiteSource: 'mapping',
+      websiteNamesPublisher: false,
+      declarations: [{ username: 'someone', declaredOn: 'https://somewhere-else.fr/', inSameAs: true }],
+      resolutions: [{ username: 'someone', exists: true, authorName: 'Télérama' }],
+      pagesRead: ['https://somewhere-else.fr/'],
+      pagesFailed: [],
+    });
+
+    expect(verdict.official).toBe(false);
+    expect(verdict.reason).toContain('does not name it');
   });
 });

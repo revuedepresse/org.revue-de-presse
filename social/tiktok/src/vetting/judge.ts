@@ -40,6 +40,10 @@ export function proposeVerdict(evidence: Evidence): Proposal {
     return { ...base, username: null, official: false, evidenceUrl: null, needsJudgement: false,
       reason: 'no website of its own to declare an account on' };
   }
+  if (evidence.websiteNamesPublisher === false) {
+    return { ...base, username: null, official: false, evidenceUrl: null, needsJudgement: false,
+      reason: `the address held for it, ${evidence.website}, does not name it` };
+  }
   if (evidence.pagesRead.length === 0) {
     return { ...base, username: null, official: false, evidenceUrl: null, needsJudgement: false,
       reason: 'none of its pages could be read' };

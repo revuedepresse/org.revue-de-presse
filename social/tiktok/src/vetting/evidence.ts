@@ -18,6 +18,10 @@ export type Resolution = {
 export type Evidence = {
   publisherHandle: string;
   website: string | null;
+  // 'handle' when the address is the handle itself, 'mapping' when it was
+  // looked up; a looked-up address counts only once a page confirms it.
+  websiteSource?: 'handle' | 'mapping';
+  websiteNamesPublisher?: boolean;
   declarations: Declaration[];
   resolutions: Resolution[];
   pagesRead: string[];
