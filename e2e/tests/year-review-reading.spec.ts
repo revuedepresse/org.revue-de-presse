@@ -841,3 +841,29 @@ test.describe('a press opens one thing', () => {
     }
   });
 });
+
+// The field suggests what to type. A suggestion the map does not carry
+// answers "Aucun mot-clef ne contient …", which reads as a fault in the
+// search rather than as an example.
+test.describe('the keyword search suggests what it can find', () => {
+  test('every word the field offers is a word the map carries', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    const field = page.locator('[data-test="subject-search"]');
+    await expect(field).toBeVisible();
+
+    const placeholder = (await field.getAttribute('placeholder')) ?? '';
+    const offered = placeholder
+      .replace(/…$/, '')
+      .split(',')
+      .map((word) => word.trim())
+      .filter(Boolean);
+    expect(offered.length, `the field offers nothing: ${placeholder}`).toBeGreaterThan(0);
+
+    for (const word of offered) {
+      await field.fill(word);
+      await page.waitForTimeout(250);
+      const kept = await page.locator('[data-test="subject-row"]').count();
+      expect(kept, `the field offers « ${word} », which the map does not carry`).toBeGreaterThan(0);
+    }
+  });
+});
