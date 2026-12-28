@@ -21,27 +21,6 @@
           <span>{{ way.name }}</span>
         </a>
       </li>
-    </ul>
-    <ul class="rdp-share__ways" data-test="share-direct">
-      <li v-for="way in direct" :key="way.key">
-        <a
-          :data-test="`share-${way.key}`"
-          class="rdp-share__way"
-          :href="way.href"
-          :rel="way.away ? 'noreferrer noopener' : undefined"
-          :target="way.away ? '_blank' : undefined"
-        >
-          <svg
-            class="rdp-share__mark"
-            :viewBox="way.box"
-            fill="currentColor"
-            aria-hidden="true"
-            focusable="false"
-            v-html="way.body"
-          ></svg>
-          <span>{{ way.name }}</span>
-        </a>
-      </li>
       <li>
         <button
           type="button"
@@ -63,6 +42,27 @@
           </svg>
           <span>{{ copied ? t('share.copied', {}, locale) : t('share.copy', {}, locale) }}</span>
         </button>
+      </li>
+    </ul>
+    <ul class="rdp-share__ways" data-test="share-direct">
+      <li v-for="way in direct" :key="way.key">
+        <a
+          :data-test="`share-${way.key}`"
+          class="rdp-share__way"
+          :href="way.href"
+          :rel="way.away ? 'noreferrer noopener' : undefined"
+          :target="way.away ? '_blank' : undefined"
+        >
+          <svg
+            class="rdp-share__mark"
+            :viewBox="way.box"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+            v-html="way.body"
+          ></svg>
+          <span>{{ way.name }}</span>
+        </a>
       </li>
     </ul>
   </nav>

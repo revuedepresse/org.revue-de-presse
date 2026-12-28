@@ -65,7 +65,7 @@ describe('the invitation names the year it is passing on', () => {
 });
 
 describe('posting it and handing it on are two rows', () => {
-  it('keeps the networks apart from the messengers and the link', () => {
+  it('offers the link beside the networks, and the messengers under them', () => {
     const page = mount(ShareRow, { props });
     const named = (where: string) =>
       page
@@ -73,14 +73,10 @@ describe('posting it and handing it on are two rows', () => {
         .findAll('.rdp-share__way')
         .map((way) => way.text().trim());
 
-    expect(named('share-social')).toEqual(['Bluesky', 'Mastodon', 'LinkedIn']);
-    expect(named('share-direct')).toEqual([
-      'WhatsApp',
-      'Signal',
-      'Delta Chat',
-      'E-mail',
-      'Copier le lien',
-    ]);
+    // Copying the link is how a reader shares it anywhere else, so it
+    // stands with the networks rather than at the end of the messengers.
+    expect(named('share-social')).toEqual(['Bluesky', 'Mastodon', 'LinkedIn', 'Copier le lien']);
+    expect(named('share-direct')).toEqual(['WhatsApp', 'Signal', 'Delta Chat', 'E-mail']);
   });
 });
 

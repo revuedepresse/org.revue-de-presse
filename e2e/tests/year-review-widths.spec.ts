@@ -180,19 +180,27 @@ test.describe('the ways to share are cut to one width', () => {
       await expect(page.locator('.rdp-share__way').first()).toBeVisible();
 
       const ways = await page.evaluate(() =>
-        [...document.querySelectorAll('.rdp-share__way')].map((way) => ({
-          name: way.textContent?.trim() ?? '',
-          width: Math.round(way.getBoundingClientRect().width),
-        })),
+        [...document.querySelectorAll('.rdp-share__way')].map((way) => {
+          const box = way.getBoundingClientRect();
+          return {
+            name: way.textContent?.trim() ?? '',
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+          };
+        }),
       );
 
       expect(ways.length).toBeGreaterThan(5);
-      const widest = Math.max(...ways.map((way) => way.width));
-      const narrowest = Math.min(...ways.map((way) => way.width));
-      expect(
-        widest - narrowest,
-        `the ways are ragged: ${ways.map((way) => `${way.name} ${way.width}`).join(' | ')}`,
-      ).toBeLessThanOrEqual(1);
+      // One box, both ways: a button of another height reads as another kind
+      // of control, the same as one of another width.
+      for (const side of ['width', 'height'] as const) {
+        const most = Math.max(...ways.map((way) => way[side]));
+        const least = Math.min(...ways.map((way) => way[side]));
+        expect(
+          most - least,
+          `the ways are ragged in ${side}: ${ways.map((way) => `${way.name} ${way[side]}`).join(' | ')}`,
+        ).toBeLessThanOrEqual(1);
+      }
 
       // Equal, and still inside the page.
       expect(
