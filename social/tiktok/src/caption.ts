@@ -1,5 +1,5 @@
 import type { Highlight, PublisherList } from './types.ts';
-import { handleToDisplayName } from './displayNames.ts';
+import { handleToDisplayName, knownDisplayName } from './displayNames.ts';
 import { handleToHashtag } from './handleToHashtag.ts';
 import { websiteFor } from './websiteFor.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
@@ -10,13 +10,12 @@ const STATIC_HASHTAGS: Record<Locale, string[]> = {
   'fr-FR': ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'],
   'en-US': ['#PressReview', '#Media', '#Bluesky', '#News', '#Press', '#Journalism'],
 };
-const WEBSITE_URL = 'revue-de-presse.org';
-const COOP_MEMBERS_URL = 'coop-medias.org/les-medias-independants/';
+const COOP_MEMBERS_URL = 'https://coop-medias.org/les-medias-independants/';
 
 function dayUrl(isoDate: string, list: PublisherList): string {
-  return htmlUrlFor({ day: isoDate, list }).replace(/^https:\/\//, '');
+  return htmlUrlFor({ day: isoDate, list });
 }
-const PLAY_STORE_URL = 'play.google.com/store/apps/details?id=org.revue_2_presse';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=org.revue_2_presse';
 
 function uniqueInOrder<T>(xs: T[]): T[] {
   const seen = new Set<T>();
@@ -42,18 +41,19 @@ const HEADLINE: Record<PublisherList, (count: number, day: string) => string> = 
   'coop-medias': (count, day) =>
     `Top ${count} des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day}.`,
   'us': (count, day) =>
-    `Top ${count} of the most shared posts from US media outlets on Bluesky on ${day}.`,
+    `The ${count} most-shared posts from US news outlets on Bluesky, ${day}.`,
 };
 
 // The colon belongs to the phrase, not to the template: French puts a space
 // before it and English does not.
 const LINE_UP: Record<Locale, string> = {
   'fr-FR': 'Au programme :',
-  'en-US': "Today's line-up:",
+  'en-US': 'Featuring:',
 };
 
+// Only the source of each publication is read.
 export function buildCaption(
-  highlights: Highlight[],
+  highlights: readonly Pick<Highlight, 'screenName'>[],
   isoDate: string,
   list: PublisherList = 'fr',
   accounts: Record<string, TikTokAccount> = TIKTOK_ACCOUNTS,
@@ -63,13 +63,22 @@ export function buildCaption(
     throw new Error('buildCaption: no highlights to render');
   }
   const sources = uniqueInOrder(highlights.map((h) => h.screenName));
-  const sourceList = sources
-    .map(
-      (handle) =>
-        mentionFor(handle, accounts, asOf) ?? websiteFor(handle) ?? handleToDisplayName(handle),
-    )
-    .join(' · ');
   const locale = localeForPublisherList(list);
+  // An outlet is credited by its TikTok account when it has one. Failing
+  // that, the English edition writes the masthead and the French ones the
+  // address, each being what a reader of that edition is shown elsewhere.
+  const nameBeforeAddress = locale === 'en-US';
+  const sourceList = sources
+    .map((handle) => {
+      const mention = mentionFor(handle, accounts, asOf);
+      if (mention !== undefined && mention !== null) return mention;
+
+      const name = knownDisplayName(handle);
+      if (nameBeforeAddress && name !== undefined) return name;
+
+      return websiteFor(handle) ?? handleToDisplayName(handle);
+    })
+    .join(' · ');
   const sourceHashtags = uniqueInOrder(sources.map(handleToHashtag));
   const staticTags = STATIC_HASHTAGS[locale].filter((t) => !sourceHashtags.includes(t));
   const hashtags = [...sourceHashtags, ...staticTags].join(' ');

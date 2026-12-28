@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { captureUrlFor } from './captureUrl.ts';
 import type { DockBox } from './panFilter.ts';
+import { publicationsPhotographed } from './photographedPublications.ts';
 import {
   CAPTURE_HEADROOM_PX,
   HOLD_END_MS,
@@ -21,6 +22,7 @@ import {
 
 export const DEVICE_SCALE_FACTOR = 2;
 export const DOCK_SELECTOR = '.rdp-app__mobile-dock';
+export const AUTHOR_SELECTOR = '.rdp-bsky-post__author';
 
 export interface CapturedColumn {
   columnPath: string;
@@ -31,6 +33,8 @@ export interface CapturedColumn {
   holdTopMs: number;
   holdEndMs: number;
   itemsShown: number;
+  // The handle of each publication the pan reaches, in that order.
+  publications: string[];
 }
 
 export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
@@ -105,9 +109,10 @@ export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
     });
     await page.waitForLoadState('networkidle');
 
-    const geometry = await page.evaluate((shown: number) => {
+    const geometry = await page.evaluate(({ shown, authorSelector }: { shown: number; authorSelector: string }) => {
       const items = Array.from(document.querySelectorAll('.rdp-app__post-item')) as HTMLElement[];
-      const last = items[Math.min(shown, items.length) - 1] ?? null;
+      const photographed = items.slice(0, Math.min(shown, items.length));
+      const last = photographed[photographed.length - 1] ?? null;
 
       let bottomOverlayHeight = 0;
       for (const element of Array.from(document.querySelectorAll('body *')) as HTMLElement[]) {
@@ -127,11 +132,15 @@ export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
         viewportHeight: window.innerHeight,
         bottomOverlayHeight,
         found: last !== null,
+        profileUrls: photographed.map(
+          (item) => item.querySelector(authorSelector)?.getAttribute('href') ?? null,
+        ),
       };
-    }, opts.itemLimit ?? DEFAULT_ITEM_LIMIT);
+    }, { shown: opts.itemLimit ?? DEFAULT_ITEM_LIMIT, authorSelector: AUTHOR_SELECTOR });
 
     const itemsShown = Math.min(opts.itemLimit ?? DEFAULT_ITEM_LIMIT, itemsCount);
     const targetY = geometry.found ? scrollTargetFor(geometry) : 0;
+    const publications = publicationsPhotographed(geometry.profileUrls);
 
     const dockLocator = page.locator(DOCK_SELECTOR).first();
     const docked = (await dockLocator.count()) > 0 && (await dockLocator.isVisible());
@@ -163,6 +172,7 @@ export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
       holdTopMs: HOLD_TOP_MS,
       holdEndMs: HOLD_END_MS,
       itemsShown,
+      publications,
     };
   } catch (e) {
     if (

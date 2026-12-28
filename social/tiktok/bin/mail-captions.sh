@@ -148,23 +148,29 @@ caption_mail_encode_subject() {
     printf '=?UTF-8?B?%s?=' "$(printf '%s' "$1" | base64 | tr -d '\n')"
 }
 
-#% caption_mail_body <file>... -> the captions, as the reader sees them
+#% caption_mail_body <date> <file>... -> the captions, as the reader sees them
 caption_mail_body() {
+    caption_mail_body_date="$1"
+    shift
+
     for caption_mail_body_file in "$@"; do
 
-        printf '%s\n\n' "$(caption_mail_list_of "${caption_mail_body_file}")"
+        printf '%s — %s\n\n' \
+            "$(caption_mail_list_of "${caption_mail_body_file}")" \
+            "${caption_mail_body_date}"
         cat -- "${caption_mail_body_file}" || return 1
         printf '\n'
 
     done
 }
 
-#% caption_mail_compose <recipient> <sender> <subject> <file>...
+#% caption_mail_compose <recipient> <sender> <subject> <date> <file>...
 caption_mail_compose() {
     caption_mail_compose_to="$1"
     caption_mail_compose_from="$2"
     caption_mail_compose_subject="$3"
-    shift 3
+    caption_mail_compose_date="$4"
+    shift 4
 
     printf 'To: %s\n' "${caption_mail_compose_to}"
     printf 'From: %s\n' "${caption_mail_compose_from}"
@@ -176,7 +182,7 @@ caption_mail_compose() {
     printf '\n'
 
     caption_mail_compose_plain="$(mktemp)"
-    if ! caption_mail_body "$@" > "${caption_mail_compose_plain}"; then
+    if ! caption_mail_body "${caption_mail_compose_date}" "$@" > "${caption_mail_compose_plain}"; then
 
         rm -f "${caption_mail_compose_plain}"
         return 1
@@ -266,6 +272,7 @@ if [ 'yes' = "${caption_mail_print_only}" ]; then
         "${caption_mail_recipient}" \
         "${caption_mail_sender}" \
         "${caption_mail_prefix} ${caption_mail_for_date}" \
+        "${caption_mail_for_date}" \
         "$@"
 
     exit 0
@@ -290,6 +297,7 @@ if ! caption_mail_compose \
     "${caption_mail_recipient}" \
     "${caption_mail_sender}" \
     "${caption_mail_prefix} ${caption_mail_for_date}" \
+    "${caption_mail_for_date}" \
     "$@" > "${caption_mail_message}"; then
 
     printf '%s: the captions for %s could not be assembled; nothing was sent.\n' \

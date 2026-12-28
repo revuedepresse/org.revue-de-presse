@@ -16,10 +16,13 @@ describe('buildCaption', () => {
     expect(caption).toContain('#LeMonde');
   });
 
-  it('includes the website and Play Store URLs without https://', () => {
-    expect(caption).toContain('🔗 revue-de-presse.org');
-    expect(caption).toContain('📱 play.google.com/store/apps/details?id=org.revue_2_presse');
-    expect(caption).not.toContain('https://');
+  it('spells every link it offers with its scheme', () => {
+    expect(caption).toContain('🔗 https://revue-de-presse.org');
+    expect(caption).toContain('📱 https://play.google.com/store/apps/details?id=org.revue_2_presse');
+
+    for (const line of caption.split('\n').filter((l) => /^[🔗📰📱]/u.test(l))) {
+      expect(line).toMatch(/^[🔗📰📱] https:\/\//u);
+    }
   });
 
   it('lists derived source hashtags before static ones', () => {
@@ -126,7 +129,7 @@ describe('buildCaption — where a reader can go next', () => {
   });
 
   it('marks that link as a list of titles, not as a partnership', () => {
-    expect(coop).toContain('📰 coop-medias.org/les-medias-independants/');
+    expect(coop).toContain('📰 https://coop-medias.org/les-medias-independants/');
     expect(coop).not.toContain('🤝');
   });
 
@@ -226,13 +229,51 @@ describe('buildCaption — the count must be the real one', () => {
       'us',
     );
 
-    expect(caption).toContain('Top 2 of the most shared posts from US media outlets on Bluesky');
+    expect(caption).toContain('The 2 most-shared posts from US news outlets on Bluesky');
     expect(caption).toContain('Saturday, December 26, 2026');
-    expect(caption).toContain("Today's line-up:");
-    expect(caption).toContain('revue-de-presse.org/en-US/2026-12-26/news-of-saturday-december-26-2026');
+    expect(caption).toContain('Featuring:');
+    expect(caption).toContain('https://revue-de-presse.org/en-US/2026-12-26/news-of-saturday-december-26-2026');
     expect(caption).toContain('#PressReview');
     expect(caption).not.toContain('Au programme');
     expect(caption).not.toContain('#RevueDePresse ');
+  });
+
+  it('credits a US outlet by its masthead, and tags it the way it spells itself', () => {
+    const caption = buildCaption(
+      [
+        { screenName: 'propublica.org', title: 'a', url: 'https://x/1' },
+        { screenName: 'npr.org', title: 'b', url: 'https://x/2' },
+        { screenName: 'nytimes.com', title: 'c', url: 'https://x/3' },
+      ] as never,
+      '2026-12-26',
+      'us',
+    );
+
+    expect(caption).toContain('Featuring: ProPublica · NPR · The New York Times');
+    expect(caption).toContain('#ProPublica');
+    expect(caption).toContain('#NPR');
+    expect(caption).not.toContain('#Npr');
+    expect(caption).not.toContain('propublica.org ·');
+  });
+
+  it('falls back to the address for a US outlet it holds no name for', () => {
+    const caption = buildCaption(
+      [{ screenName: 'an-unknown-outlet.org', title: 'a', url: 'https://x/1' }] as never,
+      '2026-12-26',
+      'us',
+    );
+
+    expect(caption).toContain('Featuring: an-unknown-outlet.org');
+  });
+
+  it('keeps writing a French outlet by its address, name second', () => {
+    const caption = buildCaption(
+      [{ screenName: 'arretsurimages.net', title: 'a', url: 'https://x/1' }] as never,
+      '2026-12-26',
+      'fr',
+    );
+
+    expect(caption).toContain('Au programme : arretsurimages.net');
   });
 
   it('leaves the French lists written exactly as they were', () => {
