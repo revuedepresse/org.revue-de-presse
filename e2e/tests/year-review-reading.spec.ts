@@ -867,3 +867,37 @@ test.describe('the keyword search suggests what it can find', () => {
     }
   });
 });
+
+// The way back floats over the reading, so what a reader measures it against
+// is that panel's own right edge — not the window's. Widening the map moves
+// that edge, and the gap must move with it: the margin was there at reading
+// width and gone once the map was spread, the button touching the border.
+test.describe('the way back keeps its distance', () => {
+  const gapOf = async (page: Page, spread: boolean) => {
+    await page.goto('/revue-de-l-annee-2025?onglet=carte&liste=presse-francaise');
+    const panel = page.getByRole('tabpanel', { name: /carte/i });
+    await expect(panel.locator('[data-test="dot"]').first()).toBeVisible();
+
+    if (spread) {
+      await page.locator('[data-test="spread"]').first().click();
+      await page.waitForTimeout(600);
+    }
+
+    await panel.locator('[data-test="dot"]').first().click();
+    await expect(panel.locator('[data-testid="post-card"]').first()).toBeVisible();
+
+    const reading = (await panel.locator('[data-test="reading"]').boundingBox())!;
+    const back = (await panel.locator('[data-test="back"]').boundingBox())!;
+
+    return reading.x + reading.width - (back.x + back.width);
+  };
+
+  test('stands a short way inside the reading, at either width', async ({ page }) => {
+    const narrow = await gapOf(page, false);
+    const wide = await gapOf(page, true);
+
+    expect(narrow, 'at reading width it sits inside the panel').toBeGreaterThan(2);
+    expect(narrow, 'close to the edge, not a margin of its own').toBeLessThan(28);
+    expect(wide, 'spreading the map keeps the very same distance').toBeCloseTo(narrow, 0);
+  });
+});

@@ -11,6 +11,13 @@ const NUXT_URL = `http://localhost:${NUXT_PORT}`;
 const OFFLINE_PORT = Number(process.env.E2E_OFFLINE_PORT ?? 3002);
 const OFFLINE_URL = `http://localhost:${OFFLINE_PORT}`;
 
+// The US edition is behind a flag that is off by default, so the suite above
+// cannot see it at all: its pages 404 and the edition switch is not drawn.
+// Its own server carries the flag, which is the only way anything about that
+// edition — the crossing between the two, above all — can be guarded.
+const US_PORT = Number(process.env.E2E_US_PORT ?? 3004);
+const US_URL = `http://localhost:${US_PORT}`;
+
 // The perf projects measure through a proxy that compresses text, because the
 // host in front of the app does and the preview server does not. Measuring the
 // preview directly measures a deployment nobody runs.
@@ -49,6 +56,15 @@ export default defineConfig({
       name: 'nuxt-mobile-functional',
       testDir: './tests',
       use: { ...devices['Pixel 5'], baseURL: NUXT_URL },
+    },
+    {
+      name: 'nuxt-editions',
+      testDir: './editions',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: US_URL,
+        viewport: { width: 1280, height: 900 },
+      },
     },
     {
       name: 'nuxt-offline',
@@ -96,6 +112,22 @@ export default defineConfig({
         NUXT_API_BASE_URL: 'http://localhost:4000',
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
         NUXT_PUBLIC_OFFLINE_MODE: 'true',
+      },
+    },
+    {
+      // The same build, served with the US edition on, so the crossing
+      // between the two editions can be walked.
+      command: `PORT=${US_PORT} HOST=127.0.0.1 pnpm preview --dotenv /dev/null`,
+      cwd: '../nuxt',
+      port: US_PORT,
+      timeout: 120_000,
+      reuseExistingServer: !process.env.CI,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: {
+        NUXT_API_BASE_URL: 'http://localhost:4000',
+        NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_PUBLIC_US_EDITION_ENABLED: 'true',
       },
     },
     {

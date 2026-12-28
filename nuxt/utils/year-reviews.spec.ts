@@ -110,13 +110,16 @@ describe('the cell registry against the generated grid', () => {
   });
 });
 
-describe('the US list has a year of its own', () => {
-  it('is reviewed for 2026, the first year it covers end to end', () => {
+describe('the US list reads the same years as the French ones', () => {
+  it('is reviewed for 2026', () => {
     expect(isYearReviewAvailable(2026, 'us')).toBe(true);
   });
 
-  it('is not reviewed for 2025, which it only joined in March', () => {
-    expect(isYearReviewAvailable(2025, 'us')).toBe(false);
+  // Collection began on 2025-03-04 for every list, the US roster included,
+  // so 2025 is the same part-year in both editions. Offering it to one and
+  // not the other was a rule the French review did not itself follow.
+  it('is reviewed for 2025, the part-year both editions share', () => {
+    expect(isYearReviewAvailable(2025, 'us')).toBe(true);
   });
 
   it('leaves the French lists as they were', () => {
