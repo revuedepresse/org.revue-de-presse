@@ -21,7 +21,8 @@ import type { YearThemes } from '../../utils/year-themes-artifact';
 import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
 import type { TopicPublicationsArtifact } from '../../utils/topic-publications';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
-import { apiIdOf } from '../../utils/publisher-lists';
+import { apiIdOf, type PublisherListId } from '../../utils/publisher-lists';
+import { DEFAULT_LOCALE, localeForList } from '@revue-de-presse/addresses';
 import { inSiteVocabulary } from '../../utils/artifact-vocabulary';
 import { mergeTopicMaps, mergeTopicPublications } from '../../utils/topic-map-merge';
 
@@ -92,17 +93,6 @@ export const readYearThemes = async (): Promise<YearThemes | undefined> => {
 // a round trip per week.
 export const TWO_PRESSES_ASSET_KEY = 'revue-de-l-annee/two-presses.json';
 
-export const readTwoPresses = async (): Promise<TwoPressesArtifact | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(TWO_PRESSES_ASSET_KEY);
-    if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string')
-      return inSiteVocabulary(JSON.parse(asset) as TwoPressesArtifact);
-    return inSiteVocabulary(asset as TwoPressesArtifact);
-  } catch {
-    return undefined;
-  }
-};
 
 // One artifact for every list and both years, like the themes: the clustering
 // and the projection are computed once over the whole corpus, so splitting it
@@ -121,6 +111,19 @@ const readArtifact = async <T>(key: string): Promise<T | undefined> => {
   } catch {
     return undefined;
   }
+};
+
+// One artifact per edition, so a list is read against the lists of its own
+// edition — or, where the edition has one, against nothing.
+export const readTwoPresses = async (
+  list: PublisherListId = 'presse-francaise',
+): Promise<TwoPressesArtifact | undefined> => {
+  const key =
+    localeForList(list) === DEFAULT_LOCALE
+      ? TWO_PRESSES_ASSET_KEY
+      : `revue-de-l-annee/two-presses.${apiIdOf(list)}.json`;
+
+  return readArtifact<TwoPressesArtifact>(key);
 };
 
 export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> =>

@@ -4,7 +4,7 @@
       <h1 class="rdp-cards__title">{{ heading }}</h1>
       <p class="rdp-cards__note">{{ note }}</p>
       <p class="rdp-cards__score">
-        {{ right }} / {{ answered }} <span class="rdp-cards__score-label">bonnes réponses</span>
+        {{ right }} / {{ answered }} <span class="rdp-cards__score-label">{{ t('theme-cards.score') }}</span>
       </p>
     </header>
 
@@ -27,7 +27,7 @@
             {{ choice.label }}
           </button>
         </div>
-        <button type="button" class="rdp-card__skip" @click="skip">Voir la réponse</button>
+        <button type="button" class="rdp-card__skip" @click="skip">{{ t('theme-cards.reveal') }}</button>
       </div>
 
       <div class="rdp-card__reveal" v-else>
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '../utils/i18n';
 import { computed, ref } from 'vue';
 
 type CardHeadline = { quote: string; source: string; href: string; day: string };

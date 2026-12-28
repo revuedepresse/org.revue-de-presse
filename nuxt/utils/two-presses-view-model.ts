@@ -6,6 +6,7 @@ import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue'
 import type { TwoPressesArtifact } from './two-presses-artifact';
 import type { Grain, PressPeriod, PressSide } from './two-presses';
 import { dateOfYmd } from './weeks';
+import { t, getLocale } from '@design-system/utils/i18n';
 import { reviewLabelOf } from './publisher-lists';
 
 export type PressArticleView = {
@@ -37,7 +38,7 @@ export type PressPeriodView = {
   // Which press was relayed more that week, or undefined when neither was.
   leader?: 0 | 1;
   title: string;
-  sides: [PressSideView, PressSideView];
+  sides: PressSideView[];
   verdict: string;
 };
 
@@ -56,39 +57,36 @@ export type TwoPressesViewModel = {
 };
 
 const number = (value: number): string =>
-  Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  new Intl.NumberFormat(getLocale()).format(Math.round(value));
 
-const MONTHS = [
-  'janvier',
-  'février',
-  'mars',
-  'avril',
-  'mai',
-  'juin',
-  'juillet',
-  'août',
-  'septembre',
-  'octobre',
-  'novembre',
-  'décembre',
-];
+// Dates and numbers are the reader's edition's own: Intl knows the order,
+// the month names and the thousands mark of each, so none is written here.
+const monthName = (month: number): string =>
+  new Intl.DateTimeFormat(getLocale(), { month: 'long', timeZone: 'UTC' }).format(
+    Date.UTC(2026, month - 1, 1),
+  );
 
-const inWords = (ymd: string): string => {
-  const date = dateOfYmd(ymd);
-  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
-};
+const inWords = (ymd: string): string =>
+  new Intl.DateTimeFormat(getLocale(), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(dateOfYmd(ymd));
 
 // A week is named by the Monday it starts on, a month by its own name.
 const periodInWords = (period: PressPeriod): string =>
   period.grain === 'month'
-    ? `${MONTHS[period.index - 1]} ${period.year}`
-    : `semaine du ${inWords(period.start)}`;
+    ? t('two-presses.period.month', { month: monthName(period.index), year: String(period.year) })
+    : t('two-presses.period.week', { date: inWords(period.start) });
 
 const sideView = (side: PressSide, label: string, loudest: number): PressSideView => ({
   label,
   // What a side is read by is how far its articles travelled: the count of
   // articles is the same on both sides by construction.
-  tally: side.articles_count === 0 ? 'rien de collecté' : `${number(side.engagement)} relais`,
+  tally:
+    side.articles_count === 0
+      ? t('two-presses.tally.none')
+      : t('two-presses.tally', { count: number(side.engagement) }),
   articles: side.articles.map((article, order) => {
     const href = bskyPostUrl(article.uri) ?? datedPath(article.day);
     return {
@@ -116,59 +114,67 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
   width: loudest > 0 ? Math.round((side.engagement / loudest) * 100) : 0,
 });
 
-const sidesOf = (
-  period: PressPeriod,
-  labels: [string, string],
-): [PressSideView, PressSideView] => {
-  const loudest = Math.max(period.sides[0].engagement, period.sides[1].engagement);
-  return [
-    sideView(period.sides[0], labels[0], loudest),
-    sideView(period.sides[1], labels[1], loudest),
-  ];
+// One press or two: an edition with a single list has one side, and reading
+// it as two compares it against an absent second.
+const sidesOf = (period: PressPeriod, labels: string[]): PressSideView[] => {
+  const loudest = Math.max(0, ...period.sides.map((side) => side.engagement));
+  return period.sides.map((side, at) => sideView(side, labels[at] ?? '', loudest));
 };
 
 // Which world was relayed more, and by how much. A period where neither was
 // collected says so rather than claiming a tie.
-const verdictOf = (period: PressPeriod, labels: [string, string]): string => {
-  const [left, right] = [period.sides[0].engagement, period.sides[1].engagement];
-  if (left === 0 && right === 0) return 'rien de collecté';
-  if (right === 0) return `${labels[0]} seule`;
-  if (left === 0) return `${labels[1]} seule`;
+const verdictOf = (period: PressPeriod, labels: string[]): string => {
+  // With one press there is nothing to weigh it against: what it collected
+  // is the whole statement.
+  if (period.sides.length < 2) {
+    const alone = period.sides[0]?.engagement ?? 0;
+    return alone === 0
+      ? t('two-presses.verdict.none')
+      : t('two-presses.tally', { count: number(alone) });
+  }
+
+  const [left, right] = [period.sides[0]!.engagement, period.sides[1]!.engagement];
+  if (left === 0 && right === 0) return t('two-presses.verdict.none');
+  if (right === 0) return t('two-presses.verdict.only', { press: labels[0] ?? '' });
+  if (left === 0) return t('two-presses.verdict.only', { press: labels[1] ?? '' });
 
   const ahead = left > right ? 0 : 1;
   const [most, least] = left > right ? [left, right] : [right, left];
   const share = Math.round((most / least - 1) * 100);
-  if (share < 5) return 'relayées à parts égales';
-  return `${labels[ahead]}, +${share} % de relais`;
+  if (share < 5) return t('two-presses.verdict.even');
+  return t('two-presses.verdict.ahead', { press: labels[ahead] ?? '', share: String(share) });
 };
 
-const GRAIN_LABELS: Record<Grain, string> = { week: 'Semaine', month: 'Mois' };
+const grainLabel = (grain: Grain): string => t(`two-presses.grain.${grain}`);
 
 const viewOf = (
   periods: PressPeriod[],
   grain: Grain,
-  labels: [string, string],
+  labels: string[],
   year?: number,
 ): PressView => {
   const walked = year === undefined ? periods : periods.filter((period) => period.year === year);
   const totalOf = (period: PressPeriod): number =>
-    period.sides[0].engagement + period.sides[1].engagement;
+    period.sides.reduce((sum, side) => sum + side.engagement, 0);
   const loudest = Math.max(1, ...walked.map(totalOf));
 
   return {
     grain,
-    label: GRAIN_LABELS[grain],
+    label: grainLabel(grain),
     periods: walked.map((period) => {
       return {
         index: period.index,
         label: periodInWords(period),
         height: Math.round((totalOf(period) / loudest) * 100),
-        ...(period.sides[0].engagement === period.sides[1].engagement
+        ...(period.sides.length < 2 ||
+        period.sides[0]!.engagement === period.sides[1]!.engagement
           ? {}
           : {
-              leader: (period.sides[0].engagement > period.sides[1].engagement ? 0 : 1) as 0 | 1,
+              leader: (period.sides[0]!.engagement > period.sides[1]!.engagement ? 0 : 1) as 0 | 1,
             }),
-        title: `${periodInWords(period)} — ${number(totalOf(period))} relais`,
+        title:
+          `${periodInWords(period)} — ` +
+          t('two-presses.tally', { count: number(totalOf(period)) }),
         sides: sidesOf(period, labels),
         verdict: verdictOf(period, labels),
       };
@@ -203,16 +209,11 @@ export const twoPressesViewModel = (
   // The site's name for each list, never the one the capture wrote down:
   // a review built months ago must not keep calling a list by a name the
   // site has stopped using.
-  const labels: [string, string] = [
-    reviewLabelOf(artifact.presses[0]?.list ?? 'presse-francaise'),
-    reviewLabelOf(artifact.presses[1]?.list ?? 'medias-societaires-coop-medias'),
-  ];
+  const labels = artifact.presses.map((press) => reviewLabelOf(press.list));
 
   return {
-    heading: 'Deux presses, côte à côte',
-    note:
-      `${spanInWords(spanOf(artifact, year))}.\n` +
-      'Chaque citation renvoie au message d’origine.',
+    heading: t(labels.length > 1 ? 'two-presses.heading' : 'two-presses.heading.one'),
+    note: `${spanInWords(spanOf(artifact, year))}.\n${t('two-presses.note.quote')}`,
     views: [
       viewOf(artifact.weeks, 'week', labels, year),
       viewOf(artifact.months, 'month', labels, year),

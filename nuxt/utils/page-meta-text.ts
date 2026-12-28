@@ -17,6 +17,7 @@
 
 import type { DayVariant, YearReviewVariant } from './addresses';
 import { readableDate } from './markdown-digest';
+import { t } from '@design-system/utils/i18n';
 import { localeForList, type Locale } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
@@ -274,13 +275,18 @@ const yearReviewListLabel = (variant: YearReviewVariant): string =>
   PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
 
 export const yearReviewTitleFor = (variant: YearReviewVariant): string => {
-  const base = `Revue de presse — l’année ${variant.year}`;
+  const locale = localeForList(variant.list);
+  const year = String(variant.year);
   // The French media are what the site shows without ?liste=, so an address
   // that does not name a list is not describing one.
-  return isDefaultList(variant.list) ? base : `${base} — ${yearReviewListLabel(variant)}`;
+  return isDefaultList(variant.list)
+    ? t('year-review.meta.title', { year }, locale)
+    : t('year-review.meta.title.list', { year, list: yearReviewListLabel(variant) }, locale);
 };
 
 export const yearReviewDescriptionFor = (variant: YearReviewVariant): string =>
-  `Les médias de ${yearReviewListLabel(variant)} les plus relayés sur Bluesky en ` +
-  `${variant.year} : présences dans le palmarès quotidien, engagement et ` +
-  `comparaison avec l’année précédente.`;
+  t(
+    'year-review.meta.description',
+    { year: String(variant.year), list: yearReviewListLabel(variant) },
+    localeForList(variant.list),
+  );

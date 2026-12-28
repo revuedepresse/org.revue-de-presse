@@ -2,10 +2,12 @@
 // titles against the independent and cooperative ones, week by week.
 
 import { readTwoPresses } from '../../utils/year-review-bundle';
+import { publisherListFromQuery } from '../../../utils/publisher-lists';
 import { openingPeriods, quotedPeriods } from '../../../utils/two-presses-artifact';
 
 export default defineEventHandler(async (event) => {
-  const presses = await readTwoPresses();
+  const list = publisherListFromQuery(getQuery(event).liste);
+  const presses = await readTwoPresses(list);
   if (!presses) {
     throw createError({ statusCode: 404, statusMessage: 'Two presses missing' });
   }

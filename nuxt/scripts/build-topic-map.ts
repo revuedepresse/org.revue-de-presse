@@ -221,9 +221,18 @@ const artifact = {
 };
 
 writeFileSync(out, JSON.stringify(artifact));
+const everyPublication = buildTopicPublications({
+  articles: publications,
+  assignment,
+  years: [first, second],
+});
+
 writeFileSync(
   outPublications,
-  JSON.stringify(buildTopicPublications({ articles: publications, assignment, years: [first, second] })),
+  JSON.stringify({
+    ...everyPublication,
+    lists: everyPublication.lists.filter((entry) => Object.keys(entry.regions).length > 0),
+  }),
 );
 
 for (const entry of artifact.lists) {

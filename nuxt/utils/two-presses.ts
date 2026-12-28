@@ -42,13 +42,18 @@ export type PressPeriod = {
   index: number;
   // The Monday, or the first of the month.
   start: string;
-  sides: [PressSide, PressSide];
+  // One per press: two where two are compared, one where an edition reads a
+  // single list.
+  sides: PressSide[];
 };
 
 export type TwoPressesInput = {
   established: PressDay[];
   cooperative: PressDay[];
 };
+
+// One side per press: an edition with a single list reads one.
+export type PressesInput = { sides: PressDay[][] };
 
 const engagementOf = (record: SnapshotRecord): number =>
   (record.likes ?? 0) + (record.reposts ?? 0);
@@ -107,15 +112,17 @@ const bucketOf = (day: string, grain: Grain): { year: number; index: number; sta
 // snapshots cover. No classification: who published, when, how much it was
 // relayed, and the sentence itself — the four things the snapshots record.
 export const twoPressesOf = (
-  input: TwoPressesInput,
+  input: TwoPressesInput | PressesInput,
   grain: Grain = 'week',
 ): PressPeriod[] => {
+  const sides: PressDay[][] =
+    'sides' in input ? input.sides : [input.established, input.cooperative];
   const periods = new Map<
     string,
     { year: number; index: number; start: string; sides: ReturnType<typeof emptySide>[] }
   >();
 
-  ([input.established, input.cooperative] as const).forEach((days, side) => {
+  sides.forEach((days, side) => {
     for (const { day, records } of days) {
       const { year, index, start } = bucketOf(day, grain);
       const key = `${year}-${String(index).padStart(2, '0')}`;
@@ -124,7 +131,7 @@ export const twoPressesOf = (
         year,
         index,
         start,
-        sides: [emptySide(), emptySide()],
+        sides: sides.map(() => emptySide()),
       };
       const bucket = entry.sides[side];
       if (!bucket) continue;

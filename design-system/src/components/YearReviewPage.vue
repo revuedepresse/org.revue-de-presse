@@ -22,7 +22,7 @@
       class="rdp-year-review__charts"
       aria-labelledby="year-review-charts"
     >
-      <h2 class="rdp-year-review__heading" id="year-review-charts">Palmarès</h2>
+      <h2 class="rdp-year-review__heading" id="year-review-charts">{{ t('year-review.standings') }}</h2>
       <OutletStandings
         :figureId="standings.figureId"
         :caption="standings.caption"
@@ -72,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '../utils/i18n';
 import ChartFigure from "./ChartFigure.vue";
 import SlopegraphGrid from "./SlopegraphGrid.vue";
 import OutletStandings from "./OutletStandings.vue";

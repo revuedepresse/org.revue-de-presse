@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { formatExactCount } from '../utils/intl';
-import { t, type Locale } from '../utils/i18n';
+import { t, type Locale, getLocale } from '../utils/i18n';
 import SourceName from './SourceName.vue';
 import TopicPublicationsList from './TopicPublicationsList.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
@@ -93,7 +93,7 @@ watch(
   },
 );
 
-const tally = computed(() => formatExactCount(props.at?.articles ?? 0, props.locale ?? 'fr-FR'));
+const tally = computed(() => formatExactCount(props.at?.articles ?? 0, props.locale ?? getLocale()));
 
 // The words the list is matched on. A node whose keywords the record did not
 // keep is matched on its own name, never on nothing: a list matched on

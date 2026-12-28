@@ -13,15 +13,20 @@ const route = useRoute();
 // before, which the echo under each period still reads.
 const only = computed<number | undefined>(() => yearReviewFromParam(route.params.year));
 
+// Each edition reads its own presses, so the list is part of the key as well
+// as the query: without it the US review would be served the French pair the
+// first reader of the French review warmed.
+const list = computed(() => listOfReviewAt(route.path, route.query.liste));
+
 const { data: presses } = await useAsyncData<TwoPressesArtifact | null>(
   // One key per year: the opening slice differs, and a shared key would
   // hand the next year the payload of the one before it.
-  `two-presses-${only.value ?? 'tout'}`,
+  () => `two-presses-${list.value}-${only.value ?? 'tout'}`,
   () =>
     $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses', {
-      query: { ouverture: 1, ...(only.value ? { annee: only.value } : {}) },
+      query: { ouverture: 1, liste: list.value, ...(only.value ? { annee: only.value } : {}) },
     }).catch(() => null),
-  { watch: [only] },
+  { watch: [only, list] },
 );
 
 const WHOLE_YEAR = '/api/revue-de-l-annee/deux-presses';
@@ -33,7 +38,7 @@ const asked = ref(false);
 const year = (): void => {
   if (asked.value) return;
   asked.value = true;
-  $fetch<TwoPressesArtifact>(WHOLE_YEAR)
+  $fetch<TwoPressesArtifact>(WHOLE_YEAR, { query: { liste: list.value } })
     .then((whole) => {
       presses.value = whole;
     })

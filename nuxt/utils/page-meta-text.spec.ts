@@ -284,3 +284,26 @@ describe('the year review head text', () => {
     expect(coop).toContain('Coop-médias');
   });
 });
+
+describe('the review says its name in the edition it is read in', () => {
+  // Shared to WhatsApp and Delta Chat, the US review announced itself as
+  // "Revue de presse — l’année 2026 — US media" under an /en-US address.
+  it('names the US review in English', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'us' })).toBe(
+      'Revue de presse — 2026 in review — US media',
+    );
+  });
+
+  it('describes it in English too', () => {
+    const said = yearReviewDescriptionFor({ year: 2026, list: 'us' });
+
+    expect(said).toContain('2026');
+    expect(said).not.toMatch(/Les médias|palmarès|présences/);
+  });
+
+  it('leaves the French review in French', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).toBe(
+      'Revue de presse — l’année 2026',
+    );
+  });
+});

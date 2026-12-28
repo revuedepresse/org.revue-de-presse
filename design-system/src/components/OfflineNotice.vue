@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import OfflineIcon from "./OfflineIcon.vue";
-import { t } from "../utils/i18n";
+import { t, getLocale } from "../utils/i18n";
 import type { Locale } from "../utils/i18n";
 
 const props = defineProps<{
@@ -22,7 +22,7 @@ const props = defineProps<{
 const detail = computed(() => {
   if (!props.at) return t("offline.notice.detail");
 
-  const time = new Intl.DateTimeFormat(props.locale ?? "fr-FR", {
+  const time = new Intl.DateTimeFormat(props.locale ?? getLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   }).format(props.at);

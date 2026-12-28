@@ -31,10 +31,14 @@ describe('two maps, one per edition, read as one', () => {
   it('lets a list written twice be stated once, by the later file', () => {
     const second = {
       years: [2025, 2026] as [number, number],
-      lists: [{ list: 'presse-francaise' as const, map: { articles: 9, regions: [], edges: [] } }],
+      // A real rewrite carries regions: an entry with none is a run that
+      // drew nothing, which the merge leaves alone.
+      lists: [
+        { list: 'presse-francaise' as const, map: { articles: 9, regions: [{ id: 0 }], edges: [] } },
+      ],
     };
 
-    const merged = mergeTopicMaps(french, second);
+    const merged = mergeTopicMaps(french as never, second as never);
     expect(merged?.lists).toHaveLength(1);
     expect(merged?.lists[0]?.map.articles).toBe(9);
   });
@@ -53,7 +57,7 @@ describe('the publications behind two maps', () => {
   } as never;
 
   it('keeps every post, and moves the second file’s indices behind the first’s', () => {
-    const merged = mergeTopicPublications(french, us)!;
+    const merged = mergeTopicPublications(french as never, us as never)!;
 
     expect(merged.posts).toHaveLength(3);
     expect(merged.lists.find((entry) => entry.list === 'presse-francaise')?.regions).toEqual({
@@ -66,5 +70,51 @@ describe('the publications behind two maps', () => {
 
   it('is the first when there is no second', () => {
     expect(mergeTopicPublications(french, undefined)).toEqual(french);
+  });
+});
+
+describe('an empty entry is not an answer', () => {
+  // One run per edition writes a file per edition, and a run can name a list
+  // it drew nothing for. Letting that entry win erases the other file's,
+  // which is how every French keyword came to show its count and open none.
+  it('keeps the publications a full entry carries over a later empty one', () => {
+    const french = {
+      years: [2025, 2026] as [number, number],
+      posts: [{ handle: 'a.fr', text: 'un', at: '2026-01-01T00:00:00', likes: 1, reposts: 0 }],
+      lists: [{ list: 'presse-francaise', regions: { 0: [0] } }],
+    };
+    const us = {
+      years: [2025, 2026] as [number, number],
+      posts: [{ handle: 'b.us', text: 'one', at: '2026-01-01T00:00:00', likes: 1, reposts: 0 }],
+      lists: [
+        { list: 'presse-francaise', regions: {} },
+        { list: 'us', regions: { 0: [0] } },
+      ],
+    };
+
+    const merged = mergeTopicPublications(french as never, us as never)!;
+    const kept = merged.lists.find((entry) => entry.list === 'presse-francaise');
+
+    expect(kept?.regions).toEqual({ 0: [0] });
+    expect(merged.lists.find((entry) => entry.list === 'us')?.regions).toEqual({ 0: [1] });
+  });
+
+  it('keeps the map a full entry carries over a later empty one', () => {
+    const french = {
+      years: [2025, 2026] as [number, number],
+      lists: [{ list: 'presse-francaise', map: { regions: [{ id: 0 }], edges: [] } }],
+    };
+    const us = {
+      years: [2025, 2026] as [number, number],
+      lists: [
+        { list: 'presse-francaise', map: { regions: [], edges: [] } },
+        { list: 'us', map: { regions: [{ id: 0 }], edges: [] } },
+      ],
+    };
+
+    const merged = mergeTopicMaps(french as never, us as never)!;
+
+    expect(merged.lists.find((entry) => entry.list === 'presse-francaise')?.map.regions).toHaveLength(1);
+    expect(merged.lists.map((entry) => entry.list)).toEqual(['presse-francaise', 'us']);
   });
 });

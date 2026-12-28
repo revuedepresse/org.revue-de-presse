@@ -107,7 +107,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { t, type Locale } from '../utils/i18n';
+import { t, type Locale, getLocale } from '../utils/i18n';
 import { formatCount } from '../utils/intl';
 import { noticedWait } from '../utils/noticed-wait';
 import { partitionByWords } from '../utils/publications-by-words';
@@ -145,7 +145,7 @@ const shown = computed(() => {
 
 const said = computed(() => (props.words ?? [])[0] ?? '');
 
-const tally = computed(() => formatCount(shown.value.length, props.locale ?? 'fr-FR'));
+const tally = computed(() => formatCount(shown.value.length, props.locale ?? getLocale()));
 
 const waiting = noticedWait(() => props.pending);
 
@@ -154,7 +154,7 @@ const holdsMore = computed(
   () => (props.attributed ?? 0) > shown.value.length && said.value.length > 0,
 );
 
-const held = computed(() => formatCount(props.attributed ?? 0, props.locale ?? 'fr-FR'));
+const held = computed(() => formatCount(props.attributed ?? 0, props.locale ?? getLocale()));
 
 // The rest of the cluster: filed under the subject by what they are about,
 // never by the word. Listed on request, so the panel still opens on what the
@@ -166,7 +166,7 @@ const others = computed(() => {
 });
 
 const restShown = ref(false);
-const restTally = computed(() => formatCount(others.value.length, props.locale ?? 'fr-FR'));
+const restTally = computed(() => formatCount(others.value.length, props.locale ?? getLocale()));
 
 watch(
   () => [props.cards, props.words, props.press] as const,
