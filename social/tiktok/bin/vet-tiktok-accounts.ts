@@ -11,7 +11,7 @@ import {
 import { createLogger } from '@revue-de-presse/social-shared/logger';
 import { gatherEvidence } from '../src/vetting/gather.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
-import { saveVerdicts } from '../src/vetting/accountStore.ts';
+import { saveVerdicts, storedHandles } from '../src/vetting/accountStore.ts';
 import type { Evidence } from '../src/vetting/evidence.ts';
 
 const CONCURRENCY = 6;
@@ -66,7 +66,13 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  const handles = [...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date()))])];
+  const alreadyJudged =
+    env.ACCOUNTS_DATABASE_URL === undefined || env.ACCOUNTS_DATABASE_URL === ''
+      ? []
+      : await storedHandles(env.ACCOUNTS_DATABASE_URL);
+  const handles = [
+    ...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date())), ...alreadyJudged]),
+  ];
   logger.info({ publishers: handles.length, lists: PUBLISHER_LISTS.length }, 'roster assembled');
   const queue = [...handles];
   const gathered: Evidence[] = [];

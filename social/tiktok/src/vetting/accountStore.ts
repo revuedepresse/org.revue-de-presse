@@ -73,6 +73,23 @@ export async function loadAccounts(
   }
 }
 
+// Every publisher already judged is judged again, so no verdict outlives the
+// evidence behind it when its publisher stops ranking.
+export async function storedHandles(databaseUrl: string): Promise<string[]> {
+  const client = new Client({ connectionString: databaseUrl, connectionTimeoutMillis: 10_000 });
+  try {
+    await client.connect();
+    const { rows } = await client.query<{ publisher_handle: string }>(
+      'SELECT publisher_handle FROM tiktok_account',
+    );
+    return rows.map((row) => row.publisher_handle);
+  } catch {
+    return [];
+  } finally {
+    await client.end().catch(() => undefined);
+  }
+}
+
 const UPSERT = `
   INSERT INTO tiktok_account
     (publisher_handle, username, official, evidence_url, reason, judged_by, judged_at,
