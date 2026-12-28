@@ -250,9 +250,9 @@ describe('truncateGraphemes (URL-append degradation budget)', () => {
       },
     );
 
-    expect(thread.lead.text).toContain('Top 3 of the most shared posts from US media outlets on Bluesky on December 26, 2026:');
-    expect(thread.lead.text).toContain('Install the app from your Android phone:');
-    expect(thread.closing?.text).toContain('To get the top 10 US media posts');
+    expect(thread.lead.text).toContain('The 3 most-shared posts from US news outlets on Bluesky, December 26, 2026:');
+    expect(thread.lead.text).toContain('Install the app on your Android phone:');
+    expect(thread.closing?.text).toContain("To get the day's 10 most-shared posts by email every morning, subscribe to the US media newsletter:");
     expect(thread.lead.text).not.toContain('Installez');
     const graphemes = [...new Intl.Segmenter('en', { granularity: 'grapheme' })
       .segment(thread.lead.text)].length;

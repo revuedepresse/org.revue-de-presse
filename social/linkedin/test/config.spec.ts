@@ -20,7 +20,9 @@ describe('loadConfig', () => {
     delete process.env.LOG_LEVEL;
     delete process.env.TZ;
     delete process.env.POST_FOOTER_URL;
+    delete process.env.POST_FOOTER_URL_EN_US;
     delete process.env.POST_HASHTAG;
+    delete process.env.POST_HASHTAG_EN_US;
     delete process.env.NEWSLETTER_URL_FR;
     delete process.env.NEWSLETTER_URL_COOP_MEDIAS;
     delete process.env.LINKEDIN_PUBLISH_LISTS;
@@ -49,10 +51,14 @@ describe('loadConfig', () => {
     expect(cfg.linkedinVersion).toBe('202605');
     expect(cfg.logLevel).toBe('info');
     expect(cfg.tz).toBe('Europe/Paris');
-    expect(cfg.postFooterUrl).toBe(
+    expect(cfg.postFooterUrls['fr-FR']).toBe(
       'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=fr',
     );
-    expect(cfg.postHashtag).toBe('#RevueDePresse');
+    expect(cfg.postFooterUrls['en-US']).toBe(
+      'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=en',
+    );
+    expect(cfg.postHashtags['fr-FR']).toBe('#RevueDePresse');
+    expect(cfg.postHashtags['en-US']).toBe('#PressReview');
     // Coop-médias is built in but not posted until enabled.
     expect(cfg.publishLists).toEqual(['fr']);
     expect(cfg.newsletterUrls).toEqual({
@@ -88,8 +94,8 @@ describe('loadConfig', () => {
     expect(cfg.linkedinVersion).toBe('202601');
     expect(cfg.logLevel).toBe('debug');
     expect(cfg.tz).toBe('UTC');
-    expect(cfg.postFooterUrl).toBe('https://example.org/digest');
-    expect(cfg.postHashtag).toBe('#MyDigest');
+    expect(cfg.postFooterUrls['fr-FR']).toBe('https://example.org/digest');
+    expect(cfg.postHashtags['fr-FR']).toBe('#MyDigest');
     expect(cfg.newsletterUrls).toEqual({
       fr: 'https://example.org/fr',
       'coop-medias': 'https://example.org/coop',

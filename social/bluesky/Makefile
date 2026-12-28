@@ -33,6 +33,10 @@ post-cron: ## Cron entry: like `post`, but the two benign gate exits report succ
 	@# the mail — and then a real 2/3/4 goes unread too.
 	@# One logical line on purpose: `rc=$$?` has to observe the exit status of
 	@# `pnpm post` in the same shell, which a second recipe line would not.
+	@# `pnpm post` answering 1 is only a gate when the CLI ran: pnpm itself
+	@# exits 1 when it cannot start a script at all. Ask it to start one
+	@# first, so that failure is reported instead of read as a gate.
+	@pnpm exec true || { echo "✗ bluesky toolchain unusable — run 'make bluesky-install'" >&2; exit 4; }
 	@pnpm post; rc=$$?; \
 	 case $$rc in \
 	   0) ;; \
