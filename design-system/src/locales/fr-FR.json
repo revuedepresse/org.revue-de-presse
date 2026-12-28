@@ -491,5 +491,8 @@
   "two-presses.step.next.week": "Semaine suivante",
   "two-presses.step.next.month": "Mois suivant",
   "topic-map.caption": "Carte des mots-clefs — {read}",
-  "year-review.nav.label": "Revue de l’année {year}"
+  "year-review.nav.label": "Revue de l’année {year}",
+  "topic-map.sort.by": "Trier par {column}",
+  "topic-map.sort.reverse": "Trier par {column}, dans l’autre sens",
+  "topic-map.sort.clear": "Revenir à l’ordre de la carte"
 }

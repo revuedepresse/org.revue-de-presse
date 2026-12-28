@@ -4607,3 +4607,25 @@
             opacity: 1;
           }
         }
+
+.rdp-topic-map__sort {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.rdp-topic-map__sort:hover,
+.rdp-topic-map__sort:focus-visible {
+  text-decoration: underline;
+}
+.rdp-topic-map__sort-mark {
+  /* The mark is held even when nothing is sorted, so pressing a heading does
+     not shift the row it sits in. */
+  min-inline-size: 1ch;
+}

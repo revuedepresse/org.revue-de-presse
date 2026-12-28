@@ -36,10 +36,38 @@
       </caption>
       <thead>
         <tr>
-          <th scope="col">{{ t('topic-map.heading.subject') }}</th>
+          <th scope="col" :aria-sort="ariaSort('label')">
+            <button
+              type="button"
+              class="rdp-topic-map__sort"
+              data-test="sort-subject"
+              :aria-label="sortLabel('label', t('topic-map.heading.subject'))"
+              @click="sortBy('label')"
+            >
+              {{ t('topic-map.heading.subject') }}<span
+                class="rdp-topic-map__sort-mark"
+                aria-hidden="true"
+                >{{ sortMark('label') }}</span
+              >
+            </button>
+          </th>
           <th v-for="year in shown" :key="year" scope="col">{{ year }}</th>
           <th v-if="only === undefined" scope="col">{{ t('topic-map.heading.total') }}</th>
-          <th scope="col">{{ t('topic-map.heading.move') }}</th>
+          <th scope="col" :aria-sort="ariaSort('delta')">
+            <button
+              type="button"
+              class="rdp-topic-map__sort"
+              data-test="sort-move"
+              :aria-label="sortLabel('delta', t('topic-map.heading.move'))"
+              @click="sortBy('delta')"
+            >
+              {{ t('topic-map.heading.move') }}<span
+                class="rdp-topic-map__sort-mark"
+                aria-hidden="true"
+                >{{ sortMark('delta') }}</span
+              >
+            </button>
+          </th>
         </tr>
       </thead>
       <template v-for="section in sections" :key="section.id">
@@ -228,6 +256,7 @@ import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
 import { noticedWait } from '../utils/noticed-wait';
 import { plain, wordsOfLabel } from '../utils/publications-by-words';
+import { sortedBy, type SortKey } from '../utils/table-sorting';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
 import TopicPublicationsCell from './TopicPublicationsCell.vue';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
@@ -488,6 +517,45 @@ const named = (label: string): boolean => {
 
 const kept = computed(() => props.rows.filter((row) => named(row.label)));
 
+// Which column the reader asked to read the table by, and which way. None
+// to begin with: the order the map gave is a reading of its own, and the
+// one the table opens on.
+const sortKey = ref<SortKey | undefined>(undefined);
+const ascending = ref(true);
+
+const sortBy = (key: SortKey): void => {
+  if (sortKey.value !== key) {
+    sortKey.value = key;
+    // A word reads A to Z; a change reads from the steepest fall up, which
+    // is what "what did the press drop" asks for.
+    ascending.value = true;
+    return;
+  }
+
+  // Pressed again: the other way, then back to the map's own order.
+  if (ascending.value) ascending.value = false;
+  else sortKey.value = undefined;
+};
+
+const order = (rows: readonly { label: string; delta: number }[]) =>
+  sortedBy(rows, sortKey.value, ascending.value, props.locale ?? getLocale());
+
+const ariaSort = (key: SortKey): 'ascending' | 'descending' | 'none' =>
+  sortKey.value !== key ? 'none' : ascending.value ? 'ascending' : 'descending';
+
+const sortMark = (key: SortKey): string =>
+  sortKey.value !== key ? '' : ascending.value ? ' ↑' : ' ↓';
+
+const sortLabel = (key: SortKey, heading: string): string =>
+  t(
+    sortKey.value !== key
+      ? 'topic-map.sort.by'
+      : ascending.value
+        ? 'topic-map.sort.reverse'
+        : 'topic-map.sort.clear',
+    { column: heading },
+  );
+
 const nothingNamed = computed(() => sought.value.trim() !== '' && kept.value.length === 0);
 
 const sections = computed(() =>
@@ -508,7 +576,7 @@ const sections = computed(() =>
           })),
           ...(props.only === undefined ? [{ key: 'total', articles: group.articles }] : []),
         ],
-          rows: group.rows.filter((row) => named(row.label)),
+          rows: order(group.rows.filter((row) => named(row.label))),
         }))
         .filter((group) => group.rows.length > 0)
     : [
@@ -521,7 +589,7 @@ const sections = computed(() =>
           share: 0,
           subjects: kept.value.map((row) => row.id),
           counts: [] as { key: string; articles: number }[],
-          rows: kept.value,
+          rows: order(kept.value),
         },
       ],
 );
