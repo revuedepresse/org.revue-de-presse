@@ -11,9 +11,28 @@ describe('buildCaption', () => {
   });
 
   it('credits each source once, separated by interpunct', () => {
-    expect(caption).toContain('@lemondefr · @mediapartfr · @franceculture');
-    expect(caption.match(/@lemondefr/g)?.length).toBe(1);
+    expect(caption).toContain('lemonde.fr · mediapart.fr · franceculture.fr');
+    expect(caption.match(/lemonde\.fr/g)?.length).toBe(1);
     expect(caption).toContain('#LeMonde');
+  });
+
+  it('tags and mentions the first three sources, and no more', () => {
+    const lines = caption.split('\n');
+    const hashtagLine = lines.find((l) => l.startsWith('#')) ?? '';
+    const mentionLine = lines.find((l) => l.startsWith('@')) ?? '';
+
+    expect(hashtagLine).toBe(
+      '#LeMonde #Mediapart #FranceCulture #RevueDePresse #Médias #Bluesky #Actu #Presse #Journalisme',
+    );
+    expect(mentionLine).toBe('@lemondefr @mediapartfr @franceculture');
+  });
+
+  it('puts the mentions below the keywords', () => {
+    const lines = caption.split('\n');
+
+    expect(lines.findIndex((l) => l.startsWith('@'))).toBeGreaterThan(
+      lines.findIndex((l) => l.startsWith('#')),
+    );
   });
 
   it('spells every link it offers with its scheme', () => {
@@ -140,9 +159,11 @@ describe('buildCaption — where a reader can go next', () => {
   it('carries no # outside the hashtag line, so no URL is eaten as a tag', () => {
     for (const caption of [fr, coop]) {
       const lines = caption.split('\n');
-      const body = lines.slice(0, -1).join('\n');
+      const tagLine = lines.findIndex((l) => l.startsWith('#'));
 
-      expect(body).not.toContain('#');
+      expect(tagLine).toBeGreaterThan(0);
+      expect(lines.slice(0, tagLine).join('\n')).not.toContain('#');
+      expect(lines.slice(tagLine + 1).every((l) => !l.includes('#'))).toBe(true);
     }
   });
 

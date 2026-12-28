@@ -27,6 +27,7 @@ import {
   createRevueDePresseClient,
 } from '@revue-de-presse/social-shared/revueDePresseClient';
 import { buildCaption } from '../src/caption.ts';
+import { loadAccounts } from '../src/vetting/accountStore.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';
 import { persistRefreshToken } from '../src/tiktok/rotateSecret.ts';
@@ -88,6 +89,10 @@ async function main(): Promise<number> {
       : `${date}-${list}`;
   const mp4Path = resolve(OUT_DIR, `${fileBase}.mp4`);
 
+  const client = createRevueDePresseClient({
+    baseUrl: env.API_BASE_URL,
+    clientSecret: env.API_CLIENT_SECRET,
+  });
   let column: CapturedColumn;
 
   try {
@@ -102,10 +107,6 @@ async function main(): Promise<number> {
       itemLimit: env.ITEMS_PER_VIDEO,
       outDir: OUT_DIR,
       fileBase,
-    });
-    const client = createRevueDePresseClient({
-      baseUrl: env.API_BASE_URL,
-      clientSecret: env.API_CLIENT_SECRET,
     });
     const ranked = await client.fetchTop(date, { list, limit: PAGE_ITEMS_PER_PAGE });
     assertRankingAgrees(column.publications, ranked.map((h) => h.screenName), { date, list });
@@ -149,10 +150,14 @@ async function main(): Promise<number> {
     return 1;
   }
 
+  const accounts = await loadAccounts(client, (err) =>
+    logger.warn({ err: (err as Error).message }, 'vetted accounts unavailable; using the committed map'),
+  );
   const caption = buildCaption(
     column.publications.map((screenName) => ({ screenName })),
     date,
     list,
+    accounts,
   );
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
   process.stdout.write(caption);
