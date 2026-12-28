@@ -19,6 +19,9 @@ jobs:
           - workspace: design-system
             test_script: test
             typecheck: true
+          - workspace: packages/addresses
+            test_script: test:run
+            typecheck: true
           # One job for the whole social workspace: its packages share a
           # lockfile, so three jobs would install the same tree three times.
           - workspace: social

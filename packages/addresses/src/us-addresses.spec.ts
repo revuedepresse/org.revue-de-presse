@@ -28,6 +28,6 @@ describe('the US edition addresses read in English', () => {
   // set; edition-prefixes.spec.ts pins both sides of it.
   it('leaves the French addresses as the site serves them', () => {
     expect(datedPath('2026-12-26')).toBe('/2026-12-26/actualites-du-samedi-26-decembre-2026');
-    expect(livePath()).toBe('/en-direct');
+    expect(livePath('presse-francaise')).toBe('/en-direct');
   });
 });
