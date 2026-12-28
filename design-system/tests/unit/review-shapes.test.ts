@@ -454,9 +454,18 @@ describe('a label too long for its share of the bar', () => {
 
   it('wraps inside its choice rather than running past its end', () => {
     // The base rule, the one that centres a choice in its cell — not the
-    // narrow-screen rule that comes first in the sheet.
-    const at = sheet.indexOf('place-items: center');
-    const choice = sheet.slice(sheet.lastIndexOf('.rdp-choice-bar__choice {', at), sheet.indexOf('}', at) + 1);
+    // narrow-screen rule that comes first in the sheet. Found by what it
+    // holds: other components centre their contents too, and one of them
+    // sits earlier in the sheet.
+    let choice = '';
+    for (let at = sheet.indexOf('.rdp-choice-bar__choice {'); at > -1; ) {
+      const block = sheet.slice(at, sheet.indexOf('}', at) + 1);
+      if (block.includes('place-items: center')) {
+        choice = block;
+        break;
+      }
+      at = sheet.indexOf('.rdp-choice-bar__choice {', at + 1);
+    }
     expect(choice).toMatch(/white-space:\s*normal/);
     expect(choice).toMatch(/overflow-wrap:\s*break-word/);
   });
