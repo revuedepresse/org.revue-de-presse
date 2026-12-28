@@ -70,7 +70,6 @@
       </p>
       <ol
         :id="listId"
-        :key="batch"
         data-test="publications"
         class="rdp-topic-map__publications"
         :aria-busy="pending ? 'true' : 'false'"
@@ -124,12 +123,6 @@ const shown = computed(() => {
 const said = computed(() => (props.words ?? [])[0] ?? '');
 
 const tally = computed(() => formatCount(shown.value.length, props.locale ?? 'fr-FR'));
-
-// What the list on screen holds, named so that another list comes in as an
-// element of its own and the stylesheet can fade it in.
-const batch = computed(
-  () => `${shown.value.length}-${shown.value[0]?.id ?? ''}-${shown.value.at(-1)?.id ?? ''}`,
-);
 
 const waiting = noticedWait(() => props.pending);
 
