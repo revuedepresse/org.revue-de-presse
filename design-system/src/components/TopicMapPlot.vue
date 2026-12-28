@@ -467,9 +467,9 @@ const sheens = computed(() =>
   })),
 );
 
-// Three is the cap a drawing of overlapping marks can carry: past three hues
-// no ordering separates under colour blindness, so the rest keep the green.
-const FAMILY_SLOTS = 3;
+// One hue to a family, twelve of them, the widest family first so that the
+// most of the drawing wears the hues that stand clearest on the grey.
+const FAMILY_SLOTS = 12;
 
 const ranked = computed(() => {
   const families = props.families ?? [];
