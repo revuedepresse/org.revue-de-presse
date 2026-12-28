@@ -15,13 +15,13 @@ import {
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { publishedFeedSourcesFor } from '~/utils/feeds';
-import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
+import { listForEdition, localeForList, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
 import { t } from '@design-system/utils/i18n';
-import { descriptionFor, markdownAlternateTitle, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import {
   descriptionFor,
+  markdownAlternateTitle,
   staticPageMeta,
   titleFor,
   yearReviewDescriptionFor,
@@ -171,7 +171,7 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 // The document's language is the edition's: a screen reader and a search
 // engine both take this at its word.
-useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
+useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'presse-francaise' } }));
 
 // A feed reader looks for these, and finds whichever edition's address it was
 // handed: each page offers its own edition's feeds and no other's.
@@ -223,7 +223,7 @@ useHead(() => {
               rel: 'alternate',
               type: 'text/markdown',
               href: yearReviewMarkdownUrlFor(review),
-              title: 'Revue de presse — source Markdown',
+              title: markdownAlternateTitle(localeForList(review.list)),
             },
           ],
         };

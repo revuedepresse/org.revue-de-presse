@@ -1,24 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { TARGETS } from './_targets';
-
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
 
-describe('ChartFigure (post-Mitosis emit)', () => {
-  for (const { name, ext } of TARGETS) {
-    it(`emits a ${name} component`, () => {
-      expect(existsSync(join(root, `output/${name}/src/components/ChartFigure.${ext}`))).toBe(
-        true,
-      );
-    });
-  }
-});
-
 describe('ChartFigure — the drawing is decoration, the table is the data', () => {
-  const componentPath = join(root, 'output/vue/src/components/ChartFigure.vue');
+  const componentPath = join(root, 'src/components/ChartFigure.vue');
 
   const props = {
     figureId: 'top-outlets',
@@ -105,10 +93,10 @@ describe('ChartFigure — the drawing is decoration, the table is the data', () 
 
 describe('ChartFigure — carries its own styles, no hue-only coding', () => {
   const source = () =>
-    readFileSync(join(root, 'output/vue/src/components/ChartFigure.vue'), 'utf8');
-  // The build strips each component's <style> into one shared sheet, which is
+    readFileSync(join(root, 'src/components/ChartFigure.vue'), 'utf8');
+  // Every component's styles live in one authored sheet, which is
   // what the app serves, so the CSS assertions below read that sheet.
-  const css = () => readFileSync(join(root, 'output/components.css'), 'utf8');
+  const css = () => readFileSync(join(root, 'src/styles/components.css'), 'utf8');
 
   it('separates bars by a pattern as well as a colour', () => {
     // Colour alone fails anyone who cannot tell these hues apart; RGAA asks

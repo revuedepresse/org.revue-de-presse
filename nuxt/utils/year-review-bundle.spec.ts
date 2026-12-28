@@ -14,7 +14,7 @@ const oneDay = [
 
 const agg2025 = aggregateYear({
   year: 2025,
-  list: 'fr',
+  list: 'presse-francaise',
   days: [
     {
       day: '2025-03-04',
@@ -25,16 +25,16 @@ const agg2025 = aggregateYear({
 
 describe('snapshotFilename', () => {
   it('names a snapshot file the way the collection writes it', () => {
-    expect(snapshotFilename('2026-12-01', 'coop-medias')).toBe(
+    expect(snapshotFilename('2026-12-01', 'medias-societaires-coop-medias')).toBe(
       '2026-12-01.coop-medias.end-of-day.json',
     );
-    expect(snapshotFilename('2026-12-01', 'fr')).toBe('2026-12-01.fr.end-of-day.json');
+    expect(snapshotFilename('2026-12-01', 'presse-francaise')).toBe('2026-12-01.fr.end-of-day.json');
   });
 
   it('names a first-sighting snapshot, which the grid reads too', () => {
     // The collection writes one file per ranking. Hard-coding end-of-day here
     // is why the grid could only ever have had one column.
-    expect(snapshotFilename('2026-12-01', 'coop-medias', 'first-sighting')).toBe(
+    expect(snapshotFilename('2026-12-01', 'medias-societaires-coop-medias', 'first-sighting')).toBe(
       '2026-12-01.coop-medias.first-sighting.json',
     );
   });
@@ -49,14 +49,14 @@ const rec = (handle: string, day = '2026-01-01'): SnapshotRecord => ({
 
 describe('buildBundle', () => {
   it('carries a comparison only when a previous year was given', () => {
-    expect(buildBundle({ year: 2025, list: 'fr', days: oneDay }).comparison).toBeUndefined();
+    expect(buildBundle({ year: 2025, list: 'presse-francaise', days: oneDay }).comparison).toBeUndefined();
     expect(
-      buildBundle({ year: 2026, list: 'fr', days: oneDay, previousWindowed: agg2025 }).comparison,
+      buildBundle({ year: 2026, list: 'presse-francaise', days: oneDay, previousWindowed: agg2025 }).comparison,
     ).toBeDefined();
   });
 
   it('emits chart geometry ready to render', () => {
-    const b = buildBundle({ year: 2026, list: 'fr', days: oneDay });
+    const b = buildBundle({ year: 2026, list: 'presse-francaise', days: oneDay });
     expect(b.charts.clock.bars).toHaveLength(24);
   });
 
@@ -65,7 +65,7 @@ describe('buildBundle', () => {
     // sits in its own table row, beside the name it belongs to.
     const b = buildBundle({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [
         { day: '2026-01-01', records: [rec('a'), rec('b')] },
         { day: '2026-02-01', records: [rec('a', '2026-02-01')] },
@@ -83,7 +83,7 @@ describe('buildBundle', () => {
     // sparkline means, and the number has to come from the same place.
     const b = buildBundle({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [
         { day: '2026-01-01', records: [rec('a'), rec('a'), rec('b')] },
         { day: '2026-01-02', records: [rec('a', '2026-01-02')] },
@@ -95,7 +95,7 @@ describe('buildBundle', () => {
   });
 
   it('no longer emits the twelve-line monthly chart', () => {
-    const b = buildBundle({ year: 2026, list: 'fr', days: oneDay });
+    const b = buildBundle({ year: 2026, list: 'presse-francaise', days: oneDay });
     expect(b.charts).not.toHaveProperty('monthly');
     expect(b.charts).not.toHaveProperty('topOutlets');
   });
@@ -103,7 +103,7 @@ describe('buildBundle', () => {
   it('ships no post text or publication id', () => {
     const b = buildBundle({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [
         {
           day: '2026-01-01',
@@ -127,7 +127,7 @@ describe('buildBundle', () => {
   it('keeps the clock at 24 bars however thin the data', () => {
     const b = buildBundle({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [{ day: '2026-01-01', records: [] }],
     });
     expect(b.charts.clock.bars).toHaveLength(24);

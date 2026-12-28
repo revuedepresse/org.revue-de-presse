@@ -5,7 +5,7 @@
 // everything here is exercised from fixtures rather than from a directory that
 // only exists on a machine with the snapshots synced.
 
-import type { PublisherListId } from './publisher-lists';
+import { apiIdOf, type PublisherListId } from './publisher-lists';
 import { DEFAULT_RANKING, type Ranking } from './rankings';
 import {
   aggregateYear,
@@ -43,11 +43,13 @@ export type YearReviewIndex = {
 // A page defaults to end-of-day, the only ranking the French media list is
 // collected on and so the only basis on which all three lists can be compared
 // with each other. The comparison grid asks for the other one by name.
+// The collection wrote these files under the API's name for the list, which
+// is not the one the site now spells in its addresses.
 export const snapshotFilename = (
   day: string,
   list: PublisherListId,
   ranking: Ranking = DEFAULT_RANKING,
-): string => `${day}.${list}.${ranking}.json`;
+): string => `${day}.${apiIdOf(list)}.${ranking}.json`;
 
 // How many outlets the meter list ranks before the full table takes over.
 // Twelve reaches past the flat head of the distribution — the first five

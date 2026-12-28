@@ -20,20 +20,20 @@ const artifact: TopicPublicationsArtifact = {
     },
     { handle: 'rfi.fr', text: 'Gaza : les otages', at: '2026-01-02T19:00:00', likes: 5, reposts: 1 },
   ],
-  lists: [{ list: 'fr', regions: { '0': [0, 1], '1': [1] } }],
+  lists: [{ list: 'presse-francaise', regions: { '0': [0, 1], '1': [1] } }],
 };
 
 describe('publicationsOfRegion', () => {
   it('answers with every post of the subject the reader opened', () => {
-    expect(publicationsOfRegion(artifact, 'fr', 0)).toHaveLength(2);
+    expect(publicationsOfRegion(artifact, 'presse-francaise', 0)).toHaveLength(2);
   });
 
   it('answers nothing for a subject no article of that list fell into', () => {
-    expect(publicationsOfRegion(artifact, 'fr', 7)).toEqual([]);
+    expect(publicationsOfRegion(artifact, 'presse-francaise', 7)).toEqual([]);
   });
 
   it('answers nothing for a list the artifact does not carry', () => {
-    expect(publicationsOfRegion(artifact, 'coop-medias', 0)).toEqual([]);
+    expect(publicationsOfRegion(artifact, 'medias-societaires-coop-medias', 0)).toEqual([]);
   });
 
   it('puts the most shared post first, which is the one that travelled', () => {
@@ -44,20 +44,20 @@ describe('publicationsOfRegion', () => {
         { handle: 'b.fr', text: 'deux', at: '2026-01-02T08:00:00', likes: 10, reposts: 50 },
         { handle: 'c.fr', text: 'trois', at: '2026-01-03T08:00:00', likes: 10, reposts: 50 },
       ],
-      lists: [{ list: 'fr', regions: { '0': [0, 1, 2] } }],
+      lists: [{ list: 'presse-francaise', regions: { '0': [0, 1, 2] } }],
     };
-    const held = publicationsOfRegion(shared, 'fr', 0);
+    const held = publicationsOfRegion(shared, 'presse-francaise', 0);
     expect(held.map((post) => post.handle)).toEqual(['c.fr', 'b.fr', 'a.fr']);
   });
 });
 
 describe('publicationsOfRegions', () => {
   it('answers with the posts of every subject a family gathers', () => {
-    expect(publicationsOfRegions(artifact, 'fr', [0, 1])).toHaveLength(2);
+    expect(publicationsOfRegions(artifact, 'presse-francaise', [0, 1])).toHaveLength(2);
   });
 
   it('counts a post once, however many of the family’s subjects hold it', () => {
-    const handles = publicationsOfRegions(artifact, 'fr', [0, 1]).map((post) => post.handle);
+    const handles = publicationsOfRegions(artifact, 'presse-francaise', [0, 1]).map((post) => post.handle);
     expect(handles).toEqual(['lemonde.fr', 'rfi.fr']);
   });
 
@@ -69,19 +69,19 @@ describe('publicationsOfRegions', () => {
         { handle: 'b.fr', text: 'deux', at: '2026-01-02T08:00:00', likes: 10, reposts: 50 },
         { handle: 'c.fr', text: 'trois', at: '2026-01-03T08:00:00', likes: 10, reposts: 80 },
       ],
-      lists: [{ list: 'fr', regions: { '0': [0, 1], '1': [2] } }],
+      lists: [{ list: 'presse-francaise', regions: { '0': [0, 1], '1': [2] } }],
     };
-    const held = publicationsOfRegions(shared, 'fr', [0, 1]);
+    const held = publicationsOfRegions(shared, 'presse-francaise', [0, 1]);
     expect(held.map((post) => post.handle)).toEqual(['c.fr', 'b.fr', 'a.fr']);
   });
 
   it('answers nothing for a family whose subjects no article of that list fell into', () => {
-    expect(publicationsOfRegions(artifact, 'fr', [7, 8])).toEqual([]);
+    expect(publicationsOfRegions(artifact, 'presse-francaise', [7, 8])).toEqual([]);
   });
 });
 
 describe('publicationCards', () => {
-  const cards = publicationCards(publicationsOfRegion(artifact, 'fr', 0));
+  const cards = publicationCards(publicationsOfRegion(artifact, 'presse-francaise', 0));
 
   it('reads each post as the daily review reads one', () => {
     expect(cards[0]).toMatchObject({

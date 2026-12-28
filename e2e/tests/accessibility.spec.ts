@@ -232,7 +232,7 @@ test(`survives text scaled to 200% without clipping content away: ${where.id}`, 
 const YEAR_REVIEW_ROUTES = [
   { id: '2025', path: '/revue-de-l-annee-2025' },
   { id: '2026', path: '/revue-de-l-annee-2026' },
-  { id: 'coop-medias', path: '/revue-de-l-annee-2026?liste=coop-medias' },
+  { id: 'medias-societaires-coop-medias', path: '/revue-de-l-annee-2026?liste=coop-medias' },
 ] as const;
 
 for (const route of YEAR_REVIEW_ROUTES) {

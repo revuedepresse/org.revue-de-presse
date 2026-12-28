@@ -15,12 +15,12 @@ describe('buildYearThemes', () => {
     const themes = buildYearThemes({
       years: [2025, 2026],
       days: {
-        fr: [{ day: '2026-06-15', records: [article('a', 'Gaza', 10)] }],
-        'coop-medias': [],
-        'fr-coop-medias': [],
+        'presse-francaise': [{ day: '2026-06-15', records: [article('a', 'Gaza', 10)] }],
+        'medias-societaires-coop-medias': [],
+        'presse-francaise-et-medias-societaires-coop-medias': [],
       } as never,
     });
-    expect(themes.lists.map((l) => l.list)).toEqual(['fr', 'coop-medias', 'fr-coop-medias']);
+    expect(themes.lists.map((l) => l.list)).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias']);
     expect(themes.lists[0]?.themes).toHaveLength(1);
     expect(themes.lists[1]?.themes).toEqual([]);
   });

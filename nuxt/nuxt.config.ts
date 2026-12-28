@@ -176,19 +176,16 @@ export default defineNuxtConfig({
     // cannot be a static file.
   },
 
+  // netlify.toml's [[headers]] reach only what the CDN serves directly; a
+  // rendered page comes from the function and would carry none of them.
   routeRules: {
+    '/**': { headers: { ...SECURITY_HEADERS, 'X-Build-Commit': buildCommit } },
     // A closed year cannot change and an open one changes once a day, so the
     // HTML is cacheable at the edge either way. The Markdown variant sets its
     // own, longer, header in the middleware.
     '/revue-de-l-annee-**': {
       headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400' },
     },
-  },
-
-  // netlify.toml's [[headers]] reach only what the CDN serves directly; a
-  // rendered page comes from the function and would carry none of them.
-  routeRules: {
-    '/**': { headers: { ...SECURITY_HEADERS, 'X-Build-Commit': buildCommit } },
   },
 
   alias: {
@@ -265,7 +262,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title,
-      htmlAttrs: { lang: 'fr' },
+      htmlAttrs: { lang: 'presse-francaise' },
       script: [
         {
           innerHTML:

@@ -2,22 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { TARGETS } from './_targets';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
-describe('OutletStandings (post-Mitosis emit)', () => {
-  for (const { name, ext } of TARGETS) {
-    it(`emits a ${name} component`, () => {
-      expect(existsSync(join(root, `output/${name}/src/components/OutletStandings.${ext}`))).toBe(
-        true,
-      );
-    });
-  }
-});
-
 describe('OutletStandings — named bars, then the whole ranking', () => {
-  const componentPath = join(root, 'output/vue/src/components/OutletStandings.vue');
+  const componentPath = join(root, 'src/components/OutletStandings.vue');
 
   const props = {
     figureId: 'standings-2026-fr',

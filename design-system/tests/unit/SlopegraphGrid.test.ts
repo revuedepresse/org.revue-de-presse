@@ -2,23 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { TARGETS } from './_targets';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
 
-describe('SlopegraphGrid (post-Mitosis emit)', () => {
-  for (const { name, ext } of TARGETS) {
-    it(`emits a ${name} component`, () => {
-      expect(
-        existsSync(join(root, `output/${name}/src/components/SlopegraphGrid.${ext}`)),
-      ).toBe(true);
-    });
-  }
-});
-
 describe('SlopegraphGrid — one cell per list and ranking', () => {
-  const componentPath = join(root, 'output/vue/src/components/SlopegraphGrid.vue');
+  const componentPath = join(root, 'src/components/SlopegraphGrid.vue');
 
   const collected = {
     figureId: 'grid-fr-end-of-day',

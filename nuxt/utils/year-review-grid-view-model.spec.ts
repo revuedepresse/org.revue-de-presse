@@ -7,7 +7,7 @@ import type { PublisherListId } from './publisher-lists';
 const aggregateWith = (
   handles: string[],
   year: number,
-  list: PublisherListId = 'fr',
+  list: PublisherListId = 'presse-francaise',
 ): YearReviewAggregate =>
   aggregateYear({
     year,
@@ -38,13 +38,13 @@ const gridOf = (before: string[], after: string[]) =>
 
 describe('the grid view model', () => {
   it('names the years on the two spines', () => {
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
 
     expect(model.spines).toEqual([{ label: '2025' }, { label: '2026' }]);
   });
 
   it('titles each cell by its list and its ranking', () => {
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
 
     expect(model.cells.map((cell) => cell.title)).toEqual([
       'Médias français — Fin de journée',
@@ -59,7 +59,7 @@ describe('the grid view model', () => {
   it('marks the cell the page is itself showing', () => {
     const model = yearReviewGridViewModel(gridOf(['a'], ['a']), {
       year: 2026,
-      list: 'coop-medias',
+      list: 'medias-societaires-coop-medias',
     });
 
     const current = model.cells.filter((cell) => cell.current);
@@ -68,7 +68,7 @@ describe('the grid view model', () => {
   });
 
   it('says in words why the uncollected cell is empty', () => {
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
     const empty = model.cells.find((cell) => !cell.collected)!;
 
     expect(empty.title).toBe('Médias français — Première mesure');
@@ -80,7 +80,7 @@ describe('the grid view model', () => {
   it('draws a held outlet as a line between its two ranks', () => {
     const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['b', 'a']), {
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
     });
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -95,7 +95,7 @@ describe('the grid view model', () => {
   it('draws an outlet that entered or left as a mark, not a line', () => {
     const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['a', 'c']), {
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
     });
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -109,7 +109,7 @@ describe('the grid view model', () => {
   it('states the cell´s churn as a figure a reader can compare across cells', () => {
     const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['a', 'c']), {
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
     });
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -121,7 +121,7 @@ describe('the grid view model', () => {
     // movements, so a figure of fifty lines still names the ones worth naming.
     const model = yearReviewGridViewModel(
       gridOf(['a', 'b', 'c', 'd', 'e'], ['e', 'd', 'c', 'b', 'a']),
-      { year: 2026, list: 'fr' },
+      { year: 2026, list: 'presse-francaise' },
     );
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -139,7 +139,7 @@ describe('the grid view model', () => {
   it('tables every outlet with the ranks it is drawn from', () => {
     const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['a', 'c']), {
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
     });
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -153,7 +153,7 @@ describe('the grid view model', () => {
 
 describe('what the grid says about the window it compared', () => {
   it('heads the grid with the pair of years', () => {
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
 
     expect(model.heading).toBe('Comparaison 2025 – 2026');
   });
@@ -162,7 +162,7 @@ describe('what the grid says about the window it compared', () => {
     // The cells do not share a day count: a list collected on 303 days sits
     // beside one collected on 299, so one figure at the top of the grid
     // would be wrong for some of the cells under it.
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
 
     expect(model.note).toContain('4 mars');
     expect(model.note).toContain('18 décembre');
@@ -172,7 +172,7 @@ describe('what the grid says about the window it compared', () => {
   it('gives each collected cell the day counts it was itself built from', () => {
     const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['a', 'b', 'c']), {
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
     });
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -180,7 +180,7 @@ describe('what the grid says about the window it compared', () => {
   });
 
   it('gives the uncollected cell no window to speak of', () => {
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
     const empty = model.cells.find((c) => !c.collected)!;
 
     expect(empty.window).toBeUndefined();
@@ -191,7 +191,7 @@ describe('the grid´s table headings', () => {
   it('names the columns of every cell´s table once, for the whole grid', () => {
     // One pair of headings rather than one per cell: the six tables carry the
     // same two columns, and the component renders them from here.
-    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'fr' });
+    const model = yearReviewGridViewModel(gridOf(['a'], ['a']), { year: 2026, list: 'presse-francaise' });
 
     expect(model.rowHeading).toBe('Média');
     expect(model.valueHeading).toBe('Rang');
@@ -210,7 +210,7 @@ describe('colour marks the named movers, not every outlet that shifted', () => {
         ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
         ['e', 'a', 'c', 'g', 'b', 'f', 'd'],
       ),
-      { year: 2026, list: 'fr' },
+      { year: 2026, list: 'presse-francaise' },
     );
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -227,7 +227,7 @@ describe('colour marks the named movers, not every outlet that shifted', () => {
         ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
         ['e', 'a', 'c', 'g', 'b', 'f', 'd'],
       ),
-      { year: 2026, list: 'fr' },
+      { year: 2026, list: 'presse-francaise' },
     );
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -244,7 +244,7 @@ describe('colour marks the named movers, not every outlet that shifted', () => {
         ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
         ['e', 'a', 'c', 'g', 'b', 'f', 'd'],
       ),
-      { year: 2026, list: 'fr' },
+      { year: 2026, list: 'presse-francaise' },
     );
     const cell = model.cells.find((c) => c.collected)!;
 
@@ -255,7 +255,7 @@ describe('colour marks the named movers, not every outlet that shifted', () => {
   it('names what there is when a cell has fewer movers than that', () => {
     const model = yearReviewGridViewModel(gridOf(['a', 'b'], ['b', 'a']), {
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
     });
     const cell = model.cells.find((c) => c.collected)!;
 

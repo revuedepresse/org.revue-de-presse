@@ -12,16 +12,17 @@ import {
   isYearReviewCellCollected,
   YEAR_REVIEW_CELLS,
 } from './year-reviews';
+import { apiIdOf } from './publisher-lists';
 
 describe('the years the review carries', () => {
   it('carries 2025 and 2026 for all three lists', () => {
     expect(YEAR_REVIEW_YEARS).toEqual([2025, 2026]);
-    expect(isYearReviewAvailable(2026, 'coop-medias')).toBe(true);
-    expect(isYearReviewAvailable(2025, 'fr-coop-medias')).toBe(true);
+    expect(isYearReviewAvailable(2026, 'medias-societaires-coop-medias')).toBe(true);
+    expect(isYearReviewAvailable(2025, 'presse-francaise-et-medias-societaires-coop-medias')).toBe(true);
   });
 
   it('refuses a year it does not carry', () => {
-    expect(isYearReviewAvailable(2027, 'fr')).toBe(false);
+    expect(isYearReviewAvailable(2027, 'presse-francaise')).toBe(false);
     expect(yearReviewFromParam('2027')).toBeUndefined();
     expect(yearReviewFromParam('banana')).toBeUndefined();
     expect(yearReviewFromParam('2026')).toBe(2026);
@@ -47,35 +48,37 @@ describe('the registry against the generated files', () => {
     const fromIndex = index.years
       .flatMap((y) => y.lists.map((l) => `${y.year}-${l}`))
       .sort();
-    const fromRegistry = YEAR_REVIEWS.flatMap((y) => y.lists.map((l) => `${y.year}-${l}`)).sort();
+    const fromRegistry = YEAR_REVIEWS.flatMap((y) =>
+      y.lists.map((l) => `${y.year}-${apiIdOf(l)}`),
+    ).sort();
     expect(fromIndex).toEqual(fromRegistry);
   });
 });
 
 describe('the rankings each list can be reviewed on', () => {
   it('offers both rankings for the coop lists', () => {
-    expect(yearReviewRankingsFor('coop-medias')).toEqual(['end-of-day', 'first-sighting']);
-    expect(yearReviewRankingsFor('fr-coop-medias')).toEqual(['end-of-day', 'first-sighting']);
+    expect(yearReviewRankingsFor('medias-societaires-coop-medias')).toEqual(['end-of-day', 'first-sighting']);
+    expect(yearReviewRankingsFor('presse-francaise-et-medias-societaires-coop-medias')).toEqual(['end-of-day', 'first-sighting']);
   });
 
   it('offers the French media list the end-of-day ranking alone', () => {
     // Collection never ran first-sighting for `fr`: there is no
     // <day>.fr.first-sighting.json in either year.
-    expect(yearReviewRankingsFor('fr')).toEqual(['end-of-day']);
-    expect(isYearReviewCellCollected('fr', 'first-sighting')).toBe(false);
-    expect(isYearReviewCellCollected('fr', 'end-of-day')).toBe(true);
+    expect(yearReviewRankingsFor('presse-francaise')).toEqual(['end-of-day']);
+    expect(isYearReviewCellCollected('presse-francaise', 'first-sighting')).toBe(false);
+    expect(isYearReviewCellCollected('presse-francaise', 'end-of-day')).toBe(true);
   });
 
   it('declares every list-and-ranking pair, collected or not', () => {
     // The uncollected pair is named rather than dropped: a grid that omits it
     // silently reads as a grid of five equals.
     expect(YEAR_REVIEW_CELLS).toEqual([
-      { list: 'fr', ranking: 'end-of-day', collected: true },
-      { list: 'fr', ranking: 'first-sighting', collected: false },
-      { list: 'coop-medias', ranking: 'end-of-day', collected: true },
-      { list: 'coop-medias', ranking: 'first-sighting', collected: true },
-      { list: 'fr-coop-medias', ranking: 'end-of-day', collected: true },
-      { list: 'fr-coop-medias', ranking: 'first-sighting', collected: true },
+      { list: 'presse-francaise', ranking: 'end-of-day', collected: true },
+      { list: 'presse-francaise', ranking: 'first-sighting', collected: false },
+      { list: 'medias-societaires-coop-medias', ranking: 'end-of-day', collected: true },
+      { list: 'medias-societaires-coop-medias', ranking: 'first-sighting', collected: true },
+      { list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'end-of-day', collected: true },
+      { list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'first-sighting', collected: true },
     ]);
   });
 });
@@ -99,6 +102,8 @@ describe('the cell registry against the generated grid', () => {
         ranking: cell.ranking,
         collected: cell.status === 'collected',
       })),
-    ).toEqual(YEAR_REVIEW_CELLS);
+    ).toEqual(
+      YEAR_REVIEW_CELLS.map((cell) => ({ ...cell, list: apiIdOf(cell.list) })),
+    );
   });
 });

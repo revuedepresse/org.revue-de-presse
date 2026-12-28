@@ -25,8 +25,8 @@ const period = (grain: 'week' | 'month', year: number, index: number): PressPeri
 const whole = {
   span: { from: '2025-01-06', to: '2026-12-21' },
   presses: [
-    { list: 'fr', label: 'Médias français' },
-    { list: 'coop-medias', label: 'Coop-médias' },
+    { list: 'presse-francaise', label: 'Médias français' },
+    { list: 'medias-societaires-coop-medias', label: 'Coop-médias' },
   ],
   weeks: [period('week', 2025, 52), period('week', 2026, 52)],
   months: [period('month', 2026, 12)],

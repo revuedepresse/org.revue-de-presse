@@ -22,45 +22,45 @@ const daysOf = (year: number, count: number, handles: string[]) =>
 
 const previous = aggregateYear({
   year: 2025,
-  list: 'fr',
+  list: 'presse-francaise',
   days: daysOf(2025, 10, ['afp.com', 'lemonde.fr']),
 });
 
 const bundle = buildBundle({
   year: 2026,
-  list: 'fr',
+  list: 'presse-francaise',
   days: daysOf(2026, 352, ['afp.com', 'lemonde.fr', 'mediapart.fr']),
   previousWindowed: previous,
 });
 
 describe('renderYearReviewMarkdown', () => {
   it('leads with frontmatter naming the canonical HTML address', () => {
-    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'fr' }, bundle });
+    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'presse-francaise' }, bundle });
     expect(md.startsWith('---\n')).toBe(true);
-    expect(md).toContain('https://revue-de-presse.org/revue-de-l-annee-2026');
+    expect(md).toContain('https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026');
   });
 
   it('renders the standings as a table, which is what Markdown is for here', () => {
-    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'fr' }, bundle });
+    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'presse-francaise' }, bundle });
     expect(md).toMatch(/\|\s*Média\s*\|/);
     expect(md).toContain('afp.com');
   });
 
   it('states the collected-day count beside the totals', () => {
     expect(
-      renderYearReviewMarkdown({ variant: { year: 2026, list: 'fr' }, bundle }),
+      renderYearReviewMarkdown({ variant: { year: 2026, list: 'presse-francaise' }, bundle }),
     ).toMatch(/352/);
   });
 
   it('carries no SVG, no coordinates and no post text', () => {
-    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'fr' }, bundle });
+    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'presse-francaise' }, bundle });
     expect(md).not.toContain('<svg');
     expect(md).not.toContain('viewBox');
     expect(md).not.toMatch(/"path"|\bM0,/);
   });
 
   it('reports the year-over-year movements when a comparison exists', () => {
-    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'fr' }, bundle });
+    const md = renderYearReviewMarkdown({ variant: { year: 2026, list: 'presse-francaise' }, bundle });
     expect(md).toMatch(/2025/);
     expect(md).toContain('mediapart.fr');
   });
@@ -68,19 +68,19 @@ describe('renderYearReviewMarkdown', () => {
   it('omits the comparison section when there is none', () => {
     const alone = buildBundle({
       year: 2025,
-      list: 'fr',
+      list: 'presse-francaise',
       days: daysOf(2025, 10, ['afp.com']),
     });
-    const md = renderYearReviewMarkdown({ variant: { year: 2025, list: 'fr' }, bundle: alone });
+    const md = renderYearReviewMarkdown({ variant: { year: 2025, list: 'presse-francaise' }, bundle: alone });
     expect(md).not.toMatch(/Comparaison/i);
   });
 
   it('names the list in the frontmatter title for a non-default list', () => {
     const md = renderYearReviewMarkdown({
-      variant: { year: 2026, list: 'coop-medias' },
+      variant: { year: 2026, list: 'medias-societaires-coop-medias' },
       bundle,
     });
     expect(md).toContain('Coop-médias');
-    expect(md).toContain('list: coop-medias');
+    expect(md).toContain('list: medias-societaires-coop-medias');
   });
 });

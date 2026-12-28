@@ -8,7 +8,7 @@ import type { Ranking } from './rankings';
 const aggregateWith = (
   handles: string[],
   year: number,
-  list: PublisherListId = 'fr',
+  list: PublisherListId = 'presse-francaise',
 ): YearReviewAggregate =>
   aggregateYear({
     year,
@@ -39,12 +39,12 @@ describe('the comparison grid', () => {
 
     expect(grid.cells).toHaveLength(6);
     expect(grid.cells.map((cell) => `${cell.list}/${cell.ranking}/${cell.status}`)).toEqual([
-      'fr/end-of-day/collected',
-      'fr/first-sighting/not-collected',
-      'coop-medias/end-of-day/collected',
-      'coop-medias/first-sighting/collected',
-      'fr-coop-medias/end-of-day/collected',
-      'fr-coop-medias/first-sighting/collected',
+      'presse-francaise/end-of-day/collected',
+      'presse-francaise/first-sighting/not-collected',
+      'medias-societaires-coop-medias/end-of-day/collected',
+      'medias-societaires-coop-medias/first-sighting/collected',
+      'presse-francaise-et-medias-societaires-coop-medias/end-of-day/collected',
+      'presse-francaise-et-medias-societaires-coop-medias/first-sighting/collected',
     ]);
   });
 
@@ -101,7 +101,7 @@ describe('the comparison grid', () => {
     expect(() =>
       buildComparisonGrid({
         years: [2025, 2026],
-        cells: filled(['a'], ['a']).filter((cell) => cell.list !== 'coop-medias'),
+        cells: filled(['a'], ['a']).filter((cell) => cell.list !== 'medias-societaires-coop-medias'),
       }),
     ).toThrow(/coop-medias/);
   });
@@ -110,7 +110,7 @@ describe('the comparison grid', () => {
     // The registry is the authority on what exists; a stray aggregate for
     // fr/first-sighting must not conjure a sixth collected cell.
     const stray: GridCellInput = {
-      list: 'fr',
+      list: 'presse-francaise',
       ranking: 'first-sighting' as Ranking,
       before: aggregateWith(['a'], 2025),
       after: aggregateWith(['a'], 2026),
@@ -120,7 +120,7 @@ describe('the comparison grid', () => {
       cells: [...filled(['a'], ['a']), stray],
     });
 
-    const cell = grid.cells.find((c) => c.list === 'fr' && c.ranking === 'first-sighting')!;
+    const cell = grid.cells.find((c) => c.list === 'presse-francaise' && c.ranking === 'first-sighting')!;
     expect(cell.status).toBe('not-collected');
   });
 });
@@ -128,11 +128,11 @@ describe('the comparison grid', () => {
 describe('collectedCells', () => {
   it('names the five pairs the collection actually holds', () => {
     expect(collectedCells()).toEqual([
-      { list: 'fr', ranking: 'end-of-day' },
-      { list: 'coop-medias', ranking: 'end-of-day' },
-      { list: 'coop-medias', ranking: 'first-sighting' },
-      { list: 'fr-coop-medias', ranking: 'end-of-day' },
-      { list: 'fr-coop-medias', ranking: 'first-sighting' },
+      { list: 'presse-francaise', ranking: 'end-of-day' },
+      { list: 'medias-societaires-coop-medias', ranking: 'end-of-day' },
+      { list: 'medias-societaires-coop-medias', ranking: 'first-sighting' },
+      { list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'end-of-day' },
+      { list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'first-sighting' },
     ]);
   });
 });

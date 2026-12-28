@@ -2,45 +2,65 @@ import { describe, expect, it } from 'vitest';
 
 import {
   canonicalForYearReview,
+  parseDatedPath,
   parseYearReviewPath,
   yearReviewHtmlPathFor,
   yearReviewMarkdownPathFor,
 } from './addresses';
 
 describe('year-review addresses', () => {
-  it('spells the French media list by omission, as dated pages do', () => {
-    expect(yearReviewHtmlPathFor({ year: 2026, list: 'fr' })).toBe('/revue-de-l-annee-2026');
-    expect(yearReviewHtmlPathFor({ year: 2026, list: 'coop-medias' })).toBe(
-      '/revue-de-l-annee-2026?liste=coop-medias',
+  it('spells the edition first and the default list by omission, as dated pages do', () => {
+    expect(yearReviewHtmlPathFor({ year: 2026, list: 'presse-francaise' })).toBe(
+      '/fr-FR/revue-de-l-annee-2026',
+    );
+    expect(yearReviewHtmlPathFor({ year: 2026, list: 'medias-societaires-coop-medias' })).toBe(
+      '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias',
     );
   });
 
   it('never carries a ranking, because the review has only one', () => {
-    expect(yearReviewHtmlPathFor({ year: 2026, list: 'fr' })).not.toContain('classement');
-    expect(yearReviewMarkdownPathFor({ year: 2026, list: 'fr' })).not.toContain('classement');
-  });
-
-  it('appends .md before the query, as the dated variants do', () => {
-    expect(yearReviewMarkdownPathFor({ year: 2026, list: 'coop-medias' })).toBe(
-      '/revue-de-l-annee-2026.md?liste=coop-medias',
+    expect(yearReviewHtmlPathFor({ year: 2026, list: 'presse-francaise' })).not.toContain(
+      'classement',
+    );
+    expect(yearReviewMarkdownPathFor({ year: 2026, list: 'presse-francaise' })).not.toContain(
+      'classement',
     );
   });
 
-  it('reads its own paths back, and rejects what is not one', () => {
-    expect(parseYearReviewPath('/revue-de-l-annee-2026')).toEqual({ year: 2026, markdown: false });
-    expect(parseYearReviewPath('/revue-de-l-annee-2026.md')).toEqual({ year: 2026, markdown: true });
-    expect(parseYearReviewPath('/revue-de-l-annee-20x6')).toBeUndefined();
+  it('ends the whole address with .md, after the list segment', () => {
+    expect(yearReviewMarkdownPathFor({ year: 2026, list: 'medias-societaires-coop-medias' })).toBe(
+      '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias.md',
+    );
+  });
+
+  it('reads its own paths back, list included, and rejects what is not one', () => {
+    expect(parseYearReviewPath('/fr-FR/revue-de-l-annee-2026')).toEqual({
+      year: 2026,
+      list: 'presse-francaise',
+      markdown: false,
+    });
+    expect(parseYearReviewPath('/fr-FR/revue-de-l-annee-2026.md')).toEqual({
+      year: 2026,
+      list: 'presse-francaise',
+      markdown: true,
+    });
+    expect(
+      parseYearReviewPath('/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias'),
+    ).toEqual({ year: 2026, list: 'medias-societaires-coop-medias', markdown: false });
+    expect(parseYearReviewPath('/fr-FR/revue-de-l-annee-20x6')).toBeUndefined();
+    // A list from another edition is not reachable under this one's prefix.
+    expect(parseYearReviewPath('/fr-FR/revue-de-l-annee-2026/us')).toBeUndefined();
     expect(parseYearReviewPath('/2026-12-01/actualites-du-mardi-1-decembre-2026')).toBeUndefined();
   });
 
   it('points a year review canonical at itself', () => {
-    expect(canonicalForYearReview({ year: 2026, list: 'fr' })).toBe(
-      'https://revue-de-presse.org/revue-de-l-annee-2026',
+    expect(canonicalForYearReview({ year: 2026, list: 'presse-francaise' })).toBe(
+      'https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026',
     );
   });
 
   it('is not mistaken for a dated path, and does not mistake one', () => {
-    expect(parseDatedPath('/revue-de-l-annee-2026')).toBeUndefined();
-    expect(parseDatedPath('/revue-de-l-annee-2026.md')).toBeUndefined();
+    expect(parseDatedPath('/fr-FR/revue-de-l-annee-2026')).toBeUndefined();
+    expect(parseDatedPath('/fr-FR/revue-de-l-annee-2026.md')).toBeUndefined();
   });
 });

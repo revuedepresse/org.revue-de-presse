@@ -91,11 +91,10 @@ const allUrls = buildLegacySitemapUrls();
 
 describe('buildLegacySitemapUrls', () => {
   it('emits yesterday first, dated', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     // The freshest settled day leads the file, the home page having left it.
     expect(urls[0]?.loc).toContain('/actualites-du-');
     expect(urls[0]?.loc).not.toContain('?');
-    const urls = allUrls;
     expect(urls[0]?.lastmod).toBeDefined();
   });
 
@@ -125,7 +124,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('says when each address last changed, and claims nothing a crawler ignores', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     // lastmod is the one element Google reads; changefreq and priority it
     // documents as ignored, and ours said the same thing on every address.
     expect(urls.filter((u) => u.lastmod === undefined)).toEqual([]);
@@ -134,7 +133,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('never dates an address later than the day it is about', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const dated = urls.filter((u) => /\/\d{4}-\d{2}-\d{2}/.test(u.loc));
 
     expect(dated.length).toBeGreaterThan(0);
@@ -145,7 +144,6 @@ describe('buildLegacySitemapUrls', () => {
         return (u.lastmod ?? '').slice(0, 10) > day;
       }),
     ).toEqual([]);
-    const urls = allUrls;
   });
 
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {
@@ -174,7 +172,6 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('offers yesterday and the sources through each list', async () => {
-    const urls = await buildLegacySitemapUrls();
     const urls = allUrls;
     const locs = urls.map((u) => u.loc);
 
@@ -196,7 +193,7 @@ describe('buildLegacySitemapUrls', () => {
   // names the dated page it is showing — which is why it is absent, and the
   // dated addresses are present: each names itself.
   it('lists no address that names another as its canonical', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.map((u) => u.loc)).not.toContain('/');
     for (const query of LIST_SEGMENTS) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
 
@@ -210,10 +207,9 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('archives every day once per list and ranking', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const dated = urls.filter((u) => u.loc.includes('/actualites-du-'));
     const firstDay = dated.filter((u) => u.loc.startsWith('/fr-FR/2025-03-04/'));
-    const urls = allUrls;
 
     expect(
       firstDay.map((u) => u.loc.replace(/^\/fr-FR\/2025-03-04\/actualites-du-[^/]+/, '')),
@@ -229,10 +225,9 @@ describe('buildLegacySitemapUrls', () => {
   // own. The default ranking is spelled by its absence, exactly as the French
   // list is: writing it out would address the same page twice.
   it('carries both rankings of a day, the default spelled by its absence', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const locs = urls.map((u) => u.loc);
     const day = '/fr-FR/2025-03-04/actualites-du-mardi-4-mars-2025';
-    const urls = allUrls;
     const md = urls.filter((u) => isMarkdown(u.loc) && u.loc.includes('/actualites-du-'));
 
     expect(DAY_VARIANT_SEGMENTS).toEqual([
@@ -275,30 +270,19 @@ describe('buildLegacySitemapUrls', () => {
   // address that tells it not to. Agents reach the Markdown through llms.txt,
   // which states the rule and links the current day, not through this file.
   it('lists no Markdown address, each having named the page as its canonical', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.filter((u) => isMarkdown(u.loc))).toEqual([]);
   });
 
   it('gives a day one lastmod across every address it has', async () => {
-    const urls = await buildLegacySitemapUrls();
-    const day = '/fr-FR/2025-03-04/';
     const urls = allUrls;
+    const day = '/fr-FR/2025-03-04/';
     const lastmods = new Set(
       urls.filter((u) => u.loc.startsWith(day)).map((u) => u.lastmod),
     );
     expect(lastmods.size).toBe(1);
   });
 
-    const urls = allUrls;
-    // Two Markdown families are served: a dated page, whose French suffix must
-    // name the day the path names, and a year review, whose year must be one
-    // the registry carries. Every loc the builder emits has to clear whichever
-    // check is its own, or the sitemap publishes a 404.
-      const year = parseYearReviewPath(pathname);
-      const servable = year
-        ? YEAR_REVIEW_YEARS.includes(year.year)
-        : datedPathIsWellFormed(pathname);
-      expect(servable, `${url.loc} would 404`).toBe(true);
   it('never lists the same address twice', async () => {
     const urls = allUrls;
     expect(new Set(urls.map((u) => u.loc)).size).toBe(urls.length);
@@ -318,12 +302,12 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('lists no address carrying a query', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);
   });
 
   it('advertises only sources addresses a route can answer', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     // Matched by what a sources route can read, not by a literal prefix:
     // each edition carries its own, and only the French one starts /sources.
     const sources = urls.filter((u) => parseSourcesPath(u.loc) !== undefined);
@@ -338,7 +322,7 @@ describe('a list that started later', () => {
     // its archive back to March 2025 would publish addresses that can only
     // answer an empty day.
     const { PUBLISHER_LISTS } = await import('@revue-de-presse/addresses');
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
 
     for (const list of PUBLISHER_LISTS) {
       const [y, m, d] = list.firstDay;
@@ -356,19 +340,20 @@ describe('a list that started later', () => {
 describe('the year review in the sitemap', () => {
   const locs = () => allUrls.map((u) => u.loc);
 
-  it('advertises every year and list, in HTML and in Markdown', () => {
-    expect(locs()).toContain('/revue-de-l-annee-2026');
-    expect(locs()).toContain('/revue-de-l-annee-2026?liste=coop-medias');
-    expect(locs()).toContain('/revue-de-l-annee-2026.md?liste=coop-medias');
-    expect(locs()).toContain('/revue-de-l-annee-2025');
+  it('advertises every year and list, in HTML', () => {
+    expect(locs()).toContain('/fr-FR/revue-de-l-annee-2026');
+    expect(locs()).toContain('/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias');
+    expect(locs()).toContain('/fr-FR/revue-de-l-annee-2025');
   });
 
   it('advertises no year the registry does not carry', () => {
     expect(locs().join('\n')).not.toContain('revue-de-l-annee-2027');
   });
 
-  it('emits six HTML and six Markdown year-review addresses', () => {
-    expect(locs().filter((l) => l.includes('revue-de-l-annee'))).toHaveLength(12);
+  it('emits six year-review addresses, and no Markdown one', () => {
+    const reviews = locs().filter((l) => l.includes('revue-de-l-annee'));
+    expect(reviews).toHaveLength(6);
+    expect(reviews.filter((l) => l.endsWith('.md'))).toEqual([]);
   });
 
   it('never puts a ranking on a year-review address', () => {

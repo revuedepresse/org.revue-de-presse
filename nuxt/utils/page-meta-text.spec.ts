@@ -248,37 +248,37 @@ describe('the title the Markdown variant is offered under', () => {
 
 describe('the year review', () => {
   it('names the year, and the list only when it is not the default', () => {
-    expect(yearReviewTitleFor({ year: 2026, list: 'fr' })).toBe(
+    expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).toBe(
       'Revue de presse — l’année 2026',
     );
-    expect(yearReviewTitleFor({ year: 2026, list: 'coop-medias' })).toBe(
+    expect(yearReviewTitleFor({ year: 2026, list: 'medias-societaires-coop-medias' })).toBe(
       'Revue de presse — l’année 2026 — Coop-médias',
     );
   });
 
   it('gives each year and list a description of its own', () => {
-    const a = yearReviewDescriptionFor({ year: 2025, list: 'fr' });
-    const b = yearReviewDescriptionFor({ year: 2026, list: 'fr' });
-    const c = yearReviewDescriptionFor({ year: 2026, list: 'coop-medias' });
+    const a = yearReviewDescriptionFor({ year: 2025, list: 'presse-francaise' });
+    const b = yearReviewDescriptionFor({ year: 2026, list: 'presse-francaise' });
+    const c = yearReviewDescriptionFor({ year: 2026, list: 'medias-societaires-coop-medias' });
     expect(new Set([a, b, c]).size).toBe(3);
     expect(a).toContain('2025');
   });
 
   it('promises no count, as the dated descriptions do not', () => {
-    expect(yearReviewDescriptionFor({ year: 2026, list: 'fr' })).not.toMatch(/\b10\b/);
+    expect(yearReviewDescriptionFor({ year: 2026, list: 'presse-francaise' })).not.toMatch(/\b10\b/);
   });
 
   it('never mentions a ranking, because the review has only one', () => {
-    expect(yearReviewTitleFor({ year: 2026, list: 'fr' })).not.toMatch(/journée|mesure/i);
-    expect(yearReviewDescriptionFor({ year: 2026, list: 'fr' })).not.toMatch(/première mesure/i);
+    expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).not.toMatch(/journée|mesure/i);
+    expect(yearReviewDescriptionFor({ year: 2026, list: 'presse-francaise' })).not.toMatch(/première mesure/i);
   });
 });
 
 describe('the year review head text', () => {
   it('names the year and the list, so six addresses do not compete on one title', () => {
-    const fr = yearReviewTitleFor({ year: 2026, list: 'fr' });
-    const coop = yearReviewTitleFor({ year: 2026, list: 'coop-medias' });
-    const prev = yearReviewTitleFor({ year: 2025, list: 'fr' });
+    const fr = yearReviewTitleFor({ year: 2026, list: 'presse-francaise' });
+    const coop = yearReviewTitleFor({ year: 2026, list: 'medias-societaires-coop-medias' });
+    const prev = yearReviewTitleFor({ year: 2025, list: 'presse-francaise' });
     expect(new Set([fr, coop, prev]).size).toBe(3);
     expect(fr).toContain('2026');
     expect(coop).toContain('Coop-médias');

@@ -10,14 +10,20 @@
 
 import { PUBLISHER_LIST_IDS, type PublisherListId } from './publisher-lists';
 import { RANKINGS, type Ranking } from './rankings';
+import { listsForLocale } from '@revue-de-presse/addresses';
 
 export type YearReviewAvailability = { year: number; lists: PublisherListId[] };
 
 // Every list is reviewable for every year collected: the lists all start on
 // the same day (2025-03-04), so none of them has a year the others lack.
+// The review is the French edition's. The US list is published too, but its
+// roster has no closed year behind it and the generator wrote no artifact for
+// it, so naming it here would advertise a page that cannot be built.
+const REVIEWED_LISTS = listsForLocale('fr-FR').map((list) => list.id);
+
 export const YEAR_REVIEWS: [YearReviewAvailability, ...YearReviewAvailability[]] = [
-  { year: 2025, lists: [...PUBLISHER_LIST_IDS] },
-  { year: 2026, lists: [...PUBLISHER_LIST_IDS] },
+  { year: 2025, lists: [...REVIEWED_LISTS] },
+  { year: 2026, lists: [...REVIEWED_LISTS] },
 ];
 
 export const YEAR_REVIEW_YEARS: number[] = YEAR_REVIEWS.map((entry) => entry.year);
@@ -47,9 +53,10 @@ export const yearReviewFromParam = (value: unknown): number | undefined => {
 // that absence is published rather than hidden, so a reader of the grid can
 // tell "no answer" from "no question".
 const RANKINGS_BY_LIST: Record<PublisherListId, Ranking[]> = {
-  fr: ['end-of-day'],
-  'coop-medias': ['end-of-day', 'first-sighting'],
-  'fr-coop-medias': ['end-of-day', 'first-sighting'],
+  'presse-francaise': ['end-of-day'],
+  'medias-societaires-coop-medias': ['end-of-day', 'first-sighting'],
+  'presse-francaise-et-medias-societaires-coop-medias': ['end-of-day', 'first-sighting'],
+  us: [],
 };
 
 export const yearReviewRankingsFor = (list: PublisherListId): Ranking[] =>
@@ -70,7 +77,7 @@ export type YearReviewCell = {
 // the ones nothing was collected for. The cartesian product rather than the
 // collected pairs: the grid's shape is the same every year, so a cell that
 // gains collection fills in where it already sat.
-export const YEAR_REVIEW_CELLS: YearReviewCell[] = PUBLISHER_LIST_IDS.flatMap((list) =>
+export const YEAR_REVIEW_CELLS: YearReviewCell[] = REVIEWED_LISTS.flatMap((list) =>
   [...RANKINGS]
     .sort((a, b) => (a === b ? 0 : a === 'end-of-day' ? -1 : 1))
     .map((ranking) => ({ list, ranking, collected: isYearReviewCellCollected(list, ranking) })),

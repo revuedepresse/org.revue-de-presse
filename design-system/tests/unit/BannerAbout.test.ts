@@ -47,7 +47,7 @@ describe('BannerAbout newsletter invitation (server-rendered)', () => {
 });
 
 describe('BannerAbout reaches the year review', () => {
-  const componentPath = join(root, 'output/vue/src/components/BannerAbout.vue');
+  const componentPath = join(root, 'src/components/BannerAbout.vue');
 
   async function render(props: Record<string, unknown> = {}): Promise<string> {
     const { createSSRApp, h } = await import('vue');

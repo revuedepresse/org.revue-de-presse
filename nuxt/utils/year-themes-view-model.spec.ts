@@ -6,7 +6,7 @@ const themes = (): YearThemes => ({
   years: [2025, 2026],
   lists: [
     {
-      list: 'fr',
+      list: 'presse-francaise',
       themes: [
         {
           topic: 'Conflit Gaza / Proche-Orient',
@@ -54,7 +54,7 @@ const themes = (): YearThemes => ({
   ],
 });
 
-const vm = () => yearThemesViewModel(themes(), { year: 2026, list: 'fr' });
+const vm = () => yearThemesViewModel(themes(), { year: 2026, list: 'presse-francaise' });
 
 describe('yearThemesViewModel', () => {
   it('makes one card per theme', () => {
@@ -106,7 +106,7 @@ describe('yearThemesViewModel', () => {
   });
 
   it('is nothing when the list was never collected', () => {
-    expect(yearThemesViewModel({ years: [2025, 2026], lists: [] }, { year: 2026, list: 'fr' }))
+    expect(yearThemesViewModel({ years: [2025, 2026], lists: [] }, { year: 2026, list: 'presse-francaise' }))
       .toBeUndefined();
   });
 });
