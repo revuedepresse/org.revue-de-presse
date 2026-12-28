@@ -16,10 +16,20 @@
       />
     </div>
 
+    <!-- TEMPORARY: a bench for choosing how a node is inked. Remove the
+         control, its renderings and NodeInkTrial.test.ts once one is kept. -->
+    <div class="rdp-topic-map__bench" data-test="node-ink">
+      <label :for="`${figureId}-ink`">{{ t('topic-map.ink', {}, locale) }}</label>
+      <select :id="`${figureId}-ink`" v-model="ink">
+        <option v-for="way in inks" :key="way.key" :value="way.key">{{ way.label }}</option>
+      </select>
+    </div>
+
     <svg
       v-if="dots.length > 0"
       :id="`${figureId}-plot`"
       :data-arrangement="how"
+      :data-fill="ink"
       ref="plot"
       class="rdp-topic-map__plot"
       :class="dragging !== undefined ? 'rdp-topic-map__plot--dragging' : ''"
@@ -33,6 +43,33 @@
       aria-hidden="true"
       focusable="false"
     >
+      <defs v-if="ink === 'trame'">
+        <pattern
+          v-for="screen in screens"
+          :key="screen.id"
+          data-test="node-screen"
+          :id="screen.id"
+          patternUnits="userSpaceOnUse"
+          width="3"
+          height="3"
+        >
+          <circle cx="1.5" cy="1.5" :r="screen.r" :fill="screen.ink"></circle>
+        </pattern>
+      </defs>
+      <defs v-if="ink === 'relief'">
+        <radialGradient
+          v-for="sheen in sheens"
+          :key="sheen.id"
+          data-test="node-sheen"
+          :id="sheen.id"
+          cx="0.35"
+          cy="0.3"
+          r="0.8"
+        >
+          <stop offset="0%" :stop-color="sheen.near"></stop>
+          <stop offset="100%" :stop-color="sheen.far"></stop>
+        </radialGradient>
+      </defs>
       <g
         v-for="family in halos"
         :key="family.id"
@@ -88,16 +125,26 @@
         :data-read="chosen === dot.id ? 'true' : 'false'"
         :class="rest(dot.id) ? 'rdp-topic-map__dot--aside' : ''"
         :data-shade="shade(dot)"
+        :data-family-slot="familySlot(dot)"
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
-        :style="{ '--dot-delay': `${(order % 12) * 60}ms` }"
+        :style="{ '--dot-delay': `${(order % 12) * 60}ms`, ...paintOf(dot) }"
         @mouseenter="point(dot.id)"
         @mouseleave="over = undefined"
         @click="read(dot.id)"
         @pointerdown.prevent="takeHold(keyOfDot(dot.id), $event)"
       >
       </circle>
+
+      <path
+        v-for="wedge in wedges"
+        :key="`year-${wedge.id}`"
+        data-test="node-year"
+        class="rdp-topic-map__year"
+        :data-share="wedge.share"
+        :d="wedge.d"
+      ></path>
 
       <text
         v-for="name in names"
@@ -202,6 +249,8 @@ type Dot = {
   // How many distinct titles carried it: the breadth beside the loudness.
   carriers?: number;
   family?: number;
+  // What the subject carried in each of the two years compared.
+  years?: { year: number; articles: number }[];
   // The words it is matched on when its publications are read.
   keywords?: string[];
   // The press that carried it, widest first.
@@ -384,6 +433,89 @@ const WEIGHED: Measure = 'volume';
 
 const shade = (dot: { id: number; articles: number; carriers?: number }): number =>
   shadeOf(dot, props.dots, WEIGHED);
+
+// TEMPORARY — the bench of node renderings. Everything from here to the end
+// of this block goes once one of them is kept.
+const INKS = ['plein', 'cerne', 'creux', 'annees', 'trame', 'relief', 'familles'] as const;
+
+const ink = ref<(typeof INKS)[number]>('plein');
+
+const inks = computed(() =>
+  INKS.map((key) => ({ key, label: t(`topic-map.ink.${key}`, {}, props.locale) })),
+);
+
+const SHADES = [0, 1, 2, 3, 4];
+
+const inkOfShade = (step: number): string =>
+  `color-mix(in srgb, var(--press-left, #0f9d7a) ${28 + step * 18}%, var(--color-white, #fff))`;
+
+const screens = computed(() =>
+  SHADES.map((step) => ({
+    id: `${props.figureId}-trame-${step}`,
+    // The screen thickens with the weight, so density says what the shade
+    // said where no hue survives: print, forced colours, full severity CVD.
+    r: 0.45 + step * 0.2,
+    ink: inkOfShade(4),
+  })),
+);
+
+const sheens = computed(() =>
+  SHADES.map((step) => ({
+    id: `${props.figureId}-relief-${step}`,
+    near: inkOfShade(Math.max(0, step - 1)),
+    far: inkOfShade(step),
+  })),
+);
+
+// Three is the cap a drawing of overlapping marks can carry: past three hues
+// no ordering separates under colour blindness, so the rest keep the green.
+const FAMILY_SLOTS = 3;
+
+const ranked = computed(() => {
+  const families = props.families ?? [];
+  const widest = families.toSorted((one, other) => other.articles - one.articles);
+  return new Map(widest.slice(0, FAMILY_SLOTS).map((family, place) => [family.id, place + 1]));
+});
+
+const familySlot = (dot: { family?: number }): string | undefined => {
+  if (ink.value !== 'familles' || dot.family === undefined) return undefined;
+  const slot = ranked.value.get(dot.family);
+  return slot === undefined ? undefined : String(slot);
+};
+
+// A screen and a sheen are named after the figure they belong to, which no
+// stylesheet can spell, so the mark carries the paint itself.
+const paintOf = (dot: { id: number; articles: number; carriers?: number }): Record<string, string> => {
+  if (ink.value === 'trame') return { fill: `url(#${props.figureId}-trame-${shade(dot)})` };
+  if (ink.value === 'relief') return { fill: `url(#${props.figureId}-relief-${shade(dot)})` };
+  return {};
+};
+
+const round = (value: number): number => Math.round(value * 100) / 100;
+
+const wedges = computed(() => {
+  if (ink.value !== 'annees') return [];
+  return laidOutDots.value.flatMap((dot) => {
+    const years = dot.years ?? [];
+    if (years.length < 2) return [];
+    const whole = years.reduce((sum, year) => sum + year.articles, 0);
+    if (whole === 0) return [];
+    const later = years.toSorted((one, other) => one.year - other.year).at(-1);
+    const share = round((later?.articles ?? 0) / whole);
+    // A full turn would land the arc back on its start and draw nothing.
+    const turn = Math.min(share, 0.999) * 2 * Math.PI;
+    const x = round(dot.cx + dot.r * Math.sin(turn));
+    const y = round(dot.cy - dot.r * Math.cos(turn));
+    const wide = turn > Math.PI ? 1 : 0;
+    return [
+      {
+        id: dot.id,
+        share,
+        d: `M ${round(dot.cx)} ${round(dot.cy - dot.r)} A ${round(dot.r)} ${round(dot.r)} 0 ${wide} 1 ${x} ${y} L ${round(dot.cx)} ${round(dot.cy)} Z`,
+      },
+    ];
+  });
+});
 
 const arrangements = computed(() =>
   ARRANGEMENTS.map((key) => ({

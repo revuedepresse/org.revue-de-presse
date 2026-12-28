@@ -1331,25 +1331,85 @@
            the range, so the deepest green is the year's loudest keyword and
            not merely the first in a ranking. */
         .rdp-topic-map__dot[data-shade='0'] {
-          fill: color-mix(in srgb, var(--press-left, #0f9d7a) 28%, var(--color-white, #fff));
+          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 28%, var(--color-white, #fff));
+          fill: var(--dot-ink);
         }
         .rdp-topic-map__dot[data-shade='1'] {
-          fill: color-mix(in srgb, var(--press-left, #0f9d7a) 46%, var(--color-white, #fff));
+          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 46%, var(--color-white, #fff));
+          fill: var(--dot-ink);
         }
         .rdp-topic-map__dot[data-shade='2'] {
-          fill: color-mix(in srgb, var(--press-left, #0f9d7a) 64%, var(--color-white, #fff));
+          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 64%, var(--color-white, #fff));
+          fill: var(--dot-ink);
         }
         .rdp-topic-map__dot[data-shade='3'] {
-          fill: color-mix(in srgb, var(--press-left, #0f9d7a) 82%, var(--color-white, #fff));
+          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 82%, var(--color-white, #fff));
+          fill: var(--dot-ink);
         }
         .rdp-topic-map__dot[data-shade='4'] {
-          fill: color-mix(in srgb, var(--press-left, #0f9d7a) 100%, var(--color-white, #fff));
+          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 100%, var(--color-white, #fff));
+          fill: var(--dot-ink);
         }
         .rdp-topic-map__dot[data-shade] {
           /* The shade carries the weight now, so the dots are drawn solid:
              a flat 0.7 over five greens read as ten. */
           fill-opacity: 0.92;
           transition: fill 300ms ease-out, fill-opacity 150ms ease-out;
+        }
+
+        /* TEMPORARY — the bench of node renderings. Each rule here is one
+           candidate for how a node is inked; all but the kept one go, with
+           the control that chooses them, once the choice is made. None of
+           them touches the node a reader opened: its ring says which one is
+           being read, and that has to survive every rendering. */
+        .rdp-topic-map__plot[data-fill='cerne'] .rdp-topic-map__dot:not([data-read='true']) {
+          vector-effect: non-scaling-stroke;
+          stroke: var(--color-review-background);
+          stroke-width: 2;
+          paint-order: stroke;
+        }
+        .rdp-topic-map__plot[data-fill='creux'] .rdp-topic-map__dot:not([data-read='true']) {
+          vector-effect: non-scaling-stroke;
+          fill-opacity: 0.12;
+          stroke: var(--dot-ink, var(--press-left, #0f9d7a));
+          stroke-width: 2;
+          paint-order: stroke;
+        }
+        .rdp-topic-map__plot[data-fill='annees'] .rdp-topic-map__dot {
+          fill-opacity: 0.25;
+        }
+        .rdp-topic-map__year {
+          fill: var(--press-left, #0f9d7a);
+          fill-opacity: 0.85;
+          pointer-events: none;
+        }
+        .rdp-topic-map__plot[data-fill='trame'] .rdp-topic-map__dot:not([data-read='true']) {
+          vector-effect: non-scaling-stroke;
+          stroke: var(--dot-ink, var(--press-left, #0f9d7a));
+          stroke-width: 1;
+        }
+        .rdp-topic-map__plot[data-fill='trame'] .rdp-topic-map__dot,
+        .rdp-topic-map__plot[data-fill='relief'] .rdp-topic-map__dot {
+          fill-opacity: 1;
+        }
+        /* Blue, orange and aqua in that order: the three that hold apart
+           from one another under every colour blindness on this ground. */
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='1'] {
+          fill: #257de0;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='2'] {
+          fill: #f47230;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='3'] {
+          fill: #00b894;
+        }
+        .rdp-topic-map__bench {
+          display: flex;
+          align-items: center;
+          gap: var(--separation-1);
+          margin-block-end: var(--separation-1);
+          color: var(--color-light-grey);
+          font-size: var(--font-size-status-text);
         }
 
         .rdp-topic-map__dot,
