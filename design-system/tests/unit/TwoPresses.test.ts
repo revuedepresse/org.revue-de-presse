@@ -511,3 +511,26 @@ describe('TwoPresses — the map, given the whole screen', () => {
     );
   });
 });
+
+describe('TwoPresses — what the counts are counts of', () => {
+  it('names where the figures come from, and what they leave out', () => {
+    const page = mount(TwoPresses, { props });
+    const about = page.find('[data-test="about"]');
+
+    expect(about.exists()).toBe(true);
+    expect(about.element.tagName).toBe('SECTION');
+    expect(about.find('h2').text()).toBe('À propos');
+
+    const said = about.text();
+    // The two things a reader has to know before reading a number here.
+    expect(said, 'the daily ten are not named').toMatch(/dix publications les plus relayées de chaque jour/);
+    expect(said, 'the gap is not owned').toMatch(/exhaustif/);
+  });
+
+  it('stands under the three readings rather than inside one', () => {
+    const page = mount(TwoPresses, { props });
+    const about = page.find('[data-test="about"]');
+
+    expect(about.element.closest('[role="tabpanel"]'), 'the note is shut inside a reading').toBe(null);
+  });
+});
