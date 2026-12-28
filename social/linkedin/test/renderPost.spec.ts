@@ -29,7 +29,11 @@ describe('renderPost', () => {
         [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(entry).join('\n\n') +
         '\n' +
         '\n' +
-        'Retrouvez la revue de presse complète : https://play.google.com/store/apps/details?id=org.revue_2_presse\n' +
+        'Retrouvez la revue de presse complète : ' +
+        'https://revue-de-presse.org/2026-05-20/actualites-du-mercredi-20-mai-2026\n' +
+        '\n' +
+        "Installez l'application depuis votre téléphone Android : " +
+        'https://play.google.com/store/apps/details?id=org.revue_2_presse\n' +
         '\n' +
         '#RevueDePresse',
     );
@@ -82,9 +86,12 @@ describe('renderPost', () => {
     expect(matches).toHaveLength(1);
   });
 
-  it('omits the footer line when footerUrl is empty', () => {
+  it('omits the app line when footerUrl is empty, and still names the review', () => {
     const out = renderPost(SAMPLE, '2026-05-20', { hashtag: '#RevueDePresse' });
-    expect(out).not.toContain('Retrouvez la revue de presse complète');
+    expect(out).not.toContain('Installez');
+    // The review's address is derived from the day, not configured, so it is
+    // there whether or not an app link is.
+    expect(out).toContain('Retrouvez la revue de presse complète : ');
     expect(out).toContain('#RevueDePresse');
   });
 
@@ -94,14 +101,17 @@ describe('renderPost', () => {
     expect(out).not.toContain('#RevueDePresse');
   });
 
-  it('renders only the header + entries when both opts are empty', () => {
+  it('renders the header, the entries and the review link when both opts are empty', () => {
     const out = renderPost(SAMPLE.slice(0, 1), '2026-05-20');
     expect(out).toBe(
       'Top 10 des publications de presse parmi les plus relayées sur Bluesky le 20 mai 2026 :\n' +
         '\n' +
         ' 1. Outlet1\n' +
         '    Headline 1\n' +
-        '    https://bsky.app/profile/outlet1.bsky.social/post/abc1',
+        '    https://bsky.app/profile/outlet1.bsky.social/post/abc1\n' +
+        '\n' +
+        'Retrouvez la revue de presse complète : ' +
+        'https://revue-de-presse.org/2026-05-20/actualites-du-mercredi-20-mai-2026',
     );
   });
 
@@ -272,6 +282,54 @@ describe('renderPost', () => {
     expect(post).not.toContain('Retrouvez');
   });
 
+  // The footer promised the press review and linked the store listing, in
+  // both languages: the sentence described one thing and the URL opened
+  // another. The review link is the day's own page, which the post can work
+  // out for itself; the store listing keeps its own sentence.
+  describe('the closing links say what they open', () => {
+    const aPost = (): Highlight[] =>
+      [{ screenName: 'lemediatv', text: 'un sujet', url: 'https://x/1' }] as never;
+
+    it('links the day its own page, and names the app separately', () => {
+      const post = renderPost(aPost(), '2026-10-24', {
+        list: 'fr',
+        footerUrl: 'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=fr',
+      });
+      expect(post).toContain(
+        'Retrouvez la revue de presse complète : https://revue-de-presse.org/2026-10-24/',
+      );
+      expect(post).toContain(
+        "Installez l'application depuis votre téléphone Android : " +
+          'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=fr',
+      );
+      expect(post).not.toMatch(
+        /revue de presse complète : https:\/\/play\.google\.com/,
+      );
+    });
+
+    it('says both in English for the US list', () => {
+      const post = renderPost(
+        [{ screenName: 'propublica.org', text: 'a story', url: 'https://x/1' }] as never,
+        '2026-12-27',
+        {
+          list: 'us',
+          footerUrl: 'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=en',
+        },
+      );
+      expect(post).toContain('Read the full press review: https://revue-de-presse.org/en-US/');
+      expect(post).toContain(
+        'Install the app on your Android phone: ' +
+          'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=en',
+      );
+    });
+
+    it('still names the review when no app link is configured', () => {
+      const post = renderPost(aPost(), '2026-10-24', { list: 'fr' });
+      expect(post).toContain('Retrouvez la revue de presse complète : ');
+      expect(post).not.toContain('Installez');
+    });
+  });
+
   it('leaves a French post written exactly as it was', () => {
     const post = renderPost(
       [{ screenName: 'lemediatv', text: 'un sujet', url: 'https://x/1' }] as never,
@@ -281,6 +339,12 @@ describe('renderPost', () => {
 
     expect(post).toContain('Top 10 des publications de presse parmi les plus relayées sur Bluesky le 26 décembre 2026 :');
     expect(post).toContain("Pour recevoir ce top 10 chaque matin, inscrivez-vous à la lettre d'information des médias français : https://n");
-    expect(post).toContain('Retrouvez la revue de presse complète : https://f');
+    expect(post).toContain(
+      'Retrouvez la revue de presse complète : ' +
+        'https://revue-de-presse.org/2026-12-26/actualites-du-samedi-26-decembre-2026',
+    );
+    expect(post).toContain(
+      "Installez l'application depuis votre téléphone Android : https://f",
+    );
   });
 });
