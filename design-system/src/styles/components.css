@@ -1445,12 +1445,19 @@
           font-size: var(--font-size-status-text);
         }
         .rdp-share__ways {
-          display: flex;
-          flex-wrap: wrap;
+          display: grid;
+          /* One set of tracks for both rows, so every way is cut to the same
+             width. auto-fill, not auto-fit: auto-fit drops the tracks a row
+             does not use, and the row of three would stretch to the line and
+             come out wider than the row of five beneath it. */
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
           gap: var(--separation-1);
           margin: 0;
           padding: 0;
           list-style: none;
+        }
+        .rdp-share__ways > li {
+          display: grid;
         }
         /* One step between every row: the lead, the networks and the
            messengers are all a separation apart, as the ways within a row
@@ -1459,8 +1466,11 @@
           margin-block-start: var(--separation-1);
         }
         .rdp-share__way {
-          display: inline-flex;
+          display: flex;
           align-items: center;
+          /* Cut to one width, a way reads as one of a row rather than as a
+             label with room after it. */
+          justify-content: center;
           gap: 0.4rem;
           padding: 0.35rem 0.7rem;
           border: 1px solid var(--color-border);
