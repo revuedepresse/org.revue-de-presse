@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import { editionPrefixRedirectFor } from './edition-prefix-redirect';
 
 // Where the flag publishes the edition, the prefixed spelling is canonical
@@ -115,6 +118,9 @@ describe('editionPrefixRedirectFor, with the edition still unpublished', () => {
     expect(editionPrefixRedirectFor('/nous-contacter', {}, true)?.status).toBe(301);
   });
 
+  // The privacy policy is not in this list: it is a second name for the legal
+  // notice, and it was a duplicate of it before the prefix existed as well,
+  // so it goes to the document in either state.
   it('leaves every address the site already serves exactly where it is', () => {
     for (const path of [
       '/',
@@ -125,7 +131,6 @@ describe('editionPrefixRedirectFor, with the edition still unpublished', () => {
       '/sources',
       '/2026-12-26/actualites-du-samedi-26-decembre-2026',
       '/bluesky-callback',
-      '/politique-de-confidentialite',
     ]) {
       expect(editionPrefixRedirectFor(path, {}, false), `${path} must not move`).toBeUndefined();
     }
@@ -141,5 +146,59 @@ describe('editionPrefixRedirectFor, with the edition still unpublished', () => {
   it('leaves the US edition alone, which this flag publishes as a whole', () => {
     expect(editionPrefixRedirectFor('/en-US', {}, false)).toBeUndefined();
     expect(editionPrefixRedirectFor('/en-US/contact-us', {}, false)).toBeUndefined();
+  });
+});
+
+// The privacy policy is the legal notice under a second name: the one the
+// app-store and platform forms ask for it by. Serving it at three addresses
+// left three identical documents, each naming itself canonical.
+describe('the privacy policy, which is the legal notice under another name', () => {
+  const __dirname = dirname(fileURLToPath(import.meta.url));
+
+  it('sends the name the forms hold to the canonical document', () => {
+    expect(editionPrefixRedirectFor('/politique-de-confidentialite', {}, true)).toEqual({
+      to: '/fr-FR/mentions-legales',
+      status: 301,
+    });
+  });
+
+  it('sends the prefixed spelling there too, which no form and no link holds', () => {
+    expect(editionPrefixRedirectFor('/fr-FR/politique-de-confidentialite', {}, true)).toEqual({
+      to: '/fr-FR/mentions-legales',
+      status: 301,
+    });
+  });
+
+  it('lands on a document that does not redirect again', () => {
+    const target = editionPrefixRedirectFor('/politique-de-confidentialite', {}, true)?.to;
+    expect(editionPrefixRedirectFor(target as string, {}, true)).toBeUndefined();
+  });
+
+  it('resolves a trailing slash and carries a query', () => {
+    expect(editionPrefixRedirectFor('/politique-de-confidentialite/', {}, true)?.to).toBe(
+      '/fr-FR/mentions-legales',
+    );
+    expect(
+      editionPrefixRedirectFor('/politique-de-confidentialite', { utm_source: 'tiktok' }, true)?.to,
+    ).toBe('/fr-FR/mentions-legales?utm_source=tiktok');
+  });
+
+  it('names the unprefixed document while the edition is unpublished', () => {
+    expect(editionPrefixRedirectFor('/politique-de-confidentialite', {}, false)).toEqual({
+      to: '/mentions-legales',
+      status: 302,
+    });
+    expect(editionPrefixRedirectFor('/fr-FR/politique-de-confidentialite', {}, false)).toEqual({
+      to: '/mentions-legales',
+      status: 302,
+    });
+  });
+
+  // A route answering here as well would be a second copy of the document
+  // for anything that reaches the page without passing the middleware.
+  it('is no longer a page of its own', () => {
+    const page = readFileSync(join(__dirname, '../../pages/fr-FR/mentions-legales.vue'), 'utf8');
+    expect(page).not.toContain('politique-de-confidentialite');
+    expect(page).toContain("'/mentions-legales'");
   });
 });
