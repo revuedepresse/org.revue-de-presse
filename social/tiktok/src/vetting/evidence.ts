@@ -22,6 +22,8 @@ export type Evidence = {
   // looked up; a looked-up address counts only once a page confirms it.
   websiteSource?: 'handle' | 'mapping';
   websiteNamesPublisher?: boolean;
+  /** Whether any page actually read named the publisher. */
+  pagesNamedPublisher?: boolean;
   declarations: Declaration[];
   resolutions: Resolution[];
   pagesRead: string[];
