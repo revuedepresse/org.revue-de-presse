@@ -55,6 +55,7 @@
 
   import  { displayUrl, isTruncatedUrl } from '../utils/display-url';
 import  { refinePostText } from '../utils/post-text';
+import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
 import  { t, getLocale } from '../utils/i18n';
 import  { formatDate, formatTime } from '../utils/intl';
@@ -129,9 +130,9 @@ const written = computed(() => {
 const profileUrl = computed(() => {
 return `https://bsky.app/profile/${props.post.authorHandle}`;
 })
-const publicationUrl = computed(() => {
-return props.post.publicationUrl ?? `https://bsky.app/profile/${props.post.authorHandle}`;
-})
+const publicationUrl = computed(() =>
+  postPermalink(props.post.publicationUrl, props.post.authorHandle),
+);
 const bodySegments = computed(() => {
 const text = props.post.body ?? '';
 const out: Segment[] = [];

@@ -5,6 +5,7 @@ import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
 import { readingFromQuery } from '~/utils/year-readings';
+import { periodFromQuery } from '~/utils/timeline-address';
 import { YEAR_REVIEW_YEARS, yearReviewFromParam } from '~/utils/year-reviews';
 
 // Served with the figures of every period and the quotes of the one on
@@ -78,6 +79,27 @@ const readGrain = (next: string): void => {
   router.replace(sameAddressWith(route.path, route.query, { par: next }));
 };
 
+// The period a reader is on lives in the address, so a week can be sent to
+// somebody and Back walks the weeks. A dragged slider would otherwise leave
+// one history entry per step it crossed: the first move of a gesture is
+// pushed and the rest replace it, so Back leaves the gesture, not the week.
+const period = computed(() => periodFromQuery(route.query.semaine));
+
+let lastMove = 0;
+
+const moved = (key: string): void => {
+  year();
+  if (key === period.value) return;
+
+  const now = Date.now();
+  const dragging = now - lastMove < 500;
+  lastMove = now;
+
+  const to = sameAddressWith(route.path, route.query, { semaine: key });
+  if (dragging) router.replace(to);
+  else router.push(to);
+};
+
 const readYear = (year: number): void => {
   if (year === only.value) return;
   // The page is served with the quotes of one period, the first of the year
@@ -86,9 +108,11 @@ const readYear = (year: number): void => {
   asked.value = false;
   // The year is chosen inside a review, so the address keeps the edition the
   // reader is in: written out in French it sent them to the other one.
+  // A week of the year being left names nothing in the year being opened.
+  const { semaine: _left, ...carried } = route.query;
   router.push({
     path: yearReviewHtmlPathFor({ year, list: list.value }),
-    query: { ...route.query },
+    query: carried,
   });
 };
 </script>
@@ -103,10 +127,11 @@ const readYear = (year: number): void => {
     :years="years"
     :year="only"
     :grain="grain"
+    :period="period"
     @read="read"
     @year="readYear"
     @grain="readGrain"
-    @moved="year"
+    @moved="moved"
   >
     <template #map>
       <slot name="map" />

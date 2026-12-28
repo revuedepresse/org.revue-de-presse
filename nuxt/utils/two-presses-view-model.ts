@@ -6,6 +6,7 @@ import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue'
 import type { TwoPressesArtifact } from './two-presses-artifact';
 import type { Grain, PressPeriod, PressSide } from './two-presses';
 import { dateOfYmd } from './weeks';
+import { periodKeyOf } from './timeline-address';
 import { t, getLocale } from '@design-system/utils/i18n';
 import { reviewLabelOf } from './publisher-lists';
 
@@ -32,6 +33,9 @@ export type PressSideView = {
 
 export type PressPeriodView = {
   index: number;
+  // How the address names this period: the Monday for a week, the month for
+  // a month. Locale-free, so a link reads the same in either edition.
+  key: string;
   label: string;
   // Percentage of the loudest week in the span, for the year strip.
   height: number;
@@ -164,6 +168,7 @@ const viewOf = (
     periods: walked.map((period) => {
       return {
         index: period.index,
+        key: periodKeyOf(period),
         label: periodInWords(period),
         height: Math.round((totalOf(period) / loudest) * 100),
         ...(period.sides.length < 2 ||
