@@ -10,7 +10,7 @@ const artifact: TopicPublicationsArtifact = {
     { handle: 'b.fr', text: 'deux', at: '2026-01-02T19:00:00', likes: 5, reposts: 1 },
     { handle: 'c.fr', text: 'trois', at: '2026-02-02T19:00:00', likes: 9, reposts: 80 },
   ],
-  lists: [{ list: 'fr', regions: { '0': [0], '1': [1], '2': [2] } }],
+  lists: [{ list: 'presse-francaise', regions: { '0': [0], '1': [1], '2': [2] } }],
 };
 
 const headers: Record<string, string> = {};
@@ -42,19 +42,19 @@ const call = async (query: Record<string, string> = {}) => {
 
 describe('GET /api/revue-de-l-annee/carte/publications', () => {
   it('serves one subject, as it always has', async () => {
-    const body = await call({ sujet: '0', liste: 'fr' });
+    const body = await call({ sujet: '0', liste: 'presse-francaise' });
 
     expect(body.posts.map((post: { handle: string }) => post.handle)).toEqual(['a.fr']);
   });
 
   it('serves a family in one answer, so its count opens like a subject’s', async () => {
-    const body = await call({ sujets: '0,1,2', liste: 'fr' });
+    const body = await call({ sujets: '0,1,2', liste: 'presse-francaise' });
 
     expect(body.posts).toHaveLength(3);
   });
 
   it('ranks a family’s publications by how far they travelled, across its subjects', async () => {
-    const body = await call({ sujets: '0,1,2', liste: 'fr' });
+    const body = await call({ sujets: '0,1,2', liste: 'presse-francaise' });
 
     expect(body.posts.map((post: { handle: string }) => post.handle)).toEqual([
       'c.fr',
@@ -64,11 +64,11 @@ describe('GET /api/revue-de-l-annee/carte/publications', () => {
   });
 
   it('refuses a request that names no subject', async () => {
-    await expect(call({ liste: 'fr' })).rejects.toMatchObject({ statusCode: 400 });
+    await expect(call({ liste: 'presse-francaise' })).rejects.toMatchObject({ statusCode: 400 });
   });
 
   it('refuses a family whose subjects are not whole numbers', async () => {
-    await expect(call({ sujets: '0,deux', liste: 'fr' })).rejects.toMatchObject({
+    await expect(call({ sujets: '0,deux', liste: 'presse-francaise' })).rejects.toMatchObject({
       statusCode: 400,
     });
   });

@@ -89,9 +89,13 @@ describe('the declaration after the constellation shipped', () => {
   });
 
   it('states the same applicable count as the grid', () => {
-    const page = readFileSync(join(src, 'components/AccessibilityPage.vue'), 'utf8');
-    expect(page).toContain("68 s'appliquent");
-    expect(page).not.toContain("66 s'appliquent");
+    // The page reads its prose from the dictionary, so the number a reader
+    // meets is the dictionary's, and it has to be the grid's.
+    const said = JSON.parse(
+      readFileSync(join(src, 'locales/fr-FR.json'), 'utf8'),
+    )['accessibility.review'] as string;
+
+    expect(said).toContain("68 s'appliquent");
   });
 
   it('still states the site as non conforme, for want of a formal audit', () => {

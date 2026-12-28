@@ -6,7 +6,7 @@ const map = {
   years: [2025, 2026] as [number, number],
   lists: [
     {
-      list: 'fr' as const,
+      list: 'presse-francaise' as const,
       map: {
         articles: 4,
         regions: [
@@ -27,7 +27,7 @@ const publications = {
     { handle: 'lemonde.fr', text: 'trois', at: '2026-01-03T09:00:00', likes: 1, reposts: 1 },
     { handle: 'humanite.fr', text: 'quatre', at: '2026-01-04T09:00:00', likes: 1, reposts: 1 },
   ],
-  lists: [{ list: 'fr' as const, regions: { '0': [0, 1, 2], '1': [3] } }],
+  lists: [{ list: 'presse-francaise' as const, regions: { '0': [0, 1, 2], '1': [3] } }],
 };
 
 beforeEach(() => {
@@ -49,7 +49,7 @@ afterEach(() => {
 describe('the map served with the breadth of each keyword', () => {
   it('says how many titles carried each one', async () => {
     const handler = (await import('./carte.get')).default as any;
-    const served = await handler({ __query: { liste: 'fr' } });
+    const served = await handler({ __query: { liste: 'presse-francaise' } });
 
     const regions = served.lists[0].map.regions;
     expect(regions.find((r: any) => r.id === 0).carriers).toBe(2);
@@ -63,7 +63,7 @@ describe('the map served with the breadth of each keyword', () => {
       readTopicPublications: async () => undefined,
     }));
     const handler = (await import('./carte.get')).default as any;
-    const served = await handler({ __query: { liste: 'fr' } });
+    const served = await handler({ __query: { liste: 'presse-francaise' } });
 
     expect(served.lists[0].map.regions).toHaveLength(2);
     expect(served.lists[0].map.regions[0].carriers).toBeUndefined();
@@ -80,7 +80,7 @@ describe('the map counts what says the keyword', () => {
       { handle: 'c.fr', text: 'Gaza, un an après', at: '2025-01-03T09:00:00', likes: 1, reposts: 1 },
       { handle: 'd.fr', text: 'la grève des trains', at: '2026-01-04T09:00:00', likes: 1, reposts: 1 },
     ],
-    lists: [{ list: 'fr' as const, regions: { '0': [0, 1, 2], '1': [3] } }],
+    lists: [{ list: 'presse-francaise' as const, regions: { '0': [0, 1, 2], '1': [3] } }],
   };
 
   beforeEach(() => {
@@ -93,7 +93,7 @@ describe('the map counts what says the keyword', () => {
 
   it('gives a keyword the number of publications that say it', async () => {
     const handler = (await import('./carte.get')).default;
-    const served = await handler({ __query: { liste: 'fr' } } as any);
+    const served = await handler({ __query: { liste: 'presse-francaise' } } as any);
     const gaza = served.lists[0]!.map.regions.find((region: any) => region.id === 0);
 
     // Three are filed under it; the Cisjordanie one does not say the word.
@@ -106,7 +106,7 @@ describe('the map counts what says the keyword', () => {
 
   it('counts the ground once per publication, not once per keyword', async () => {
     const handler = (await import('./carte.get')).default;
-    const served = await handler({ __query: { liste: 'fr' } } as any);
+    const served = await handler({ __query: { liste: 'presse-francaise' } } as any);
     expect(served.lists[0]!.map.articles, 'three publications say a keyword').toBe(3);
   });
 });

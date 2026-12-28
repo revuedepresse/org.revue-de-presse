@@ -4,12 +4,17 @@ import { join } from 'node:path';
 import { asRead } from './topic-map-as-read';
 import { topicMapViewModel } from './topic-map-view-model';
 import type { TopicMap } from './topic-map';
+import { apiIdOf } from './publisher-lists';
 
 const whole = (): { years: [number, number]; map: TopicMap } => {
   const file = JSON.parse(
     readFileSync(join(__dirname, '../server/assets/revue-de-l-annee/topic-map.json'), 'utf8'),
   );
-  const entry = file.lists.find((list: { list: string }) => list.list === 'fr');
+  // The artifact names the list as the API does, which is not how the site
+  // spells it.
+  const entry = file.lists.find(
+    (list: { list: string }) => list.list === apiIdOf('presse-francaise'),
+  );
   return { years: file.years, map: entry.map };
 };
 

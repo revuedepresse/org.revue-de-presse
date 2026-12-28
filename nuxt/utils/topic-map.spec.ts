@@ -6,7 +6,7 @@ const article = (
   handle: string,
   day: string,
   engagement: number,
-): MapArticle => ({ text, handle, day, engagement, lists: ['fr'] });
+): MapArticle => ({ text, handle, day, engagement, lists: ['presse-francaise'] });
 
 const input = {
   articles: [
@@ -57,7 +57,7 @@ describe('buildTopicMap', () => {
 
   it('links the quote to the day it ran', () => {
     expect(map.regions[0]?.headline?.href).toBe(
-      '/2026-03-03/actualites-du-mardi-3-mars-2026',
+      '/fr-FR/2026-03-03/actualites-du-mardi-3-mars-2026',
     );
   });
 

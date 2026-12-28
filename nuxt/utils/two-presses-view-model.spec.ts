@@ -6,8 +6,8 @@ const artifact: TwoPressesArtifact = {
   span: { from: '2025-03-10', to: '2026-11-02' },
   months: [],
   presses: [
-    { list: 'fr', label: 'Médias français' },
-    { list: 'coop-medias', label: 'Coop-médias' },
+    { list: 'presse-francaise', label: 'Médias français' },
+    { list: 'medias-societaires-coop-medias', label: 'Coop-médias' },
   ],
   weeks: [
     {
@@ -159,7 +159,7 @@ describe('twoPressesViewModel', () => {
 
   it('falls back to the day it ran when the post has no address of its own', () => {
     expect(weeks[0]?.sides[1]?.articles[0]?.href).toBe(
-      '/2026-11-05/actualites-du-jeudi-5-novembre-2026',
+      '/fr-FR/2026-11-05/actualites-du-jeudi-5-novembre-2026',
     );
   });
 
@@ -223,8 +223,8 @@ describe('the sides carry the site’s name for the list, not the capture’s', 
     const stale = {
       ...artifact,
       presses: [
-        { list: 'fr' as const, label: 'Presse établie' },
-        { list: 'coop-medias' as const, label: 'Presse indépendante' },
+        { list: 'presse-francaise' as const, label: 'Presse établie' },
+        { list: 'medias-societaires-coop-medias' as const, label: 'Presse indépendante' },
       ],
     };
 

@@ -24,6 +24,7 @@ import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../util
 const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
 import { publishedFeedSources } from '../../utils/feeds';
+import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
 import { YEAR_REVIEWS } from '../../utils/year-reviews';
 import { yearReviewMarkdownPathFor } from '../../utils/addresses';
 

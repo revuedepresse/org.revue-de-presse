@@ -10,12 +10,12 @@ const record = (): TopicPublicationsArtifact => ({
     { handle: 'c.fr', text: 'des loups dans le Gaza du nord', at: '2025-04-01T08:00:00' },
     { handle: 'd.fr', text: 'le climatique du moment', at: '2026-05-01T08:00:00' },
   ] as TopicPublicationsArtifact['posts'],
-  lists: [{ list: 'fr', regions: { 7: [0, 1, 2], 9: [3] } }],
+  lists: [{ list: 'presse-francaise', regions: { 7: [0, 1, 2], 9: [3] } }],
 });
 
 describe('counting what a keyword holds', () => {
   it('counts the publications that say the keyword, not those filed beside them', () => {
-    const counted = articlesPerRegion(record(), 'fr', [
+    const counted = articlesPerRegion(record(), 'presse-francaise', [
       { id: 7, label: 'Gaza' },
       { id: 9, label: 'climat' },
     ]);
@@ -28,7 +28,7 @@ describe('counting what a keyword holds', () => {
   });
 
   it('counts each year apart, so a year reads its own number', () => {
-    const counted = articlesPerRegion(record(), 'fr', [{ id: 7, label: 'Gaza' }]);
+    const counted = articlesPerRegion(record(), 'presse-francaise', [{ id: 7, label: 'Gaza' }]);
     expect(counted.get(7)?.years).toEqual([
       { year: 2025, articles: 1 },
       { year: 2026, articles: 1 },
@@ -36,14 +36,14 @@ describe('counting what a keyword holds', () => {
   });
 
   it('takes any of a keyword’s words, however the label writes them', () => {
-    const counted = articlesPerRegion(record(), 'fr', [{ id: 7, label: 'gaza / cisjordanie' }]);
+    const counted = articlesPerRegion(record(), 'presse-francaise', [{ id: 7, label: 'gaza / cisjordanie' }]);
     expect(counted.get(7)?.articles, 'one of the words is enough').toBe(3);
   });
 });
 
 describe('who carried a keyword, counted the way the keyword is counted', () => {
   it('tallies each title by the publications that say the word', () => {
-    const outlets = outletsPerRegion(record(), 'fr', [{ id: 7, label: 'Gaza' }]);
+    const outlets = outletsPerRegion(record(), 'presse-francaise', [{ id: 7, label: 'Gaza' }]);
     // b.fr is filed under Gaza and says none of its words, so it carries none.
     expect(outlets.get(7)).toEqual([
       { handle: 'a.fr', articles: 1, years: [{ year: 2026, articles: 1 }] },
@@ -59,7 +59,7 @@ describe('who carried a keyword, counted the way the keyword is counted', () => 
     ] as TopicPublicationsArtifact['posts'];
     two.lists[0]!.regions[7] = [0, 1, 2, 4];
 
-    const outlets = outletsPerRegion(two, 'fr', [{ id: 7, label: 'Gaza' }]);
+    const outlets = outletsPerRegion(two, 'presse-francaise', [{ id: 7, label: 'Gaza' }]);
     expect(outlets.get(7)?.[0]).toEqual({
       handle: 'a.fr',
       articles: 2,
@@ -78,7 +78,7 @@ describe('who carried a keyword, counted the way the keyword is counted', () => 
     ] as TopicPublicationsArtifact['posts'];
     many.lists[0]!.regions[7] = [0, 1, 2, 4];
 
-    const outlets = outletsPerRegion(many, 'fr', [{ id: 7, label: 'Gaza' }]);
+    const outlets = outletsPerRegion(many, 'presse-francaise', [{ id: 7, label: 'Gaza' }]);
     expect(outlets.get(7)?.map((outlet) => outlet.handle)).toEqual(['c.fr', 'a.fr']);
   });
 });

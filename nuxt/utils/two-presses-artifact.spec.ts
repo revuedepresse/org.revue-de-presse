@@ -32,7 +32,7 @@ describe('buildTwoPresses', () => {
 
   it('names the two worlds, so the page does not hard-code them', () => {
     const built = buildTwoPresses(input);
-    expect(built.presses.map((p) => p.list)).toEqual(['fr', 'coop-medias']);
+    expect(built.presses.map((p) => p.list)).toEqual(['presse-francaise', 'medias-societaires-coop-medias']);
   });
 
   it('carries every week of the collection, not one year of it', () => {
@@ -87,8 +87,8 @@ describe('what the page has to carry to show one week', () => {
   const whole: TwoPressesArtifact = {
     span: { from: '2025-01-06', to: '2026-12-21' },
     presses: [
-      { list: 'fr', label: 'Médias français' },
-      { list: 'coop-medias', label: 'Coop-médias' },
+      { list: 'presse-francaise', label: 'Médias français' },
+      { list: 'medias-societaires-coop-medias', label: 'Coop-médias' },
     ],
     weeks: [period('week', 2025, 52), period('week', 2026, 51), period('week', 2026, 52)],
     months: [period('month', 2026, 12)],
@@ -151,8 +151,8 @@ describe('the opening of a review that reads one year', () => {
   const artifact = {
     span: { from: '2025-03-03', to: '2026-12-21' },
     presses: [
-      { list: 'fr', label: 'A' },
-      { list: 'coop-medias', label: 'B' },
+      { list: 'presse-francaise', label: 'A' },
+      { list: 'medias-societaires-coop-medias', label: 'B' },
     ],
     weeks: [periodOf('week', 2025, 10), periodOf('week', 2026, 1), periodOf('week', 2026, 2)],
     months: [periodOf('month', 2025, 3), periodOf('month', 2026, 1)],

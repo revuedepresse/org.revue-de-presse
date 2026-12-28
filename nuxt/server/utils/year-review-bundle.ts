@@ -21,9 +21,13 @@ import type { YearThemes } from '../../utils/year-themes-artifact';
 import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
 import type { TopicPublicationsArtifact } from '../../utils/topic-publications';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
+import { apiIdOf } from '../../utils/publisher-lists';
 
+// The artifacts are named as the API named the list, not as the site spells
+// it: those files were written before the site renamed its lists, and the
+// API's vocabulary is what they carry.
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
-  `revue-de-l-annee/${variant.year}-${variant.list}.json`;
+  `revue-de-l-annee/${variant.year}-${apiIdOf(variant.list)}.json`;
 
 export const readYearReviewBundle = async (
   variant: YearReviewVariant,

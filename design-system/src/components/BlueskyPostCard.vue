@@ -84,7 +84,7 @@ dayOnly?: boolean;
 publicationUrl?: string;
 // The language of the post text, when the source states one, as a BCP 47
 // tag. Left undefined the body declares nothing and inherits the page's
-// French: a lang="" is invalid, and defaulting to "fr" would assert a
+// French: a lang="" is invalid, and defaulting to "presse-francaise" would assert a
 // language the source never claimed.
 lang?: string;
 }

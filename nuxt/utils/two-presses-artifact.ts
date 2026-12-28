@@ -4,8 +4,8 @@ import { twoPressesOf, type PressDay, type PressPeriod } from './two-presses';
 // The two lists share no outlet: one is the established press, the other the
 // independent and cooperative press. That is the comparison this artifact is
 // for, so the lists are named here rather than guessed at by the page.
-export const ESTABLISHED: PublisherListId = 'fr';
-export const COOPERATIVE: PublisherListId = 'coop-medias';
+export const ESTABLISHED: PublisherListId = 'presse-francaise';
+export const COOPERATIVE: PublisherListId = 'medias-societaires-coop-medias';
 
 export type TwoPressesArtifact = {
   // Every week the collection covers, oldest first.

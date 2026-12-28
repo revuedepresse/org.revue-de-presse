@@ -2555,7 +2555,6 @@
           gap: var(--separation-2);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
           font-size: var(--font-size-vanity-metric);
-          line-height: var(--line-spacing-vanity-metric, 25px);
           font-variant-numeric: tabular-nums;
           line-height: var(--line-spacing-vanity-metric, calc(5 / 3));
         }

@@ -17,7 +17,6 @@ import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
 import { t } from '@design-system/utils/i18n';
-import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import {
   descriptionFor,
@@ -170,7 +169,7 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 // The document's language is the edition's: a screen reader and a search
 // engine both take this at its word.
-useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
+useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'presse-francaise' } }));
 
 useHead(() => {
   if (isLive.value) {

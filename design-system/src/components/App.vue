@@ -63,33 +63,9 @@
           "
           :showNewsletter="showNewsletter"
           :pageLinks="pageLinks"
+          :yearReviewHref="yearReviewHref"
+          :yearReviewLabel="yearReviewLabel"
         ></Sidebar>
-            :yearReviewHref="yearReviewHref"
-            :yearReviewLabel="yearReviewLabel"
-              :yearReviews="sitemapYearReviews"
-          <template v-if="currentView === 'year-review' && !!yearReview">
-            <YearReviewPage
-              :year="yearReview?.year ?? 0"
-              :listLabel="yearReview?.listLabel ?? ''"
-              :intro="yearReview?.intro ?? ''"
-              :coverage="yearReview?.coverage ?? []"
-              :standings="yearReview.standings"
-              :charts="yearReview?.charts ?? []"
-              :grid="yearReview?.grid"
-            ></YearReviewPage>
-          <template v-if="currentView === 'year-review' && !!yearReview">
-            <YearReviewPage
-              :year="yearReview?.year ?? 0"
-              :listLabel="yearReview?.listLabel ?? ''"
-              :intro="yearReview?.intro ?? ''"
-              :coverage="yearReview?.coverage ?? []"
-              :charts="yearReview?.charts ?? []"
-              :comparison="yearReview?.comparison"
-            ></YearReviewPage>
-
-          </template>
-
-          </template>
       </div>
       <main
         id="contenu-principal"
@@ -386,8 +362,7 @@ type ViewKey =
   | "sitemap"
   | "newsletter"
   | "newsletter-coop-medias"
-  | "newsletter-us";
-  | "newsletter-coop-medias"
+  | "newsletter-us"
   | "year-review";
 type AppProps = {
   // Passed through to the site map, which lists them as plain links: the

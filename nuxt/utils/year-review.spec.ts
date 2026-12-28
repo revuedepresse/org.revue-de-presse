@@ -26,7 +26,7 @@ describe('aggregateYear', () => {
   it('counts appearances, not days times ten, on a short day', () => {
     const a = aggregateYear({
       year: 2026,
-      list: 'coop-medias',
+      list: 'medias-societaires-coop-medias',
       days: [day('2026-01-01', [['x', 1, 0], ['y', 1, 0]])],
     });
     expect(a.coverage.collectedDays).toBe(1);
@@ -38,7 +38,7 @@ describe('aggregateYear', () => {
   it('separates appearances from days present when an outlet holds two slots', () => {
     const a = aggregateYear({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [day('2026-01-01', [['afp.com', 1, 0], ['afp.com', 2, 0]])],
     });
     const afp = a.standings.find((s) => s.handle === 'afp.com')!;
@@ -50,7 +50,7 @@ describe('aggregateYear', () => {
   it('counts a streak in consecutive days, and breaks it on a gap', () => {
     const a = aggregateYear({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [
         day('2026-01-01', [['x', 1, 0]]),
         day('2026-01-02', [['x', 1, 0]]),
@@ -65,7 +65,7 @@ describe('aggregateYear', () => {
   it('buckets the clock from each record timestamp, skipping unparsable ones', () => {
     const a = aggregateYear({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [
         day('2026-01-01', [
           ['x', 1, 0, '2026-01-01T17:23:12'],
@@ -82,7 +82,7 @@ describe('aggregateYear', () => {
   it('never carries post text or publication ids into the aggregate', () => {
     const a = aggregateYear({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [
         {
           day: '2026-01-01',
@@ -109,7 +109,7 @@ describe('the ranking an aggregate was built from', () => {
     // grid cell compare one ranking against the other without saying so.
     const aggregate = aggregateYear({
       year: 2026,
-      list: 'coop-medias',
+      list: 'medias-societaires-coop-medias',
       ranking: 'first-sighting',
       days: [{ day: '2026-04-01', records: [] }],
     });
@@ -120,7 +120,7 @@ describe('the ranking an aggregate was built from', () => {
   it('defaults to the end-of-day ranking, the one every list carries', () => {
     const aggregate = aggregateYear({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       days: [{ day: '2026-04-01', records: [] }],
     });
 

@@ -33,10 +33,6 @@ const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).l
 // splits out, so an end-of-string anchor would eat the space that separates
 // a word from the mention or link beginning the next run.
 const withoutTrailingSpaces = (s: string): string => s.replace(/[ \t]+(?=\r?\n)/g, '');
-// Spaces before a line break only. A span handed to this function can end
-// mid-sentence — the card splits a body at each mention and link — so the
-// space at its end belongs to the author's text.
-const withoutTrailingSpaces = (s: string): string => s.replace(/[ \t]+(?=\n)/g, '');
 
 export const refinePostText = (raw: string): TextPiece[] => {
   const value = withoutTrailingSpaces(raw);

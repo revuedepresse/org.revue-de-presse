@@ -267,7 +267,7 @@ export const yearReviewTitleFor = (variant: YearReviewVariant): string => {
   const base = `Revue de presse — l’année ${variant.year}`;
   // The French media are what the site shows without ?liste=, so an address
   // that does not name a list is not describing one.
-  return variant.list === DEFAULT_LIST ? base : `${base} — ${yearReviewListLabel(variant)}`;
+  return isDefaultList(variant.list) ? base : `${base} — ${yearReviewListLabel(variant)}`;
 };
 
 export const yearReviewDescriptionFor = (variant: YearReviewVariant): string =>

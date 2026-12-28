@@ -184,18 +184,16 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // of the file still walks each archive in the order it had on its own.
   const dynamic: SitemapUrl[] = DAY_VARIANTS.flatMap((variant) => dated(variant));
 
-  return [...fixed, ...dynamic];
-  // The year review, in both representations. Unlike the dated pages, the HTML
+  // The year review. Unlike the dated pages, the HTML
   // is advertised for every list: there are six addresses in all, not
   // thousands, so there is no crawl budget to protect by hiding them, and each
   // is a genuinely different reading rather than a near-duplicate.
   const yearReviews: SitemapUrl[] = YEAR_REVIEW_VARIANTS.flatMap((variant) => {
     const lastmod = yearReviewLastmod(variant.year);
     return [
-      { loc: yearReviewHtmlPathFor(variant), lastmod, changefreq: 'yearly' as const },
-      { loc: yearReviewMarkdownPathFor(variant), lastmod, changefreq: 'yearly' as const },
+      { loc: yearReviewHtmlPathFor(variant), lastmod },
     ];
   });
 
-  return [...fixed, ...yearReviews, ...dynamic, ...markdown];
+  return [...fixed, ...yearReviews, ...dynamic];
 };

@@ -21,7 +21,14 @@ type Worker = {
 const load = (kept: (lookup: Lookup) => unknown = () => undefined): { worker: Worker; asked: Lookup[] } => {
   const asked: Lookup[] = [];
   const context = createContext({
-    self: { addEventListener: () => undefined, location: { origin: 'https://revue-de-presse.org' } },
+    self: {
+      addEventListener: () => undefined,
+      // The worker stamps its stores from the build in its own address.
+      location: {
+        origin: 'https://revue-de-presse.org',
+        href: 'https://revue-de-presse.org/sw.js?build=test',
+      },
+    },
     caches: {
       open: async () => ({ put: async () => undefined }),
       match: async (request: { url: string } | string, options?: { ignoreSearch?: boolean }) => {
@@ -41,6 +48,7 @@ const load = (kept: (lookup: Lookup) => unknown = () => undefined): { worker: Wo
     setTimeout,
     Promise,
     Error,
+    URL,
   });
   runInContext(`${source}\n;globalThis.__worker = { planFor, staleStores, fromNetwork };`, context);
   return { worker: (context as { __worker: Worker }).__worker, asked };
@@ -116,9 +124,15 @@ describe('what the worker shows a reader with no network', () => {
 });
 
 describe('what the worker drops when a build replaces it', () => {
-  it('drops its own older stores and nothing else', () => {
+  // Stores are stamped with the build that opened them, so every store of
+  // another build is stale and nobody else's is touched.
+  it('drops its own stores from other builds and nothing else', () => {
     expect(
-      worker.staleStores(['rdp-pages-v0', 'rdp-pages-v1', 'someone-elses-cache']),
-    ).toEqual(['rdp-pages-v0']);
+      worker.staleStores([
+        'rdp-pages-test',
+        'rdp-pages-an-older-build',
+        'someone-elses-cache',
+      ]),
+    ).toEqual(['rdp-pages-an-older-build']);
   });
 });

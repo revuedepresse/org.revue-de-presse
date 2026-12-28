@@ -734,8 +734,8 @@ test.describe('a list asked for after a year is the list that is drawn', () => {
     );
 
   for (const [from, to, label] of [
-    ['fr', 'coop-medias', 'Coop-médias'],
-    ['coop-medias', 'fr', 'Médias français'],
+    ['presse-francaise', 'medias-societaires-coop-medias', 'Coop-médias'],
+    ['medias-societaires-coop-medias', 'presse-francaise', 'Médias français'],
   ] as const) {
     test(`draws ${to} after the year has been switched, coming from ${from}`, async ({
       page,

@@ -73,11 +73,15 @@ const RANKING_WORDS: Record<string, Record<string, string>> = {
   'fr-FR': { 'fin-de-journee': 'Fin de journée', 'premiere-mesure': 'Première mesure' },
   'en-US': { 'fin-de-journee': 'End of day', 'premiere-mesure': 'First measure' },
 };
+// An empty list, not the two choices: the sidebar hides a picker with fewer
+// than two entries, so this is how a one-ranking view declines to offer one.
 const rankingChoices = computed(() =>
-  RANKING_CHOICES.map((choice) => ({
-    ...choice,
-    label: RANKING_WORDS[editionLocale.value]?.[choice.id] ?? choice.label,
-  })),
+  viewHasRanking(props.initialView ?? 'main')
+    ? RANKING_CHOICES.map((choice) => ({
+        ...choice,
+        label: RANKING_WORDS[editionLocale.value]?.[choice.id] ?? choice.label,
+      }))
+    : [],
 );
 
 const editionLocale = computed(() => splitEdition(route.path).locale);
@@ -272,12 +276,6 @@ const yearReviewHref = computed(
 );
 const yearReviewLabel = computed(() => `Revue de l'année ${LATEST_YEAR_REVIEW}`);
 const sitemapYearReviews = yearReviewSitemapEntries();
-
-// An empty list, not the two choices: the sidebar hides a picker with fewer
-// than two entries, so this is how a one-ranking view declines to offer one.
-const rankingChoices = computed(() =>
-  viewHasRanking(props.initialView ?? 'main') ? RANKING_CHOICES : [],
-);
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 // The calendar blanks this day and every later one: it is the first day
@@ -659,7 +657,7 @@ function onViewChange(view: ViewKey) {
     }
     const query = viewHasRanking(view)
       ? listQuery.value
-      : { ...(selectedListId.value === 'fr' ? {} : { liste: selectedListId.value }) };
+      : { ...(selectedListId.value === 'presse-francaise' ? {} : { liste: selectedListId.value }) };
     router.push({ path: target, query });
   }
 }
@@ -682,7 +680,7 @@ function hrefForList(id: string): string {
   return `${urlForDate(day, listId)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
   const view = props.initialView ?? 'main';
   const query = {
-    ...(listId === 'fr' ? {} : { liste: listId }),
+    ...(listId === 'presse-francaise' ? {} : { liste: listId }),
     ...(viewHasRanking(view) ? rankingQuery.value : {}),
   };
   const path = viewKeepsItsPath(view)

@@ -6,7 +6,7 @@ const article = (
 ): PublicationArticle => ({
   day: '2025-03-05',
   at: '2025-03-05T08:12:00',
-  lists: ['fr', 'fr-coop-medias'],
+  lists: ['presse-francaise', 'presse-francaise-et-medias-societaires-coop-medias'],
   likes: 10,
   reposts: 2,
   engagement: 12,
@@ -19,14 +19,14 @@ const input = {
     article({ handle: 'humanite.fr', text: 'Gaza : les hôpitaux', engagement: 900 }),
     article({ handle: 'rfi.fr', text: 'Gaza : les otages', engagement: 50 }),
     article({ handle: 'lemonde.fr', text: 'Grève des trains', engagement: 400 }),
-    article({ handle: 'mediapart.fr', text: 'Coopérative', engagement: 20, lists: ['coop-medias'] }),
+    article({ handle: 'mediapart.fr', text: 'Coopérative', engagement: 20, lists: ['medias-societaires-coop-medias'] }),
   ],
   assignment: [0, 0, 0, 1, 0],
   years: [2025, 2026] as [number, number],
 };
 
 const artifact = buildTopicPublications(input);
-const fr = artifact.lists.find((entry) => entry.list === 'fr');
+const fr = artifact.lists.find((entry) => entry.list === 'presse-francaise');
 const region = (id: number) => (fr?.regions[String(id)] ?? []).map((at) => artifact.posts[at]);
 
 describe('buildTopicPublications', () => {
@@ -43,7 +43,7 @@ describe('buildTopicPublications', () => {
   });
 
   it('gives a list only the articles that list ranked', () => {
-    const coop = artifact.lists.find((entry) => entry.list === 'coop-medias');
+    const coop = artifact.lists.find((entry) => entry.list === 'medias-societaires-coop-medias');
     expect((coop?.regions['0'] ?? []).map((at) => artifact.posts[at]?.handle)).toEqual([
       'mediapart.fr',
     ]);

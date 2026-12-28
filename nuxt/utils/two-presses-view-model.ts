@@ -204,8 +204,8 @@ export const twoPressesViewModel = (
   // a review built months ago must not keep calling a list by a name the
   // site has stopped using.
   const labels: [string, string] = [
-    reviewLabelOf(artifact.presses[0]?.list ?? 'fr'),
-    reviewLabelOf(artifact.presses[1]?.list ?? 'coop-medias'),
+    reviewLabelOf(artifact.presses[0]?.list ?? 'presse-francaise'),
+    reviewLabelOf(artifact.presses[1]?.list ?? 'medias-societaires-coop-medias'),
   ];
 
   return {

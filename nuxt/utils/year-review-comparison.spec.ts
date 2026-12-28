@@ -7,7 +7,7 @@ import { aggregateYear, type SnapshotRecord, type YearReviewAggregate } from './
 const aggregateWith = (handles: string[], year = 2026): YearReviewAggregate =>
   aggregateYear({
     year,
-    list: 'fr',
+    list: 'presse-francaise',
     days: handles.map((handle, i) => ({
       day: `${year}-01-${String(i + 1).padStart(2, '0')}`,
       // Earlier handles get more appearances, so rank follows the array order.
@@ -100,12 +100,12 @@ describe('the shared window is applied, not merely described', () => {
     // window, the page must say so rather than print 290 regardless.
     const before = aggregateYear({
       year: 2025,
-      list: 'fr',
+      list: 'presse-francaise',
       days: withinSharedWindow(dayList(2025, '2025-03-04', '2025-12-18')),
     });
     const after = aggregateYear({
       year: 2026,
-      list: 'fr',
+      list: 'presse-francaise',
       // Three days short inside the window.
       days: withinSharedWindow(dayList(2026, '2026-03-07', '2026-12-18')),
     });
@@ -118,8 +118,8 @@ describe('the shared window is applied, not merely described', () => {
   it('says the two windows are equal only when the data says so', () => {
     const days = (y: number) => withinSharedWindow(dayList(y, `${y}-01-01`, `${y}-12-31`));
     const c = compareYears(
-      aggregateYear({ year: 2025, list: 'fr', days: days(2025) }),
-      aggregateYear({ year: 2026, list: 'fr', days: days(2026) }),
+      aggregateYear({ year: 2025, list: 'presse-francaise', days: days(2025) }),
+      aggregateYear({ year: 2026, list: 'presse-francaise', days: days(2026) }),
     );
     expect(c.sharedWindow.daysBefore).toBe(290);
     expect(c.sharedWindow.daysAfter).toBe(290);

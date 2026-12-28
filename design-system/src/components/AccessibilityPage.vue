@@ -8,9 +8,6 @@
     <p>{{ t("accessibility.scope") }}</p>
     <p>{{ t("accessibility.review") }}</p>
     <h2 id="acc-done">{{ t("accessibility.done.heading") }}</h2>
-      par un. 68 s'appliquent à ce site, et cette revue les trouve tous
-      par un. 66 s'appliquent à ce site, et cette revue les trouve tous
-      par un. 68 s'appliquent à ce site, et cette revue les trouve tous
     <ul aria-labelledby="acc-done">
       <li>{{ t("accessibility.done.contrast") }}</li>
       <li>{{ t("accessibility.done.focus") }}</li>

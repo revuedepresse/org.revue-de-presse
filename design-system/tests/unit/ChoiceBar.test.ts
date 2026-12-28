@@ -5,10 +5,10 @@ import ChoiceBar from '../../src/components/ChoiceBar.vue';
 
 const props = {
   legend: 'Liste lue',
-  chosen: 'fr',
+  chosen: 'presse-francaise',
   choices: [
-    { key: 'fr', label: 'Médias français' },
-    { key: 'coop-medias', label: 'Coop-médias' },
+    { key: 'presse-francaise', label: 'Médias français' },
+    { key: 'medias-societaires-coop-medias', label: 'Coop-médias' },
     { key: 'both', label: 'Les deux' },
   ],
 };
@@ -45,7 +45,7 @@ describe('ChoiceBar — one of a handful, chosen in place', () => {
   });
 
   it('marks the one on screen, and only that one', () => {
-    const page = mount(ChoiceBar, { props: { ...props, chosen: 'coop-medias' } });
+    const page = mount(ChoiceBar, { props: { ...props, chosen: 'medias-societaires-coop-medias' } });
     expect(
       page.findAll('input[type="radio"]').map((radio) => (radio.element as HTMLInputElement).checked),
     ).toEqual([false, true, false]);
@@ -54,6 +54,6 @@ describe('ChoiceBar — one of a handful, chosen in place', () => {
   it('says which one a reader chose', async () => {
     const page = mount(ChoiceBar, { props });
     await page.findAll('input[type="radio"]')[1]?.setValue(true);
-    expect(page.emitted('choose')).toEqual([['coop-medias']]);
+    expect(page.emitted('choose')).toEqual([['medias-societaires-coop-medias']]);
   });
 });

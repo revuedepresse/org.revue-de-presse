@@ -59,7 +59,7 @@ const headlineOf = (
   list: PublisherListId,
 ): CardHeadline | undefined => {
   if (!headline) return undefined;
-  const query = list === 'fr' ? '' : `?liste=${list}`;
+  const query = list === 'presse-francaise' ? '' : `?liste=${list}`;
   return {
     quote: `« ${headline.text} »`,
     source: `— ${headline.handle}`,

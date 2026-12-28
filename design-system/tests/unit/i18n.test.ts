@@ -66,7 +66,7 @@ describe('every choice the map offers has its words', () => {
         `topic-map.arrangement.${how}.hint`,
         `topic-map.arrangement.${how}.short`,
       ]),
-      ...['fr', 'coop-medias', 'fr-coop-medias'].flatMap((list) => [
+      ...['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias'].flatMap((list) => [
         `topic-map.list.${list}.hint`,
         `topic-map.list.${list}.short`,
       ]),

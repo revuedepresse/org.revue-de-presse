@@ -5,13 +5,13 @@ import { mount } from '@vue/test-utils';
 import ChoiceBar from '../../src/components/ChoiceBar.vue';
 
 const choices = [
-  { key: 'fr', label: 'Presse établie', hint: 'Les titres de la presse française.' },
+  { key: 'presse-francaise', label: 'Presse établie', hint: 'Les titres de la presse française.' },
   { key: 'coop', label: 'Sociétaires de Coop-médias', hint: 'Les médias membres de la coopérative.' },
 ];
 
 describe('a choice says what it does, not only what it is called', () => {
   it('carries its explanation where a reader and a screen reader both reach it', async () => {
-    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'presse-francaise', choices } });
 
     const hints = page.findAll('[data-test="choice-hint"]');
     expect(hints.length, 'one hint per choice').toBe(2);
@@ -22,7 +22,7 @@ describe('a choice says what it does, not only what it is called', () => {
   });
 
   it('shows the explanation while a choice is pointed at or focused', async () => {
-    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'presse-francaise', choices } });
     const labels = page.findAll('.rdp-choice-bar__choice');
 
     expect(page.find('[data-test="choice-hint"]').attributes('data-open')).toBe('false');
@@ -48,8 +48,8 @@ describe('a narrow screen gets the short name', () => {
     const page = mount(ChoiceBar, {
       props: {
         legend: 'Liste lue',
-        chosen: 'fr',
-        choices: [{ key: 'fr', label: 'Presse établie', short: 'Presse' }],
+        chosen: 'presse-francaise',
+        choices: [{ key: 'presse-francaise', label: 'Presse établie', short: 'Presse' }],
       },
     });
     expect(page.find('.rdp-choice-bar__long').text()).toBe('Presse établie');
@@ -68,7 +68,7 @@ describe('a narrow screen gets the short name', () => {
 describe('a note never leaves the window', () => {
   it('slides back by what it overruns, and no further', async () => {
     const page = mount(ChoiceBar, {
-      props: { legend: 'Liste lue', chosen: 'fr', choices },
+      props: { legend: 'Liste lue', chosen: 'presse-francaise', choices },
       attachTo: document.body,
     });
     const note = page.findAll('[data-test="choice-hint"]')[1]!.element as HTMLElement;
@@ -86,7 +86,7 @@ describe('a note never leaves the window', () => {
 
   it('slides forward when it would start before the edge', async () => {
     const page = mount(ChoiceBar, {
-      props: { legend: 'Liste lue', chosen: 'fr', choices },
+      props: { legend: 'Liste lue', chosen: 'presse-francaise', choices },
       attachTo: document.body,
     });
     const note = page.findAll('[data-test="choice-hint"]')[0]!.element as HTMLElement;
@@ -101,7 +101,7 @@ describe('a note never leaves the window', () => {
 
 describe('a press always says what was pressed', () => {
   it('speaks up even when the browser already marked that radio', async () => {
-    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'presse-francaise', choices } });
     const second = page.findAll('.rdp-choice-bar__input')[1]!;
 
     // The browser marks the radio itself; a second press on it fires no
@@ -117,7 +117,7 @@ describe('a press always says what was pressed', () => {
 
 describe('the bar telling a reader something rises above the others', () => {
   it('says so while a note is open, and stops saying so when it closes', async () => {
-    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'presse-francaise', choices } });
     expect(page.find('fieldset').attributes('data-telling')).toBe('false');
 
     await page.findAll('.rdp-choice-bar__choice')[0]!.trigger('pointerenter');
@@ -131,7 +131,7 @@ describe('the bar telling a reader something rises above the others', () => {
 describe('a reader with no pointer still gets the note', () => {
   it('shows the pressed choice’s note for a while, then lets it go', async () => {
     vi.useFakeTimers();
-    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'fr', choices } });
+    const page = mount(ChoiceBar, { props: { legend: 'Liste lue', chosen: 'presse-francaise', choices } });
     const second = page.findAll('.rdp-choice-bar__input')[1]!;
 
     await second.trigger('click');
