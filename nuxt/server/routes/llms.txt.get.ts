@@ -14,9 +14,12 @@ import { SITE_ORIGIN, markdownPathFor } from '../../utils/addresses';
 import {
   DEFAULT_LOCALE,
   editionRoot,
+  isPublished,
   listsForLocale,
   pathForPage,
-  publishedLists,
+  rankingLabelIn,
+  rankingSegment,
+  segmentsFor,
 } from '@revue-de-presse/addresses';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
 
@@ -29,18 +32,19 @@ export const renderLlmsTxt = (day: string): string => {
   // Only what the site publishes: an edition still behind its flag answers at
   // its own addresses, and naming them here would hand a crawler the very
   // index the sitemap and robots.txt withhold.
-  const lists = publishedLists();
   const feeds = publishedFeedSources();
   const french = editionRoot(DEFAULT_LOCALE);
-  // The archive grammar below is the French edition's: its own words, its own
-  // list segments. Another edition spells all three differently.
+  // Each edition is described in its own words, under its own addresses: the
+  // archive grammar, the list segments and the readings are all spelled
+  // differently from one to the next.
   const frenchLists = listsForLocale(DEFAULT_LOCALE);
+  const lists = frenchLists;
   const frenchDefault = frenchLists.find((list) => list.slug === '');
   const lines: string[] = [
     '# Revue de presse',
     '',
     '> Chaque jour, 10 publications des médias parmi les plus relayées sur Bluesky la veille.',
-    '> Daily top 10 of French press publications from among the most relayed on Bluesky.',
+    `> Daily top 10 of ${isPublished('us') ? 'French and US' : 'French'} press publications from among the most relayed on Bluesky.`,
     '',
     `Base URL: ${SITE_ORIGIN}`,
     '',
@@ -86,6 +90,33 @@ export const renderLlmsTxt = (day: string): string => {
     "- L'éditeur ne peut rien autoriser sur le texte des publications citées : ces droits sont ceux des médias qui les ont publiées.",
     '',
   );
+
+  for (const list of listsForLocale('en-US')) {
+    if (!isPublished(list.id)) continue;
+    const feed = feeds.find((candidate) => candidate.list === list.id);
+    const segments = segmentsFor('en-US');
+    const root = editionRoot('en-US');
+    lines.push(`## ${list.label}`, '');
+    for (const choice of RANKING_CHOICES) {
+      const path = markdownPathFor({ day, list: list.id, ranking: choice.id });
+      lines.push(
+        `- [Top 10 for ${day} — ${rankingLabelIn(choice.id, 'en-US')}](${path}): yesterday's ranking, in Markdown.`,
+      );
+    }
+    if (feed) lines.push(`- [RSS feed — ${list.label}](${feed.path}): ${feed.description}`);
+    lines.push(
+      '',
+      `## ${list.label} — archives`,
+      '',
+      `- Address pattern: \`${root}/{YYYY-MM-DD}/${segments.highlights}{date-in-english}[/{ranking}][.md]\``,
+      `- Rankings: \`${RANKING_CHOICES.filter((c) => c.id !== DEFAULT_SLUG).map((c) => rankingSegment(c.id, 'en-US')).join('|')}\`, omitted for ${rankingLabelIn(DEFAULT_SLUG, 'en-US').toLowerCase()}`,
+      '- An unknown segment answers 404.',
+      `- [Sources](${pathForPage('sources', 'en-US')}): the Bluesky accounts followed for this list.`,
+      `- [Legal notice](${pathForPage('legal', 'en-US')}): what is collected, what comes from third-party platforms, and how to ask for its deletion.`,
+      `- [Terms of use](${pathForPage('terms', 'en-US')}): the text of each publication belongs to the news organization that published it.`,
+      '',
+    );
+  }
 
   return lines.join('\n');
 };

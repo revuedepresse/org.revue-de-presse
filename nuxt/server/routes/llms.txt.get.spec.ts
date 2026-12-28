@@ -78,3 +78,70 @@ describe('the address grammar llms.txt publishes', () => {
     }
   });
 });
+
+// One file serves both editions, and a crawler reads the section it is given.
+// The US edition was folded into the French document: its two Markdown
+// digests were offered as "le classement de la veille", its feed as "Flux
+// RSS", and the address grammar at the bottom described the French edition's
+// addresses only, so the English archive was named nowhere.
+describe('the language each edition is described in', () => {
+  const day = '2026-12-26';
+
+  const usSection = (body: string): string => {
+    const start = body.indexOf('## US media');
+    expect(start, 'no US section').toBeGreaterThan(-1);
+    const rest = body.slice(start + 1);
+    const end = rest.indexOf('\n## ');
+
+    return end === -1 ? rest : rest.slice(0, end);
+  };
+
+  it('describes the US edition in English', () => {
+    withFlag(true);
+    const section = usSection(renderLlmsTxt(day));
+
+    expect(section).not.toMatch(/classement de la veille/);
+    expect(section).not.toMatch(/Flux RSS/);
+    expect(section).not.toMatch(/Fin de journée|Première mesure/);
+  });
+
+  it('names the English rankings in the English section', () => {
+    withFlag(true);
+    const section = usSection(renderLlmsTxt(day));
+
+    expect(section).toContain('End of day');
+    expect(section).toContain('First measure');
+  });
+
+  it('publishes the US address grammar, not only the French one', () => {
+    withFlag(true);
+    const body = renderLlmsTxt(day);
+
+    expect(body).toContain('/en-US/{YYYY-MM-DD}/news-of-{date-in-english}');
+    expect(body).toContain('/fr-FR/{AAAA-MM-JJ}/actualites-du-{date-en-francais}');
+  });
+
+  it('sends a US reader to the US edition\u2019s own pages', () => {
+    withFlag(true);
+    const body = renderLlmsTxt(day);
+
+    expect(body).toContain('](/en-US/sources)');
+    expect(body).toContain('](/en-US/legal-notice)');
+    expect(body).toContain('](/en-US/terms-of-use)');
+  });
+
+  it('counts the US edition in the summary a crawler reads first', () => {
+    withFlag(true);
+    expect(renderLlmsTxt(day)).toContain('Daily top 10 of French and US press publications');
+    withFlag(false);
+    expect(renderLlmsTxt(day)).toContain('Daily top 10 of French press publications');
+  });
+
+  it('says nothing in English while the edition is unpublished', () => {
+    withFlag(false);
+    const body = renderLlmsTxt(day);
+
+    expect(body).not.toContain('/en-US');
+    expect(body).not.toContain('Markdown digest');
+  });
+});
