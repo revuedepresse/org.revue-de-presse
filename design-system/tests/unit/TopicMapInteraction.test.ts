@@ -234,24 +234,6 @@ const carried = {
   ],
 };
 
-describe('TopicMap — the green says how much, and by which measure', () => {
-  const weighed = {
-    ...props,
-    dots: [
-      { ...props.dots[0], articles: 200, carriers: 3 },
-      { ...props.dots[1], articles: 20, carriers: 40 },
-    ],
-  };
-
-  it('paints each keyword a shade of its own', () => {
-    const page = mount(TopicMapPlot, { props: weighed });
-    const shades = page.findAll('[data-test="dot"]').map((dot) => dot.attributes('data-shade'));
-    expect(shades).toEqual(['4', '0']);
-  });
-
-
-});
-
 describe('TopicMap — a family groups without naming what it groups', () => {
   it('rings the families it arranges by, and writes no name over them', () => {
     const page = mount(TopicMapPlot, {

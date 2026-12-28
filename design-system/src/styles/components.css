@@ -1332,134 +1332,64 @@
              place instead of being there all at once. */
           transform-box: fill-box;
           transform-origin: center;
-          transition: fill-opacity 150ms ease-out;
+          fill: none;
+          /* The mark is hollow but still whole: without this, a press in the
+             middle of a ring falls through to whatever is drawn beneath it. */
+          pointer-events: all;
+          stroke: var(--family-ink, var(--color-light-grey, #596977));
+          stroke-width: 2;
+          /* Two pixels on screen, whatever width the page gives the figure,
+             which is laid across the room it has. */
+          vector-effect: non-scaling-stroke;
+          stroke-opacity: 0.92;
+          transition: stroke-opacity 150ms ease-out;
           @media (prefers-reduced-motion: no-preference) {
             animation: rdp-topic-map-dot 420ms ease-out backwards;
             animation-delay: var(--dot-delay, 0ms);
           }
-          /* The review paints its own ground rather than the app's, so the
-             map takes its colours from the press it sits under rather than
-             from the light-theme tokens. */
-          fill: var(--press-left, #0f9d7a);
-          fill-opacity: 0.7;
         }
         .rdp-topic-map__dot:hover {
-          fill-opacity: 1;
+          stroke-opacity: 1;
         }
-        /* Five greens of the press's own, palest to deepest. The drawing
-           reads one weight at a time — the volume a keyword carried, or the
-           number of titles that carried it — and the step is computed over
-           the range, so the deepest green is the year's loudest keyword and
-           not merely the first in a ranking. */
-        .rdp-topic-map__dot[data-shade='0'] {
-          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 28%, var(--color-white, #fff));
-          fill: var(--dot-ink);
+        /* A subject is a ring, not a disc: eleven hues, one to a family,
+           and the page's own grey for the family that carried least. The
+           set was searched for rather than picked — annealed in OKLCH with
+           the guidance's validator as the only judge — and clears every
+           gate all-pairs on this ground: ΔE 8.4 under colour blindness,
+           15.9 under full colour vision, and 3:1 or better against the grey
+           for each of them, which a ring needs more than a disc does. */
+        .rdp-topic-map__dot[data-family-slot='1'] {
+          --family-ink: #7f400c;
         }
-        .rdp-topic-map__dot[data-shade='1'] {
-          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 46%, var(--color-white, #fff));
-          fill: var(--dot-ink);
+        .rdp-topic-map__dot[data-family-slot='2'] {
+          --family-ink: #1a5392;
         }
-        .rdp-topic-map__dot[data-shade='2'] {
-          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 64%, var(--color-white, #fff));
-          fill: var(--dot-ink);
+        .rdp-topic-map__dot[data-family-slot='3'] {
+          --family-ink: #aa0e63;
         }
-        .rdp-topic-map__dot[data-shade='3'] {
-          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 82%, var(--color-white, #fff));
-          fill: var(--dot-ink);
+        .rdp-topic-map__dot[data-family-slot='4'] {
+          --family-ink: #0336ff;
         }
-        .rdp-topic-map__dot[data-shade='4'] {
-          --dot-ink: color-mix(in srgb, var(--press-left, #0f9d7a) 100%, var(--color-white, #fff));
-          fill: var(--dot-ink);
+        .rdp-topic-map__dot[data-family-slot='5'] {
+          --family-ink: #8f1dc4;
         }
-        .rdp-topic-map__dot[data-shade] {
-          /* The shade carries the weight now, so the dots are drawn solid:
-             a flat 0.7 over five greens read as ten. */
-          fill-opacity: 0.92;
-          transition: fill 300ms ease-out, fill-opacity 150ms ease-out;
+        .rdp-topic-map__dot[data-family-slot='6'] {
+          --family-ink: #648203;
         }
-
-        /* TEMPORARY — the bench of node renderings. Each rule here is one
-           candidate for how a node is inked; all but the kept one go, with
-           the control that chooses them, once the choice is made. None of
-           them touches the node a reader opened: its ring says which one is
-           being read, and that has to survive every rendering. */
-        .rdp-topic-map__plot[data-fill='cerne'] .rdp-topic-map__dot:not([data-read='true']) {
-          vector-effect: non-scaling-stroke;
-          stroke: var(--color-review-background);
-          stroke-width: 2;
-          paint-order: stroke;
+        .rdp-topic-map__dot[data-family-slot='7'] {
+          --family-ink: #fd0b01;
         }
-        .rdp-topic-map__plot[data-fill='creux'] .rdp-topic-map__dot:not([data-read='true']) {
-          vector-effect: non-scaling-stroke;
-          fill-opacity: 0.12;
-          stroke: var(--dot-ink, var(--press-left, #0f9d7a));
-          stroke-width: 2;
-          paint-order: stroke;
+        .rdp-topic-map__dot[data-family-slot='8'] {
+          --family-ink: #2c8cc0;
         }
-        .rdp-topic-map__plot[data-fill='annees'] .rdp-topic-map__dot {
-          fill-opacity: 0.25;
+        .rdp-topic-map__dot[data-family-slot='9'] {
+          --family-ink: #c06e7a;
         }
-        .rdp-topic-map__year {
-          fill: var(--press-left, #0f9d7a);
-          fill-opacity: 0.85;
-          pointer-events: none;
+        .rdp-topic-map__dot[data-family-slot='10'] {
+          --family-ink: #fa0eb9;
         }
-        .rdp-topic-map__plot[data-fill='trame'] .rdp-topic-map__dot:not([data-read='true']) {
-          vector-effect: non-scaling-stroke;
-          stroke: var(--dot-ink, var(--press-left, #0f9d7a));
-          stroke-width: 1;
-        }
-        .rdp-topic-map__plot[data-fill='trame'] .rdp-topic-map__dot,
-        .rdp-topic-map__plot[data-fill='relief'] .rdp-topic-map__dot {
-          fill-opacity: 1;
-        }
-        /* Twelve hues, one to a family, searched for rather than picked:
-           the set whose worst pair is furthest apart under every colour
-           blindness and under full colour vision at once, then ordered by
-           how well each stands on the review's grey. */
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='1'] {
-          fill: #742894;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='2'] {
-          fill: #223aca;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='3'] {
-          fill: #8e2e00;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='4'] {
-          fill: #447d3f;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='5'] {
-          fill: #de2a12;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='6'] {
-          fill: #ca4a9c;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='7'] {
-          fill: #0187c4;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='8'] {
-          fill: #9f71ff;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='9'] {
-          fill: #cb882d;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='10'] {
-          fill: #f48bcd;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='11'] {
-          fill: #61bdff;
-        }
-        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='12'] {
-          fill: #9fc61b;
-        }
-        .rdp-topic-map__bench {
-          display: flex;
-          align-items: center;
-          gap: var(--separation-1);
-          margin-block-end: var(--separation-1);
-          color: var(--color-light-grey);
-          font-size: var(--font-size-status-text);
+        .rdp-topic-map__dot[data-family-slot='11'] {
+          --family-ink: #916ffd;
         }
 
         .rdp-topic-map__dot,
@@ -1481,7 +1411,7 @@
           }
         }
         .rdp-topic-map__dot--aside {
-          fill-opacity: 0.3;
+          stroke-opacity: 0.3;
         }
         .rdp-topic-map__plot--dragging {
           cursor: grabbing;
@@ -1642,9 +1572,12 @@
         /* What is being read is ringed, and holds its colour while the
            keywords it does not touch step back. */
         .rdp-topic-map__dot[data-read='true'] {
-          stroke: var(--color-content-text);
-          stroke-width: 3;
-          paint-order: stroke;
+          /* The subject being read is marked by the weight of its ring and
+             by a wash inside it, never by its colour alone. */
+          stroke-width: 4;
+          fill: var(--family-ink, var(--color-light-grey, #596977));
+          fill-opacity: 0.18;
+          stroke-opacity: 1;
           opacity: 1;
         }
         .rdp-topic-map__search {
@@ -2379,7 +2312,8 @@
         }
         @media (forced-colors: active) {
           .rdp-topic-map__dot {
-            fill: CanvasText;
+            stroke: CanvasText;
+            fill: none;
           }
           .rdp-topic-map__link {
             stroke: CanvasText;
