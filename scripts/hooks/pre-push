@@ -7,69 +7,94 @@
 #
 # Skipping it is the author's call, not a script's: git push can be told to
 # bypass its hooks.
+#
+# Two halves, for a reason:
+#
+#   * Everything that answers the same on any machine — the four workspaces
+#     and the build — runs in the image the build runs, through
+#     `dagger call all`. Same node, same pnpm, same packages, so a pass here
+#     is a pass there. Where Dagger or its engine is unavailable the checks
+#     run directly instead, and the run says so rather than implying it
+#     proved the same thing.
+#   * The end-to-end suite runs on this machine, because it needs a browser
+#     and the servers its config starts. It is the slower half by far.
 
 set -uo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 cd "$root" || exit 1
 
-log_dir="$(mktemp -d)"
-trap 'rm -rf "$log_dir"' EXIT
+failed=()
 
-pids=()
-labels=()
-
-# Each step writes to its own log and is read back in order, so eight of them
-# running at once still report as eight paragraphs rather than interleaved
-# lines.
-start() {
-  local label="$1" dir="$2"
-  shift 2
-  local slot=${#labels[@]}
-  labels+=("$label")
-  ( cd "$dir" && "$@" ) > "$log_dir/$slot" 2>&1 &
-  pids+=($!)
+contained() {
+  printf "\n▸ the workspaces and the build, in the build's own image\n"
+  DAGGER_NO_NAG=1 dagger call all --source=. || failed+=('dagger · workspaces and build')
 }
 
-wait_for_all() {
-  local failed=()
+directly() {
+  printf '\n▸ the workspaces and the build, on this machine\n'
+  local logs
+  logs="$(mktemp -d)"
+  local pids=() labels=()
+
+  # The build and the typecheck that reads it share .nuxt, so they go one
+  # after the other rather than at once.
+  ( cd nuxt && pnpm -s build && pnpm -s typecheck && pnpm -s verify:build ) \
+    > "$logs/0" 2>&1 &
+  pids+=($!)
+  labels+=('nuxt · build, typecheck, verify')
+
+  local at=1
+  for one in \
+    'design-system|typecheck' 'design-system|test' \
+    'packages/addresses|typecheck' 'packages/addresses|test:run' \
+    'social|typecheck' 'social|test' \
+    'nuxt|test:run'
+  do
+    IFS='|' read -r dir script <<< "$one"
+    ( cd "$dir" && pnpm -s "$script" ) > "$logs/$at" 2>&1 &
+    pids+=($!)
+    labels+=("$dir · $script")
+    at=$((at + 1))
+  done
+
   for slot in "${!labels[@]}"; do
     if wait "${pids[$slot]}"; then
       printf '  ✓ %s\n' "${labels[$slot]}"
     else
       failed+=("${labels[$slot]}")
       printf '  ✘ %s\n' "${labels[$slot]}"
-      sed 's/^/      /' "$log_dir/$slot" | tail -40
+      sed 's/^/      /' "$logs/$slot" | tail -40
     fi
   done
-  pids=()
-  labels=()
-  if [ ${#failed[@]} -gt 0 ]; then
-    printf '\n✘ not pushing — %d step(s) failed:\n' "${#failed[@]}"
-    printf '    %s\n' "${failed[@]}"
-    printf '\nFix them, or bypass the hooks if you mean to.\n'
-    exit 1
-  fi
+  rm -rf "$logs"
 }
 
-# The build goes first and alongside everything else: the end-to-end suite
-# reads it, and it is the one step nothing else can start without.
-printf '\n▸ building, and checking the four workspaces\n'
-start 'nuxt · build, then typecheck' nuxt bash -c 'pnpm -s build && pnpm -s typecheck'
-start 'design-system · typecheck' design-system pnpm -s typecheck
-start 'design-system · tests' design-system pnpm -s test
-start 'packages/addresses · typecheck' packages/addresses pnpm -s typecheck
-start 'packages/addresses · tests' packages/addresses pnpm -s test:run
-start 'nuxt · tests' nuxt pnpm -s test:run
-start 'social · typecheck' social pnpm -s typecheck
-start 'social · tests' social pnpm -s test
-start 'e2e · typecheck' e2e pnpm -s typecheck
-wait_for_all
+if command -v dagger > /dev/null 2>&1 && docker info > /dev/null 2>&1; then
+  contained
+else
+  printf '\nDagger or its engine is unavailable, so the checks run directly:\n'
+  printf 'that answers for this machine and not for the image the build uses.\n'
+  directly
+fi
 
-# Both of these read what the build wrote, so they wait for it.
-printf '\n▸ reading the built app\n'
-start 'nuxt · verify build' nuxt pnpm -s verify:build
-start 'e2e · functional suite' e2e pnpm -s test:functional --retries=1
-wait_for_all
+# The browser suite reads a built app, and a stale build is a run that answers
+# about code nobody is pushing. The container cannot serve it to a browser
+# here, so it is built on this machine as well.
+printf '\n▸ the end-to-end suite, on this machine\n'
+if ! ( cd nuxt && pnpm -s build ) > /dev/null 2>&1; then
+  failed+=('nuxt · build for the suite')
+# One retry, as the build allows: a gate stricter than the thing it stands in
+# for sends people round the loop it exists to save them.
+elif ! ( cd e2e && pnpm -s test:functional --retries=1 ); then
+  failed+=('e2e · functional suite')
+fi
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf '\n✘ not pushing — %d step(s) failed:\n' "${#failed[@]}"
+  printf '    %s\n' "${failed[@]}"
+  printf '\nFix them, or bypass the hooks if you mean to.\n'
+  exit 1
+fi
 
 printf '\n✓ everything the build checks passes here\n'
