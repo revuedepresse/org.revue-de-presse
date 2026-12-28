@@ -75,3 +75,19 @@ describe('what the table says about a redraw never moves the table', () => {
     expect(map()).toMatch(/\.rdp-topic-map__reloading \{[^}]*background: var\(--color-review-background/);
   });
 });
+
+describe('the panel holds its height without stretching what it holds', () => {
+  it('packs the panel’s rows at its top, so the held height is empty room', () => {
+    // The panel is a grid with a min-block-size pinned to the height it had
+    // while the next list is fetched. A grid with more room than its rows
+    // need hands the room to the rows: every line inside it then moves, and
+    // moves back when the hold is released.
+    const rule = stylesFor('Topic map');
+    const at = rule.indexOf('.rdp-topic-map__reading {');
+    expect(at, 'the panel has a rule').toBeGreaterThan(-1);
+    const panel = rule.slice(at, rule.indexOf('}', at) + 1);
+
+    expect(panel).toMatch(/min-block-size: var\(--reading-standing/);
+    expect(panel).toMatch(/align-content: start/);
+  });
+});

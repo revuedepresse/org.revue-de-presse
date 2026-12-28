@@ -266,3 +266,65 @@ test.describe('the year review, reading one node after another', () => {
     expect(faintest, `the list faded to ${faintest} with nothing under it`).toBeGreaterThan(0.99);
   });
 });
+
+// The panel holds the height it had while the next list is fetched. What it
+// must not do is hold it by stretching what it holds: the panel is a grid, and
+// a grid given more room than its rows need hands the room to the rows.
+test.describe('the year review, while the next list is on its way', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('moves nothing inside the panel while it holds its height', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="target"]').first()).toBeAttached();
+    await page.waitForTimeout(2500);
+
+    const press = async (which: number): Promise<void> =>
+      page.evaluate((at) => {
+        document
+          .querySelectorAll('[data-test="target"]')
+          [at]?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }, which);
+
+    await press(0);
+    await expect(page.locator('[data-test="publications"] li').first()).toBeAttached({
+      timeout: 10_000,
+    });
+    // Read it where a reader reads it: the panel's own top at the top.
+    await page.evaluate(() => document.querySelector('[data-test="reading"]')!.scrollIntoView());
+    await page.waitForTimeout(600);
+
+    // Every frame, not every fiftieth of a second: the shift this is about
+    // lasted two frames and a sampler missed it between them.
+    await page.evaluate(() => {
+      const watched = window as unknown as { seen: Record<string, number> };
+      watched.seen = {};
+      const tick = (): void => {
+        const name = document.querySelector('.rdp-topic-map__reading-name');
+        const list = document.querySelector('[data-test="publications"]');
+        if (name && list) {
+          const where = `name ${Math.round(
+            name.getBoundingClientRect().height,
+          )}px, list at ${Math.round(list.getBoundingClientRect().top)}`;
+          watched.seen[where] = (watched.seen[where] ?? 0) + 1;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    await press(4);
+    await page.waitForTimeout(1600);
+
+    const seen = await page.evaluate(
+      () => (window as unknown as { seen: Record<string, number> }).seen,
+    );
+    const places = Object.keys(seen);
+
+    expect(
+      places.length,
+      `the panel laid its heading and its list out ${places.length} ways: ${places
+        .map((place) => `${place} (${seen[place]} frames)`)
+        .join('; ')}`,
+    ).toBe(1);
+  });
+});

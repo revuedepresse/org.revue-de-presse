@@ -1174,6 +1174,9 @@
           border-radius: var(--radius-default);
           background: color-mix(in srgb, var(--color-white) 70%, transparent);
           display: grid;
+          /* The rows keep their own heights: the height the panel holds is
+             room at its end, not room shared out among its lines. */
+          align-content: start;
           gap: 0.35rem;
           font-size: var(--font-size-status-text);
           line-height: 1.35;
