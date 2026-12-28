@@ -57,9 +57,13 @@ describe('a subject is a ring in its family’s colour', () => {
   it('draws the mark hollow, so what it covers is still read', () => {
     const rule = ruleFor('.rdp-topic-map__dot');
 
-    // The only fill the rule declares, so nothing later in it paints the
-    // interior back in.
-    expect([...rule.matchAll(/\bfill: ([^;]+);/g)].map(([, value]) => value)).toEqual(['none']);
+    // A wash of the family's own colour inside, at the strength a fill is
+    // allowed on a chart: enough for the mark to be a shape rather than an
+    // outline, light enough to read what it covers.
+    expect([...rule.matchAll(/\bfill: ([^;]+);/g)].map(([, value]) => value)).toEqual([
+      'var(--family-ink, var(--color-light-grey, #596977))',
+    ]);
+    expect(rule).toMatch(/fill-opacity: 0\.12/);
     expect(rule).toMatch(/stroke: var\(--family-ink/);
     expect(rule).toMatch(/stroke-width: 2/);
     // Two pixels on screen, whatever width the page gives the figure.
@@ -97,8 +101,13 @@ describe('a subject is a ring in its family’s colour', () => {
     const rule = ruleFor(".rdp-topic-map__dot[data-read='true']");
 
     expect(rule).toMatch(/stroke-width: 4/);
-    // A wash inside as well: colour alone never says which one is open.
-    expect(rule).toMatch(/fill: var\(--family-ink/);
+    // Its wash deepens past every other mark's, so the open subject is told
+    // by weight and by strength, never by colour alone.
+    expect(rule).toMatch(/fill-opacity: 0\.35/);
+  });
+
+  it('dims the wash with the ring when a mark is set aside', () => {
+    expect(ruleFor('.rdp-topic-map__dot--aside')).toMatch(/fill-opacity: 0\.05/);
   });
 
   it('sets a mark aside by its ring, which is all the mark it has', () => {
