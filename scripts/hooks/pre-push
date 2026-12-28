@@ -55,7 +55,7 @@ wait_for_all() {
 # The build goes first and alongside everything else: the end-to-end suite
 # reads it, and it is the one step nothing else can start without.
 printf '\n▸ building, and checking the four workspaces\n'
-start 'nuxt · build' nuxt pnpm -s build
+start 'nuxt · build, then typecheck' nuxt bash -c 'pnpm -s build && pnpm -s typecheck'
 start 'design-system · typecheck' design-system pnpm -s typecheck
 start 'design-system · tests' design-system pnpm -s test
 start 'packages/addresses · typecheck' packages/addresses pnpm -s typecheck
