@@ -108,6 +108,23 @@ const chooseGrain = (next: string): void => {
 };
 
 const shortcutsShown = ref(false);
+const shortcutsDialog = ref<HTMLDialogElement | null>(null);
+
+// showModal is what puts the sheet in the top layer, above the review frame
+// that would otherwise clip it, and brings the backdrop, the focus handling
+// and Escape with it. Where the method is missing the attribute still shows
+// the sheet, which is the degradation, not the path a browser takes.
+watch(shortcutsShown, (open) => {
+  const sheet = shortcutsDialog.value;
+  if (!sheet) return;
+  if (open) {
+    if (typeof sheet.showModal === 'function') sheet.showModal();
+    else sheet.setAttribute('open', '');
+    return;
+  }
+  if (typeof sheet.close === 'function') sheet.close();
+  else sheet.removeAttribute('open');
+});
 
 const onKey = (event: KeyboardEvent): void => {
   if (event.key === 'ArrowRight') go(at.value + 1);
@@ -127,8 +144,9 @@ const onKey = (event: KeyboardEvent): void => {
   }
 
   if (event.key === 'Escape') {
-    // One step back at a time: the dialog first, the widened map only once
-    // nothing is open over it.
+    // One step back at a time: the sheet first, the widened map only once
+    // nothing is open over it. The sheet answers Escape itself, through its
+    // close event, so this leaves the first press to it.
     if (shortcutsShown.value) shortcutsShown.value = false;
     else if (spread.value) spread.value = false;
   }
@@ -267,8 +285,8 @@ const onKey = (event: KeyboardEvent): void => {
       </template>
 
       <template #carte>
+        <div v-if="reading === 'carte'" data-test="map-controls" class="rdp-presses__controls-row">
         <button
-          v-if="reading === 'carte'"
           type="button"
           data-test="spread"
           class="rdp-presses__spread"
@@ -300,6 +318,7 @@ const onKey = (event: KeyboardEvent): void => {
         >
           ?
         </button>
+        </div>
         <slot name="map" />
       </template>
 
@@ -308,45 +327,45 @@ const onKey = (event: KeyboardEvent): void => {
       </template>
     </Tabs>
 
-    <div
-      v-if="shortcutsShown"
+    <dialog
+      ref="shortcutsDialog"
       data-test="shortcuts"
       class="rdp-presses__shortcuts"
-      role="dialog"
-      aria-modal="true"
+      closedby="any"
       :aria-label="t('year-review.shortcuts')"
+      @close="shortcutsShown = false"
     >
-      <div class="rdp-presses__shortcuts-sheet">
-        <h2 class="rdp-presses__shortcuts-title">{{ t('year-review.shortcuts') }}</h2>
-        <dl class="rdp-presses__shortcuts-list">
-          <div class="rdp-presses__shortcuts-group">
-            <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.reading') }}</dt>
-            <dd><kbd>←</kbd> {{ t('year-review.shortcuts.previous') }}</dd>
-            <dd><kbd>→</kbd> {{ t('year-review.shortcuts.next') }}</dd>
-          </div>
-          <div class="rdp-presses__shortcuts-group">
-            <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.display') }}</dt>
-            <dd><kbd>F11</kbd> {{ t('year-review.shortcuts.spread') }}</dd>
-          </div>
-          <div class="rdp-presses__shortcuts-group">
-            <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.help') }}</dt>
-            <dd><kbd>?</kbd> {{ t('year-review.shortcuts.show') }}</dd>
-            <dd>
-              <kbd>{{ t('year-review.shortcuts.escape-key') }}</kbd>
-              {{ t('year-review.shortcuts.escape') }}
-            </dd>
-          </div>
-        </dl>
+      <h1 class="rdp-presses__shortcuts-title">{{ t('year-review.shortcuts') }}</h1>
+      <dl class="rdp-presses__shortcuts-list">
+        <div class="rdp-presses__shortcuts-group">
+          <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.reading') }}</dt>
+          <dd><kbd>←</kbd> {{ t('year-review.shortcuts.previous') }}</dd>
+          <dd><kbd>→</kbd> {{ t('year-review.shortcuts.next') }}</dd>
+        </div>
+        <div class="rdp-presses__shortcuts-group">
+          <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.display') }}</dt>
+          <dd><kbd>F11</kbd> {{ t('year-review.shortcuts.spread') }}</dd>
+        </div>
+        <div class="rdp-presses__shortcuts-group">
+          <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.help') }}</dt>
+          <dd><kbd>?</kbd> {{ t('year-review.shortcuts.show') }}</dd>
+          <dd>
+            <kbd>{{ t('year-review.shortcuts.escape-key') }}</kbd>
+            {{ t('year-review.shortcuts.escape') }}
+          </dd>
+        </div>
+      </dl>
+      <form method="dialog">
         <button
-          type="button"
+          type="submit"
           data-test="shortcuts-close"
           class="rdp-presses__shortcuts-close"
-          @click="shortcutsShown = false"
+          autofocus
         >
           {{ t('year-review.shortcuts.close') }}
         </button>
-      </div>
-    </div>
+      </form>
+    </dialog>
 
     <section class="rdp-presses__about" data-test="about" aria-labelledby="revue-a-propos">
       <h2 id="revue-a-propos" class="rdp-presses__about-title">{{ t('year-review.about') }}</h2>

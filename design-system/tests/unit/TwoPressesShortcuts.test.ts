@@ -35,6 +35,11 @@ const props = {
 
 const page = () => mount(TwoPresses, { props, attachTo: document.body });
 
+// The widen control and the key control belong to the map, so a test that
+// looks for them opens the map first.
+const mapPage = () =>
+  mount(TwoPresses, { props: { ...props, reading: 'carte' }, attachTo: document.body });
+
 describe('the review answers the keys its own help lists', () => {
   it('widens the map on F11, rather than letting the browser take the screen', async () => {
     const review = page();
@@ -50,11 +55,11 @@ describe('the review answers the keys its own help lists', () => {
   it('opens the shortcuts on ?, and names the keys it answers', async () => {
     const review = page();
 
-    expect(review.find('[data-test="shortcuts"]').exists()).toBe(false);
+    expect(review.find('[data-test="shortcuts"]').attributes('open')).toBeUndefined();
     await review.find('[data-test="weeks"]').trigger('keydown', { key: '?' });
 
     const help = review.find('[data-test="shortcuts"]');
-    expect(help.exists()).toBe(true);
+    expect(help.attributes('open')).toBeDefined();
     const said = help.text();
     for (const key of ['F11', '?', 'Échap', '←', '→']) {
       expect(said, key).toContain(key);
@@ -69,7 +74,7 @@ describe('the review answers the keys its own help lists', () => {
     await main.trigger('keydown', { key: '?' });
     await main.trigger('keydown', { key: 'Escape' });
 
-    expect(review.find('[data-test="shortcuts"]').exists()).toBe(false);
+    expect(review.find('[data-test="shortcuts"]').attributes('open')).toBeUndefined();
     expect(main.classes(), 'the widened map outlives the dialog').toContain('rdp-presses--spread');
   });
 
@@ -84,12 +89,59 @@ describe('the review answers the keys its own help lists', () => {
   });
 
   it('says a key opens the help, where a reader meets the control', async () => {
-    const review = page();
+    const review = mapPage();
     const opener = review.find('[data-test="shortcuts-open"]');
 
     expect(opener.exists()).toBe(true);
     await opener.trigger('click');
-    expect(review.find('[data-test="shortcuts"]').exists()).toBe(true);
+    expect(review.find('[data-test="shortcuts"]').attributes('open')).toBeDefined();
+  });
+
+  it('is a dialog the browser puts in the top layer, not a box in the page', () => {
+    // The review's own frame establishes a stacking and containing block, so a
+    // panel positioned inside it is clipped by it and painted among its
+    // controls. A modal dialog is in the top layer, above all of that, and
+    // brings the backdrop, the focus handling and Escape with it.
+    const help = page().find('[data-test="shortcuts"]');
+
+    expect(help.element.tagName).toBe('DIALOG');
+    expect(help.attributes('closedby'), 'a click outside closes it').toBe('any');
+    expect(help.attributes('role'), 'the native modal states its own role').toBeUndefined();
+    expect(help.attributes('aria-modal')).toBeUndefined();
+  });
+
+  it('stands the key control beside the widen control, on one row', () => {
+    const review = mapPage();
+    const row = review.find('[data-test="map-controls"]');
+
+    expect(row.exists(), 'the map controls share a row').toBe(true);
+    expect(row.find('[data-test="spread"]').exists()).toBe(true);
+    expect(row.find('[data-test="shortcuts-open"]').exists()).toBe(true);
+  });
+});
+
+describe('the shortcuts sheet is opaque and the page behind it is still', () => {
+  const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+  const rule = (selector: string): string =>
+    new RegExp(`\\${selector}\\s*\\{[^}]*\\}`).exec(css)?.[0] ?? '';
+
+  it('paints its own surface, so nothing behind shows through', () => {
+    const sheet = rule('.rdp-presses__shortcuts');
+
+    expect(sheet, 'no .rdp-presses__shortcuts rule').not.toBe('');
+    expect(sheet).toMatch(/background:\s*var\(--color-white\)/);
+  });
+
+  it('darkens the page behind through the backdrop the browser gives it', () => {
+    expect(css).toMatch(/\.rdp-presses__shortcuts::backdrop\s*\{[^}]*background/);
+  });
+
+  it('keeps a scroll inside itself from carrying the page along', () => {
+    expect(rule('.rdp-presses__shortcuts')).toMatch(/overscroll-behavior:\s*contain/);
+  });
+
+  it('lays the map controls out side by side', () => {
+    expect(rule('.rdp-presses__controls-row')).toMatch(/display:\s*flex/);
   });
 });
 
