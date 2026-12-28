@@ -50,8 +50,8 @@ describe('the counts are set on one width each', () => {
     // The compact form writes at most seven glyphs — « 123,5 k », and
     // « 123,5 M » is no wider — which is what this slot takes.
     expect(rule).toMatch(/min-inline-size:\s*6\.5ch/);
-    // Set to the right, as a column of figures is: the digits end where the
-    // card ends and the marks keep their place.
-    expect(rule).toMatch(/text-align:\s*end/);
+    // Set from the left, so a count stands beside the mark it counts; the
+    // slack falls after it, where it moves nothing.
+    expect(rule).toMatch(/text-align:\s*start/);
   });
 });

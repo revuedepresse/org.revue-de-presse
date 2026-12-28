@@ -1137,8 +1137,11 @@
           color: var(--color-vanity-metric-like);
         }
         .rdp-metrics-bar__count {
+          /* Wide enough for the longest count the review writes, so the marks
+             keep their place; set from the left, so each count reads as
+             belonging to the mark beside it. */
           min-inline-size: 6.5ch;
-          text-align: end;
+          text-align: start;
         }
         .rdp-metrics-bar__count--repost { color: var(--color-vanity-metric-retweet); }
         .rdp-metrics-bar__count--like { color: var(--color-vanity-metric-like); }
