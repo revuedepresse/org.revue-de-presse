@@ -212,3 +212,55 @@ test.describe('the ways to share are cut to one width', () => {
     });
   }
 });
+
+// Three readings, one row: the tabs share the whole width rather than
+// huddling at its start, which left the row looking half-filled.
+test.describe('the three readings fill the row they sit in', () => {
+  for (const width of [1280, 768]) {
+    test(`stand equal and leave no room over at ${width} points`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/revue-de-l-annee-2026');
+      await expect(page.getByRole('tab').first()).toBeVisible();
+
+      const row = await page.evaluate(() => {
+        const list = document.querySelector('.rdp-tabs__list')!;
+        const tabs = [...list.querySelectorAll('[role="tab"]')];
+        const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+        return {
+          inner: Math.round(list.getBoundingClientRect().width),
+          gap,
+          widths: tabs.map((tab) => Math.round(tab.getBoundingClientRect().width)),
+        };
+      });
+
+      expect(row.widths).toHaveLength(3);
+      expect(
+        Math.max(...row.widths) - Math.min(...row.widths),
+        `the readings are ragged: ${row.widths.join(' | ')}`,
+      ).toBeLessThanOrEqual(1);
+
+      const filled = row.widths.reduce((sum, one) => sum + one, 0) + row.gap * 2;
+      expect(Math.abs(filled - row.inner), `the row is not filled: ${filled} of ${row.inner}`).toBeLessThanOrEqual(2);
+    });
+  }
+
+  test('scrolls inside itself rather than cutting a name at 320 points', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/revue-de-l-annee-2026');
+    await expect(page.getByRole('tab').first()).toBeVisible();
+
+    const seen = await page.evaluate(() => {
+      const list = document.querySelector('.rdp-tabs__list')!;
+      const tabs = [...list.querySelectorAll('[role="tab"]')];
+      return {
+        page: document.scrollingElement!.scrollWidth > window.innerWidth + 1,
+        cut: tabs.some((tab) => tab.scrollWidth > Math.ceil(tab.getBoundingClientRect().width) + 1),
+        rows: new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().y))).size,
+      };
+    });
+
+    expect(seen.page, 'the page scrolls sideways').toBe(false);
+    expect(seen.cut, 'a reading’s name is cut').toBe(false);
+    expect(seen.rows, 'the readings wrapped onto two rows').toBe(1);
+  });
+});

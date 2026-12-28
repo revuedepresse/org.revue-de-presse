@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // The page is served with the quotes of the period it opens on and nothing
 // else: a year of them is 440 KB. Reading any other week therefore depends on
