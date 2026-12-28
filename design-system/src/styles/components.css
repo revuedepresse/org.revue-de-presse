@@ -2203,6 +2203,23 @@
             inset-inline-start: 100%;
           }
         }
+        .rdp-topic-map__publications-others-control {
+          display: inline-block;
+          margin-block-start: var(--separation-1);
+          padding: 0.3rem 0.8rem;
+          font: inherit;
+          font-size: var(--font-size-status-text);
+          color: inherit;
+          background: none;
+          /* currentColor, so the control is held to the contrast the text
+             around it already clears. */
+          border: 1px solid currentColor;
+          border-radius: var(--radius-default);
+          cursor: pointer;
+        }
+        .rdp-topic-map__publications-rest {
+          margin-block-start: var(--separation-2);
+        }
         .rdp-topic-map__publications-state {
           margin: 0 0 var(--separation-1);
           font-size: var(--font-size-status-text);
