@@ -124,6 +124,12 @@ const PAIRS: Pair[] = [
   // as well as by name, which RGAA 3.3 holds to 3:1.
   { what: 'the established press bar on the review’s ground', fg: '--press-left', bg: '--color-review-background', min: 3 },
   { what: 'the independent press bar on the review’s ground', fg: '--press-right', bg: '--color-review-background', min: 3 },
+  // A control's own boundary is what tells a reader where the control is.
+  // RGAA 5 criterion 3.3 holds it to 3:1 against each ground it is drawn
+  // on, and the border was painted on all three at once.
+  { what: 'a control’s border on white', fg: '--color-border', bg: '--color-white', min: 3 },
+  { what: 'a control’s border on the review’s ground', fg: '--color-border', bg: '--color-review-background', min: 3 },
+  { what: 'a control’s border on the taupe tint', fg: '--color-border', bg: '--color-taupe-grey', min: 3 },
 ];
 
 describe('palette contrast (RGAA 5 criteria 3.2 and 3.3)', () => {
@@ -189,5 +195,19 @@ describe('contrastRatio', () => {
 
   it('expands three-digit hex', () => {
     expect(contrastRatio('#fff', '#ffffff')).toBeCloseTo(1, 10);
+  });
+});
+
+// A border painted as a tint of the text colour is a border whose contrast
+// nobody measured: color-mix(currentColor 20–30%, transparent) came out
+// near 1.3:1 on every ground. The token is measured above; these are not.
+describe('borders carry a measured colour (RGAA 5 criterion 3.3)', () => {
+  const components = readFileSync(componentsCssPath, 'utf8');
+
+  it('paints no border as a faint tint of the text colour', () => {
+    const tinted = [...components.matchAll(/border[a-z-]*:[^;]*color-mix\([^;]*transparent[^;]*;/g)]
+      .map((m) => m[0].trim());
+
+    expect(tinted, 'these borders have no measured contrast').toEqual([]);
   });
 });

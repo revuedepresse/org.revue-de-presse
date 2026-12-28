@@ -724,7 +724,9 @@ describe('TopicMap — reading a family rather than its subjects', () => {
     ];
     const page = mount(TopicMapTable, { props: { ...props, groups: two } });
     for (const fold of page.findAll('[data-test="fold-family"]')) await fold.trigger('click');
-    const html = page.html();
+    // The table alone: the search field above it suggests the map's own
+    // words, so reading positions off the whole document finds those first.
+    const html = page.find('.rdp-topic-map__redrawing').html();
     expect(html.indexOf('guerre')).toBeLessThan(html.indexOf('gaza'));
     expect(html.indexOf('gaza')).toBeLessThan(html.indexOf('social'));
     expect(html.indexOf('social')).toBeLessThan(html.indexOf('grève'));

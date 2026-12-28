@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sameAddressWith } from '~/utils/review-address';
 import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
@@ -73,7 +74,7 @@ const grain = computed(() => {
 
 const readGrain = (next: string): void => {
   if (next === grain.value) return;
-  router.replace({ query: { ...route.query, par: next } });
+  router.replace(sameAddressWith(route.path, route.query, { par: next }));
 };
 
 const readYear = (year: number): void => {

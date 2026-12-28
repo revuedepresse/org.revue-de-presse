@@ -439,7 +439,7 @@
   "topic-map.reloading": "Mise à jour du tableau…",
   "topic-map.search.label": "Chercher un mot-clef",
   "topic-map.search.none": "Aucun mot-clef ne contient « {sought} ».",
-  "topic-map.search.placeholder": "climat, éducation…",
+  "topic-map.search.placeholder": "{words}…",
   "topic-map.share": "partage",
   "topic-map.shares": "partages",
   "topic-map.year.hint": "Ne retient que les publications parues cette année-là.",

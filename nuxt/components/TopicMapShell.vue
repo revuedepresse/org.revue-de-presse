@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sameAddressWith } from '~/utils/review-address';
 import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import ChoiceBar from '@design-system/components/ChoiceBar.vue';
@@ -130,7 +131,7 @@ const listChoices = listsOfferedOnReview(chosenList.value).map((id) => ({
   short: t(`topic-map.list.${id}.short`),
 }));
 const chooseList = (id: string): void => {
-  router.replace({ query: { ...route.query, liste: id } });
+  router.replace(sameAddressWith(route.path, route.query, { liste: id }));
 };
 
 // The list filters the open keyword's publications too, so what is open is
