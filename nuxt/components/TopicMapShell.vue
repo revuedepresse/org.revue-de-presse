@@ -150,7 +150,7 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <div v-if="!!model && listChoices.length > 1" class="rdp-topic-map__controls">
+  <div v-if="listChoices.length > 1" class="rdp-topic-map__controls">
   <ChoiceBar
     class="rdp-topic-map__lists"
     :legend="listLegend"
