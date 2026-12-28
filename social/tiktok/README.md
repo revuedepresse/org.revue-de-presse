@@ -92,9 +92,12 @@ to reach whoever is holding the phone.
 - **See it without sending**: `make mail-captions-print`, which composes on
   stdout and needs no mail server at all.
 
-The message is plain UTF-8 text: each caption under the name of the list it
+The message is plain UTF-8 text: each caption under the list and the day it
 covers, verbatim and undecorated, so what is selected on a phone is exactly
-what pastes into the post.
+what pastes into the post. The day is in the heading because the inbox holds
+every video a run left unpublished, previous days' included, and the pan
+carries that day in every frame: the two are what a caption is matched to a
+video by.
 
 Encryption is not this script's doing. The mail server it hands the message
 to is configured to re-wrap anything addressed to `CAPTION_MAIL_RECIPIENT` as

@@ -154,15 +154,22 @@ describe('mail-captions.sh, selecting and composing', () => {
     expect(bodyOf(stdout)).toContain(caption.trimEnd());
   });
 
-  it('heads each caption with the list it covers', async () => {
+  it('heads each caption with the list and the day it covers', async () => {
     const at = bed(BOTH_LISTS);
     const { stdout } = await run(at, ['--print', '2026-12-19']);
 
     const body = bodyOf(stdout);
-    expect(body).toMatch(/^fr$/m);
-    expect(body).toMatch(/^coop-medias$/m);
-    expect(body).toMatch(/^fr\n\n/m);
-    expect(body).toMatch(/^coop-medias\n\n/m);
+    expect(body).toMatch(/^fr — 2026-12-19$/m);
+    expect(body).toMatch(/^coop-medias — 2026-12-19$/m);
+    expect(body).toMatch(/^fr — 2026-12-19\n\n/m);
+    expect(body).toMatch(/^coop-medias — 2026-12-19\n\n/m);
+  });
+
+  it('names the day a caption belongs to, not merely the day it was mailed', async () => {
+    const at = bed({ captions: { '2026-12-19-coop-medias.caption.txt': COOP } });
+    const { stdout } = await run(at, ['--print', '2026-12-19']);
+
+    expect(bodyOf(stdout)).toContain('coop-medias — 2026-12-19');
   });
 
   it('mails only captions, never the videos beside them', async () => {
