@@ -87,3 +87,62 @@ test.describe('crossing between the two editions', () => {
     ).toBeLessThanOrEqual(GOOD.cls);
   });
 });
+
+// The year is chosen inside a review, not between editions: pressing 2025 on
+// the US review asks for the US review of 2025. It was sending the reader to
+// the French one, because the address it pushed was written out in French.
+test.describe('choosing a year inside an edition', () => {
+  for (const [edition, from, to] of [
+    ['the US', '/en-US/year-in-review-2026', '/en-US/year-in-review-2025'],
+    ['the French', '/fr-FR/revue-de-l-annee-2026', '/fr-FR/revue-de-l-annee-2025'],
+  ] as const) {
+    test(`stays in ${edition} edition`, async ({ page }) => {
+      await page.goto(from);
+      await expect(page.getByRole('tab').first()).toBeVisible();
+
+      await page.getByRole('radio', { name: '2025' }).first().click({ force: true });
+      await page.waitForTimeout(1200);
+
+      expect(new URL(page.url()).pathname).toBe(to);
+    });
+  }
+
+  test('keeps the reading when the year changes', async ({ page }) => {
+    await page.goto('/en-US/year-in-review-2026?onglet=carte');
+    await expect(page.getByRole('tab').first()).toBeVisible();
+
+    await page.getByRole('radio', { name: '2025' }).first().click({ force: true });
+    await page.waitForTimeout(1200);
+
+    const now = new URL(page.url());
+    expect(now.pathname).toBe('/en-US/year-in-review-2025');
+    expect(now.searchParams.get('onglet')).toBe('carte');
+  });
+});
+
+// The flag is how a reader crosses editions, so where it lands is the
+// address they keep and send. Every edition is prefixed and the prefixless
+// spelling only redirects, so the flag must name the prefixed one: a
+// deployed build sent /en-US/live to /en-direct and /en-US to /.
+test.describe('the flag lands on the address a reader can keep', () => {
+  const crossings: [from: string, landing: string][] = [
+    ['/en-US/live', '/fr-FR/en-direct'],
+    ['/fr-FR/en-direct', '/en-US/live'],
+    ['/en-US', '/fr-FR'],
+    ['/fr-FR', '/en-US'],
+  ];
+
+  for (const [from, landing] of crossings) {
+    test(`names ${landing} from ${from}, and goes there`, async ({ page }) => {
+      await page.goto(from);
+      const flag = page.locator('.rdp-edition-switch').first();
+      await expect(flag).toBeVisible();
+
+      expect(await flag.getAttribute('href'), 'the address the flag names').toBe(landing);
+
+      await flag.click();
+      await page.waitForURL((url) => url.pathname === landing, { timeout: 15_000 });
+      expect(new URL(page.url()).pathname, 'where the flag went').toBe(landing);
+    });
+  }
+});

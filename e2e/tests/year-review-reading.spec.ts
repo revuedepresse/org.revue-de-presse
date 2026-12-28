@@ -675,18 +675,23 @@ test.describe('what the reader chose outlives the year they read it in', () => {
     page,
   }) => {
     await page.goto('/revue-de-l-annee-2026?onglet=chronologie&liste=fr');
-    const months = page.getByRole('radio', { name: 'Mois' });
-    await months.check();
+    // Each radio is hidden under the label a reader presses, so these press
+    // the label too. The grain and the year are drawn by different controls.
+    const choice = (word: string) =>
+      page.locator(`.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("${word}"))`);
+    const grain = (word: string) =>
+      page.locator('.rdp-presses__grain').filter({ hasText: new RegExp(`^${word}$`) });
+    await grain('Mois').click();
     await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeVisible();
     expect(new URL(page.url()).searchParams.get('par')).toBe('month');
 
-    await page.getByRole('radio', { name: '2025' }).check();
+    await choice('2025').click();
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
     await expect(page.getByRole('radio', { name: 'Mois' })).toBeChecked();
     await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeVisible();
 
     // And the other way about: grouping by week again keeps 2025.
-    await page.getByRole('radio', { name: 'Semaine' }).check();
+    await grain('Semaine').click();
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
     expect(new URL(page.url()).searchParams.get('par')).toBe('week');
   });

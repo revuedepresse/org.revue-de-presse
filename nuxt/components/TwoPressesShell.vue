@@ -73,9 +73,9 @@ const grain = computed(() => {
   return typeof asked === 'string' ? asked : undefined;
 });
 
-const readGrain = (next: string): void => {
+const readGrain = (next: string, landed: string | undefined): void => {
   if (next === grain.value) return;
-  router.replace(sameAddressWith(route.path, route.query, { par: next }));
+  router.replace(sameAddressWith(route.path, route.query, { par: next, semaine: landed }));
 };
 
 // The period a reader is on lives in the address, so a week can be sent to
