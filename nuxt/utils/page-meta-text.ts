@@ -45,6 +45,16 @@ const rankingLabel = (variant: DayVariant): string => {
   );
 };
 
+// The title the Markdown variant is advertised under, in the words of the
+// edition advertising it.
+const MARKDOWN_ALTERNATE_TITLE: Record<Locale, string> = {
+  'fr-FR': 'Revue de presse — source Markdown',
+  'en-US': 'Revue de presse — Markdown source',
+};
+
+export const markdownAlternateTitle = (locale: Locale): string =>
+  MARKDOWN_ALTERNATE_TITLE[locale];
+
 type Options = { home?: boolean };
 
 // Only what this address says that the default one does not. A dated page

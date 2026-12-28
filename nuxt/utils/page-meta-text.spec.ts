@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { descriptionFor, staticPageMeta, titleFor, titleWithHeadline } from './page-meta-text';
+import {
+  descriptionFor,
+  markdownAlternateTitle,
+  staticPageMeta,
+  titleFor,
+  titleWithHeadline,
+} from './page-meta-text';
 import type { DayVariant } from './addresses';
 
 const day = (over: Partial<DayVariant> = {}): DayVariant => ({
@@ -226,5 +232,14 @@ describe('staticPageMeta reads in the edition it is asked for', () => {
         staticPageMeta(view, 'presse-francaise', 'fr-FR')!.title,
       );
     }
+  });
+});
+
+// The Markdown variant is advertised on every dated page and on each
+// edition's home, so its title is read as often as the page's own.
+describe('the title the Markdown variant is offered under', () => {
+  it('reads in the language of the edition offering it', () => {
+    expect(markdownAlternateTitle('fr-FR')).toBe('Revue de presse — source Markdown');
+    expect(markdownAlternateTitle('en-US')).toBe('Revue de presse — Markdown source');
   });
 });
