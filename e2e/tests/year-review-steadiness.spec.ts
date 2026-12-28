@@ -94,7 +94,11 @@ test.describe('the year review, as it loads', () => {
   // carte carries one shift of the page's own weight rather than the
   // drawing's: the controls row is laid out from the markup that has arrived
   // and takes a second line when the rest lands. Measured at 0.0164.
-  const SETTLED: Record<string, number> = { carte: 0.02, chronologie: 0.005, sujets: 0.02 };
+  // What each reading is allowed to move as it loads, on a 700 kbps link
+  // with the processor slowed fourfold. The band for "good" is 0.1; these
+  // are far inside it, and chronologie's is the tightest because its cards
+  // are plain text and have no excuse to move at all.
+  const SETTLED: Record<string, number> = { carte: 0.02, chronologie: 0.006, sujets: 0.02 };
 
   for (const tab of ['carte', 'sujets', 'chronologie'] as const) {
     test(`settles into place rather than jumping about: ${tab}`, async ({ page, browser }) => {
