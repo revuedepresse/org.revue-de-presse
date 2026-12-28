@@ -504,7 +504,8 @@ describe('TwoPresses — the map, given the whole screen', () => {
   });
 
   it('draws the control across the width it is offering', () => {
-    expect(blockFor('.rdp-presses__spread')).toMatch(/inline-size: 100%/);
+    // All of the row but the key control beside it, which is a fixed square.
+    expect(blockFor('.rdp-presses__spread')).toMatch(/flex: 1 1 auto/);
     // Below the measure there is no room to offer, so nothing is offered.
     expect(blockFor('@media (width < 1100px)')).toMatch(
       /\.rdp-presses__spread \{[^}]*display: none/,

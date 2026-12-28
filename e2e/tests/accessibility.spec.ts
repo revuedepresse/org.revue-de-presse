@@ -39,7 +39,7 @@ const ROUTES = [
   // which is what checks both of the app's two dispatch blocks.
   { id: 'year-review-2025', path: '/revue-de-l-annee-2025' },
   { id: 'year-review-2026', path: '/revue-de-l-annee-2026' },
-  { id: 'year-review-coop-medias', path: '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias' },
+  { id: 'year-review-coop-medias', path: '/revue-de-l-annee-2026/medias-societaires-coop-medias' },
 ] as const;
 
 const describeViolations = (violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) =>
@@ -228,7 +228,7 @@ test(`survives text scaled to 200% without clipping content away: ${where.id}`, 
 const YEAR_REVIEW_ROUTES = [
   { id: '2025', path: '/revue-de-l-annee-2025' },
   { id: '2026', path: '/revue-de-l-annee-2026' },
-  { id: 'medias-societaires-coop-medias', path: '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias' },
+  { id: 'medias-societaires-coop-medias', path: '/revue-de-l-annee-2026/medias-societaires-coop-medias' },
 ] as const;
 
 for (const route of YEAR_REVIEW_ROUTES) {
@@ -303,7 +303,7 @@ for (const route of UNKNOWN_YEAR_ROUTES) {
 const YEAR_REVIEW_HEADS = [
   { path: '/revue-de-l-annee-2026', year: '2026', list: undefined, canonical: 'revue-de-l-annee-2026' },
   {
-    path: '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias',
+    path: '/revue-de-l-annee-2026/medias-societaires-coop-medias',
     year: '2026',
     list: 'Coop-médias',
     canonical: 'revue-de-l-annee-2026/medias-societaires-coop-medias',

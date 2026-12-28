@@ -4201,38 +4201,42 @@
   outline: none;
 }
 
+.rdp-presses__controls-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--separation-2);
+}
+
 .rdp-presses__shortcuts-open {
-  inline-size: 2rem;
-  block-size: 2rem;
+  flex: 0 0 auto;
+  inline-size: 2.4rem;
+  margin-block-end: var(--separation-2);
   padding: 0;
   font: inherit;
   font-size: var(--font-size-content);
   color: inherit;
   background: none;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-default);
   cursor: pointer;
 }
 
 .rdp-presses__shortcuts {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--review-gutter);
-  background: rgb(0 0 0 / 45%);
-}
-
-.rdp-presses__shortcuts-sheet {
   max-inline-size: 34rem;
   max-block-size: 90dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--separation-3);
-  background: var(--color-white);
   color: var(--color-content-text);
+  background: var(--color-white);
+  border: 0;
   border-radius: var(--radius-default);
+}
+
+.rdp-presses__shortcuts::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 45%);
 }
 
 .rdp-presses__shortcuts-title {
@@ -4313,7 +4317,7 @@
 .rdp-presses__spread {
   /* Across the width it is offering, so the offer and what it does to the
      page are the same shape. */
-  inline-size: 100%;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4340,8 +4344,13 @@
   border-color: var(--color-content-text);
 }
 @media (width < 1100px) {
+  .rdp-presses__controls-row {
+    /* Under the measure there is no room to offer, and no keyboard to answer
+       the shortcuts the second control names. */
+    display: none;
+  }
+
   .rdp-presses__spread {
-    /* Under the measure there is no room to offer. */
     display: none;
   }
 }
