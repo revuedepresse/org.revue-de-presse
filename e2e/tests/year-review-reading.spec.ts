@@ -413,7 +413,9 @@ test.describe('the year review, as it was asked for', () => {
     expect(said!.y, 'the tally sits above the drawing').toBeGreaterThan(drawn!.y + drawn!.height - 2);
   });
 
-  test('reads the keywords in greens, by how much each one carries', async ({ page }) => {
+  test('rings each keyword in its family’s colour, and sizes it by what it carries', async ({
+    page,
+  }) => {
     await open(page);
     await page.getByRole('tab', { name: /carte/i }).click();
 
@@ -421,10 +423,17 @@ test.describe('the year review, as it was asked for', () => {
     const dots = panel.locator('[data-test="dot"]');
     await expect(dots.first()).toBeVisible();
 
-    const shades = await dots.evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute('data-shade')),
+    const drawn = await dots.evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        ink: getComputedStyle(node).stroke,
+        fill: getComputedStyle(node).fill,
+        r: Number(node.getAttribute('r')),
+      })),
     );
-    expect(new Set(shades).size, 'the greens say something').toBeGreaterThan(1);
+    expect(new Set(drawn.map((one) => one.ink)).size, 'the families say something').toBeGreaterThan(1);
+    expect(new Set(drawn.map((one) => one.r)).size, 'the sizes say something').toBeGreaterThan(1);
+    // Hollow: the drawing is seen through its marks, never covered by them.
+    expect(new Set(drawn.map((one) => one.fill))).toEqual(new Set(['none']));
 
     // One measure, and no control offering another: a second way to weigh
     // the keywords asked a question the map does not answer.
