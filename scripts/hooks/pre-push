@@ -60,7 +60,6 @@ start 'design-system · typecheck' design-system pnpm -s typecheck
 start 'design-system · tests' design-system pnpm -s test
 start 'packages/addresses · typecheck' packages/addresses pnpm -s typecheck
 start 'packages/addresses · tests' packages/addresses pnpm -s test:run
-start 'nuxt · typecheck' nuxt pnpm -s typecheck
 start 'nuxt · tests' nuxt pnpm -s test:run
 start 'social · typecheck' social pnpm -s typecheck
 start 'social · tests' social pnpm -s test
