@@ -348,7 +348,7 @@ const clashes = (one: NameBox, other: NameBox): boolean =>
 const names = computed(() => {
   const taken: NameBox[] = [];
   const written: { id: number; label: string; x: number; y: number }[] = [];
-  const byWeight = [...laidOutDots.value].sort((a, b) => b.articles - a.articles);
+  const byWeight = laidOutDots.value.toSorted((a, b) => b.articles - a.articles);
   for (const dot of byWeight) {
     const half = (dot.label.length * NAME_GLYPH) / 2;
     const y = dot.cy + dot.r + NAME_GAP + NAME_SIZE;
