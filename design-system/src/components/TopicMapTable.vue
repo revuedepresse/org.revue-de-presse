@@ -537,7 +537,7 @@ const sortBy = (key: SortKey): void => {
   else sortKey.value = undefined;
 };
 
-const order = (rows: readonly { label: string; delta: number }[]) =>
+const order = <T extends { label: string; delta: number }>(rows: readonly T[]): T[] =>
   sortedBy(rows, sortKey.value, ascending.value, props.locale ?? getLocale());
 
 const ariaSort = (key: SortKey): 'ascending' | 'descending' | 'none' =>

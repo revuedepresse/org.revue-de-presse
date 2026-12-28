@@ -142,14 +142,23 @@ test.describe('the year review, naming what it lists', () => {
           ?.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
       }, word);
 
-    await press('climat');
+    // The map labels only the regions that fit, and which those are moves
+    // with the corpus: the words to press are the ones it drew.
+    const drawn = (await page.locator('[data-test="label"]').allTextContents())
+      .map((word) => word.trim())
+      .filter((word) => word.length > 0);
+    const [opened, other] = drawn;
+    expect(opened, 'the map drew no keyword to press').toBeTruthy();
+    expect(other, 'the map drew only one keyword').toBeTruthy();
+
+    await press(opened!);
     await expect(page.locator('[data-test="publications"] li').first()).toBeAttached({
       timeout: 15_000,
     });
 
     // Point at another keyword: the drawing may light it, the panel may not
     // take its name.
-    await point('eau');
+    await point(other!);
     await page.waitForTimeout(800);
 
     const named = (await page.locator('.rdp-topic-map__reading-name').textContent())?.trim() ?? '';
@@ -157,7 +166,7 @@ test.describe('the year review, naming what it lists', () => {
     const quoted = said.match(/[«"“]\s*([^»"”]+?)\s*[»"”]/)?.[1] ?? '';
 
     expect(named, 'the panel named a keyword while listing another').toContain(quoted);
-    expect(named.toLowerCase()).toContain('climat');
+    expect(named.toLowerCase()).toContain(opened!.toLowerCase());
   });
 });
 
@@ -257,15 +266,16 @@ test.describe('the year review, changing the list under an open keyword', () => 
 
     // The same keyword, read against another list of titles.
     await page
-      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
+      .locator('.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("Coop-médias"))')
       .first()
       .click();
     await page.waitForTimeout(3000);
 
-    const row = page.locator('[data-test="subject-row"]').first();
-    const stated = countOf(
-      (await row.locator('[data-test="open-publications"]').first().textContent()) ?? '',
-    );
+    // The count to compare is the open keyword's own. Another list reorders
+    // the table, so the first row is not necessarily the row that is open.
+    const opened = page.locator('[data-test="open-publications"][aria-expanded="true"]').first();
+    await expect(opened).toBeVisible();
+    const stated = countOf((await opened.textContent()) ?? '');
     const now = countOf((await tally.textContent()) ?? '');
     const listed = await page
       .locator('[data-test="publications"] [data-testid="post-card"]')

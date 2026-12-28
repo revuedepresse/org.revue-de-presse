@@ -167,7 +167,7 @@ test.describe('the year review, arranging the map', () => {
     // label is what answers a pointer.
     await page
       .locator('[data-test="arrangement"]')
-      .locator('.rdp-choice-bar__long:visible', { hasText: /^Par volume$/ })
+      .locator('.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("Par volume"))')
       .first()
       .click();
     await expect(
@@ -370,7 +370,7 @@ test.describe('the year review, as it was asked for', () => {
 
     const bar = page.locator('[data-test="year-switch"]');
     await expect(bar).toBeVisible();
-    await bar.locator('.rdp-choice-bar__long:visible', { hasText: '2025' }).click();
+    await bar.locator('.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("2025"))').click();
 
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
     // The tab a reader was on travels with the year, and so does the figure.
@@ -708,7 +708,7 @@ test.describe('the map draws the list a reader asked for', () => {
     // Switched, not loaded fresh: a map that keeps the titles of the list
     // before it is the defect this case exists for.
     await page
-      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
+      .locator('.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("Coop-médias"))')
       .first()
       .click();
     await page.waitForTimeout(2500);
@@ -752,12 +752,15 @@ test.describe('a list asked for after a year is the list that is drawn', () => {
       // Out to the other year and back: the page is pushed twice, and what
       // answers the next question must be the page a reader is now on.
       for (const year of ['2025', '2026']) {
-        await page.locator('.rdp-choice-bar__long:visible', { hasText: year }).first().click();
+        await page
+          .locator(`.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("${year}"))`)
+          .first()
+          .click();
         await page.waitForTimeout(2000);
       }
 
       await page
-        .locator('.rdp-choice-bar__long:visible', { hasText: new RegExp(`^${label}$`) })
+        .locator(`.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("${label}"))`)
         .first()
         .click();
       await page.waitForTimeout(2500);
@@ -802,7 +805,7 @@ test.describe('the table changes once when the list changes', () => {
     });
 
     await page
-      .locator('.rdp-choice-bar__long:visible', { hasText: /^Coop-médias$/ })
+      .locator('.rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("Coop-médias"))')
       .first()
       .click();
     await page.waitForTimeout(4000);

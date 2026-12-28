@@ -19,6 +19,8 @@ type Article = {
 type Side = { label: string; tally: string; width: number; articles: Article[] };
 type Period = {
   index: number;
+  // How the address names it; see the page that owns the period.
+  key: string;
   label: string;
   height: number;
   leader?: 0 | 1;
@@ -46,9 +48,18 @@ const props = defineProps<{
   // the address, so it survives a change of year; left out, the component
   // keeps it to itself.
   grain?: string;
+  // The period to open on, by its key. Given one, the page owns the position
+  // and keeps it in the address, so a week can be sent to somebody and Back
+  // walks the weeks rather than leaving the review.
+  period?: string;
 }>();
 
-const emit = defineEmits<{ read: [string]; moved: []; year: [number]; grain: [string] }>();
+const emit = defineEmits<{
+  read: [string];
+  moved: [string];
+  year: [number];
+  grain: [string];
+}>();
 
 // The room the drawing is given. Only the map can use the whole screen — a
 // column of text read across a desktop is a worse read, not a better one —
@@ -89,14 +100,36 @@ watch(
 const view = computed(() => props.views.find((v) => v.grain === grain.value) ?? props.views[0]);
 const periods = computed(() => view.value?.periods ?? []);
 
-const at = ref(0);
+const whereIs = (key: string | undefined): number =>
+  key === undefined ? -1 : periods.value.findIndex((period) => period.key === key);
+
+const at = ref(Math.max(0, whereIs(props.period)));
 const current = computed(() => periods.value[at.value]);
+
+// The address asking for another period moves the reader there: that is what
+// Back and Forward do, and what a link somebody sent opens on.
+watch(
+  () => props.period,
+  (asked) => {
+    const found = whereIs(asked);
+    if (found >= 0 && found !== at.value) at.value = found;
+  },
+);
+
+// A grain or a year change rebuilds the periods under us; a position kept
+// from the list before would be a different week, or none.
+watch(periods, () => {
+  const found = whereIs(props.period);
+  if (found >= 0) at.value = found;
+  else at.value = Math.min(at.value, Math.max(0, periods.value.length - 1));
+});
 
 const go = (to: number): void => {
   const next = Math.min(Math.max(to, 0), periods.value.length - 1);
   if (next === at.value) return;
   at.value = next;
-  emit('moved');
+  const moved = periods.value[next];
+  if (moved) emit('moved', moved.key);
 };
 
 // Changing grain keeps the reader near the same date rather than sending them
@@ -107,6 +140,8 @@ const chooseGrain = (next: string): void => {
   const moved = periods.value.findIndex((period) => period.label === was);
   at.value = moved >= 0 ? moved : Math.min(at.value, periods.value.length - 1);
   emit('grain', next);
+  const now = periods.value[at.value];
+  if (now) emit('moved', now.key);
 };
 
 const shortcutsShown = ref(false);

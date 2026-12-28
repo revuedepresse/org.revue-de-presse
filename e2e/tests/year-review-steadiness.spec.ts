@@ -188,9 +188,9 @@ test.describe('the year review, filtering the table of keywords', () => {
     const before = await named();
 
     await page
-      .locator('.rdp-tabs__panel:not([hidden]) .rdp-choice-bar__long:visible', {
-        hasText: /^Coop-médias$/,
-      })
+      .locator(
+        '.rdp-tabs__panel:not([hidden]) .rdp-choice-bar__choice:visible:has(.rdp-choice-bar__long:text-is("Coop-médias"))',
+      )
       .first()
       .click();
 
