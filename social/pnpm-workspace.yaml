@@ -49,6 +49,10 @@ allowBuilds:
 # is not installable anywhere until its newest entry is a day old.
 minimumReleaseAge: 1440
 
+# A scheduled run must never install: dependencies land when a release is
+# deployed, and a package manager that disagrees stops the job instead.
+verifyDepsBeforeRun: false
+
 # Scoped to the one version: it goes inert the moment nanoid moves on, and can
 # be deleted outright any time after 2026-08-08T16:35Z.
 minimumReleaseAgeExclude:
