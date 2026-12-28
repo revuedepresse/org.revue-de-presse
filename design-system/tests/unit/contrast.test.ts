@@ -16,6 +16,7 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const tokensCssPath = join(__dirname, '../../src/tokens/tokens.css');
+const componentsCssPath = join(__dirname, '../../src/styles/components.css');
 
 function parseCssVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -136,6 +137,40 @@ describe('palette contrast (RGAA 5 criteria 3.2 and 3.3)', () => {
         `${fg} (${resolve(vars, fg)}) on ${bg} (${resolve(vars, bg)}) is ${ratio.toFixed(2)}:1`,
       ).toBeGreaterThanOrEqual(min);
     });
+  }
+});
+
+// The topic map paints eleven families, one hue each, and the hues are
+// declared where they are used rather than as tokens — so the sweep above,
+// which reads tokens.css, never saw them. A node is a graphical object that
+// carries meaning, which RGAA 5 criterion 3.3 holds to 3:1 against the ground
+// it is drawn on, and the map is drawn on both the review's ground and white.
+describe('the topic map families (RGAA 5 criterion 3.3)', () => {
+  const vars = parseCssVars(readFileSync(tokensCssPath, 'utf8'));
+  const components = readFileSync(componentsCssPath, 'utf8');
+  const inks = [...components.matchAll(/--family-ink:\s*(#[0-9a-f]{3,6})/gi)].map((m) => m[1]!);
+
+  const grounds: [string, string][] = [
+    ['the review’s ground', resolve(vars, '--color-review-background')],
+    ['white', resolve(vars, '--color-white')],
+  ];
+
+  it('declares one hue per family slot', () => {
+    // FAMILY_SLOTS in TopicMapPlot.vue: a twelfth family added without a hue
+    // falls back to grey, and a twelfth hue added here needs its own check.
+    expect(inks.length).toBe(11);
+  });
+
+  for (const [where, ground] of grounds) {
+    for (const [place, ink] of inks.entries()) {
+      it(`family ${place + 1} (${ink}) clears 3:1 on ${where}`, () => {
+        const ratio = contrastRatio(ink, ground);
+        expect(
+          Number(ratio.toFixed(2)),
+          `${ink} on ${ground} is ${ratio.toFixed(2)}:1`,
+        ).toBeGreaterThanOrEqual(3);
+      });
+    }
   }
 });
 

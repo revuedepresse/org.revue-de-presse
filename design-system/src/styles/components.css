@@ -1128,7 +1128,11 @@
           margin: 0;
           font-size: var(--font-size-status-text);
         }
-                .rdp-topic-map__caption--quiet {
+                .rdp-topic-map__caption-alternative {
+          display: block;
+          margin-block-start: 0.2rem;
+        }
+        .rdp-topic-map__caption--quiet {
           /* The page states the title above the list it is drawn from; the
              figure keeps it for anyone who hears the page. */
           position: absolute;

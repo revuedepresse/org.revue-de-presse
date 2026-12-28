@@ -2,6 +2,9 @@
   <figure class="rdp-topic-map" role="group" :aria-labelledby="`${figureId}-caption`">
     <figcaption class="rdp-topic-map__caption rdp-topic-map__caption--quiet" :id="`${figureId}-caption`">
       {{ caption }}
+      <span class="rdp-topic-map__caption-alternative" data-test="table-elsewhere">{{
+        t('topic-map.table-elsewhere', {}, locale)
+      }}</span>
     </figcaption>
 
 

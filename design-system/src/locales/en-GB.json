@@ -410,6 +410,7 @@
   "offline.badge.label": "Offline",
   "snapshots-list.empty": "No list available.",
   "snapshots-list.heading": "Lists",
+  "topic-map.table-elsewhere": "The same regions are read as a table, with their keywords and counts, under the Mots-clefs tab.",
   "topic-map.arrangement": "Arrangement",
   "topic-map.arrangement.families": "By family",
   "topic-map.arrangement.families.hint": "Keywords gather by theme, one island per family.",
