@@ -3,7 +3,9 @@ import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import ChoiceBar from '@design-system/components/ChoiceBar.vue';
 import { t } from '@design-system/utils/i18n';
-import { PUBLISHER_LISTS, publisherListFromQuery, reviewLabelOf } from '~/utils/publisher-lists';
+import { publisherListFromQuery, reviewLabelOf } from '~/utils/publisher-lists';
+import { listOfReviewAt } from '~/utils/year-review-read';
+import { listsOfferedOnReview } from '~/utils/year-review-editions';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { TopicMapArtifact } from '~/utils/topic-map-artifact';
 import { topicMapViewModel } from '~/utils/topic-map-view-model';
@@ -20,7 +22,7 @@ const router = useRouter();
 const variant = computed(() => {
   const year = yearReviewFromParam(route.params.year);
   if (year === undefined) return undefined;
-  return { year, list: publisherListFromQuery(route.query.liste) };
+  return { year, list: listOfReviewAt(route.path, route.query.liste) };
 });
 
 // Asked for by address, with the list in the address: one stored answer per
@@ -113,17 +115,20 @@ const askAgain = async (): Promise<void> => {
 
 const listLegend = 'Liste lue';
 
+const chosenList = computed(() => listOfReviewAt(route.path, route.query.liste));
+
 // The list is read from the address, as it is everywhere else on the site, so
 // a reader who picks one can send the page to someone and have them land on
 // the same reading. Both tabs read the same address, so they never disagree.
-const listChoices = PUBLISHER_LISTS.map((list) => ({
-  key: list.id,
-  label: reviewLabelOf(list.id),
-  hint: t(`topic-map.list.${list.id}.hint`),
-  short: t(`topic-map.list.${list.id}.short`),
+// Only this edition's lists: the US list is a review of its own, reached by
+// the edition switch, not a filter of this one. An edition with a single
+// list offers no chooser at all.
+const listChoices = listsOfferedOnReview(chosenList.value).map((id) => ({
+  key: id,
+  label: reviewLabelOf(id),
+  hint: t(`topic-map.list.${id}.hint`),
+  short: t(`topic-map.list.${id}.short`),
 }));
-const chosenList = computed(() => publisherListFromQuery(route.query.liste));
-
 const chooseList = (id: string): void => {
   router.replace({ query: { ...route.query, liste: id } });
 };
@@ -144,7 +149,7 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <div v-if="!!model" class="rdp-topic-map__controls">
+  <div v-if="!!model && listChoices.length > 1" class="rdp-topic-map__controls">
   <ChoiceBar
     class="rdp-topic-map__lists"
     :legend="listLegend"

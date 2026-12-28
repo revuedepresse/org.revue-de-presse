@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ThemeCards from '@design-system/components/ThemeCards.vue';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
+import { listOfReviewAt } from '~/utils/year-review-read';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import type { YearThemes } from '~/utils/year-themes-artifact';
 import { yearThemesViewModel } from '~/utils/year-themes-view-model';
@@ -10,7 +11,7 @@ const route = useRoute();
 const variant = computed(() => {
   const year = yearReviewFromParam(route.params.year);
   if (year === undefined) return undefined;
-  return { year, list: publisherListFromQuery(route.query.liste) };
+  return { year, list: listOfReviewAt(route.path, route.query.liste) };
 });
 
 const { data: themes } = await useAsyncData<YearThemes | null>(

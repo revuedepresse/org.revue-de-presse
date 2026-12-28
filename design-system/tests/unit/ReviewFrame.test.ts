@@ -70,3 +70,36 @@ describe('ReviewFrame — telling the reader when the network is gone', () => {
     expect(page.find('.rdp-offline-notice').exists()).toBe(false);
   });
 });
+
+describe('the review says whose site it is, and what else it is read in', () => {
+  it('carries the mark beside the way back, where a masthead goes', () => {
+    const page = mount(ReviewFrame, { props: { locale: 'fr-FR' as const } });
+    const mark = page.find('[data-test="site-mark"]');
+
+    expect(mark.exists(), 'the review carries the site’s mark').toBe(true);
+    expect(mark.attributes('src')).toContain('logo-revue-de-presse');
+    // Decorative: the link beside it already names the site, and a reader
+    // hearing the name twice learns nothing the second time.
+    expect(mark.attributes('alt')).toBe('');
+  });
+
+  it('offers the other edition’s review when there is one', () => {
+    const page = mount(ReviewFrame, {
+      props: {
+        locale: 'fr-FR' as const,
+        otherEdition: { href: '/en-US/year-in-review-2026', locale: 'en-US' as const },
+      },
+    });
+    const across = page.find('[data-test="other-edition"]');
+
+    expect(across.exists()).toBe(true);
+    expect(across.attributes('href')).toBe('/en-US/year-in-review-2026');
+    expect(across.attributes('hreflang')).toBe('en-US');
+  });
+
+  it('offers none when the other edition has no review of that year', () => {
+    const page = mount(ReviewFrame, { props: { locale: 'fr-FR' as const } });
+
+    expect(page.find('[data-test="other-edition"]').exists()).toBe(false);
+  });
+});
