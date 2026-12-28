@@ -25,7 +25,11 @@
      the same hue that clears the bar on every ground it is painted on. */
   --color-light-grey: #596977;
   --color-taupe-grey: #ebeef0;
-  --color-border: #e6e6e6;
+  /* A control's boundary is what tells a reader where the control is, and
+     at #e6e6e6 it measured 1.07:1 on the review's ground — invisible.
+     Lightest value on the same hue as --color-light-grey that clears 3:1
+     on every ground it is drawn on: white, the page, the taupe tint. */
+  --color-border: #798b9b;
   --color-background-other-month: #e6e6e6;
   --color-background-future-date: #fff;
   --color-error: #ffaa00;

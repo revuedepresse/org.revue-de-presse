@@ -11,7 +11,7 @@
         class="rdp-topic-map__search-field"
         type="search"
         autocomplete="off"
-        :placeholder="t('topic-map.search.placeholder')"
+        :placeholder="placeholder"
       />
     </div>
     <p v-if="nothingNamed" data-test="search-empty" class="rdp-topic-map__search-empty">
@@ -283,6 +283,18 @@ const props = defineProps<{
   failed?: boolean;
   locale?: Locale;
 }>();
+
+// Two words this map carries, so a reader who types one is never told the
+// search found nothing. A fixed pair goes stale with the next clustering.
+const placeholder = computed(() =>
+  t('topic-map.search.placeholder', {
+    words: props.rows
+      .slice(0, 2)
+      .map((row) => row.label)
+      .join(', '),
+  }),
+);
+
 
 const emit = defineEmits<{
   open: [{ key: string; subjects: number[]; cell: string }];

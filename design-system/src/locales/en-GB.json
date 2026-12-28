@@ -438,7 +438,7 @@
   "topic-map.reloading": "Updating the table…",
   "topic-map.search.label": "Search a keyword",
   "topic-map.search.none": "No keyword contains “{sought}”.",
-  "topic-map.search.placeholder": "climate, education…",
+  "topic-map.search.placeholder": "{words}…",
   "topic-map.share": "share",
   "topic-map.shares": "shares",
   "topic-map.year.hint": "Keeps only the publications from that year.",

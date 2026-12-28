@@ -323,9 +323,10 @@ for (const entry of YEAR_REVIEW_HEADS) {
     await expect(canonical).toHaveCount(1);
     await expect(canonical).toHaveAttribute('href', new RegExp(entry.canonical));
 
-    // The Markdown variant is advertised, as it is on every dated page.
+    // The Markdown variant is advertised, as it is on every dated page, and
+    // it names the same list the address does.
     await expect(
       page.locator('link[rel="alternate"][type="text/markdown"]'),
-    ).toHaveAttribute('href', /revue-de-l-annee-\d{4}\.md/);
+    ).toHaveAttribute('href', /revue-de-l-annee-\d{4}(\/[a-z-]+)?\.md/);
   });
 }

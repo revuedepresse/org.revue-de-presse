@@ -173,3 +173,17 @@ describe('the widened map keeps its controls off the edge', () => {
     expect(rule).toMatch(/inset-inline-end:\s*max\(\s*var\(--review-gutter\)/);
   });
 });
+
+describe('the shortcuts sheet in the page’s outline', () => {
+  // A dialog in the top layer is still in the document's outline. A second
+  // <h1> there gave the review two first-level headings, which is what the
+  // accessibility suite counts.
+  it('titles itself below the page’s own heading', () => {
+    const page = mapPage();
+    const title = page.find('.rdp-presses__shortcuts-title');
+
+    expect(title.exists()).toBe(true);
+    expect(title.element.tagName).toBe('H2');
+    expect(page.findAll('h1')).toHaveLength(1);
+  });
+});

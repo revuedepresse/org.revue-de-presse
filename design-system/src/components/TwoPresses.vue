@@ -340,7 +340,7 @@ const onKey = (event: KeyboardEvent): void => {
       :aria-label="t('year-review.shortcuts')"
       @close="shortcutsShown = false"
     >
-      <h1 class="rdp-presses__shortcuts-title">{{ t('year-review.shortcuts') }}</h1>
+      <h2 class="rdp-presses__shortcuts-title">{{ t('year-review.shortcuts') }}</h2>
       <dl class="rdp-presses__shortcuts-list">
         <div class="rdp-presses__shortcuts-group">
           <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.reading') }}</dt>

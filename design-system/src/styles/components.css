@@ -1011,7 +1011,7 @@
           overflow-x: auto;
           scrollbar-width: none;
           margin-block-end: var(--separation-2);
-          border-block-end: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+          border-block-end: 1px solid var(--color-border);
           --rdp-tabs-fade-size: 2rem;
           /* Gradient directions and mask positions are physical, so they are
              flipped below for a right-to-left reading. */
@@ -1445,7 +1445,7 @@
              below it. */
           position: relative;
           z-index: 30;
-          border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+          border: 1px solid var(--color-border);
           border-radius: var(--radius-default);
         }
         .rdp-choice-bar[data-telling='true'] {
@@ -1782,7 +1782,7 @@
           }
         }
         .rdp-choice-bar__choice + .rdp-choice-bar__choice {
-          border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+          border-inline-start: 1px solid var(--color-border);
         }
         .rdp-choice-bar__choice--on {
           /* The choice on screen is marked by its ground as well as by its
@@ -1974,7 +1974,7 @@
         .rdp-topic-map__family-row td {
           /* A family reads as the heading of the rows under it: its own line
              above them, not a subject among them. */
-          border-block-end-color: color-mix(in srgb, currentColor 45%, transparent);
+          border-block-end-color: var(--color-border);
           padding-block-start: var(--separation-2);
         }
         .rdp-topic-map__family-head {
@@ -2069,7 +2069,7 @@
         .rdp-topic-map__table th,
         .rdp-topic-map__table td {
           border-block-end: 1px solid currentColor;
-          border-block-end-color: color-mix(in srgb, currentColor 25%, transparent);
+          border-block-end-color: var(--color-border);
           padding: var(--separation-1);
           text-align: start;
           overflow-wrap: normal;
@@ -4206,7 +4206,7 @@
 .rdp-presses__about {
   margin-block-start: var(--separation-3);
   padding-block-start: var(--separation-2);
-  border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-block-start: 1px solid var(--color-border);
   font-size: var(--font-size-status-text);
   color: var(--color-light-grey);
 }
