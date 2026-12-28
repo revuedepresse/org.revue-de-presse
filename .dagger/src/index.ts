@@ -22,6 +22,11 @@ const PNPM_VERSION = '11.20.0';
 // thing to cache, pull and keep current.
 const PACKAGES = ['ffmpeg'];
 
+// The browser suite reads a built app through the browser Playwright ships,
+// so it runs in Playwright's own image at the release the lockfile resolves.
+// A mismatch between the two is a browser the test runner refuses to drive.
+const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.66.1-noble';
+
 // What never belongs in the image: the host's installed trees, which would
 // otherwise satisfy a frozen install with binaries built for another
 // platform, and the build outputs, which the image makes itself. Leaving
@@ -216,6 +221,44 @@ export class Ci {
     }
 
     return report.join('');
+  }
+
+  /**
+   * The browser suite, against an app built in the same container.
+   *
+   * It is headless either way; what running it here settles is which browser
+   * and which operating system answered. The timing-sensitive measurements
+   * are not in this suite — they are under the perf projects, pinned to one
+   * runner class — because a container shares the host's cores and cannot
+   * make a figure read the same on two machines.
+   */
+  @func()
+  async browserSuite(@argument({ ignore: NOT_THE_SOURCE }) source: Directory): Promise<string> {
+    return (
+      dag
+        .container()
+        .from(PLAYWRIGHT_IMAGE)
+        .withExec(['npm', 'install', '--global', '--no-fund', `pnpm@${PNPM_VERSION}`])
+        .withEnvVariable('PNPM_STORE_DIR', '/pnpm-store')
+        // Playwright's image ships pwuser rather than node, and the browsers
+        // it holds are installed for that account.
+        .withMountedCache('/pnpm-store', dag.cacheVolume('rdp-pnpm-store'), { owner: 'pwuser' })
+        .withDirectory('/src', source, { owner: 'pwuser' })
+        .withEnvVariable('HOME', '/home/pwuser')
+        .withUser('pwuser')
+        // The app the suite reads, built beside it: a suite pointed at a
+        // stale build answers about code nobody is pushing.
+        .withWorkdir('/src/design-system')
+        .withExec(['pnpm', 'install', '--frozen-lockfile'])
+        .withWorkdir('/src/nuxt')
+        .withExec(['pnpm', 'install', '--frozen-lockfile'])
+        .withExec(['pnpm', 'build'])
+        .withWorkdir('/src/e2e')
+        .withExec(['pnpm', 'install', '--frozen-lockfile'])
+        // One retry, as the build allows.
+        .withExec(['pnpm', 'test:functional', '--retries=1'])
+        .stdout()
+    );
   }
 
   /** What the image holds, so a run can say rather than assume. */
