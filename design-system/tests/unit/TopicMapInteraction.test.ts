@@ -188,7 +188,12 @@ describe('TopicMap — the drawing arrives rather than appearing', () => {
   });
 
   it('holds still for a reader who asked for less movement', () => {
-    expect(block).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?rdp-topic-map__dot[\s\S]*?animation: none/);
+    // Asked for where motion is welcome, rather than given to everyone and
+    // taken back: the plain state of a dot is a dot that is simply there.
+    expect(block).toMatch(
+      /\.rdp-topic-map__dot \{[\s\S]*?@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?animation: rdp-topic-map-dot/,
+    );
+    expect(block).not.toMatch(/rdp-topic-map__dot[\s\S]*?animation:\s*none/);
   });
 });
 
