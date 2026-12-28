@@ -59,12 +59,14 @@ describe('a reader looks a keyword up instead of scrolling for it', () => {
 });
 
 describe('a table that is being refetched says so without jumping', () => {
-  it('marks itself busy and shows a loader while the next answer is fetched', async () => {
+  it('marks itself busy while the next answer is fetched, and keeps its rows', async () => {
     const page = mount(TopicMapTable, { props: { ...props, reloading: true } });
-    expect(page.find('[data-test="table-loading"]').exists()).toBe(true);
     expect(page.find('.rdp-topic-map__scroller').attributes('aria-busy')).toBe('true');
     // The rows it already has stay put, so nothing below moves while it waits.
     expect(page.findAll('[data-test="subject-row"]').length).toBe(3);
+    // What it says above them waits for a wait worth saying: see
+    // TableRedrawQuiet.
+    expect(page.find('[data-test="table-loading"]').exists()).toBe(false);
   });
 
   it('says nothing and marks nothing when it is not waiting', () => {
