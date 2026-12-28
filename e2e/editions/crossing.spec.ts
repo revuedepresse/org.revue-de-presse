@@ -119,3 +119,30 @@ test.describe('choosing a year inside an edition', () => {
     expect(now.searchParams.get('onglet')).toBe('carte');
   });
 });
+
+// The flag is how a reader crosses editions, so where it lands is the
+// address they keep and send. Every edition is prefixed and the prefixless
+// spelling only redirects, so the flag must name the prefixed one: a
+// deployed build sent /en-US/live to /en-direct and /en-US to /.
+test.describe('the flag lands on the address a reader can keep', () => {
+  const crossings: [from: string, landing: string][] = [
+    ['/en-US/live', '/fr-FR/en-direct'],
+    ['/fr-FR/en-direct', '/en-US/live'],
+    ['/en-US', '/fr-FR'],
+    ['/fr-FR', '/en-US'],
+  ];
+
+  for (const [from, landing] of crossings) {
+    test(`names ${landing} from ${from}, and goes there`, async ({ page }) => {
+      await page.goto(from);
+      const flag = page.locator('.rdp-edition-switch').first();
+      await expect(flag).toBeVisible();
+
+      expect(await flag.getAttribute('href'), 'the address the flag names').toBe(landing);
+
+      await flag.click();
+      await page.waitForURL((url) => url.pathname === landing, { timeout: 15_000 });
+      expect(new URL(page.url()).pathname, 'where the flag went').toBe(landing);
+    });
+  }
+});

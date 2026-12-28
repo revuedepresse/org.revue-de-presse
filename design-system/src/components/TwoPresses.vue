@@ -58,7 +58,9 @@ const emit = defineEmits<{
   read: [string];
   moved: [string];
   year: [number];
-  grain: [string];
+  // The grain carries the period it lands on: the page writes both into the
+  // address in one go, and a second write cannot drop the first.
+  grain: [string, string | undefined];
 }>();
 
 // The room the drawing is given. Only the map can use the whole screen — a
@@ -139,9 +141,7 @@ const chooseGrain = (next: string): void => {
   grain.value = next;
   const moved = periods.value.findIndex((period) => period.label === was);
   at.value = moved >= 0 ? moved : Math.min(at.value, periods.value.length - 1);
-  emit('grain', next);
-  const now = periods.value[at.value];
-  if (now) emit('moved', now.key);
+  emit('grain', next, periods.value[at.value]?.key);
 };
 
 const shortcutsShown = ref(false);
