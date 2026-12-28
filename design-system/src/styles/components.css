@@ -1434,13 +1434,14 @@
           display: inline-flex;
           margin: 0;
           padding: 0;
-          /* One choice's height, held whether or not the bar has its choices
-             yet. 0.7rem is twice the 0.35rem a choice pads with; the line is
-             the bar's own, so the reservation follows the font rather than
-             a number measured once. The rem value above it is the same sum
-             at the default line height, for a browser without lh. */
-          min-block-size: 2.05rem;
-          min-block-size: calc(1lh + 0.7rem);
+          /* One choice's height, held whether or not the bar has its
+             choices yet. Stated in rem, which answers to the root size
+             alone: a choice sets no line-height, so a font-relative unit
+             here is measured against the fallback face first and against
+             Roboto after it lands, and the reservation would itself be the
+             reflow it is meant to prevent. 2.1rem clears the 33.19px a
+             choice occupies at either face. */
+          min-block-size: 2.1rem;
           /* A fieldset will not go below the width of its contents unless it
              is told it may, whatever max-inline-size or overflow says. */
           min-inline-size: 0;
@@ -1633,8 +1634,7 @@
              readings fits one row and keeps the reservation the bar carries
              everywhere. */
           .rdp-topic-map__controls > .rdp-choice-bar {
-            min-block-size: 4.1rem;
-            min-block-size: calc(2lh + 1.4rem);
+            min-block-size: 4.2rem;
           }
           .rdp-choice-bar__choice {
             flex: 1 1 auto;

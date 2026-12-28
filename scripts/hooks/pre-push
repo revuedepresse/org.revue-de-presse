@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+#
+# What the continuous build runs, run here first.
+#
+# Install it once, from any checkout or worktree:
+#   ln -sf ../../scripts/hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+#
+# Skipping it is the author's call, not a script's: git push can be told to
+# bypass its hooks.
+
+set -uo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+
+log_dir="$(mktemp -d)"
+trap 'rm -rf "$log_dir"' EXIT
+
+pids=()
+labels=()
+
+# Each step writes to its own log and is read back in order, so eight of them
+# running at once still report as eight paragraphs rather than interleaved
+# lines.
+start() {
+  local label="$1" dir="$2"
+  shift 2
+  local slot=${#labels[@]}
+  labels+=("$label")
+  ( cd "$dir" && "$@" ) > "$log_dir/$slot" 2>&1 &
+  pids+=($!)
+}
+
+wait_for_all() {
+  local failed=()
+  for slot in "${!labels[@]}"; do
+    if wait "${pids[$slot]}"; then
+      printf '  ✓ %s\n' "${labels[$slot]}"
+    else
+      failed+=("${labels[$slot]}")
+      printf '  ✘ %s\n' "${labels[$slot]}"
+      sed 's/^/      /' "$log_dir/$slot" | tail -40
+    fi
+  done
+  pids=()
+  labels=()
+  if [ ${#failed[@]} -gt 0 ]; then
+    printf '\n✘ not pushing — %d step(s) failed:\n' "${#failed[@]}"
+    printf '    %s\n' "${failed[@]}"
+    printf '\nFix them, or bypass the hooks if you mean to.\n'
+    exit 1
+  fi
+}
+
+# The build goes first and alongside everything else: the end-to-end suite
+# reads it, and it is the one step nothing else can start without.
+printf '\n▸ building, and checking the four workspaces\n'
+start 'nuxt · build' nuxt pnpm -s build
+start 'design-system · typecheck' design-system pnpm -s typecheck
+start 'design-system · tests' design-system pnpm -s test
+start 'packages/addresses · typecheck' packages/addresses pnpm -s typecheck
+start 'packages/addresses · tests' packages/addresses pnpm -s test:run
+start 'nuxt · typecheck' nuxt pnpm -s typecheck
+start 'nuxt · tests' nuxt pnpm -s test:run
+start 'social · typecheck' social pnpm -s typecheck
+start 'social · tests' social pnpm -s test
+start 'e2e · typecheck' e2e pnpm -s typecheck
+wait_for_all
+
+# Both of these read what the build wrote, so they wait for it.
+printf '\n▸ reading the built app\n'
+start 'nuxt · verify build' nuxt pnpm -s verify:build
+start 'e2e · functional suite' e2e pnpm -s test:functional
+wait_for_all
+
+printf '\n✓ everything the build checks passes here\n'

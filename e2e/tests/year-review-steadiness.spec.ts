@@ -135,7 +135,18 @@ test.describe('the year review, as it loads', () => {
         }).observe({ type: 'layout-shift', buffered: true });
       });
 
-      await page.goto(`/revue-de-l-annee-2026?onglet=${tab}&liste=fr`, { waitUntil: 'load' });
+      // Read through the proxy that compresses, for the reason the perf
+      // projects give: the host in front of the app compresses and the
+      // preview server does not, and this page is half a megabyte of markup
+      // uncompressed. Read raw it streams for ten seconds on the line
+      // emulated here, and what the figure then measures is the page being
+      // painted in instalments — a deployment nobody runs. Compressed it is
+      // the document a reader is actually sent.
+      const through = process.env.E2E_PERF_PORT ?? '3003';
+      await page.goto(
+        `http://127.0.0.1:${through}/revue-de-l-annee-2026?onglet=${tab}&liste=fr`,
+        { waitUntil: 'load' },
+      );
       await expect(page.locator('[role="tab"][aria-selected="true"]')).toBeAttached();
       await page.waitForTimeout(6000);
 
