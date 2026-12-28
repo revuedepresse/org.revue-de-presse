@@ -1,6 +1,8 @@
 import type { Highlight, PublisherList } from './types.ts';
 import { cleanText } from '@revue-de-presse/social-shared/cleanText';
 import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-presse/social-shared/publisherLocale';
+import { htmlUrlFor } from '@revue-de-presse/addresses/addresses';
+import { publisherListFromKnownId } from '@revue-de-presse/addresses/publisher-lists';
 
 export type RenderPostOpts = {
   // Whose top 10 this is. Defaults to French media.
@@ -8,8 +10,9 @@ export type RenderPostOpts = {
   // Sign-up page of the list's newsletter, invited to right before the full
   // review link. Omitted from the post if empty.
   newsletterUrl?: string;
-  // URL appended in the footer (e.g. a Play Store / website link). Omitted
-  // from the post if empty.
+  // The app's store listing, invited to on a line of its own. Omitted from
+  // the post if empty. The press review's own address is not configured: the
+  // post works it out from the day and the list it is already rendering.
   footerUrl?: string;
   // Hashtag printed on the last line. Omitted from the post if empty.
   hashtag?: string;
@@ -54,6 +57,13 @@ const FULL_REVIEW: Record<Locale, (url: string) => string> = {
   'en-US': (url) => `Read the full press review: ${url}`,
 };
 
+// Worded as the Bluesky thread words it: the two publishers invite a reader
+// to the same app in the same language.
+const INSTALL_APP: Record<Locale, (url: string) => string> = {
+  'fr-FR': (url) => `Installez l'application depuis votre téléphone Android : ${url}`,
+  'en-US': (url) => `Install the app on your Android phone: ${url}`,
+};
+
 export function renderPost(
   highlights: Highlight[],
   isoDate: string,
@@ -83,8 +93,10 @@ export function renderPost(
       SUBSCRIBE[locale](escape(NEWSLETTERS[list]), escape(opts.newsletterUrl)),
     );
   }
+  const reviewUrl = htmlUrlFor({ day: isoDate, list: publisherListFromKnownId(list) });
+  sections.push('', FULL_REVIEW[locale](escape(reviewUrl)));
   if (opts.footerUrl) {
-    sections.push('', FULL_REVIEW[locale](escape(opts.footerUrl)));
+    sections.push('', INSTALL_APP[locale](escape(opts.footerUrl)));
   }
   if (opts.hashtag) {
     sections.push('', opts.hashtag);

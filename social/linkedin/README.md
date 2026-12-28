@@ -165,13 +165,17 @@ Audit checklist when forking:
    client for whatever feed you want to publish. The renderer in
    `src/renderPost.ts` only needs an array of `{ screenName, url, text, date }`
    objects (see `src/types.ts`).
-4. **Post footer + hashtag** — `POST_FOOTER_URL` and `POST_HASHTAG` env vars.
-   Leave either blank to drop that section entirely from the commentary.
+4. **Post footer + hashtag** — `POST_FOOTER_URL` is the app's store listing
+   and `POST_HASHTAG` the closing tag; leave either blank to drop its line.
+   The link to the day's own page is not configured: the post derives it from
+   the day and the list it is rendering, so the sentence that promises the
+   press review cannot open something else.
    Media are named by their Bluesky display name, looked up on
    `BLUESKY_PUBLIC_API_URL` (default `https://public.api.bsky.app`), or by
    their handle when that fails.
-   `NEWSLETTER_URL_FR` and `NEWSLETTER_URL_COOP_MEDIAS` are each list's
-   newsletter sign-up page, invited to right before the footer; blank drops it.
+   `NEWSLETTER_URL_FR`, `NEWSLETTER_URL_COOP_MEDIAS` and `NEWSLETTER_URL_US`
+   are each list's newsletter sign-up page, invited to right before the
+   review link; blank drops it.
 5. **Header copy + locale** — the French headers ("Top 10 des publications de
    presse les plus relayées sur Bluesky le {date} :" and its Coop-médias twin)
    and the newsletter invitations live at
