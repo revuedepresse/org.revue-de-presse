@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
 import Tabs from '../../src/components/Tabs.vue';
+import { styleSheet } from './_styles';
 
 const props = {
   label: 'Les trois lectures de l’année',
@@ -188,5 +189,38 @@ describe('Tabs — a reading off the edge of the row', () => {
     } finally {
       Element.prototype.scrollIntoView = was;
     }
+  });
+});
+
+describe('Tabs — three readings, one row, no space left over', () => {
+  const styles = (): string => {
+    const sheet = styleSheet();
+    const at = sheet.indexOf('.rdp-tabs__list {');
+    let depth = 0;
+    for (let i = sheet.indexOf('{', at); i < sheet.length; i += 1) {
+      if (sheet[i] === '{') depth += 1;
+      if (sheet[i] === '}') {
+        depth -= 1;
+        if (depth === 0) return sheet.slice(at, i + 1);
+      }
+    }
+    return '';
+  };
+
+  it('shares the row out equally between the tabs', () => {
+    const rule = styles();
+
+    expect(rule).toMatch(/display: grid/);
+    expect(rule).toMatch(/grid-auto-flow: column/);
+    // An equal share each, but never under the label it carries: a tab whose
+    // name is cut is worse than a row that scrolls.
+    expect(rule).toMatch(/grid-auto-columns: minmax\(max-content, 1fr\)/);
+  });
+
+  it('keeps the row one row, scrolled when the labels do not fit', () => {
+    const rule = styles();
+
+    expect(rule).toMatch(/overflow-x: auto/);
+    expect(rule).not.toMatch(/flex-wrap/);
   });
 });

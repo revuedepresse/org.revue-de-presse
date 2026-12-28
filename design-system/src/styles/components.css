@@ -1019,7 +1019,13 @@
           initial-value: 0px;
         }
         .rdp-tabs__list {
-          display: flex;
+          /* The readings share the row out between them rather than
+             huddling at its start, each an equal part of it — but never
+             under the name it carries, since a row that scrolls reads
+             better than a reading whose name is cut. */
+          display: grid;
+          grid-auto-flow: column;
+          grid-auto-columns: minmax(max-content, 1fr);
           gap: 0.25rem;
           /* One row, scrolled when it does not fit: wrapped rows make the
              order and the selected tab hard to follow. */
@@ -1076,7 +1082,6 @@
         }
         .rdp-tabs__tab {
           position: relative;
-          flex: none;
           font: inherit;
           font-weight: 600;
           color: inherit;
