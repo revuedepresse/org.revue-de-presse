@@ -99,6 +99,7 @@ export async function gatherEvidence(
     website,
     websiteSource,
     websiteNamesPublisher: websiteSource === 'handle',
+    pagesNamedPublisher: false,
     declarations: [],
     resolutions: [],
     pagesRead: [],
@@ -120,8 +121,11 @@ export async function gatherEvidence(
       continue;
     }
     evidence.pagesRead.push(url);
-    if (websiteSource === 'mapping' && pageNamesPublisher(html, publisherHandle)) {
-      evidence.websiteNamesPublisher = true;
+    if (pageNamesPublisher(html, publisherHandle)) {
+      evidence.pagesNamedPublisher = true;
+      if (websiteSource === 'mapping') {
+        evidence.websiteNamesPublisher = true;
+      }
     }
 
     const strong = new Set(sameAsUsernames(html));

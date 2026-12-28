@@ -13,6 +13,7 @@ import { gatherEvidence } from '../src/vetting/gather.ts';
 import { DAYS_SURVEYED, rankedRoster } from '../src/vetting/roster.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
 import { chosenUsernames, confirmChosenAccount } from '../src/vetting/confirmChoice.ts';
+import { withholdsVerdict } from '../src/vetting/informative.ts';
 import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 
 import type { Evidence } from '../src/vetting/evidence.ts';
@@ -68,7 +69,16 @@ async function main(): Promise<number> {
       proposal: confirmChosenAccount(proposal, evidence, TIKTOK_ACCOUNTS) ?? proposal,
     };
   });
-  const undecided = proposals.filter(({ proposal }) => proposal.needsJudgement);
+  const withheld = proposals.filter(({ evidence }) => withholdsVerdict(evidence));
+  for (const { proposal, evidence } of withheld) {
+    logger.warn(
+      { publisher: proposal.publisherHandle, pagesRead: evidence.pagesRead.length },
+      'its pages answered but named neither the publisher nor an account; nothing recorded',
+    );
+  }
+
+  const reported = proposals.filter(({ evidence }) => !withholdsVerdict(evidence));
+  const undecided = reported.filter(({ proposal }) => proposal.needsJudgement);
   for (const { proposal } of undecided) {
     logger.warn(
       { publisher: proposal.publisherHandle, candidates: [proposal.username, ...proposal.alternatives] },
@@ -76,7 +86,7 @@ async function main(): Promise<number> {
     );
   }
 
-  const decided = proposals.filter(({ proposal }) => !proposal.needsJudgement);
+  const decided = reported.filter(({ proposal }) => !proposal.needsJudgement);
   for (const { proposal } of decided) {
     logger.info(
       { publisher: proposal.publisherHandle, account: proposal.username, official: proposal.official },
@@ -86,7 +96,7 @@ async function main(): Promise<number> {
 
   const saved = await client.recordAccountVerdicts(
     JUDGE,
-    proposals.map(({ proposal, evidence }) => ({
+    reported.map(({ proposal, evidence }) => ({
       publisherHandle: proposal.publisherHandle,
       username: proposal.needsJudgement ? null : proposal.username,
       official: proposal.needsJudgement ? false : proposal.official,
@@ -99,7 +109,12 @@ async function main(): Promise<number> {
   );
 
   logger.info(
-    { saved, official: decided.filter(({ proposal }) => proposal.official).length, undecided: undecided.length },
+    {
+      saved,
+      official: decided.filter(({ proposal }) => proposal.official).length,
+      undecided: undecided.length,
+      withheld: withheld.length,
+    },
     'vetting stored',
   );
   return 0;
