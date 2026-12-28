@@ -10,3 +10,5 @@ export type PublisherList = Extract<
   PublisherListId | LegacyPublisherListId,
   'fr' | 'coop-medias' | 'us'
 >;
+
+export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias', 'us'];

@@ -45,8 +45,22 @@ export function proposeVerdict(evidence: Evidence): Proposal {
       reason: 'none of its pages could be read' };
   }
 
-  const usable = declarations.filter((d) => resolutionOf.get(d.username)?.exists === true);
+  // A link on a page is not yet a claim: a publisher embeds other people's
+  // videos and lists its staff. It counts only where the publisher says the
+  // profile is its own, or the profile answers to the publisher's name.
+  const usable = declarations.filter((d) => {
+    const resolution = resolutionOf.get(d.username);
+    if (resolution?.exists !== true) return false;
+    return d.inSameAs || namesTheSameOutlet(resolution.authorName ?? '', publisherHandle);
+  });
   if (usable.length === 0) {
+    const linkedButUnnamed = declarations.find((d) => resolutionOf.get(d.username)?.exists === true);
+    if (linkedButUnnamed !== undefined) {
+      const name = resolutionOf.get(linkedButUnnamed.username)?.authorName;
+      return { ...base, username: null, official: false, evidenceUrl: null, needsJudgement: false,
+        reason: `links @${linkedButUnnamed.username}, which answers to "${name}" and is not claimed as its own` };
+    }
+
     const guessed = resolutions.find((r) => r.exists);
     const note = guessed === undefined
       ? 'declares no account, and no handle of its name exists'
@@ -75,13 +89,25 @@ export function proposeVerdict(evidence: Evidence): Proposal {
     namesTheSameOutlet(resolutionOf.get(runnerUp.username)?.authorName ?? '', publisherHandle) ===
       corroborated;
 
+  const exactElsewhere = resolutions.find(
+    (r) =>
+      r.exists &&
+      r.username !== chosen.username &&
+      normalise(r.authorName ?? '') === normalise(handleToDisplayName(publisherHandle)) &&
+      normalise(chosenName ?? '') !== normalise(handleToDisplayName(publisherHandle)),
+  );
+
   return {
     publisherHandle,
     username: chosen.username,
     official: true,
     evidenceUrl: chosen.declaredOn,
-    needsJudgement: tied || isUnclaimed(resolutionOf.get(chosen.username)),
-    alternatives: ranked.slice(1).map((d) => d.username),
+    needsJudgement:
+      tied || isUnclaimed(resolutionOf.get(chosen.username)) || exactElsewhere !== undefined,
+    alternatives: [
+      ...ranked.slice(1).map((d) => d.username),
+      ...(exactElsewhere === undefined ? [] : [exactElsewhere.username]),
+    ],
     reason:
       `declared by the publisher${chosen.inSameAs ? ' as its own profile (sameAs)' : ''}` +
       (corroborated ? `, and the account answers to "${chosenName}"` : chosenName === undefined

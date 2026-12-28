@@ -181,6 +181,43 @@ describe('judging whether an account is the publisher\u2019s own', () => {
     expect(verdict.username).toBeNull();
   });
 
+  it('refuses a profile the publisher merely links, which answers to someone else', () => {
+    const verdict = proposeVerdict(bundle({
+      publisherHandle: 'disclose.ngo',
+      website: 'disclose.ngo',
+      declarations: [{ username: 'akakpo1992', declaredOn: 'https://disclose.ngo/', inSameAs: false }],
+      resolutions: [{ username: 'akakpo1992', exists: true, authorName: 'bienvenido' }],
+    }));
+
+    expect(verdict.official).toBe(false);
+    expect(verdict.username).toBeNull();
+    expect(verdict.reason).toContain('not claimed as its own');
+  });
+
+  it('accepts a merely linked profile that answers to the publisher\u2019s name', () => {
+    const verdict = proposeVerdict(bundle({
+      declarations: [{ username: 'wired', declaredOn: 'https://wired.com/', inSameAs: false }],
+      resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED.COM' }],
+    }));
+
+    expect(verdict).toMatchObject({ username: 'wired', official: true });
+  });
+
+  it('leaves a qualified edition to a person when the plain name also exists', () => {
+    const verdict = proposeVerdict(bundle({
+      publisherHandle: 'france24.com',
+      website: 'france24.com',
+      declarations: [{ username: 'france24_en', declaredOn: 'https://france24.com/', inSameAs: true }],
+      resolutions: [
+        { username: 'france24_en', exists: true, authorName: 'FRANCE 24 English' },
+        { username: 'france24', exists: true, authorName: 'FRANCE 24' },
+      ],
+    }));
+
+    expect(verdict.needsJudgement).toBe(true);
+    expect(verdict.alternatives).toContain('france24');
+  });
+
   it('refuses an existing account that the publisher never declared', () => {
     const verdict = proposeVerdict(bundle({
       resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED' }],

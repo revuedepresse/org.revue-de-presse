@@ -3,6 +3,11 @@ import { config as dotenvConfig } from 'dotenv';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadEnv } from '../src/env.ts';
+import { PUBLISHER_LISTS } from '../src/types.ts';
+import {
+  createRevueDePresseClient,
+  PAGE_ITEMS_PER_PAGE,
+} from '@revue-de-presse/social-shared/revueDePresseClient';
 import { createLogger } from '@revue-de-presse/social-shared/logger';
 import { gatherEvidence } from '../src/vetting/gather.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
@@ -12,11 +17,15 @@ import type { Evidence } from '../src/vetting/evidence.ts';
 const CONCURRENCY = 6;
 const JUDGE = 'rules/1 over publisher-declared evidence';
 
-const ROSTERS = ['../bluesky/data/us-publishers.json'];
+const DECLARED_ROSTERS = ['../bluesky/data/us-publishers.json'];
 
-function roster(): string[] {
+// A publisher that has not ranked lately is still a publisher, so the
+// declared roster and the days actually published are both read.
+const DAYS_SURVEYED = 60;
+
+function declaredRoster(): string[] {
   const members = new Set<string>();
-  for (const path of ROSTERS) {
+  for (const path of DECLARED_ROSTERS) {
     const file = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', path), 'utf8')) as {
       members?: string[];
     };
@@ -25,11 +34,40 @@ function roster(): string[] {
   return [...members];
 }
 
+function recentDays(today: Date, howMany: number): string[] {
+  return Array.from({ length: howMany }, (_, i) =>
+    new Date(today.getTime() - (i + 1) * 86_400_000).toISOString().slice(0, 10),
+  );
+}
+
+async function rankedRoster(
+  client: ReturnType<typeof createRevueDePresseClient>,
+  today: Date,
+): Promise<string[]> {
+  const members = new Set<string>();
+  for (const list of PUBLISHER_LISTS) {
+    for (const day of recentDays(today, DAYS_SURVEYED)) {
+      try {
+        const top = await client.fetchTop(day, { list, limit: PAGE_ITEMS_PER_PAGE });
+        for (const highlight of top) members.add(highlight.screenName);
+      } catch {
+        // A day the site never published ranks nobody.
+      }
+    }
+  }
+  return [...members];
+}
+
 async function main(): Promise<number> {
   dotenvConfig({ path: resolve(import.meta.dirname, '..', '.env.local') });
   const env = loadEnv();
   const logger = createLogger({ level: env.LOG_LEVEL, pretty: process.stdout.isTTY, colorize: false });
-  const handles = roster();
+  const client = createRevueDePresseClient({
+    baseUrl: env.API_BASE_URL,
+    clientSecret: env.API_CLIENT_SECRET,
+  });
+  const handles = [...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date()))])];
+  logger.info({ publishers: handles.length, lists: PUBLISHER_LISTS.length }, 'roster assembled');
   const queue = [...handles];
   const gathered: Evidence[] = [];
 
@@ -67,14 +105,16 @@ async function main(): Promise<number> {
 
   const saved = await saveVerdicts(
     env.ACCOUNTS_DATABASE_URL,
-    decided.map(({ proposal, evidence }) => ({
+    proposals.map(({ proposal, evidence }) => ({
       evidence,
       verdict: {
         publisherHandle: proposal.publisherHandle,
-        username: proposal.username,
-        official: proposal.official,
-        evidenceUrl: proposal.evidenceUrl,
-        reason: proposal.reason,
+        username: proposal.needsJudgement ? null : proposal.username,
+        official: proposal.needsJudgement ? false : proposal.official,
+        evidenceUrl: proposal.needsJudgement ? null : proposal.evidenceUrl,
+        reason: proposal.needsJudgement
+          ? `left to a person: ${[proposal.username, ...proposal.alternatives].join(' or ')}`
+          : proposal.reason,
         judgedBy: JUDGE,
       },
     })),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
 import { PUBLISHER_LISTS as BLUESKY_LISTS } from '../../bluesky/src/types.ts';
 import { PUBLISHER_LISTS as LINKEDIN_LISTS } from '../../linkedin/src/types.ts';
 
@@ -13,5 +14,13 @@ describe('every publisher knows the lists the site publishes', () => {
       expect(lists).toContain('fr');
       expect(lists).toContain('coop-medias');
     }
+  });
+});
+
+describe('the catalogue the vetting walks', () => {
+  it('names every list this publisher posts to, so none goes unvetted', () => {
+    const declared: PublisherList[] = ['fr', 'coop-medias', 'us'];
+
+    expect([...PUBLISHER_LISTS].sort()).toEqual(declared.sort());
   });
 });
