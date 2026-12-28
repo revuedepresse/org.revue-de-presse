@@ -295,7 +295,7 @@ describe('the reading panel holds what it lists', () => {
     // neither, grows. This reads the whole sheet: the panel was one case of
     // a shape any rule here could take.
     const capped: string[] = [];
-    for (const [, selector, body] of sheet.matchAll(/([^\n{}]+)\{([^}]*)\}/g)) {
+    for (const [, selector = '', body = ''] of sheet.matchAll(/([^\n{}]+)\{([^}]*)\}/g)) {
       if (!/max-block-size|max-height/.test(body)) continue;
       if (/overflow(-y)?:\s*(auto|scroll|hidden)/.test(body)) continue;
       capped.push(selector.trim().split('\n').pop()!.trim());

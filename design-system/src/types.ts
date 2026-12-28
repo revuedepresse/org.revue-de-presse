@@ -39,3 +39,30 @@ export type Direction = 'up' | 'down' | 'left' | 'right';
 
 // Which granularity the calendar is showing: days, months or years.
 export type ViewMode = 'day' | 'month' | 'year';
+
+// A published post, as the card draws it. Declared here rather than in the
+// component so the utilities and the tests that handle one can be typechecked
+// without a loader for single-file components.
+export type BlueskyPost = {
+  id: string;
+  authorName: string;
+  authorHandle: string;
+  authorAvatarUrl?: string;
+  body: string;
+  publishedAt: Date;
+  metrics: {
+    replies: number;
+    reposts: number;
+    likes: number;
+  };
+  hasMedia?: boolean;
+  // True when the source states the day a post was written and not the hour:
+  // the card then says the day alone rather than an hour it does not know.
+  dayOnly?: boolean;
+  publicationUrl?: string;
+  // The language of the post text, when the source states one, as a BCP 47
+  // tag. Left undefined the body declares nothing and inherits the page's
+  // French: a lang="" is invalid, and defaulting to "fr" would assert a
+  // language the source never claimed.
+  lang?: string;
+};

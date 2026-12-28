@@ -18,7 +18,7 @@ describe('the typography of the design system', () => {
     const bare: string[] = [];
     for (const path of sources('src')) {
       const text = readFileSync(path, 'utf-8');
-      for (const [, stack] of text.matchAll(asking)) {
+      for (const [, stack = ''] of text.matchAll(asking)) {
         const wants = /\bSignika\b/.test(stack) ? 'Signika' : /\bRoboto\b/.test(stack) ? 'Roboto' : '';
         if (!wants) continue;
         if (stack.includes(`${wants} Fallback`)) continue;
@@ -34,7 +34,7 @@ describe('the typography of the design system', () => {
     const fixed: string[] = [];
     for (const path of ['src/tokens/tokens.css', 'src/styles/components.css', 'src/styles/document-page.css']) {
       const text = readFileSync(path, 'utf-8');
-      for (const [, declaration] of text.matchAll(
+      for (const [, declaration = ''] of text.matchAll(
         /(--font-size-[a-z-]+:\s*[^;]+|font-size:\s*[^;}]+|line-height:\s*[^;}]+)/g,
       )) {
         if (!/\d(\.\d+)?px/.test(declaration)) continue;

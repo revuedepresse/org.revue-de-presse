@@ -3,5 +3,5 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["src/utils/**/*", "src/types.ts", "src/locales/**/*", "tests/**/*", "scripts/**/*"]
+  "include": ["src/utils/**/*", "src/types.ts", "src/locales/**/*", "tests/**/*", "scripts/**/*", "types/**/*"]
 }

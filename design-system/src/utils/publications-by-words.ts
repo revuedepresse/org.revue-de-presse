@@ -1,4 +1,4 @@
-import type { BlueskyPost } from '../components/BlueskyPostCard.vue';
+import type { BlueskyPost } from '../types';
 
 // A subject's name is the most distinctive term of a group of articles, not a
 // search term: an article joins the group by what it is about, and may never

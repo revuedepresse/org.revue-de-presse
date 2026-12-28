@@ -65,29 +65,8 @@ import type { Locale } from '../utils/i18n';
 
 
 
-    export type BlueskyPost = {
-id: string;
-authorName: string;
-authorHandle: string;
-authorAvatarUrl?: string;
-body: string;
-publishedAt: Date;
-metrics: {
-  replies: number;
-  reposts: number;
-  likes: number;
-};
-hasMedia?: boolean;
-// True when the source states the day a post was written and not the hour:
-// the card then says the day alone rather than an hour it does not know.
-dayOnly?: boolean;
-publicationUrl?: string;
-// The language of the post text, when the source states one, as a BCP 47
-// tag. Left undefined the body declares nothing and inherits the page's
-// French: a lang="" is invalid, and defaulting to "presse-francaise" would assert a
-// language the source never claimed.
-lang?: string;
-}
+export type { BlueskyPost } from '../types';
+import type { BlueskyPost } from '../types';
 type BlueskyPostCardProps = {
 post: BlueskyPost;
 locale?: Locale;

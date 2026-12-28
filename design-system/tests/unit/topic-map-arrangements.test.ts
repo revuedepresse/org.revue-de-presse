@@ -37,8 +37,8 @@ describe('the arrangements a reader can ask the map for', () => {
     const homes = homesOf(dots, field, 'volume');
     const middle = { x: field.width / 2, y: field.height / 2 };
     const away = dots.map((dot) => apart(homes.get(dot.id)!, middle));
-    expect(away[0]).toBeLessThan(away[2]);
-    expect(away[2]).toBeLessThan(away[4]);
+    expect(away[0]!).toBeLessThan(away[2]!);
+    expect(away[2]!).toBeLessThan(away[4]!);
   });
 
   it('keeps every subject inside the field, whatever is asked of it', () => {

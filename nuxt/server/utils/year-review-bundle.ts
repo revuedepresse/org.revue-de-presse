@@ -22,6 +22,7 @@ import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
 import type { TopicPublicationsArtifact } from '../../utils/topic-publications';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 import { apiIdOf } from '../../utils/publisher-lists';
+import { inSiteVocabulary } from '../../utils/artifact-vocabulary';
 
 // The artifacts are named as the API named the list, not as the site spells
 // it: those files were written before the site renamed its lists, and the
@@ -37,8 +38,9 @@ export const readYearReviewBundle = async (
     if (asset === null || asset === undefined) return undefined;
     // A built asset can arrive as a string or as already-parsed JSON,
     // depending on the storage driver; accept both.
-    if (typeof asset === 'string') return JSON.parse(asset) as YearReviewBundle;
-    return asset as YearReviewBundle;
+    if (typeof asset === 'string')
+      return inSiteVocabulary(JSON.parse(asset) as YearReviewBundle);
+    return inSiteVocabulary(asset as YearReviewBundle);
   } catch {
     return undefined;
   }
@@ -54,8 +56,9 @@ export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> 
   try {
     const asset = await useStorage('assets:server').getItem(COMPARISON_GRID_ASSET_KEY);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as ComparisonGrid;
-    return asset as ComparisonGrid;
+    if (typeof asset === 'string')
+      return inSiteVocabulary(JSON.parse(asset) as ComparisonGrid);
+    return inSiteVocabulary(asset as ComparisonGrid);
   } catch {
     return undefined;
   }
@@ -75,8 +78,9 @@ export const readYearThemes = async (): Promise<YearThemes | undefined> => {
   try {
     const asset = await useStorage('assets:server').getItem(YEAR_THEMES_ASSET_KEY);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as YearThemes;
-    return asset as YearThemes;
+    if (typeof asset === 'string')
+      return inSiteVocabulary(JSON.parse(asset) as YearThemes);
+    return inSiteVocabulary(asset as YearThemes);
   } catch {
     return undefined;
   }
@@ -91,8 +95,9 @@ export const readTwoPresses = async (): Promise<TwoPressesArtifact | undefined> 
   try {
     const asset = await useStorage('assets:server').getItem(TWO_PRESSES_ASSET_KEY);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as TwoPressesArtifact;
-    return asset as TwoPressesArtifact;
+    if (typeof asset === 'string')
+      return inSiteVocabulary(JSON.parse(asset) as TwoPressesArtifact);
+    return inSiteVocabulary(asset as TwoPressesArtifact);
   } catch {
     return undefined;
   }
@@ -107,8 +112,9 @@ export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
   try {
     const asset = await useStorage('assets:server').getItem(TOPIC_MAP_ASSET_KEY);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as TopicMapArtifact;
-    return asset as TopicMapArtifact;
+    if (typeof asset === 'string')
+      return inSiteVocabulary(JSON.parse(asset) as TopicMapArtifact);
+    return inSiteVocabulary(asset as TopicMapArtifact);
   } catch {
     return undefined;
   }
@@ -123,8 +129,9 @@ export const readTopicPublications = async (): Promise<TopicPublicationsArtifact
   try {
     const asset = await useStorage('assets:server').getItem(TOPIC_PUBLICATIONS_ASSET_KEY);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return JSON.parse(asset) as TopicPublicationsArtifact;
-    return asset as TopicPublicationsArtifact;
+    if (typeof asset === 'string')
+      return inSiteVocabulary(JSON.parse(asset) as TopicPublicationsArtifact);
+    return inSiteVocabulary(asset as TopicPublicationsArtifact);
   } catch {
     return undefined;
   }

@@ -270,7 +270,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title,
-      htmlAttrs: { lang: 'presse-francaise' },
+      htmlAttrs: { lang: 'fr' },
       script: [
         {
           innerHTML:

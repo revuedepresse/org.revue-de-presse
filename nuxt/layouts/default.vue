@@ -169,7 +169,7 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 // The document's language is the edition's: a screen reader and a search
 // engine both take this at its word.
-useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'presse-francaise' } }));
+useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
 
 useHead(() => {
   if (isLive.value) {
