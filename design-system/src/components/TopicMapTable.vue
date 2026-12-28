@@ -370,8 +370,11 @@ const opened = ref(new Set<number>());
 // words of its own name when the map named none.
 const wordsOf = (row: { label: string }): string[] => wordsOfLabel(row.label);
 
-const shut = (section: { id: number; label: string }): boolean =>
-  section.label !== '' && !opened.value.has(section.id);
+const shut = (section: { id: number; label: string; rows: { label: string }[] }): boolean => {
+  if (section.label === '') return false;
+  if (opened.value.has(section.id)) return false;
+  return !searching.value || section.rows.length === 0;
+};
 
 const fold = (id: number): void => {
   const next = new Set(opened.value);
@@ -404,6 +407,11 @@ const countsOf = (row: Row) => {
 
 // One section per family, or the one section the table has always been.
 const sought = ref('');
+
+// While a reader is searching, a family that carries a match is open: its
+// keywords are what the search is for, and folded they are not in the page
+// at all.
+const searching = computed(() => sought.value.trim() !== '');
 
 // A list of another length would drop the page from under whoever is reading
 // below the table. The height it had is held until the next rows are in, and
