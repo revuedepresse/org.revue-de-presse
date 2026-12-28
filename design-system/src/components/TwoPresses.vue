@@ -107,9 +107,31 @@ const chooseGrain = (next: string): void => {
   emit('grain', next);
 };
 
+const shortcutsShown = ref(false);
+
 const onKey = (event: KeyboardEvent): void => {
   if (event.key === 'ArrowRight') go(at.value + 1);
   if (event.key === 'ArrowLeft') go(at.value - 1);
+
+  if (event.key === 'F11') {
+    // The page's own full screen rather than the browser's: what a reader
+    // wants more of here is the map, not the window, and the browser's
+    // version hides the address bar and the tabs for no gain.
+    event.preventDefault();
+    spread.value = !spread.value;
+  }
+
+  if (event.key === '?') {
+    event.preventDefault();
+    shortcutsShown.value = true;
+  }
+
+  if (event.key === 'Escape') {
+    // One step back at a time: the dialog first, the widened map only once
+    // nothing is open over it.
+    if (shortcutsShown.value) shortcutsShown.value = false;
+    else if (spread.value) spread.value = false;
+  }
 };
 </script>
 
@@ -268,6 +290,16 @@ const onKey = (event: KeyboardEvent): void => {
           </svg>
           <span>{{ spread ? t('year-review.narrow') : t('year-review.spread') }}</span>
         </button>
+        <button
+          type="button"
+          data-test="shortcuts-open"
+          class="rdp-presses__shortcuts-open"
+          :title="t('year-review.shortcuts.open')"
+          :aria-label="t('year-review.shortcuts.open')"
+          @click="shortcutsShown = true"
+        >
+          ?
+        </button>
         <slot name="map" />
       </template>
 
@@ -275,6 +307,46 @@ const onKey = (event: KeyboardEvent): void => {
         <slot name="topics" />
       </template>
     </Tabs>
+
+    <div
+      v-if="shortcutsShown"
+      data-test="shortcuts"
+      class="rdp-presses__shortcuts"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('year-review.shortcuts')"
+    >
+      <div class="rdp-presses__shortcuts-sheet">
+        <h2 class="rdp-presses__shortcuts-title">{{ t('year-review.shortcuts') }}</h2>
+        <dl class="rdp-presses__shortcuts-list">
+          <div class="rdp-presses__shortcuts-group">
+            <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.reading') }}</dt>
+            <dd><kbd>←</kbd> {{ t('year-review.shortcuts.previous') }}</dd>
+            <dd><kbd>→</kbd> {{ t('year-review.shortcuts.next') }}</dd>
+          </div>
+          <div class="rdp-presses__shortcuts-group">
+            <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.display') }}</dt>
+            <dd><kbd>F11</kbd> {{ t('year-review.shortcuts.spread') }}</dd>
+          </div>
+          <div class="rdp-presses__shortcuts-group">
+            <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.help') }}</dt>
+            <dd><kbd>?</kbd> {{ t('year-review.shortcuts.show') }}</dd>
+            <dd>
+              <kbd>{{ t('year-review.shortcuts.escape-key') }}</kbd>
+              {{ t('year-review.shortcuts.escape') }}
+            </dd>
+          </div>
+        </dl>
+        <button
+          type="button"
+          data-test="shortcuts-close"
+          class="rdp-presses__shortcuts-close"
+          @click="shortcutsShown = false"
+        >
+          {{ t('year-review.shortcuts.close') }}
+        </button>
+      </div>
+    </div>
 
     <section class="rdp-presses__about" data-test="about" aria-labelledby="revue-a-propos">
       <h2 id="revue-a-propos" class="rdp-presses__about-title">{{ t('year-review.about') }}</h2>

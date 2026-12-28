@@ -454,5 +454,17 @@
   "year-review.steps": "Previous and next week",
   "year-review.timeline": "Timeline",
   "year-review.topics": "Keywords",
-  "year-review.year": "Year"
+  "year-review.year": "Year",
+  "year-review.shortcuts": "Keyboard shortcuts",
+  "year-review.shortcuts.open": "Keyboard shortcuts (?)",
+  "year-review.shortcuts.close": "Close",
+  "year-review.shortcuts.reading": "Reading",
+  "year-review.shortcuts.previous": "Previous period",
+  "year-review.shortcuts.next": "Next period",
+  "year-review.shortcuts.display": "Display",
+  "year-review.shortcuts.spread": "Widen or narrow the map",
+  "year-review.shortcuts.help": "Help",
+  "year-review.shortcuts.show": "Show these shortcuts",
+  "year-review.shortcuts.escape": "Close, or narrow the map",
+  "year-review.shortcuts.escape-key": "Esc"
 }
