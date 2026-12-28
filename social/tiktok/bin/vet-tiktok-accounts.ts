@@ -12,6 +12,8 @@ import { createLogger } from '@revue-de-presse/social-shared/logger';
 import { gatherEvidence } from '../src/vetting/gather.ts';
 import { DAYS_SURVEYED, rankedRoster } from '../src/vetting/roster.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
+import { chosenUsernames, confirmChosenAccount } from '../src/vetting/confirmChoice.ts';
+import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 
 import type { Evidence } from '../src/vetting/evidence.ts';
 
@@ -52,12 +54,20 @@ async function main(): Promise<number> {
       for (;;) {
         const handle = queue.shift();
         if (handle === undefined) return;
-        gathered.push(await gatherEvidence(handle));
+        gathered.push(
+          await gatherEvidence(handle, fetch, chosenUsernames(handle, TIKTOK_ACCOUNTS)),
+        );
       }
     }),
   );
 
-  const proposals = gathered.map((evidence) => ({ evidence, proposal: proposeVerdict(evidence) }));
+  const proposals = gathered.map((evidence) => {
+    const proposal = proposeVerdict(evidence);
+    return {
+      evidence,
+      proposal: confirmChosenAccount(proposal, evidence, TIKTOK_ACCOUNTS) ?? proposal,
+    };
+  });
   const undecided = proposals.filter(({ proposal }) => proposal.needsJudgement);
   for (const { proposal } of undecided) {
     logger.warn(

@@ -15,6 +15,15 @@ export const USER_AGENT = 'Mozilla/5.0 (compatible; revue-de-presse-account-chec
 
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
+/** Releases the connection a response holds until its body is read. */
+export async function discard(response: Response): Promise<void> {
+  try {
+    await response.body?.cancel();
+  } catch {
+    // A body already consumed or already errored holds nothing.
+  }
+}
+
 async function readPage(url: string, fetchImpl: Fetcher): Promise<string | null> {
   try {
     const response = await fetchImpl(url, {
@@ -22,7 +31,11 @@ async function readPage(url: string, fetchImpl: Fetcher): Promise<string | null>
       redirect: 'follow',
       signal: AbortSignal.timeout(25_000),
     });
-    return response.ok ? await response.text() : null;
+    if (!response.ok) {
+      await discard(response);
+      return null;
+    }
+    return await response.text();
   } catch {
     return null;
   }
@@ -34,7 +47,10 @@ export async function resolveUsername(username: string, fetchImpl: Fetcher): Pro
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(20_000),
     });
-    if (!response.ok) return { username, exists: false };
+    if (!response.ok) {
+      await discard(response);
+      return { username, exists: false };
+    }
 
     const body = (await response.json()) as { author_name?: unknown };
     return {
@@ -73,6 +89,7 @@ export function pageNamesPublisher(html: string, publisherHandle: string): boole
 export async function gatherEvidence(
   publisherHandle: string,
   fetchImpl: Fetcher = fetch,
+  alsoProbe: readonly string[] = [],
 ): Promise<Evidence> {
   const fromHandle = websiteFor(publisherHandle);
   const website = fromHandle ?? PUBLISHER_WEBSITES[publisherHandle] ?? null;
@@ -87,7 +104,12 @@ export async function gatherEvidence(
     pagesRead: [],
     pagesFailed: [],
   };
-  if (website === null) return evidence;
+  if (website === null) {
+    for (const username of new Set(alsoProbe)) {
+      evidence.resolutions.push(await resolveUsername(username, fetchImpl));
+    }
+    return evidence;
+  }
 
   const declared = new Map<string, Declaration>();
   for (const path of DECLARATION_PATHS) {
@@ -115,7 +137,12 @@ export async function gatherEvidence(
   evidence.declarations = [...declared.values()];
 
   const candidates = new Set(
-    [...declared.keys(), guessedUsername(website), guessedFromHandle(publisherHandle)].filter(
+    [
+      ...declared.keys(),
+      guessedUsername(website),
+      guessedFromHandle(publisherHandle),
+      ...alsoProbe,
+    ].filter(
       (username) => username !== '',
     ),
   );
