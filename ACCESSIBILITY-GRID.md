@@ -47,10 +47,10 @@ imposer « non conforme », quel que soit le pourcentage.
 | **1.1** | Conforme | 20 icônes SVG en aria-hidden, 3 avatars en alt="" — le nom du média est adjacent en texte. Vérifié par axe et par relevé du DOM. |
 | **1.2** | Conforme | Logo (aria-label), badge Google Play, logo Netlify : tous nommés. Aucune image sans attribut alt. |
 | **1.3** | Conforme | Jugement : « Disponible sur Google Play », « Netlify », « Logo Revue de presse » décrivent bien la fonction. |
-| **1.4** | Non applicable | Aucune image complexe (ni graphique, ni schéma, ni carte). |
-| **1.5** | Non applicable | Voir 1.4. |
+| **1.4** | Conforme | La revue de l’année dessine une carte des sujets : un graphe de 60 régions, onze familles, dessiné en SVG. Le dessin porte aria-hidden et ne prétend donc pas se décrire lui-même ; la légende du figure dit en toutes lettres où les mêmes régions se lisent en tableau (onglet « Mots-clefs »), avec leurs mots-clefs et leurs comptes. Chaque nœud porte en outre son nom en texte, affiché sans survol. |
+| **1.5** | Non applicable | Aucune image-test ni CAPTCHA. |
 | **1.6** | Non applicable | Aucune image texte : le logo est un SVG décoratif doublé du nom en texte. |
-| **1.7** | Non applicable | Aucune légende d’image (aucun figure/figcaption). |
+| **1.7** | Conforme | Une seule légende d’image sur le site : celle de la carte des sujets. Elle est reliée à son figure (aria-labelledby), elle dit ce que la carte montre et sur combien de publications, et elle renvoie au tableau qui porte les mêmes données. |
 
 ## Thème 2 — Cadres
 
@@ -63,9 +63,9 @@ imposer « non conforme », quel que soit le pourcentage.
 
 | Critère | Statut | Constat |
 | --- | --- | --- |
-| **3.1** | Conforme | Les liens de texte courant sont soulignés (vérifié sur les 7 pages). Les états sélectionnés ajoutent aria-current au changement de couleur. |
+| **3.1** | Conforme | Les liens de texte courant sont soulignés (vérifié sur les 7 pages). Les états sélectionnés ajoutent aria-current au changement de couleur. La carte des sujets peint onze familles d’une teinte chacune, mais la couleur n’y porte rien seule : chaque nœud est nommé en texte sans survol, le panneau de lecture nomme la famille, et le même découpage se lit en tableau dans l’onglet « Mots-clefs ». |
 | **3.2** | Conforme | Chaque paire réellement peinte est calculée dans contrast.test.ts ; seuil 4.5:1 atteint. |
-| **3.3** | Conforme | Anneaux de focus, bordures et accents : seuil 3:1 atteint, même test. |
+| **3.3** | Conforme | Anneaux de focus, bordures de contrôle et accents : seuil 3:1 atteint, même test, qui balaie aussi les onze teintes de famille de la carte des sujets — déclarées hors des jetons, elles échappaient au relevé (la plus serrée atteint 3,06:1 sur le fond de la revue). Le bouton qui élargit la carte ne compte pas sur sa bordure pour être reconnu : il porte son intitulé en texte. |
 
 ## Thème 4 — Multimédia
 

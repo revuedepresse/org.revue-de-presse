@@ -78,6 +78,16 @@ describe('TopicMap — the drawing is decoration, the table is the data', () => 
 
 
 
+  // The drawing carries aria-hidden, so on this tab a reader who cannot see
+  // it is left with the caption alone. The figure therefore says where the
+  // same regions are read as a table, which is the detailed description
+  // RGAA 5 asks a complex image for.
+  it('says where the same data is read as a table', async () => {
+    const html = await render();
+    expect(html).toMatch(/Mots-clefs/);
+    expect(html).toMatch(/tableau/i);
+  });
+
   it('says how much of the year it placed, so the figure states its ground', async () => {
     const html = await render();
     expect(html).toMatch(/6[\s\u00a0]?543/);

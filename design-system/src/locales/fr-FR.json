@@ -409,6 +409,7 @@
   "offline.badge.label": "Hors connexion",
   "snapshots-list.empty": "Aucune liste disponible.",
   "snapshots-list.heading": "Listes",
+  "topic-map.table-elsewhere": "Les mêmes régions se lisent en tableau, avec leurs mots-clefs et leurs comptes, dans l’onglet « Mots-clefs ».",
   "topic-map.arrangement": "Disposition",
   "topic-map.arrangement.families": "Par famille",
   "topic-map.arrangement.families.hint": "Les mots-clefs se groupent par famille thématique, une famille par îlot.",
