@@ -459,6 +459,21 @@ describe('TwoPresses — the map, given the whole screen', () => {
     }
   });
 
+  it('shows the room it offers, and the way back, as a mark', async () => {
+    const page = mount(TwoPresses, { props: onMap });
+    const mark = () => page.find('[data-test="spread"] svg');
+
+    expect(mark().exists()).toBe(true);
+    expect(mark().attributes('aria-hidden'), 'the name already says it').toBe('true');
+    // Four corners pushed outwards, the sign for taking the screen.
+    const out = mark().html();
+
+    await page.find('[data-test="spread"]').trigger('click');
+
+    // Pressed, the same corners are drawn pulled back in.
+    expect(mark().html(), 'the mark did not turn round').not.toBe(out);
+  });
+
   it('says whether the room is taken, and takes it when pressed', async () => {
     const page = mount(TwoPresses, { props: onMap });
     const button = page.find('[data-test="spread"]');

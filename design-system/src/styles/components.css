@@ -4096,6 +4096,10 @@
   /* Across the width it is offering, so the offer and what it does to the
      page are the same shape. */
   inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   margin-block-end: var(--separation-2);
   padding: 0.5rem 1rem;
   border: 1px solid var(--color-border);
@@ -4105,6 +4109,10 @@
   font: inherit;
   font-size: var(--font-size-status-text);
   cursor: pointer;
+}
+.rdp-presses__spread-mark {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
 }
 .rdp-presses__spread:hover,
 .rdp-presses__spread:focus-visible {

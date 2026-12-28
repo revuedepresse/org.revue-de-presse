@@ -253,7 +253,20 @@ const onKey = (event: KeyboardEvent): void => {
           :aria-pressed="spread ? 'true' : 'false'"
           @click="spread = !spread"
         >
-          {{ spread ? t('year-review.narrow') : t('year-review.spread') }}
+          <svg
+            class="rdp-presses__spread-mark"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              v-if="spread"
+              d="M10 4H8v4H4v2h6V4Zm4 0h2v4h4v2h-6V4Zm-4 16H8v-4H4v-2h6v6Zm4 0h2v-4h4v-2h-6v6Z"
+            />
+            <path v-else d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z" />
+          </svg>
+          <span>{{ spread ? t('year-review.narrow') : t('year-review.spread') }}</span>
         </button>
         <slot name="map" />
       </template>
