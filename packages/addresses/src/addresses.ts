@@ -25,7 +25,7 @@ import {
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
 // straight back to production: navigation leaves the environment under test.
-import { DEFAULT_LOCALE, defaultListForLocale, editionHome, editionRoot, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, segmentsFor, type Locale } from './editions';
+import { DEFAULT_LOCALE, defaultListForLocale, editionHome, editionRoot, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, rankingFromSegment, rankingSegment, segmentsFor, type Locale } from './editions';
 
 export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 
@@ -110,7 +110,7 @@ export const variantPath = (variant: DayVariant): string => {
   const list = slugForList(variant.list);
   if (list !== '') segments.push(list);
   if (variant.ranking !== undefined && variant.ranking !== DEFAULT_RANKING_QUERY) {
-    segments.push(variant.ranking);
+    segments.push(rankingSegment(variant.ranking, localeForList(variant.list)));
   }
   return segments.length > 0 ? `/${segments.join('/')}` : '';
 };
@@ -279,7 +279,7 @@ export const parseDatedPath = (
       list = asList;
       continue;
     }
-    const asRanking = rankingFromSlug(segment);
+    const asRanking = rankingFromSegment(segment, locale);
     if (asRanking === undefined || asRanking === DEFAULT_RANKING_QUERY) return undefined;
     if (ranking !== undefined) return undefined;
     ranking = asRanking;

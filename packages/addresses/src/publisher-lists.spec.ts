@@ -36,6 +36,17 @@ describe('publisher lists', () => {
     expect(firstDayOf('presse-francaise')).toEqual(day(2025, 3, 4));
     expect(firstDayOf('medias-societaires-coop-medias')).toEqual(day(2025, 3, 4));
     expect(firstDayOf('presse-francaise-et-medias-societaires-coop-medias')).toEqual(day(2025, 3, 4));
+    // The US list was published in December 2026, but it was not collected
+    // from then: the backfill carried it over the same archive as the French
+    // lists, and the API answers a full ten from 2025-03-04 — nothing on the
+    // two days before. A list that declares a later day hides what it holds.
+    expect(firstDayOf('us')).toEqual(day(2025, 3, 4));
+  });
+
+  it('offers the US list the days the backfill reached', () => {
+    expect(withinList(day(2025, 3, 4), 'us')).toEqual(day(2025, 3, 4));
+    expect(withinList(day(2026, 6, 1), 'us')).toEqual(day(2026, 6, 1));
+    expect(withinList(day(2025, 1, 1), 'us')).toEqual(day(2025, 3, 4));
   });
 
   it('moves a day before the list began to the list first day', () => {

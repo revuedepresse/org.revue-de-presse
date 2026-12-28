@@ -54,6 +54,35 @@ describe('the origin addresses are built from', () => {
   });
 });
 
+describe('the English edition spells its readings in English', () => {
+  it('writes the US ranking segment in English', () => {
+    expect(variantPath({ day: DAY, list: 'us', ranking: 'premiere-mesure' })).toBe('/first-measure');
+    expect(htmlPathFor({ day: '2025-03-04', list: 'us', ranking: 'premiere-mesure' })).toBe(
+      '/en-US/2025-03-04/news-of-tuesday-march-4-2025/first-measure',
+    );
+  });
+
+  it('reads its own English address back', () => {
+    const parsed = parseDatedPath('/en-US/2025-03-04/news-of-tuesday-march-4-2025/first-measure');
+    expect(parsed?.list).toBe('us');
+    expect(parsed?.ranking).toBe('premiere-mesure');
+  });
+
+  it('still reads the French spelling it published first', () => {
+    const parsed = parseDatedPath('/en-US/2025-03-04/news-of-tuesday-march-4-2025/premiere-mesure');
+    expect(parsed?.ranking).toBe('premiere-mesure');
+  });
+
+  it('leaves the French edition spelled in French', () => {
+    expect(variantPath({ day: DAY, list: 'presse-francaise', ranking: 'premiere-mesure' })).toBe(
+      '/premiere-mesure',
+    );
+    expect(
+      parseDatedPath('/fr-FR/2025-03-04/actualites-du-mardi-4-mars-2025/first-measure'),
+    ).toBeUndefined();
+  });
+});
+
 describe('variantPath', () => {
   it('spells nothing for the French media on the default ranking', () => {
     expect(variantPath({ day: DAY, list: 'presse-francaise' })).toBe('');

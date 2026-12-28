@@ -7,6 +7,7 @@ import {
   HIGHLIGHTS_PATH_PREFIX,
   DAY_VARIANTS,
   DAY_VARIANT_SEGMENTS,
+  daySegmentsFor,
   firstDayOf,
   LIST_SEGMENTS,
   SOURCES_PATHS,
@@ -228,6 +229,13 @@ describe('buildLegacySitemapUrls', () => {
     ]);
     for (const segment of DAY_VARIANT_SEGMENTS) expect(locs).toContain(`${day}${segment}`);
     expect(locs.filter((loc) => loc.includes('fin-de-journee'))).toEqual([]);
+  });
+
+  it('advertises the English edition in English', () => {
+    expect(daySegmentsFor('en-US')).toEqual(['', '/first-measure']);
+    expect(daySegmentsFor('fr-FR').every((segment) => !segment.includes('first-measure'))).toBe(
+      true,
+    );
   });
 
   // Six addresses for a day are only worth advertising if a reader can tell
