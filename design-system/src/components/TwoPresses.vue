@@ -280,6 +280,7 @@ const onKey = (event: KeyboardEvent): void => {
       <h2 id="revue-a-propos" class="rdp-presses__about-title">{{ t('year-review.about') }}</h2>
       <p>{{ t('year-review.about.source') }}</p>
       <p>{{ t('year-review.about.limit') }}</p>
+      <p>{{ t('year-review.about.clusters') }}</p>
     </section>
 
     <slot name="after" />

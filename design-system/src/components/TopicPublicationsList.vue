@@ -78,12 +78,35 @@
           <BlueskyPostCard :post="card" :locale="locale" />
         </li>
       </ol>
+      <button
+        v-if="others.length > 0 && !restShown"
+        type="button"
+        data-test="show-others"
+        class="rdp-topic-map__publications-others-control"
+        @click="restShown = true"
+      >
+        {{ t('topic-map.publications.others.show', { count: restTally }, locale) }}
+      </button>
+      <section
+        v-if="restShown && others.length > 0"
+        data-test="publications-others"
+        class="rdp-topic-map__publications-rest"
+      >
+        <p class="rdp-topic-map__publications-state">
+          {{ t('topic-map.publications.others.heading', { word: said }, locale) }}
+        </p>
+        <ol class="rdp-topic-map__publications">
+          <li v-for="card in others" :key="card.id" class="rdp-topic-map__publication">
+            <BlueskyPostCard :post="card" :locale="locale" />
+          </li>
+        </ol>
+      </section>
     </template>
   </template>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { t, type Locale } from '../utils/i18n';
 import { formatCount } from '../utils/intl';
 import { noticedWait } from '../utils/noticed-wait';
@@ -132,4 +155,23 @@ const holdsMore = computed(
 );
 
 const held = computed(() => formatCount(props.attributed ?? 0, props.locale ?? 'fr-FR'));
+
+// The rest of the cluster: filed under the subject by what they are about,
+// never by the word. Listed on request, so the panel still opens on what the
+// reader pressed for.
+const others = computed(() => {
+  if (props.press) return [];
+  if ((props.words ?? []).length === 0) return [];
+  return partitionByWords(props.cards, props.words ?? []).others;
+});
+
+const restShown = ref(false);
+const restTally = computed(() => formatCount(others.value.length, props.locale ?? 'fr-FR'));
+
+watch(
+  () => [props.cards, props.words, props.press] as const,
+  () => {
+    restShown.value = false;
+  },
+);
 </script>

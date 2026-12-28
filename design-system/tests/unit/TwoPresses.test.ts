@@ -527,6 +527,19 @@ describe('TwoPresses — what the counts are counts of', () => {
     expect(said, 'the gap is not owned').toMatch(/exhaustif/);
   });
 
+  // A reader who presses a count of 149 and is shown 44 publications has met
+  // the difference between a cluster and a word, and nothing on the page
+  // explained it to them.
+  it('says what a subject is, so a count that opens fewer makes sense', () => {
+    const page = mount(TwoPresses, { props });
+    const said = page.find('[data-test="about"]').text();
+
+    expect(said, 'grouping by subject is not explained').toMatch(/regroup|rapproch/i);
+    expect(said, 'the gap between the count and the list is not owned').toMatch(
+      /ne (disent|contiennent) pas/i,
+    );
+  });
+
   it('stands under the three readings rather than inside one', () => {
     const page = mount(TwoPresses, { props });
     const about = page.find('[data-test="about"]');
