@@ -109,7 +109,7 @@ describe('TwoPresses — one year at a time, chosen once for the whole review', 
   it('asks the page for the other year when it is pressed', async () => {
     const page = mount(TwoPresses, { props: years });
     const inputs = page.findAll('[data-test="year-switch"] .rdp-choice-bar__input');
-    await inputs[0].trigger('change');
+    await inputs[0]!.trigger('change');
     expect(page.emitted('year')).toEqual([[2025]]);
   });
 
@@ -359,7 +359,7 @@ describe('TwoPresses — the review’s three readings', () => {
 
   it('opens on the weeks, which is the reading the page is named for', () => {
     const page = withReadings();
-    expect(page.findAll('[role="tab"]')[0].attributes('aria-selected')).toBe('true');
+    expect(page.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
     expect(page.find('[data-test="spark"]').exists()).toBe(true);
   });
 
@@ -371,20 +371,20 @@ describe('TwoPresses — the review’s three readings', () => {
 
   it('shows the map when its tab is chosen', async () => {
     const page = withReadings();
-    await page.findAll('[role="tab"]')[1].trigger('click');
+    await page.findAll('[role="tab"]')[1]!.trigger('click');
     const panels = page.findAll('[role="tabpanel"]');
-    expect(panels[1].attributes('hidden')).toBeUndefined();
-    expect(panels[0].attributes('hidden')).toBe('until-found');
+    expect(panels[1]!.attributes('hidden')).toBeUndefined();
+    expect(panels[0]!.attributes('hidden')).toBe('until-found');
   });
 
   it('keeps the position counter with the weeks it counts', () => {
-    const timeline = withReadings().findAll('[role="tabpanel"]')[0];
+    const timeline = withReadings().findAll('[role="tabpanel"]')[0]!;
     expect(timeline.find('.rdp-presses__position').exists()).toBe(true);
   });
 
   it('keeps the grain beside the weeks it regroups, not above the map', () => {
     const page = withReadings();
-    const timeline = page.findAll('[role="tabpanel"]')[0];
+    const timeline = page.findAll('[role="tabpanel"]')[0]!;
     expect(timeline.find('.rdp-presses__grains').exists()).toBe(true);
   });
 });

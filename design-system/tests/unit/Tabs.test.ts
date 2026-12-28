@@ -38,8 +38,8 @@ describe('Tabs', () => {
 
   it('opens on the first tab', () => {
     const page = mountTabs();
-    expect(page.findAll('[role="tab"]')[0].attributes('aria-selected')).toBe('true');
-    expect(page.findAll('[role="tab"]')[1].attributes('aria-selected')).toBe('false');
+    expect(page.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
+    expect(page.findAll('[role="tab"]')[1]!.attributes('aria-selected')).toBe('false');
   });
 
   it('renders every panel, so find-in-page reaches what is not on screen', () => {
@@ -48,25 +48,25 @@ describe('Tabs', () => {
 
   it('hides the panels whose tab is not selected, and only those', () => {
     const panels = mountTabs().findAll('[role="tabpanel"]');
-    expect(panels[0].attributes('hidden')).toBeUndefined();
-    expect(panels[1].attributes('hidden')).toBe('until-found');
-    expect(panels[2].attributes('hidden')).toBe('until-found');
+    expect(panels[0]!.attributes('hidden')).toBeUndefined();
+    expect(panels[1]!.attributes('hidden')).toBe('until-found');
+    expect(panels[2]!.attributes('hidden')).toBe('until-found');
   });
 
   it('names each panel by its tab', () => {
     const page = mountTabs();
-    const tab = page.findAll('[role="tab"]')[1];
-    const panel = page.findAll('[role="tabpanel"]')[1];
+    const tab = page.findAll('[role="tab"]')[1]!;
+    const panel = page.findAll('[role="tabpanel"]')[1]!;
     expect(panel.attributes('aria-labelledby')).toBe(tab.attributes('id'));
   });
 
   it('shows the panel of the tab that was clicked', async () => {
     const page = mountTabs();
-    await page.findAll('[role="tab"]')[1].trigger('click');
+    await page.findAll('[role="tab"]')[1]!.trigger('click');
     const panels = page.findAll('[role="tabpanel"]');
-    expect(panels[1].attributes('hidden')).toBeUndefined();
-    expect(panels[0].attributes('hidden')).toBe('until-found');
-    expect(page.findAll('[role="tab"]')[1].attributes('aria-selected')).toBe('true');
+    expect(panels[1]!.attributes('hidden')).toBeUndefined();
+    expect(panels[0]!.attributes('hidden')).toBe('until-found');
+    expect(page.findAll('[role="tab"]')[1]!.attributes('aria-selected')).toBe('true');
   });
 
   it('keeps one tab stop for the row, on the selected tab', async () => {
@@ -76,7 +76,7 @@ describe('Tabs', () => {
       '-1',
       '-1',
     ]);
-    await page.findAll('[role="tab"]')[2].trigger('click');
+    await page.findAll('[role="tab"]')[2]!.trigger('click');
     expect(page.findAll('[role="tab"]').map((tab) => tab.attributes('tabindex'))).toEqual([
       '-1',
       '-1',
@@ -86,32 +86,32 @@ describe('Tabs', () => {
 
   it('moves along the row with the arrow keys, selection following focus', async () => {
     const page = mountTabs();
-    await page.findAll('[role="tab"]')[0].trigger('keydown', { key: 'ArrowRight' });
-    expect(page.findAll('[role="tab"]')[1].attributes('aria-selected')).toBe('true');
-    await page.findAll('[role="tab"]')[1].trigger('keydown', { key: 'ArrowLeft' });
-    expect(page.findAll('[role="tab"]')[0].attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tab"]')[0]!.trigger('keydown', { key: 'ArrowRight' });
+    expect(page.findAll('[role="tab"]')[1]!.attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tab"]')[1]!.trigger('keydown', { key: 'ArrowLeft' });
+    expect(page.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
   });
 
   it('wraps around the ends, as a row of tabs does', async () => {
     const page = mountTabs();
-    await page.findAll('[role="tab"]')[0].trigger('keydown', { key: 'ArrowLeft' });
-    expect(page.findAll('[role="tab"]')[2].attributes('aria-selected')).toBe('true');
-    await page.findAll('[role="tab"]')[2].trigger('keydown', { key: 'ArrowRight' });
-    expect(page.findAll('[role="tab"]')[0].attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tab"]')[0]!.trigger('keydown', { key: 'ArrowLeft' });
+    expect(page.findAll('[role="tab"]')[2]!.attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tab"]')[2]!.trigger('keydown', { key: 'ArrowRight' });
+    expect(page.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
   });
 
   it('jumps to either end with Home and End', async () => {
     const page = mountTabs();
-    await page.findAll('[role="tab"]')[0].trigger('keydown', { key: 'End' });
-    expect(page.findAll('[role="tab"]')[2].attributes('aria-selected')).toBe('true');
-    await page.findAll('[role="tab"]')[2].trigger('keydown', { key: 'Home' });
-    expect(page.findAll('[role="tab"]')[0].attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tab"]')[0]!.trigger('keydown', { key: 'End' });
+    expect(page.findAll('[role="tab"]')[2]!.attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tab"]')[2]!.trigger('keydown', { key: 'Home' });
+    expect(page.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
   });
 
   it('follows the tab a reader found with find-in-page', async () => {
     const page = mountTabs();
-    await page.findAll('[role="tabpanel"]')[2].trigger('beforematch');
-    expect(page.findAll('[role="tab"]')[2].attributes('aria-selected')).toBe('true');
+    await page.findAll('[role="tabpanel"]')[2]!.trigger('beforematch');
+    expect(page.findAll('[role="tab"]')[2]!.attributes('aria-selected')).toBe('true');
   });
 
   it('gives the panel on show a tab stop, and only that one', async () => {
@@ -121,7 +121,7 @@ describe('Tabs', () => {
       undefined,
       undefined,
     ]);
-    await page.findAll('[role="tab"]')[1].trigger('click');
+    await page.findAll('[role="tab"]')[1]!.trigger('click');
     expect(page.findAll('[role="tabpanel"]').map((panel) => panel.attributes('tabindex'))).toEqual([
       undefined,
       '0',
@@ -165,7 +165,7 @@ describe('Tabs — the tab and its panel name each other once', () => {
     expect(tabs).toHaveLength(panels.length);
     for (const [index, tab] of tabs.entries()) {
       expect(tab.attributes('aria-controls'), `tab ${index} carries aria-controls`).toBeUndefined();
-      expect(panels[index].attributes('aria-labelledby')).toBe(tab.attributes('id'));
+      expect(panels[index]!.attributes('aria-labelledby')).toBe(tab.attributes('id'));
     }
   });
 });
@@ -180,11 +180,11 @@ describe('Tabs — a reading off the edge of the row', () => {
 
     try {
       const page = mountTabs();
-      await page.findAll('[role="tab"]')[2].trigger('click');
+      await page.findAll('[role="tab"]')[2]!.trigger('click');
       await page.vm.$nextTick();
 
       const last = asked.at(-1);
-      expect(last?.from).toBe(page.findAll('[role="tab"]')[2].element);
+      expect(last?.from).toBe(page.findAll('[role="tab"]')[2]!.element);
       expect(last?.how).toMatchObject({ inline: 'nearest', container: 'nearest' });
     } finally {
       Element.prototype.scrollIntoView = was;

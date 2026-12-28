@@ -118,8 +118,8 @@ describe('TopicMap — subjects named on the drawing itself', () => {
 
   it('writes the name under the node, clear of it', () => {
     const page = mount(TopicMapPlot, { props });
-    const dot = page.findAll('[data-test="dot"]')[0];
-    const label = page.findAll('[data-test="label"]')[0];
+    const dot = page.findAll('[data-test="dot"]')[0]!;
+    const label = page.findAll('[data-test="label"]')[0]!;
     const below = Number(dot.attributes('cy')) + Number(dot.attributes('r'));
     expect(Number(label.attributes('y'))).toBeGreaterThan(below);
   });
@@ -141,21 +141,21 @@ describe('TopicMap — naming a region on the drawing', () => {
 
   it('names the region the pointer rests on', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[1]!.trigger('mouseenter');
     expect(page.find('[data-test="reading"]').text()).toContain('grève, syndicats');
   });
 
   it('reads the publications of the region it names', async () => {
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     const panel = page.find('[data-test="reading"]');
     expect(panel.text()).toContain('gaza, israël');
     expect(panel.findAll('[data-testid="post-card"]').length).toBeGreaterThan(0);
   });
   it('reads one thing at a time: the last pointed at replaces the one before', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
-    await page.findAll('[data-test="dot"]')[1].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[1]!.trigger('mouseenter');
     const reading = page.find('[data-test="reading"]');
     expect(reading.text()).toContain('grève, syndicats');
     expect(reading.text()).not.toContain('gaza, israël');
@@ -166,14 +166,14 @@ describe('TopicMap — naming a region on the drawing', () => {
     // The native tooltip is the browser's: it arrives after a second, in a
     // font and a colour the page has no say over, and never on a touch.
     expect(page.findAll('title')).toHaveLength(0);
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     expect(page.find('[data-test="reading"]').classes()).toContain('rdp-topic-map__reading');
   });
 
   it('reads every node in the same place, wherever the node is', async () => {
     const page = mount(TopicMapPlot, { props });
     const where = async (at: number): Promise<string | undefined> => {
-      await page.findAll('[data-test="dot"]')[at].trigger('mouseenter');
+      await page.findAll('[data-test="dot"]')[at]!.trigger('mouseenter');
       return page.find('[data-test="reading"]').attributes('style');
     };
     expect(await where(0)).toBe(await where(1));
@@ -250,7 +250,7 @@ describe('TopicMap — a family groups without naming what it groups', () => {
       },
     });
     expect(page.findAll('[data-test="family"]').length).toBeGreaterThan(0);
-    expect(page.findAll('[data-test="family"]')[0].text()).toBe('');
+    expect(page.findAll('[data-test="family"]')[0]!.text()).toBe('');
     expect(page.html()).not.toContain('rdp-topic-map__family-label');
   });
 });
@@ -258,7 +258,7 @@ describe('TopicMap — a family groups without naming what it groups', () => {
 describe('TopicMap — a node says how much it holds while pointed at', () => {
   it('states the publications of the keyword the pointer rests on', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     const said = page.find('[data-test="reading"]').text();
     expect(said).toContain('gaza');
     expect(said).toMatch(/248 publications/);
@@ -280,7 +280,7 @@ describe('TopicMap — a node says how much it holds while pointed at', () => {
         },
       },
     });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     const said = page.find('[data-test="publications"]').text();
     expect(said).toContain('décès');
     expect(said).not.toContain('mort samedi');
@@ -290,7 +290,7 @@ describe('TopicMap — a node says how much it holds while pointed at', () => {
 describe('TopicMap — a press opens what it published, not what it did not', () => {
   it('asks for the subjects an outlet carried when its face is pressed', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="outlet"]')[0].trigger('click');
+    await page.findAll('[data-test="outlet"]')[0]!.trigger('click');
     const asked = page.emitted('open')?.[0]?.[0] as { key: string; subjects: number[] };
     expect(asked.key).toBe('presse-mediapart.fr');
     expect(asked.subjects.length).toBeGreaterThan(0);
@@ -300,7 +300,7 @@ describe('TopicMap — a press opens what it published, not what it did not', ()
     const page = mount(TopicMapPlot, {
       props: { ...props, publications: { key: 'presse-mediapart.fr', posts: carried.posts } },
     });
-    await page.findAll('[data-test="outlet"]')[0].trigger('click');
+    await page.findAll('[data-test="outlet"]')[0]!.trigger('click');
     const said = page.find('[data-test="publications"]').text();
     expect(said).toContain('mediapart.fr');
     expect(said).not.toContain('humanite.fr');
@@ -316,7 +316,7 @@ describe('TopicMap — a list never holds what it was not asked for', () => {
         publications: carried,
       },
     });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     const said = page.find('[data-test="reading"]').text().toLowerCase();
     expect(said).not.toContain('twin peaks');
     for (const card of page.findAll('[data-test="publications"] li')) {
@@ -364,30 +364,30 @@ describe('TopicMap — reading a node is a decision, not a glance', () => {
 
   it('opens nothing while the pointer merely passes over a node', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     expect(page.emitted('open')).toBeUndefined();
   });
 
   it('opens the node a reader presses', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     expect(page.emitted('open')).toEqual([[{ key: 'sujet-0', subjects: [0] }]]);
   });
 
   it('keeps the publications it is showing while a node travels', async () => {
     // Through travel the list stays; only a list on its way replaces it.
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     expect(page.findAll('[data-test="publications"] li').length).toBeGreaterThan(0);
 
-    await page.findAll('[data-test="dot"]')[1].trigger('click');
+    await page.findAll('[data-test="dot"]')[1]!.trigger('click');
     expect(page.findAll('[data-test="publications"] li').length).toBeGreaterThan(0);
     expect(page.find('[data-test="publications-pending"]').exists()).toBe(false);
   });
 
   it('offers the way back to the drawing once a list is open', async () => {
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     const back = page.find('[data-test="back"]');
     expect(back.exists()).toBe(true);
     expect(back.attributes('href')).toBe('#carte-des-sujets-plot');
@@ -409,13 +409,13 @@ describe('TopicMap — reading a node is a decision, not a glance', () => {
 describe('TopicMap — the panel reads publications, not prose', () => {
   it('asks for the publications of the node a reader presses', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     expect(page.emitted('open')?.length).toBeGreaterThan(0);
   });
 
   it('keeps the name and what it holds, and drops the chips and the carriers', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     const panel = page.find('[data-test="reading"]');
     expect(panel.text()).toContain('gaza');
     expect(panel.find('.rdp-topic-map__reading-tally').text()).toMatch(/publications/);
@@ -443,13 +443,13 @@ describe('TopicMap — what is dimmed, and for how long', () => {
 
   it('sets the rest aside while the pointer rests on one node', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     expect(page.findAll('.rdp-topic-map__outlet--aside').length).toBeGreaterThan(0);
   });
 
   it('lifts them again when the pointer leaves, though the panel keeps its node', async () => {
     const page = mount(TopicMapPlot, { props });
-    const dot = page.findAll('[data-test="dot"]')[0];
+    const dot = page.findAll('[data-test="dot"]')[0]!;
     await dot.trigger('mouseenter');
     await dot.trigger('mouseleave');
     expect(page.findAll('.rdp-topic-map__outlet--aside')).toHaveLength(0);
@@ -479,7 +479,7 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
   it('takes the arrangement a reader picks', async () => {
     const page = mount(TopicMapPlot, { props });
     const radios = page.findAll('[data-test="arrangement"] input[type="radio"]');
-    await radios[2].setValue(true);
+    await radios[2]!.setValue(true);
     expect(page.find('svg').attributes('data-arrangement')).toBe('volume');
   });
 
@@ -493,15 +493,15 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
     });
     const radios = page.findAll('[data-test="arrangement"] input[type="radio"]');
     expect(page.findAll('[data-test="family"]').length).toBeGreaterThan(0);
-    await radios[2].setValue(true);
+    await radios[2]!.setValue(true);
     expect(page.findAll('[data-test="family"]')).toHaveLength(0);
-    await radios[1].setValue(true);
+    await radios[1]!.setValue(true);
     expect(page.findAll('[data-test="family"]').length).toBeGreaterThan(0);
   });
 
   it('draws the places the arrangement asks for', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="arrangement"] input[type="radio"]')[1].setValue(true);
+    await page.findAll('[data-test="arrangement"] input[type="radio"]')[1]!.setValue(true);
     expect(page.find('svg').attributes('data-arrangement')).toBe('families');
   });
   it('waits in a place of its own, named, before anything is pointed at', () => {
@@ -513,13 +513,13 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
 
   it('reads the subject there, named, rather than beside the pointer', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     expect(page.find('[data-test="reading"]').text()).toContain('gaza, israël');
   });
 
   it('keeps the last subject once the pointer leaves, so it can be reached', async () => {
     const page = mount(TopicMapPlot, { props });
-    const dot = page.findAll('[data-test="dot"]')[0];
+    const dot = page.findAll('[data-test="dot"]')[0]!;
     await dot.trigger('mouseenter');
     await dot.trigger('mouseleave');
     expect(page.find('[data-test="reading"]').text()).toContain('gaza, israël');
@@ -527,13 +527,13 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
 
   it('asks its page for that subject’s articles when it is pressed', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('click');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('click');
     expect(page.emitted('open')).toEqual([[{ key: 'sujet-0', subjects: [0] }]]);
   });
 
   it('lists the publications that say the subject, in the same place', async () => {
     const page = mount(TopicMapPlot, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     const cards = page.findAll('[data-test="publications"] li');
     expect(cards).toHaveLength(3);
     expect(page.find('[data-test="reading"]').text()).toContain('Gaza, deuxième jour');
@@ -541,13 +541,13 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
 
   it('says it is fetching while they are on their way', async () => {
     const page = mount(TopicMapPlot, { props: { ...props, pending: true } });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     expect(page.find('[data-test="publications-pending"]').exists()).toBe(true);
   });
 
   it('reads a title the same way, by its name', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="outlet"]')[0]!.trigger('mouseenter');
     expect(page.find('[data-test="reading"]').text()).toContain('mediapart.fr');
   });
 });
@@ -555,14 +555,14 @@ describe('TopicMap — asking the drawing for another arrangement', () => {
 describe('TopicMap — opening what a count is made of', () => {
   it('offers each count as something to open, the way the weeks offer their articles', () => {
     const page = mount(TopicMapTable, { props });
-    const opener = page.findAll('[data-test="open-publications"]');
+    const opener = page.findAll('[data-test="open-publications"]')!;
     expect(opener.length).toBeGreaterThan(0);
-    expect(opener[0].attributes('aria-expanded')).toBe('false');
+    expect(opener[0]!.attributes('aria-expanded')).toBe('false');
   });
 
   it('asks its page for the subject’s articles when a count is opened', async () => {
     const page = mount(TopicMapTable, { props });
-    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
     expect(page.emitted('open')?.[0]).toEqual([{ key: 'sujet-0', subjects: [0], cell: '2025' }]);
   });
 
@@ -573,13 +573,13 @@ describe('TopicMap — opening what a count is made of', () => {
 
   it('says it is fetching while the articles are on their way', async () => {
     const page = mount(TopicMapTable, { props: { ...props, pending: true } });
-    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
     expect(page.find('[data-test="publications-pending"]').exists()).toBe(true);
   });
 
   it('lists every article of that year, not a sample of them', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
     const list = page.find('[data-test="publications"]');
     expect(list.findAll('[data-testid="post-card"]').length).toBeGreaterThan(0);
     expect(list.text()).toContain('Gaza, deuxième jour');
@@ -589,22 +589,22 @@ describe('TopicMap — opening what a count is made of', () => {
 
   it('reads each article on the card the daily review reads it on', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
     expect(page.find('[data-test="publications"] [data-testid="post-card"]').exists()).toBe(true);
   });
 
   it('opens the whole region when the total is the count that was clicked', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="open-publications"]')[2].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[2]!.trigger('click');
     const list = page.find('[data-test="publications"]');
     expect(list.findAll('[data-testid="post-card"]')).toHaveLength(3);
   });
 
   it('states what each publication carried: its shares, then its likes', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="open-publications"]')[2].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[2]!.trigger('click');
     const travel = page.findAll('.rdp-metrics-bar')[0]?.text() ?? '';
-    const card = carried.posts[0];
+    const card = carried.posts[0]!;
     // A share carries a post to readers who do not follow its author, which
     // a like does not: it leads, and the list is ranked by it.
     expect(travel).toContain(String(card.metrics.reposts));
@@ -618,13 +618,13 @@ describe('TopicMap — opening what a count is made of', () => {
 
   it('states how many it is showing, so a long list is read knowingly', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
-    await page.findAll('[data-test="open-publications"]')[2].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[2]!.trigger('click');
     expect(page.find('[data-test="publications-tally"]').text()).toContain('3');
   });
 
   it('closes the list when its count is clicked again', async () => {
     const page = mount(TopicMapTable, { props: { ...props, publications: carried } });
-    const opener = page.findAll('[data-test="open-publications"]')[0];
+    const opener = page.findAll('[data-test="open-publications"]')[0]!;
     await opener.trigger('click');
     await opener.trigger('click');
     expect(page.find('[data-test="publications"]').exists()).toBe(false);
@@ -634,7 +634,7 @@ describe('TopicMap — opening what a count is made of', () => {
     const page = mount(TopicMapTable, {
       props: { ...props, publications: { key: 'sujet-1', posts: carried.posts } },
     });
-    await page.findAll('[data-test="open-publications"]')[0].trigger('click');
+    await page.findAll('[data-test="open-publications"]')[0]!.trigger('click');
     expect(page.find('[data-test="publications"]').exists()).toBe(false);
   });
 
@@ -667,7 +667,7 @@ const families = [
 describe('TopicMap — reading a family rather than its subjects', () => {
   it('offers a family’s counts as something to open, as it offers a subject’s', () => {
     const page = mount(TopicMapTable, { props: { ...props, groups: families } });
-    const opener = page.find('[data-test="family-row"] [data-test="open-publications"]');
+    const opener = page.find('[data-test="family-row"] [data-test="open-publications"]')!;
     expect(opener.exists()).toBe(true);
     expect(opener.attributes('aria-expanded')).toBe('false');
   });
@@ -776,13 +776,13 @@ describe('TopicMapPlot — the press on the map', () => {
 
   it('names the outlet the pointer rests on', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="outlet"]')[0]!.trigger('mouseenter');
     expect(page.find('[data-test="reading"]').text()).toContain('mediapart.fr');
   });
 
   it('shows only that outlet’s ties while it is pointed at', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="outlet"]')[0]!.trigger('mouseenter');
     const lit = page.findAll('[data-test="tie"]').filter((tie) =>
       (tie.attributes('class') ?? '').includes('--lit'),
     );
@@ -791,7 +791,7 @@ describe('TopicMapPlot — the press on the map', () => {
 
   it('lights the outlets of a subject when that subject is pointed at', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     const lit = page.findAll('[data-test="tie"]').filter((tie) =>
       (tie.attributes('class') ?? '').includes('--lit'),
     );
@@ -814,13 +814,13 @@ describe('TopicMapTable — who carried each subject', () => {
 describe('TopicMapPlot — each end of a tie lights the other', () => {
   it('lights the ties of the subject the pointer rests on', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="dot"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="dot"]')[0]!.trigger('mouseenter');
     expect(page.findAll('.rdp-topic-map__tie--lit').length).toBeGreaterThan(0);
   });
 
   it('lights the ties of the outlet the pointer rests on', async () => {
     const page = mount(TopicMapPlot, { props });
-    await page.findAll('[data-test="outlet"]')[0].trigger('mouseenter');
+    await page.findAll('[data-test="outlet"]')[0]!.trigger('mouseenter');
     expect(page.findAll('.rdp-topic-map__tie--lit').length).toBeGreaterThan(0);
   });
 });
@@ -849,9 +849,9 @@ describe('TopicMapPlot — the press shows its face', () => {
   it('falls back to a plain mark for an outlet with no avatar', () => {
     const page = mount(TopicMapPlot, { props });
     const marks = page.findAll('[data-test="outlet"]');
-    expect(marks[0].find('image').exists()).toBe(true);
-    expect(marks[1].find('image').exists()).toBe(false);
-    expect(marks[1].find('circle').exists()).toBe(true);
+    expect(marks[0]!.find('image').exists()).toBe(true);
+    expect(marks[1]!.find('image').exists()).toBe(false);
+    expect(marks[1]!.find('circle').exists()).toBe(true);
   });
 
   it('rings every outlet, avatar or not, so the press is told from the subjects', () => {
@@ -863,10 +863,10 @@ describe('TopicMapPlot — the press shows its face', () => {
 describe('TopicMapPlot — a face the CDN no longer serves', () => {
   it('falls back to a plain mark when the avatar fails to load', async () => {
     const page = mount(TopicMapPlot, { props });
-    expect(page.findAll('[data-test="outlet"]')[0].find('image').exists()).toBe(true);
-    await page.findAll('[data-test="outlet"]')[0].find('image').trigger('error');
-    expect(page.findAll('[data-test="outlet"]')[0].find('image').exists()).toBe(false);
-    expect(page.findAll('[data-test="outlet"]')[0].find('circle').exists()).toBe(true);
+    expect(page.findAll('[data-test="outlet"]')[0]!.find('image').exists()).toBe(true);
+    await page.findAll('[data-test="outlet"]')[0]!.find('image').trigger('error');
+    expect(page.findAll('[data-test="outlet"]')[0]!.find('image').exists()).toBe(false);
+    expect(page.findAll('[data-test="outlet"]')[0]!.find('circle').exists()).toBe(true);
   });
 });
 

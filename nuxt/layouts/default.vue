@@ -171,7 +171,7 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 // The document's language is the edition's: a screen reader and a search
 // engine both take this at its word.
-useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'presse-francaise' } }));
+useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
 
 // A feed reader looks for these, and finds whichever edition's address it was
 // handed: each page offers its own edition's feeds and no other's.
