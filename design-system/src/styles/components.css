@@ -1101,6 +1101,7 @@
           font-family: Roboto, 'Roboto Fallback', sans-serif;
           font-size: var(--font-size-vanity-metric);
           line-height: var(--line-spacing-vanity-metric, 25px);
+          font-variant-numeric: tabular-nums;
         }
         .rdp-metrics-bar__pill {
           display: inline-flex;
@@ -1122,6 +1123,10 @@
         .rdp-metrics-bar__icon--like {
           background: var(--color-vanity-metric-like-bg);
           color: var(--color-vanity-metric-like);
+        }
+        .rdp-metrics-bar__count {
+          min-inline-size: 6.5ch;
+          text-align: end;
         }
         .rdp-metrics-bar__count--repost { color: var(--color-vanity-metric-retweet); }
         .rdp-metrics-bar__count--like { color: var(--color-vanity-metric-like); }

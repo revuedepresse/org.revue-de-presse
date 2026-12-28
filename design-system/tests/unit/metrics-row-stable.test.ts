@@ -21,3 +21,37 @@ describe('the metrics row keeps its height without a rank pill', () => {
     expect(rule()).toMatch(/justify-content:\s*flex-end/);
   });
 });
+
+// The counts sit at the card's trailing edge, so their width decides where
+// the marks beside them land. Cut every count to one slot and the marks
+// stand in a column down the page, whatever the figures say.
+describe('the counts are set on one width each', () => {
+  const sheet = styleSheet();
+  const blockFor = (selector: string): string => {
+    const at = sheet.indexOf(`${selector} {`);
+    expect(at).toBeGreaterThan(-1);
+    let depth = 0;
+    for (let i = sheet.indexOf('{', at); i < sheet.length; i += 1) {
+      if (sheet[i] === '{') depth += 1;
+      if (sheet[i] === '}') {
+        depth -= 1;
+        if (depth === 0) return sheet.slice(at, i + 1);
+      }
+    }
+    return '';
+  };
+
+  it('gives the figures one width apiece', () => {
+    expect(blockFor('.rdp-metrics-bar')).toMatch(/font-variant-numeric:\s*tabular-nums/);
+  });
+
+  it('holds a slot wide enough for the longest count the review writes', () => {
+    const rule = blockFor('.rdp-metrics-bar__count');
+    // The compact form writes at most seven glyphs — « 123,5 k », and
+    // « 123,5 M » is no wider — which is what this slot takes.
+    expect(rule).toMatch(/min-inline-size:\s*6\.5ch/);
+    // Set to the right, as a column of figures is: the digits end where the
+    // card ends and the marks keep their place.
+    expect(rule).toMatch(/text-align:\s*end/);
+  });
+});
