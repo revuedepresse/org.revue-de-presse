@@ -424,16 +424,24 @@ test.describe('the year review, as it was asked for', () => {
     await expect(dots.first()).toBeVisible();
 
     const drawn = await dots.evaluateAll((nodes) =>
-      nodes.map((node) => ({
-        ink: getComputedStyle(node).stroke,
-        fill: getComputedStyle(node).fill,
-        r: Number(node.getAttribute('r')),
-      })),
+      nodes.map((node) => {
+        const style = getComputedStyle(node);
+        return {
+          ink: style.stroke,
+          fill: style.fill,
+          wash: Number(style.fillOpacity),
+          r: Number(node.getAttribute('r')),
+        };
+      }),
     );
     expect(new Set(drawn.map((one) => one.ink)).size, 'the families say something').toBeGreaterThan(1);
     expect(new Set(drawn.map((one) => one.r)).size, 'the sizes say something').toBeGreaterThan(1);
-    // Hollow: the drawing is seen through its marks, never covered by them.
-    expect(new Set(drawn.map((one) => one.fill))).toEqual(new Set(['none']));
+    // A wash of the ring's own colour, light enough that the ties and the
+    // names under the marks are still read through them.
+    for (const one of drawn) {
+      expect(one.fill, 'the wash is the family’s colour').toBe(one.ink);
+      expect(one.wash, 'the wash stays a wash').toBeLessThanOrEqual(0.2);
+    }
 
     // One measure, and no control offering another: a second way to weigh
     // the keywords asked a question the map does not answer.

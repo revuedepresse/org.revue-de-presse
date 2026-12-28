@@ -1311,9 +1311,12 @@
              place instead of being there all at once. */
           transform-box: fill-box;
           transform-origin: center;
-          fill: none;
-          /* The mark is hollow but still whole: without this, a press in the
-             middle of a ring falls through to whatever is drawn beneath it. */
+          /* A wash of the family's own colour, at the strength a fill is
+             allowed to have on a chart: the mark is a shape rather than an
+             outline, and what it covers is still read through it. */
+          fill: var(--family-ink, var(--color-light-grey, #596977));
+          fill-opacity: 0.12;
+          /* The whole disc takes a press, whatever the wash is doing. */
           pointer-events: all;
           stroke: var(--family-ink, var(--color-light-grey, #596977));
           stroke-width: 2;
@@ -1321,7 +1324,7 @@
              which is laid across the room it has. */
           vector-effect: non-scaling-stroke;
           stroke-opacity: 0.92;
-          transition: stroke-opacity 150ms ease-out;
+          transition: stroke-opacity 150ms ease-out, fill-opacity 150ms ease-out;
           @media (prefers-reduced-motion: no-preference) {
             animation: rdp-topic-map-dot 420ms ease-out backwards;
             animation-delay: var(--dot-delay, 0ms);
@@ -1329,6 +1332,7 @@
         }
         .rdp-topic-map__dot:hover {
           stroke-opacity: 1;
+          fill-opacity: 0.2;
         }
         /* A subject is a ring, not a disc: eleven hues, one to a family,
            and the page's own grey for the family that carried least. The
@@ -1391,6 +1395,7 @@
         }
         .rdp-topic-map__dot--aside {
           stroke-opacity: 0.3;
+          fill-opacity: 0.05;
         }
         .rdp-topic-map__plot--dragging {
           cursor: grabbing;
@@ -1552,10 +1557,9 @@
            keywords it does not touch step back. */
         .rdp-topic-map__dot[data-read='true'] {
           /* The subject being read is marked by the weight of its ring and
-             by a wash inside it, never by its colour alone. */
+             by a wash deeper than any other mark's, never by colour alone. */
           stroke-width: 4;
-          fill: var(--family-ink, var(--color-light-grey, #596977));
-          fill-opacity: 0.18;
+          fill-opacity: 0.35;
           stroke-opacity: 1;
           opacity: 1;
         }
