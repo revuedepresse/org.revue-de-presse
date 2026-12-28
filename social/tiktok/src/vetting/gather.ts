@@ -89,6 +89,7 @@ export function pageNamesPublisher(html: string, publisherHandle: string): boole
 export async function gatherEvidence(
   publisherHandle: string,
   fetchImpl: Fetcher = fetch,
+  alsoProbe: readonly string[] = [],
 ): Promise<Evidence> {
   const fromHandle = websiteFor(publisherHandle);
   const website = fromHandle ?? PUBLISHER_WEBSITES[publisherHandle] ?? null;
@@ -103,7 +104,12 @@ export async function gatherEvidence(
     pagesRead: [],
     pagesFailed: [],
   };
-  if (website === null) return evidence;
+  if (website === null) {
+    for (const username of new Set(alsoProbe)) {
+      evidence.resolutions.push(await resolveUsername(username, fetchImpl));
+    }
+    return evidence;
+  }
 
   const declared = new Map<string, Declaration>();
   for (const path of DECLARATION_PATHS) {
@@ -131,7 +137,12 @@ export async function gatherEvidence(
   evidence.declarations = [...declared.values()];
 
   const candidates = new Set(
-    [...declared.keys(), guessedUsername(website), guessedFromHandle(publisherHandle)].filter(
+    [
+      ...declared.keys(),
+      guessedUsername(website),
+      guessedFromHandle(publisherHandle),
+      ...alsoProbe,
+    ].filter(
       (username) => username !== '',
     ),
   );
