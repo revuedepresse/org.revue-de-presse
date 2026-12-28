@@ -72,14 +72,16 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     firstDay: [2025, 3, 4],
   },
   // The US edition, read under /en-US/. Its members share none of the French
-  // lists', so nothing it collects is counted twice.
+  // lists', so nothing it collects is counted twice. It was published in
+  // December 2026 but not collected from then: the backfill carried it over
+  // the same archive as the French lists.
   {
     id: 'us',
     label: 'US media',
     slug: '',
     apiId: 'us',
     locale: 'en-US',
-    firstDay: [2026, 12, 22],
+    firstDay: [2025, 3, 4],
   },
 ];
 
