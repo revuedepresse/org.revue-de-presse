@@ -34,7 +34,7 @@ const inside = (spot: Spot, dot: Dot, field: Field): Spot => ({
 const TURN = Math.PI * (3 - Math.sqrt(5));
 
 const spiral = (dots: Dot[], middle: Spot, reach: number): Map<number, Spot> => {
-  const ranked = [...dots].sort((one, other) => other.articles - one.articles);
+  const ranked = dots.toSorted((one, other) => other.articles - one.articles);
   const homes = new Map<number, Spot>();
   ranked.forEach((dot, rank) => {
     const away = ranked.length < 2 ? 0 : reach * Math.sqrt(rank / (ranked.length - 1));
