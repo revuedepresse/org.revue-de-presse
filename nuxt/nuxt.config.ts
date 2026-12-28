@@ -45,14 +45,6 @@ const headLinks: (Link | DescribedByLink)[] = [
   // relation above already carries the same file.
   { rel: 'apple-touch-icon', href: '/revue-de-presse_512x512_006663.png' },
   { rel: 'manifest', href: '/manifest.webmanifest' },
-  // Feed readers look for these: without them a reader handed the site's
-  // address finds no feed, whatever is served at /feed.xml.
-  ...publishedFeedSources().map(({ path, title }): Link => ({
-    rel: 'alternate',
-    type: 'application/rss+xml',
-    title,
-    href: path,
-  })),
   // The site index for LLMs. `describedby` is the relation the
   // agent-readiness specification names for it, and unlike the
   // `rel="sitemap"` the same specification recommends elsewhere, it is

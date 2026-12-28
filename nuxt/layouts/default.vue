@@ -14,10 +14,11 @@ import {
   parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
+import { publishedFeedSourcesFor } from '~/utils/feeds';
 import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
 import { t } from '@design-system/utils/i18n';
-import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
+import { descriptionFor, markdownAlternateTitle, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
 
@@ -149,6 +150,17 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 // engine both take this at its word.
 useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
 
+// A feed reader looks for these, and finds whichever edition's address it was
+// handed: each page offers its own edition's feeds and no other's.
+useHead(() => ({
+  link: publishedFeedSourcesFor(editionLocale.value).map(({ path, title }) => ({
+    rel: 'alternate',
+    type: 'application/rss+xml',
+    title,
+    href: path,
+  })),
+}));
+
 useHead(() => {
   if (isLive.value) {
     const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
@@ -203,7 +215,7 @@ useHead(() => {
           rel: 'alternate',
           type: 'text/markdown',
           href: markdownUrlFor(home),
-          title: 'Revue de presse — source Markdown',
+          title: markdownAlternateTitle(editionLocale.value),
         },
       ],
     };
@@ -222,7 +234,7 @@ useHead(() => {
         rel: 'alternate',
         type: 'text/markdown',
         href: markdownUrlFor(variant),
-        title: 'Revue de presse — source Markdown',
+        title: markdownAlternateTitle(editionLocale.value),
       },
     ],
   };

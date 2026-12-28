@@ -9,15 +9,17 @@ export async function transcode(
   outputMp4: string,
   opts: TranscodeOpts = {},
 ): Promise<void> {
+  const trim =
+    opts.trimStartSec !== undefined && opts.trimStartSec > 0.05
+      ? `trim=start=${opts.trimStartSec.toFixed(3)},setpts=PTS-STARTPTS,`
+      : '';
+
   const args: string[] = ['-y'];
-  if (opts.trimStartSec !== undefined && opts.trimStartSec > 0.05) {
-    args.push('-ss', opts.trimStartSec.toFixed(3));
-  }
   args.push(
     '-i', inputWebm,
     '-f', 'lavfi',
     '-i', 'anullsrc=r=44100:cl=stereo',
-    '-vf', 'scale=1080:1920:flags=lanczos',
+    '-vf', `${trim}scale=1080:1920:flags=lanczos`,
     '-c:v', 'libx264',
     '-preset', 'medium',
     '-crf', '21',

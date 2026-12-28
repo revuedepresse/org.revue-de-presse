@@ -10,6 +10,7 @@ import { defineEventHandler, getQuery, sendRedirect } from 'h3';
 import {
   DEFAULT_LOCALE,
   pageForSegment,
+  pathForPage,
   prefixForLocale,
   usEditionEnabled,
   type EditionPage,
@@ -58,6 +59,31 @@ const UNMOVED = [
 // cost a reader two hops.
 const GATED: EditionPage[] = ['live', 'sources'];
 
+// A second name a page answers to, and the page it names. The privacy
+// policy is the legal notice: one document, asked for under the name each
+// form uses. The name is kept and the document is not duplicated — this
+// sends it to the page, whichever spelling the flag makes canonical.
+const ALIASES: Record<string, EditionPage> = {
+  'politique-de-confidentialite': 'legal',
+};
+
+const aliasRedirect = (
+  withoutSlash: string,
+  query: Record<string, unknown>,
+  enabled: boolean,
+): EditionRedirect | undefined => {
+  const segment = withoutSlash.startsWith(`${PREFIX}/`)
+    ? withoutSlash.slice(PREFIX.length + 1)
+    : withoutSlash.slice(1);
+  const page = ALIASES[segment];
+  if (page === undefined) return undefined;
+
+  return {
+    to: `${pathForPage(page, DEFAULT_LOCALE, enabled)}${wholeQuery(query)}`,
+    status: enabled ? 301 : 302,
+  };
+};
+
 const movesUnderPrefix = (segment: string): boolean => {
   if (NEWSLETTERS.includes(segment)) return true;
   const page = pageForSegment(segment, DEFAULT_LOCALE);
@@ -85,6 +111,9 @@ export const editionPrefixRedirectFor = (
 ): EditionRedirect | undefined => {
   const decoded = decodePath(path);
   const withoutSlash = decoded.length > 1 && decoded.endsWith('/') ? decoded.slice(0, -1) : decoded;
+
+  const alias = aliasRedirect(withoutSlash, query, enabled);
+  if (alias !== undefined) return alias;
 
   if (!enabled) return backToPlainFrench(withoutSlash, query);
 
