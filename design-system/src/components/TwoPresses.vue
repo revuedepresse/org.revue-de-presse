@@ -48,6 +48,18 @@ const props = defineProps<{
 
 const emit = defineEmits<{ read: [string]; moved: []; year: [number]; grain: [string] }>();
 
+// The room the drawing is given. Only the map can use the whole screen — a
+// column of text read across a desktop is a worse read, not a better one —
+// so leaving the map hands the room back.
+const spread = ref(false);
+
+watch(
+  () => props.reading,
+  (now) => {
+    if (now !== 'carte') spread.value = false;
+  },
+);
+
 const switchable = computed(() => (props.years ?? []).length > 1);
 
 const yearChoices = computed(() =>
@@ -102,7 +114,14 @@ const onKey = (event: KeyboardEvent): void => {
 </script>
 
 <template>
-  <main id="contenu-principal" class="rdp-presses" data-test="weeks" tabindex="-1" @keydown="onKey">
+  <main
+    id="contenu-principal"
+    class="rdp-presses"
+    :class="spread ? 'rdp-presses--spread' : ''"
+    data-test="weeks"
+    tabindex="-1"
+    @keydown="onKey"
+  >
     <header class="rdp-presses__head">
       <h1 class="rdp-presses__title">{{ heading }}</h1>
       <p class="rdp-presses__note">{{ note }}</p>
@@ -226,6 +245,16 @@ const onKey = (event: KeyboardEvent): void => {
       </template>
 
       <template #carte>
+        <button
+          v-if="reading === 'carte'"
+          type="button"
+          data-test="spread"
+          class="rdp-presses__spread"
+          :aria-pressed="spread ? 'true' : 'false'"
+          @click="spread = !spread"
+        >
+          {{ spread ? t('year-review.narrow') : t('year-review.spread') }}
+        </button>
         <slot name="map" />
       </template>
 

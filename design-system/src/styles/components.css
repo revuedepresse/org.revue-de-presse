@@ -4191,6 +4191,39 @@
   color: var(--color-content-text);
   font-family: Roboto, 'Roboto Fallback', sans-serif;
 }
+.rdp-review-frame:has(.rdp-presses--spread) {
+  /* One measure holds the whole review, so widening it widens the review
+     and everything standing in it — the drawing most of all, which is the
+     only reading with more to show for the room. */
+  --review-measure: 100%;
+}
+.rdp-presses__spread {
+  /* Across the width it is offering, so the offer and what it does to the
+     page are the same shape. */
+  inline-size: 100%;
+  margin-block-end: var(--separation-2);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-default);
+  background: var(--color-white);
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-status-text);
+  cursor: pointer;
+}
+.rdp-presses__spread:hover,
+.rdp-presses__spread:focus-visible {
+  border-color: var(--color-content-text);
+}
+.rdp-presses__spread[aria-pressed='true'] {
+  border-color: var(--color-content-text);
+}
+@media (width < 1100px) {
+  .rdp-presses__spread {
+    /* Under the measure there is no room to offer. */
+    display: none;
+  }
+}
 .rdp-review-frame__top {
   display: flex;
   max-inline-size: var(--review-measure);

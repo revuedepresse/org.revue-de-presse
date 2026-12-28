@@ -264,3 +264,63 @@ test.describe('the three readings fill the row they sit in', () => {
     expect(seen.rows, 'the readings wrapped onto two rows').toBe(1);
   });
 });
+
+// The drawing is the one reading with more to show for a wide screen, so it
+// is the only one offered the whole of it.
+test.describe('the map, given the whole screen', () => {
+  test('widens the review when asked, and gives the width back', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+
+    const widthOf = async (what: string): Promise<number> =>
+      page.evaluate(
+        (selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().width),
+        what,
+      );
+
+    const read = await widthOf('.rdp-topic-map__plot');
+    // The measure is 952, and the drawing is laid inside it.
+    expect(read, 'the review is read down its own measure').toBeLessThan(1000);
+
+    await page.locator('[data-test="spread"]').click();
+    await page.waitForTimeout(400);
+
+    const wide = await widthOf('.rdp-topic-map__plot');
+    expect(wide, 'the drawing did not take the room').toBeGreaterThan(read + 200);
+    expect(
+      await page.evaluate(() => document.scrollingElement!.scrollWidth > window.innerWidth + 1),
+      'the widened page scrolls sideways',
+    ).toBe(false);
+    expect(await page.locator('[data-test="spread"]').getAttribute('aria-pressed')).toBe('true');
+
+    await page.locator('[data-test="spread"]').click();
+    await page.waitForTimeout(400);
+
+    expect(await widthOf('.rdp-topic-map__plot')).toBe(read);
+  });
+
+  test('offers no room where there is none to offer', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+
+    await expect(page.locator('[data-test="spread"]')).toBeHidden();
+  });
+
+  test('hands the room back when the reader leaves the map', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+    await page.locator('[data-test="spread"]').click();
+    await page.waitForTimeout(300);
+
+    await page.getByRole('tab', { name: /mots-clefs/i }).click();
+    await page.waitForTimeout(400);
+
+    const table = await page.evaluate(() =>
+      Math.round(document.querySelector('.rdp-topic-map__scroller')!.getBoundingClientRect().width),
+    );
+    expect(table, 'the table is read down the review’s measure').toBeLessThanOrEqual(952);
+  });
+});
