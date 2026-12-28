@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { sameAddressWith } from '~/utils/review-address';
+import { yearReviewHtmlPathFor } from '~/utils/addresses';
 import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
@@ -83,7 +84,12 @@ const readYear = (year: number): void => {
   // it reads: another year is another opening slice, and another full record
   // to ask for when the reader walks off it.
   asked.value = false;
-  router.push({ path: `/revue-de-l-annee-${year}`, query: { ...route.query } });
+  // The year is chosen inside a review, so the address keeps the edition the
+  // reader is in: written out in French it sent them to the other one.
+  router.push({
+    path: yearReviewHtmlPathFor({ year, list: list.value }),
+    query: { ...route.query },
+  });
 };
 </script>
 

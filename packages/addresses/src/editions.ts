@@ -167,6 +167,20 @@ export function rankingSegment(ranking: RankingChoice['id'], locale: Locale): st
   return RANKING_SEGMENTS[locale][ranking];
 }
 
+// What a reading is called, in the words of the edition naming it. The French
+// labels are the picker's own, so the two cannot drift; English has no picker
+// entry to borrow from.
+const ENGLISH_RANKING_LABELS: Record<RankingChoice['id'], string> = {
+  'fin-de-journee': 'End of day',
+  'premiere-mesure': 'First measure',
+};
+
+export function rankingLabelIn(ranking: RankingChoice['id'], locale: Locale): string {
+  if (locale === 'en-US') return ENGLISH_RANKING_LABELS[ranking];
+
+  return RANKING_CHOICES.find((choice) => choice.id === ranking)?.label ?? ranking;
+}
+
 /**
  * The reading a segment names, or undefined when it names none.
  *

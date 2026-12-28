@@ -86,7 +86,7 @@
         </template>
 
         <template v-if="currentView === 'main'">
-          <IntroCard></IntroCard>
+          <IntroCard :locale="locale"></IntroCard>
         </template>
 
         <template v-if="currentView === 'main' && !!noticeMessageKey">

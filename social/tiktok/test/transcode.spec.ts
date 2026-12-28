@@ -72,8 +72,18 @@ describe('transcode', { timeout: 60_000 }, () => {
       trimmed,
     ]);
     const duration = Number(stdout.trim());
-    expect(duration).toBeGreaterThan(0.85);
-    expect(duration).toBeLessThan(1.15);
+    expect(duration).toBeGreaterThan(0.95);
+    expect(duration).toBeLessThan(1.05);
+
+    const { stdout: frames } = await execa('ffprobe', [
+      '-v', 'error',
+      '-select_streams', 'v:0',
+      '-count_frames',
+      '-show_entries', 'stream=nb_read_frames',
+      '-of', 'csv=p=0',
+      trimmed,
+    ]);
+    expect(Number(frames.trim())).toBe(30);
   });
 
   it('produces a faststart MP4 (moov atom before mdat)', async () => {

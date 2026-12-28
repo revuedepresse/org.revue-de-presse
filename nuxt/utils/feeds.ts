@@ -1,4 +1,4 @@
-import { editionRoot, isPublished, localeForList } from '@revue-de-presse/addresses';
+import { editionRoot, isPublished, localeForList, type Locale } from '@revue-de-presse/addresses';
 // The RSS feeds the site publishes: one per publisher list, each carrying the
 // same daily top 10 as the page for that list.
 //
@@ -75,3 +75,7 @@ export const feedSourceByPath = (path: string | undefined): FeedSource | undefin
 // until its flag is on.
 export const publishedFeedSources = (): FeedSource[] =>
   FEED_SOURCES.filter((source) => isPublished(source.list));
+
+// The feeds one edition offers: its own lists', never another edition's.
+export const publishedFeedSourcesFor = (locale: Locale): FeedSource[] =>
+  publishedFeedSources().filter((source) => localeForList(source.list) === locale);

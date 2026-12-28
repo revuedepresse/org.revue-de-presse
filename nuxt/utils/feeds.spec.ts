@@ -1,6 +1,13 @@
 import { afterEach, describe, it, expect } from 'vitest';
-import { FEED_ORIGIN, FEED_SOURCES, feedLink, feedSourceByPath } from './feeds';
+import {
+  FEED_ORIGIN,
+  FEED_SOURCES,
+  feedLink,
+  feedSourceByPath,
+  publishedFeedSourcesFor,
+} from './feeds';
 import { PUBLISHER_LISTS, type PublisherListId } from './publisher-lists';
+import type { Locale } from '@revue-de-presse/addresses';
 
 describe('FEED_SOURCES', () => {
   it('publishes one feed per publisher list, in the order the site offers them', () => {
@@ -93,5 +100,39 @@ describe('feedSourceByPath', () => {
   it('answers nothing for a path that is not a feed, so the plugin stays out of it', () => {
     expect(feedSourceByPath('/sitemap.xml')).toBeUndefined();
     expect(feedSourceByPath(undefined)).toBeUndefined();
+  });
+});
+
+describe('the feeds an edition advertises', () => {
+  const withFlag = (enabled: boolean) => {
+    if (enabled) process.env.NUXT_PUBLIC_US_EDITION_ENABLED = 'true';
+    else delete process.env.NUXT_PUBLIC_US_EDITION_ENABLED;
+  };
+
+  afterEach(() => withFlag(true));
+
+  const pathsFor = (locale: Locale) => publishedFeedSourcesFor(locale).map((source) => source.path);
+
+  it('offers a reader of the French edition the French feeds alone', () => {
+    withFlag(true);
+    expect(pathsFor('fr-FR')).toEqual([
+      '/feed.xml',
+      '/feed-coop-medias.xml',
+      '/feed-fr-coop-medias.xml',
+    ]);
+  });
+
+  // A feed reader handed the US edition's address subscribed to the French
+  // media: the three French feeds were in the head of every page the site
+  // served, whichever edition it was.
+  it('offers a reader of the US edition its own feed alone', () => {
+    withFlag(true);
+    expect(pathsFor('en-US')).toEqual(['/feed-us.xml']);
+  });
+
+  it('offers the US edition nothing until its flag is on', () => {
+    withFlag(false);
+    expect(pathsFor('en-US')).toEqual([]);
+    expect(pathsFor('fr-FR')).toHaveLength(3);
   });
 });

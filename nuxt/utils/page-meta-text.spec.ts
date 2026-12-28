@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   descriptionFor,
+  markdownAlternateTitle,
   staticPageMeta,
   titleFor,
   titleWithHeadline,
@@ -236,6 +237,14 @@ describe('staticPageMeta reads in the edition it is asked for', () => {
   });
 });
 
+// The Markdown variant is advertised on every dated page and on each
+// edition's home, so its title is read as often as the page's own.
+describe('the title the Markdown variant is offered under', () => {
+  it('reads in the language of the edition offering it', () => {
+    expect(markdownAlternateTitle('fr-FR')).toBe('Revue de presse — source Markdown');
+    expect(markdownAlternateTitle('en-US')).toBe('Revue de presse — Markdown source');
+  });
+});
 describe('the year review', () => {
   it('names the year, and the list only when it is not the default', () => {
     expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).toBe(

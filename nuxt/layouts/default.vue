@@ -14,12 +14,14 @@ import {
   parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
-import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
+import { publishedFeedSourcesFor } from '~/utils/feeds';
+import { listForEdition, localeForList, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
 import { t } from '@design-system/utils/i18n';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import {
   descriptionFor,
+  markdownAlternateTitle,
   staticPageMeta,
   titleFor,
   yearReviewDescriptionFor,
@@ -171,6 +173,17 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 // engine both take this at its word.
 useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
 
+// A feed reader looks for these, and finds whichever edition's address it was
+// handed: each page offers its own edition's feeds and no other's.
+useHead(() => ({
+  link: publishedFeedSourcesFor(editionLocale.value).map(({ path, title }) => ({
+    rel: 'alternate',
+    type: 'application/rss+xml',
+    title,
+    href: path,
+  })),
+}));
+
 useHead(() => {
   if (isLive.value) {
     const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
@@ -210,7 +223,7 @@ useHead(() => {
               rel: 'alternate',
               type: 'text/markdown',
               href: yearReviewMarkdownUrlFor(review),
-              title: 'Revue de presse — source Markdown',
+              title: markdownAlternateTitle(localeForList(review.list)),
             },
           ],
         };
@@ -248,7 +261,7 @@ useHead(() => {
           rel: 'alternate',
           type: 'text/markdown',
           href: markdownUrlFor(home),
-          title: 'Revue de presse — source Markdown',
+          title: markdownAlternateTitle(editionLocale.value),
         },
       ],
     };
@@ -267,7 +280,7 @@ useHead(() => {
         rel: 'alternate',
         type: 'text/markdown',
         href: markdownUrlFor(variant),
-        title: 'Revue de presse — source Markdown',
+        title: markdownAlternateTitle(editionLocale.value),
       },
     ],
   };

@@ -17,7 +17,7 @@ import {
 import { applyConnectivity } from '~/utils/connectivity';
 import { editionHomePath } from '~/utils/edition-home';
 import { emptyMessageKeyFor, UNREADABLE_DAY_KEY } from '~/utils/empty-state';
-import { counterpartPath, datedPath, listForEdition, listsForLocale, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
+import { counterpartPath, datedPath, listForEdition, listsForLocale, localeForList, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -270,11 +270,15 @@ const yearReview = computed(() => {
 
 // The footer link points at the most recent year the registry carries, on the
 // list the reader is already on, so it never names a year that does not exist.
-const yearReviewHref = computed(
-  () => `/revue-de-l-annee-${LATEST_YEAR_REVIEW}` +
-    (selectedListId.value === PUBLISHER_LISTS[0]?.id ? '' : `?liste=${selectedListId.value}`),
+const yearReviewHref = computed(() => {
+  const list = selectedListId.value;
+  const path = yearReviewHtmlPathFor({ year: LATEST_YEAR_REVIEW, list });
+  const offered = listsForLocale(localeForList(list));
+  return list === offered[0]?.id ? path : `${path}?liste=${list}`;
+});
+const yearReviewLabel = computed(() =>
+  t('year-review.nav.label', { year: String(LATEST_YEAR_REVIEW) }, editionLocale.value),
 );
-const yearReviewLabel = computed(() => `Revue de l'année ${LATEST_YEAR_REVIEW}`);
 const sitemapYearReviews = yearReviewSitemapEntries();
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
@@ -585,7 +589,11 @@ function urlForView(view: ViewKey): string {
     case 'newsletter': return '/fr-FR/lettre-quotidienne';
     case 'newsletter-us': return '/en-US/daily-newsletter';
     case 'newsletter-coop-medias': return '/fr-FR/lettre-quotidienne-coop-medias';
-    case 'year-review': return `/revue-de-l-annee-${LATEST_YEAR_REVIEW}`;
+    case 'year-review':
+      return yearReviewHtmlPathFor({
+        year: LATEST_YEAR_REVIEW,
+        list: listForEdition(editionLocale.value, selectedListId.value),
+      });
     case 'main':
     default:
       return urlForDate(pickedDate.value);

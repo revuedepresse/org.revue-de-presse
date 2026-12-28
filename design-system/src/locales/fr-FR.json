@@ -490,5 +490,6 @@
   "two-presses.step.previous.month": "Mois précédent",
   "two-presses.step.next.week": "Semaine suivante",
   "two-presses.step.next.month": "Mois suivant",
-  "topic-map.caption": "Carte des mots-clefs — {read}"
+  "topic-map.caption": "Carte des mots-clefs — {read}",
+  "year-review.nav.label": "Revue de l’année {year}"
 }
