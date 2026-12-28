@@ -49,7 +49,7 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
     list: 'us',
     title: 'Revue de presse — US media',
     description:
-      'Ten posts from US news organisations that were among the most shared the day before.',
+      'Ten posts from US news organizations that were among the most shared the day before.',
   },
 ];
 

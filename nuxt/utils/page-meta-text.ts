@@ -31,7 +31,9 @@ const listLabel = (variant: DayVariant): string =>
 
 const RANKING_WORDS: Record<string, Record<string, string>> = {
   'fr-FR': { 'fin-de-journee': 'fin de journée', 'premiere-mesure': 'première mesure' },
-  'en-US': { 'fin-de-journee': 'end of day', 'premiere-mesure': 'first measure' },
+  // Noun phrases, because English reads them after "ranked by" as well as
+  // alone in a title, and "ranked by end of day" names no quantity.
+  'en-US': { 'fin-de-journee': 'end-of-day count', 'premiere-mesure': 'first count' },
 };
 
 const rankingLabel = (variant: DayVariant): string => {
@@ -89,7 +91,7 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
 
   if (options.home) return `Chaque jour, ${subject} la veille, ${ranking}.`;
   if (locale === 'en-US') {
-    return `The posts from ${listLabel(variant)} most shared on Bluesky on ${readableDate(variant.day, locale)}, ranked by ${rankingLabel(variant)}.`;
+    return `The ${listLabel(variant)} posts most shared on Bluesky on ${readableDate(variant.day, locale)}, ranked by ${rankingLabel(variant)}.`;
   }
   return `Les publications de ${listLabel(variant)} parmi les plus relayées sur Bluesky le ${readableDate(variant.day)}, ${ranking}.`;
 };
@@ -106,8 +108,8 @@ const STATIC_PAGE_META_EN_US: Partial<Record<string, PageMeta>> = {
   'newsletter-us': {
     title: 'The daily US media newsletter — US press review',
     description:
-      'Get by email every morning the posts by US media most shared on Bluesky the ' +
-      'day before. One letter a day, nothing else.',
+      'The US news posts most shared on Bluesky the day before, in your inbox every ' +
+      'morning. One email a day, nothing else.',
   },
   legal: {
     title: 'Privacy policy — US press review',
@@ -119,13 +121,13 @@ const STATIC_PAGE_META_EN_US: Partial<Record<string, PageMeta>> = {
     title: 'Terms of use — US press review',
     description:
       'The terms this site is offered under: what it publishes, what you may reuse, ' +
-      'and on what conditions.',
+      'and under what conditions.',
   },
   sitemap: {
     title: 'Site map — US press review',
     description:
-      'Every section of the US edition: the day’s publications, the archived days, ' +
-      'the newsrooms followed, and the notices.',
+      'Every section of the US edition: the day’s posts, the archive, the newsrooms ' +
+      'we follow, and the legal notices.',
   },
   accessibility: {
     title: 'Accessibility — US press review',
@@ -233,7 +235,7 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
   'us': {
     title: 'The newsrooms we follow — US press review',
     description:
-      'The US news organisations whose Bluesky posts are counted each day, and the ' +
+      'The US news organizations whose Bluesky posts are counted each day, and the ' +
       'ranking that decides which ten a day keeps.',
   },
 };

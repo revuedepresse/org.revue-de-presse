@@ -174,7 +174,8 @@ describe('a ranking left unspelled', () => {
 // own in each: the US edition ran on the French strings, so a reader who had
 // just switched found the tab still reading "Politique de confidentialité".
 describe('staticPageMeta reads in the edition it is asked for', () => {
-  const VIEWS = ['legal', 'terms', 'sitemap', 'accessibility', 'contact', 'support'];
+  const VIEWS = ['legal', 'terms', 'sitemap', 'accessibility', 'contact', 'support',
+    'newsletter-us'];
 
   it('answers in English for the US edition', () => {
     for (const view of VIEWS) {
@@ -189,6 +190,34 @@ describe('staticPageMeta reads in the edition it is asked for', () => {
     for (const view of VIEWS) {
       expect(staticPageMeta(view, 'presse-francaise', 'fr-FR')).toEqual(staticPageMeta(view));
     }
+  });
+
+  // An edition written for American readers spells as they do. These are the
+  // forms the French-language habit reaches for; none of them is a word this
+  // site needs in its British shape.
+  it('spells the US edition the way its readers do', () => {
+    const BRITISH = /\b(organisation|organisations|recognise|analyse|analysed|centre|behaviour|favourite)\b/i;
+    for (const view of [...VIEWS, 'sources']) {
+      const meta = staticPageMeta(view, view === 'sources' ? 'us' : 'presse-francaise', 'en-US');
+      if (meta === undefined) continue;
+      expect(meta.title, view).not.toMatch(BRITISH);
+      expect(meta.description, view).not.toMatch(BRITISH);
+    }
+  });
+
+  // The sentence a US reader is shown, in full: a ranking named after a
+  // measurement has to read as a quantity once "ranked by" is in front of it.
+  it('describes a US day in a sentence written for it', () => {
+    expect(descriptionFor({ day: '2026-12-27', list: 'us' } as never)).toBe(
+      'The US media posts most shared on Bluesky on Sunday, December 27, 2026, ' +
+        'ranked by end-of-day count.',
+    );
+    expect(
+      descriptionFor({ day: '2026-12-27', list: 'us', ranking: 'premiere-mesure' } as never),
+    ).toBe(
+      'The US media posts most shared on Bluesky on Sunday, December 27, 2026, ' +
+        'ranked by first count.',
+    );
   });
 
   it('gives each edition a different title for the same page', () => {
