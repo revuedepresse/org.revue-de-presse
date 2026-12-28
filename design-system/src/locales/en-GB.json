@@ -491,5 +491,9 @@
   "two-presses.step.previous.month": "Previous month",
   "two-presses.step.next.week": "Next week",
   "two-presses.step.next.month": "Next month",
-  "topic-map.caption": "Keyword map — {read}"
+  "topic-map.caption": "Keyword map — {read}",
+  "year-review.nav.label": "{year} in review",
+  "topic-map.sort.by": "Sort by {column}",
+  "topic-map.sort.reverse": "Sort by {column}, the other way",
+  "topic-map.sort.clear": "Back to the order the map gave"
 }
