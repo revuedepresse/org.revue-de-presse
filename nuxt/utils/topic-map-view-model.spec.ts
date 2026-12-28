@@ -692,3 +692,25 @@ describe('a title that carried nothing is not on the map at all', () => {
     expect(view.ties.every((tie) => tie.handle !== 'ouest-france.fr')).toBe(true);
   });
 });
+
+describe('a dot carries the two years it is made of', () => {
+  it('hands the drawing the breakdown the table reads', () => {
+    const view = topicMapViewModel(map, [2025, 2026]);
+    const dot = view.dots.find((one) => one.label === 'gaza, israël');
+
+    expect(dot?.years).toEqual([
+      { year: 2025, articles: 50 },
+      { year: 2026, articles: 150 },
+    ]);
+  });
+
+  it('leaves the breakdown out where the map holds none', () => {
+    const bare: ReadMap = {
+      articles: 10,
+      regions: [{ id: 0, label: 'météo', articles: 10, x: 0.5, y: 0.5 }],
+      edges: [],
+    };
+
+    expect(topicMapViewModel(bare, [2025, 2026]).dots[0]?.years).toBeUndefined();
+  });
+});

@@ -36,6 +36,9 @@ export type TopicMapDot = {
   carriers?: number;
   // The family this subject sits in, which the drawing rings behind it.
   family?: number;
+  // What it carried in each of the two years, for a drawing that shows the
+  // move the table states.
+  years?: { year: number; articles: number }[];
   // The words the subject is matched on when a reader opens its publications.
   keywords: string[];
 };
@@ -229,6 +232,14 @@ export const topicMapViewModel = (
       outlets: (region.outlets ?? []).map((outlet) => outlet.handle),
       ...(region.carriers !== undefined ? { carriers: region.carriers } : {}),
       ...(region.family !== undefined ? { family: region.family } : {}),
+      ...(region.years !== undefined
+        ? {
+            years: region.years.map((year) => ({
+              year: year.year,
+              articles: year.articles,
+            })),
+          }
+        : {}),
       keywords: wordsOf(region),
     };
   });
