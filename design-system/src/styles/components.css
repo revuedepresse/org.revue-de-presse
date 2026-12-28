@@ -101,6 +101,18 @@
           font-size: var(--font-size-content);
           border-radius: var(--radius-default);
         }
+        .rdp-alert__retry {
+          flex: none;
+          padding: 0.15rem 0.6rem;
+          font: inherit;
+          color: inherit;
+          background: none;
+          /* currentColor, so the control is held to whatever contrast the
+             alert's own text already clears. */
+          border: 1px solid currentColor;
+          border-radius: var(--radius-default);
+          cursor: pointer;
+        }
         .rdp-alert--info { background: var(--color-brand); color: var(--color-white); }
         .rdp-alert--warning { background: var(--color-vanity-metric-like); color: var(--color-white); }
 
