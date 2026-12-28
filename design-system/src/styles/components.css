@@ -1392,16 +1392,45 @@
         .rdp-topic-map__plot[data-fill='relief'] .rdp-topic-map__dot {
           fill-opacity: 1;
         }
-        /* Blue, orange and aqua in that order: the three that hold apart
-           from one another under every colour blindness on this ground. */
+        /* Twelve hues, one to a family, searched for rather than picked:
+           the set whose worst pair is furthest apart under every colour
+           blindness and under full colour vision at once, then ordered by
+           how well each stands on the review's grey. */
         .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='1'] {
-          fill: #257de0;
+          fill: #742894;
         }
         .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='2'] {
-          fill: #f47230;
+          fill: #223aca;
         }
         .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='3'] {
-          fill: #00b894;
+          fill: #8e2e00;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='4'] {
+          fill: #447d3f;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='5'] {
+          fill: #de2a12;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='6'] {
+          fill: #ca4a9c;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='7'] {
+          fill: #0187c4;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='8'] {
+          fill: #9f71ff;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='9'] {
+          fill: #cb882d;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='10'] {
+          fill: #f48bcd;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='11'] {
+          fill: #61bdff;
+        }
+        .rdp-topic-map__plot[data-fill='familles'] .rdp-topic-map__dot[data-family-slot='12'] {
+          fill: #9fc61b;
         }
         .rdp-topic-map__bench {
           display: flex;

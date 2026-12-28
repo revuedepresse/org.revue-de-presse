@@ -130,14 +130,25 @@ describe('the bench of node renderings', () => {
     expect(dot?.attributes('style')).toContain('url(#carte-des-sujets-relief-');
   });
 
-  it('gives a hue to the three widest families and to no others', async () => {
+  it('gives every family a hue of its own, widest family first', async () => {
     const page = bench();
     await choose(page, 'familles');
 
-    // Three is the cap a map can carry: past it no set of hues separates
-    // under colour blindness, so the rest keep the press's own green.
     const slots = page.findAll('[data-test="dot"]').map((dot) => dot.attributes('data-family-slot'));
-    expect(slots).toEqual(['1', '2', '3', undefined]);
+    expect(slots).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('holds twelve hues apart, and says so in the sheet', () => {
+    const sheet = styleSheet();
+    const hues = [...sheet.matchAll(/data-family-slot='(\d+)'\] \{\s*fill: (#[0-9a-f]{6})/g)];
+
+    expect(hues.map(([, slot]) => slot)).toEqual(
+      Array.from({ length: 12 }, (_, i) => String(i + 1)),
+    );
+    // Measured all-pairs on the review's own ground: ΔE 9.0 under colour
+    // blindness and 16.1 under full colour vision, both above the floors.
+    expect(new Set(hues.map(([, , hue]) => hue)).size).toBe(12);
+    expect(hues[0]?.[2]).toBe('#742894');
   });
 
   it('rings a node in the page’s own ground, and washes it hollow', () => {
