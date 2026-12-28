@@ -4,6 +4,9 @@ export type TikTokAccount = {
   note?: string;
   evidence?: string;
   lastPostedOn?: string;
+  // The day the account was last seen to resolve. Stands in for lastPostedOn
+  // where activity cannot be measured; both are recency, not popularity.
+  confirmedOn?: string;
 };
 
 export const MAX_DAYS_SINCE_LAST_POST = 30;
@@ -263,11 +266,16 @@ export function mentionFor(
   asOf: Date = new Date(),
 ): string | null {
   const account = accounts[handle];
-  if (!account?.verified || !account.username || !account.lastPostedOn) {
+  if (!account?.verified || !account.username) {
     return null;
   }
 
-  const daysSince = (asOf.getTime() - Date.parse(`${account.lastPostedOn}T12:00:00Z`)) / MS_PER_DAY;
+  const recency = account.lastPostedOn ?? account.confirmedOn;
+  if (recency === undefined) {
+    return null;
+  }
+
+  const daysSince = (asOf.getTime() - Date.parse(`${recency}T12:00:00Z`)) / MS_PER_DAY;
   if (daysSince > MAX_DAYS_SINCE_LAST_POST) {
     return null;
   }

@@ -27,6 +27,7 @@ import {
   createRevueDePresseClient,
 } from '@revue-de-presse/social-shared/revueDePresseClient';
 import { buildCaption } from '../src/caption.ts';
+import { loadAccounts } from '../src/vetting/accountStore.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';
 import { persistRefreshToken } from '../src/tiktok/rotateSecret.ts';
@@ -149,10 +150,14 @@ async function main(): Promise<number> {
     return 1;
   }
 
+  const accounts = await loadAccounts(env.ACCOUNTS_DATABASE_URL, (err) =>
+    logger.warn({ err: (err as Error).message }, 'vetted accounts unavailable; using the committed map'),
+  );
   const caption = buildCaption(
     column.publications.map((screenName) => ({ screenName })),
     date,
     list,
+    accounts,
   );
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
   process.stdout.write(caption);

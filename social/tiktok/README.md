@@ -76,6 +76,37 @@ Posting publicly is the studio page's job (`/studio/tiktok`), which holds the
 Any other `PUBLISH_MODE` is rejected by env validation (exit 2) and nothing is
 rendered or posted.
 
+### The tail of a caption
+
+The caption's last lines carry the day's first three sources, as hashtags and
+— where the account has been vetted — as mentions on the line below. The body
+keeps naming all ten sources; only the tagging is narrowed.
+
+## Vetting the accounts a caption may mention
+
+```bash
+pnpm exec tsx bin/vet-tiktok-accounts.ts
+```
+
+An outlet is mentioned only where its own site declares the account. The
+command reads the publisher's home, `/about`, `/about-us` and `/contact`,
+takes every `tiktok.com/@…` link it finds, confirms each against TikTok's
+public oEmbed endpoint, and keeps the one the publisher claims as its own
+(schema.org `sameAs`) or that answers to the outlet's name. Where the
+evidence admits two readings equally well, nothing is stored and the pair is
+logged for a person to settle.
+
+TikTok's API cannot help here: `is_verified` is exposed only through the
+Research API, which is restricted to approved academic access. oEmbed proves
+a handle exists and gives its canonical spelling; it says nothing about who
+runs it, so a handle that merely resolves is never mentioned.
+
+Verdicts live in the `tiktok_account` table (`sql/tiktok_account.sql`),
+reached through `ACCOUNTS_DATABASE_URL`. The committed map in
+`src/tiktokMentions.ts` is the seed and the fallback: with the variable unset,
+or the database unreachable, a run logs the fact and mentions what that map
+holds rather than dropping every mention.
+
 ## Mailing the captions
 
 `PUBLISH_MODE=inbox` means a human finalises the post: the caption is pasted

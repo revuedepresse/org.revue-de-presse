@@ -1,0 +1,285 @@
+import { describe, expect, it } from 'vitest';
+import {
+  oembedUrlFor,
+  sameAsUsernames,
+  usernamesIn,
+  type Evidence,
+} from '../src/vetting/evidence.ts';
+import { proposeVerdict } from '../src/vetting/judge.ts';
+import { mentionFor } from '../src/tiktokMentions.ts';
+import { gatherEvidence, guessedUsername, type Fetcher } from '../src/vetting/gather.ts';
+import { accountsFromRows } from '../src/vetting/accountStore.ts';
+
+describe('reading a TikTok account off a publisher\u2019s own page', () => {
+  it('finds a profile link wherever it sits in the markup', () => {
+    expect(usernamesIn('<a href="https://www.tiktok.com/@wired">TikTok</a>')).toEqual(['wired']);
+  });
+
+  it('reads a handle once however often the page repeats it', () => {
+    const html = '<a href="https://tiktok.com/@npr"></a><a href="https://www.tiktok.com/@NPR"></a>';
+
+    expect(usernamesIn(html)).toEqual(['npr']);
+  });
+
+  it('ignores a link to something that is not a profile', () => {
+    expect(usernamesIn('<a href="https://www.tiktok.com/legal/terms">terms</a>')).toEqual([]);
+  });
+
+  it('marks a handle the page declares as the organisation\u2019s own', () => {
+    const html = '{"@type":"Organization","sameAs":["https://www.tiktok.com/@cnn","https://x.com/cnn"]}';
+
+    expect(sameAsUsernames(html)).toEqual(['cnn']);
+    expect(usernamesIn(html)).toEqual(['cnn']);
+  });
+
+  it('does not treat a link elsewhere on the page as a sameAs claim', () => {
+    expect(sameAsUsernames('<a href="https://www.tiktok.com/@someone">x</a>')).toEqual([]);
+  });
+
+  it('asks oEmbed about a profile, not a video', () => {
+    expect(oembedUrlFor('npr')).toBe(
+      'https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40npr',
+    );
+  });
+
+  it('guesses the handle an outlet would most likely hold', () => {
+    expect(guessedUsername('npr.org')).toBe('npr');
+    expect(guessedUsername('motherjones.com')).toBe('motherjones');
+  });
+});
+
+describe('gathering the evidence a judgement is made from', () => {
+  const page = (body: string) => new Response(body, { status: 200 });
+
+  function fakeWeb(pages: Record<string, string>, resolving: readonly string[]): Fetcher {
+    return async (url) => {
+      if (url.startsWith('https://www.tiktok.com/oembed')) {
+        const username = decodeURIComponent(url).split('@')[1] ?? '';
+        return resolving.includes(username)
+          ? page(JSON.stringify({ author_name: username }))
+          : new Response('', { status: 400 });
+      }
+      const body = pages[url];
+      return body === undefined ? new Response('', { status: 404 }) : page(body);
+    };
+  }
+
+  it('records which page declared the account, and whether it was a sameAs claim', async () => {
+    const evidence = await gatherEvidence(
+      'wired.com',
+      fakeWeb(
+        { 'https://wired.com/about': '{"sameAs":["https://www.tiktok.com/@wired"]}' },
+        ['wired'],
+      ),
+    );
+
+    expect(evidence.declarations).toEqual([
+      { username: 'wired', declaredOn: 'https://wired.com/about', inSameAs: true },
+    ]);
+    expect(evidence.resolutions).toContainEqual({
+      username: 'wired',
+      exists: true,
+      authorName: 'wired',
+    });
+    expect(evidence.pagesRead).toEqual(['https://wired.com/about']);
+  });
+
+  it('offers the guessed handle as a candidate when no page declares one', async () => {
+    const evidence = await gatherEvidence('npr.org', fakeWeb({ 'https://npr.org/': '<p/>' }, ['npr']));
+
+    expect(evidence.declarations).toEqual([]);
+    expect(evidence.resolutions).toEqual([{ username: 'npr', exists: true, authorName: 'npr' }]);
+  });
+
+  it('reports a handle that resolves to nothing rather than omitting it', async () => {
+    const evidence = await gatherEvidence('nosuch.org', fakeWeb({ 'https://nosuch.org/': '<p/>' }, []));
+
+    expect(evidence.resolutions).toEqual([{ username: 'nosuch', exists: false }]);
+  });
+
+  it('notes the pages it could not read, so a thin bundle is not read as an absence', async () => {
+    const evidence = await gatherEvidence('blocked.org', fakeWeb({}, []));
+
+    expect(evidence.pagesRead).toEqual([]);
+    expect(evidence.pagesFailed).toHaveLength(4);
+  });
+
+  it('checks nothing for a publisher with no website of its own', async () => {
+    const evidence = await gatherEvidence('artefr.bsky.social', fakeWeb({}, []));
+
+    expect(evidence.website).toBeNull();
+    expect(evidence.pagesFailed).toEqual([]);
+  });
+});
+
+describe('turning stored verdicts into the accounts a caption may mention', () => {
+  it('carries the handle, the evidence and the freshness date across', () => {
+    const accounts = accountsFromRows([
+      {
+        publisher_handle: 'wired.com',
+        username: 'wired',
+        official: true,
+        evidence_url: 'https://wired.com/about',
+        reason: 'declared in sameAs',
+        last_posted_on: '2026-12-20',
+      },
+    ]);
+
+    expect(accounts['wired.com']).toEqual({
+      username: 'wired',
+      verified: true,
+      evidence: 'https://wired.com/about',
+      note: 'declared in sameAs',
+      lastPostedOn: '2026-12-20',
+    });
+  });
+
+  it('reads a date back as a plain day, whatever the driver hands over', () => {
+    const accounts = accountsFromRows([
+      {
+        publisher_handle: 'npr.org',
+        username: 'npr',
+        official: true,
+        evidence_url: 'https://npr.org/about',
+        reason: null,
+        last_posted_on: new Date('2026-12-20T00:00:00Z'),
+      },
+    ]);
+
+    expect(accounts['npr.org']?.lastPostedOn).toBe('2026-12-20');
+  });
+});
+
+describe('judging whether an account is the publisher\u2019s own', () => {
+  const bundle = (over: Partial<Evidence> = {}): Evidence => ({
+    publisherHandle: 'wired.com',
+    website: 'wired.com',
+    declarations: [],
+    resolutions: [],
+    pagesRead: ['https://wired.com/'],
+    pagesFailed: [],
+    ...over,
+  });
+
+  it('accepts an account the publisher declares and that exists', () => {
+    const verdict = proposeVerdict(bundle({
+      declarations: [{ username: 'wired', declaredOn: 'https://wired.com/', inSameAs: false }],
+      resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED' }],
+    }));
+
+    expect(verdict).toMatchObject({ username: 'wired', official: true, needsJudgement: false });
+    expect(verdict.evidenceUrl).toBe('https://wired.com/');
+  });
+
+  it('refuses a declared account that resolves to nothing', () => {
+    const verdict = proposeVerdict(bundle({
+      declarations: [{ username: 'wired', declaredOn: 'https://wired.com/', inSameAs: false }],
+      resolutions: [{ username: 'wired', exists: false }],
+    }));
+
+    expect(verdict.official).toBe(false);
+    expect(verdict.username).toBeNull();
+  });
+
+  it('refuses an existing account that the publisher never declared', () => {
+    const verdict = proposeVerdict(bundle({
+      resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED' }],
+    }));
+
+    expect(verdict.official).toBe(false);
+    expect(verdict.reason).toContain('declares no account');
+    expect(verdict.reason).toContain('unproven');
+  });
+
+  it('says when a handle exists but nobody has claimed it', () => {
+    const verdict = proposeVerdict(bundle({
+      publisherHandle: 'wsj.com',
+      website: 'wsj.com',
+      resolutions: [{ username: 'wsj', exists: true, authorName: 'user9670320074756' }],
+    }));
+
+    expect(verdict.reason).toContain('unclaimed');
+    expect(verdict.official).toBe(false);
+  });
+
+  it('separates a publisher that declared nothing from one it could not read', () => {
+    expect(proposeVerdict(bundle({ pagesRead: [], pagesFailed: ['https://wired.com/'] })).reason)
+      .toBe('none of its pages could be read');
+  });
+
+  it('prefers the profile the publisher claims as its own over another it merely links', () => {
+    const verdict = proposeVerdict(bundle({
+      publisherHandle: 'vox.com',
+      website: 'vox.com',
+      declarations: [
+        { username: 'vox', declaredOn: 'https://vox.com/', inSameAs: false },
+        { username: 'voxdotcom', declaredOn: 'https://vox.com/', inSameAs: true },
+      ],
+      resolutions: [
+        { username: 'vox', exists: true, authorName: 'Vox' },
+        { username: 'voxdotcom', exists: true, authorName: 'Vox' },
+      ],
+    }));
+
+    expect(verdict.username).toBe('voxdotcom');
+    expect(verdict.alternatives).toEqual(['vox']);
+  });
+
+  it('prefers the account that answers to the outlet\u2019s name', () => {
+    const verdict = proposeVerdict(bundle({
+      publisherHandle: 'sfchronicle.com',
+      website: 'sfchronicle.com',
+      declarations: [
+        { username: 'ctinsider', declaredOn: 'https://sfchronicle.com/', inSameAs: false },
+        { username: 'sfchronicle', declaredOn: 'https://sfchronicle.com/', inSameAs: false },
+      ],
+      resolutions: [
+        { username: 'ctinsider', exists: true, authorName: 'CT Insider' },
+        { username: 'sfchronicle', exists: true, authorName: 'San Francisco Chronicle' },
+      ],
+    }));
+
+    expect(verdict.username).toBe('sfchronicle');
+  });
+
+  it('asks for a judgement when two declared accounts are equally well evidenced', () => {
+    const verdict = proposeVerdict(bundle({
+      declarations: [
+        { username: 'wiredone', declaredOn: 'https://wired.com/', inSameAs: true },
+        { username: 'wiredtwo', declaredOn: 'https://wired.com/', inSameAs: true },
+      ],
+      resolutions: [
+        { username: 'wiredone', exists: true, authorName: 'Something Else' },
+        { username: 'wiredtwo', exists: true, authorName: 'Another Thing' },
+      ],
+    }));
+
+    expect(verdict.needsJudgement).toBe(true);
+  });
+
+  it('checks nothing for a publisher with no website', () => {
+    const verdict = proposeVerdict(bundle({ website: null, pagesRead: [] }));
+
+    expect(verdict.official).toBe(false);
+    expect(verdict.reason).toContain('no website of its own');
+  });
+});
+
+describe('mentionFor — recency may be measured or merely confirmed', () => {
+  const asOf = new Date('2026-12-28T12:00:00Z');
+  const account = { username: 'outlet', verified: true, evidence: 'https://outlet.org/' };
+
+  it('tags an account confirmed to exist recently, where activity is unmeasurable', () => {
+    expect(mentionFor('outlet.org', { 'outlet.org': { ...account, confirmedOn: '2026-12-28' } }, asOf))
+      .toBe('@outlet');
+  });
+
+  it('drops an account nobody has confirmed in a month', () => {
+    expect(mentionFor('outlet.org', { 'outlet.org': { ...account, confirmedOn: '2026-10-01' } }, asOf))
+      .toBeNull();
+  });
+
+  it('still refuses an account with neither a post nor a confirmation', () => {
+    expect(mentionFor('outlet.org', { 'outlet.org': account }, asOf)).toBeNull();
+  });
+});
