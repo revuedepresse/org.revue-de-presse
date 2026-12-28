@@ -15,6 +15,15 @@ export const USER_AGENT = 'Mozilla/5.0 (compatible; revue-de-presse-account-chec
 
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
+/** Releases the connection a response holds until its body is read. */
+export async function discard(response: Response): Promise<void> {
+  try {
+    await response.body?.cancel();
+  } catch {
+    // A body already consumed or already errored holds nothing.
+  }
+}
+
 async function readPage(url: string, fetchImpl: Fetcher): Promise<string | null> {
   try {
     const response = await fetchImpl(url, {
@@ -22,7 +31,11 @@ async function readPage(url: string, fetchImpl: Fetcher): Promise<string | null>
       redirect: 'follow',
       signal: AbortSignal.timeout(25_000),
     });
-    return response.ok ? await response.text() : null;
+    if (!response.ok) {
+      await discard(response);
+      return null;
+    }
+    return await response.text();
   } catch {
     return null;
   }
@@ -34,7 +47,10 @@ export async function resolveUsername(username: string, fetchImpl: Fetcher): Pro
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(20_000),
     });
-    if (!response.ok) return { username, exists: false };
+    if (!response.ok) {
+      await discard(response);
+      return { username, exists: false };
+    }
 
     const body = (await response.json()) as { author_name?: unknown };
     return {
