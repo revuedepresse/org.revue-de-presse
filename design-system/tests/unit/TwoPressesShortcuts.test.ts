@@ -163,14 +163,19 @@ describe('the shortcuts sheet is opaque and the page behind it is still', () => 
 });
 
 describe('the widened map keeps its controls off the edge', () => {
-  it('holds the back link a gutter clear of the window', () => {
+  it('holds the back link the same short way inside the reading, at either width', () => {
     const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
     const rule = /\.rdp-topic-map__back\s*\{[^}]*\}/.exec(css)?.[0] ?? '';
 
     expect(rule, 'no .rdp-topic-map__back rule').not.toBe('');
     // Widened, the measure is the whole window and the centring term falls to
-    // nothing: the floor is what keeps the control off the edge.
-    expect(rule).toMatch(/inset-inline-end:\s*max\(\s*var\(--review-gutter\)/);
+    // nothing, so the max picks the gutter: either way the term names where
+    // the reading's edge is, and the margin is added to it rather than being
+    // the whole of it. Added to the floor alone, the control touched the
+    // border once the map was spread.
+    expect(rule).toMatch(
+      /inset-inline-end:\s*calc\(\s*max\(var\(--review-gutter\),[^)]*\)[\s\S]*var\(--review-back-margin\)/,
+    );
   });
 });
 
@@ -185,5 +190,18 @@ describe('the shortcuts sheet in the page’s outline', () => {
     expect(title.exists()).toBe(true);
     expect(title.element.tagName).toBe('H2');
     expect(page.findAll('h1')).toHaveLength(1);
+  });
+});
+
+describe('the way back on a phone', () => {
+  // The wrapper was taken out of the fixed position and the link inside it
+  // was not, so the reset changed nothing: the link stayed pinned to the
+  // foot of the window, over the first card a reader was trying to read.
+  it('comes out of the fixed position with its wrapper', () => {
+    const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const narrow = /@media \(max-width: 560px\) \{([\s\S]*?)\n        \}/.exec(css)?.[1] ?? '';
+
+    expect(narrow, 'no 560px block found').not.toBe('');
+    expect(narrow).toMatch(/\.rdp-topic-map__back\s*\{[^}]*position:\s*static/);
   });
 });

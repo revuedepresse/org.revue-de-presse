@@ -203,7 +203,18 @@ export function rankingFromSegment(
 // An edition is built in the open but stays out of the site until it is
 // ready: the flag gates what readers and crawlers can reach, so unfinished
 // work can be merged without being published.
+// What the app has told us, when it has. The environment is the fallback,
+// and on a browser there is no environment to fall back to: left to it, the
+// client would read the flag as off and strip the prefix the server drew.
+let told: boolean | undefined;
+
+/** Tell the package what the flag is; undefined hands it back to the environment. */
+export function setUsEditionEnabled(enabled: boolean | undefined): void {
+  told = enabled;
+}
+
 export function usEditionEnabled(): boolean {
+  if (told !== undefined) return told;
   return process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true';
 }
 

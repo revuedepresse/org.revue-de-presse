@@ -35,7 +35,37 @@ describe('the way across to the other edition’s review', () => {
   });
 
   it('offers no crossing to a year the other edition does not carry', () => {
-    // The US review is of 2026 alone; 2025 would be a link to a 404.
-    expect(otherEditionReview(2025, 'presse-francaise')).toBeUndefined();
+    // Both editions now review the same two years, so the case is a year
+    // neither of them holds — a link to one would be a link to a 404.
+    expect(otherEditionReview(2024, 'presse-francaise')).toBeUndefined();
+  });
+
+  it('crosses to the other edition for either year they share', () => {
+    expect(otherEditionReview(2025, 'presse-francaise')?.href).toBe('/en-US/year-in-review-2025');
+    expect(otherEditionReview(2025, 'us')?.href).toBe('/fr-FR/revue-de-l-annee-2025');
+  });
+});
+
+describe('the reading a reader is on, crossing between the editions', () => {
+  it('carries the chosen reading onto the other edition', () => {
+    expect(otherEditionReview(2026, 'presse-francaise', 'carte')?.href).toBe(
+      '/en-US/year-in-review-2026?onglet=carte',
+    );
+  });
+
+  it('carries it back the other way', () => {
+    expect(otherEditionReview(2026, 'us', 'sujets')?.href).toBe(
+      '/fr-FR/revue-de-l-annee-2026?onglet=sujets',
+    );
+  });
+
+  it('names no reading when the reader is on the one a review opens with', () => {
+    expect(otherEditionReview(2026, 'presse-francaise', 'chronologie')?.href).toBe(
+      '/en-US/year-in-review-2026',
+    );
+  });
+
+  it('names no reading when none was asked for', () => {
+    expect(otherEditionReview(2026, 'presse-francaise')?.href).toBe('/en-US/year-in-review-2026');
   });
 });

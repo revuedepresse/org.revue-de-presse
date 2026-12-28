@@ -1239,9 +1239,11 @@
              corner of the list was on screen. */
           position: fixed;
           inset-block-end: var(--review-gutter);
-          inset-inline-end: max(
-            var(--review-gutter),
-            calc((100vw - var(--review-measure)) / 2 + var(--review-gutter))
+          /* Measured from the feed's own right edge, which the gutter and the
+             measure put where they put it — not from the window's. */
+          inset-inline-end: calc(
+            max(var(--review-gutter), (100vw - var(--review-measure)) / 2) +
+              var(--review-back-margin)
           );
           z-index: 3;
           display: inline-block;
@@ -1271,6 +1273,9 @@
             position: static;
             justify-self: stretch;
             text-align: end;
+          }
+          .rdp-topic-map__back {
+            position: static;
           }
         }
         .rdp-topic-map__reading-hint {
@@ -1656,6 +1661,7 @@
           }
           .rdp-choice-bar__short {
             display: inline;
+            pointer-events: none;
           }
         }
         /* One column per choice, each as wide as the widest, so a bar reads as
@@ -4296,6 +4302,8 @@
   /* The measure the review reads down, and the room either side of it. */
   --review-measure: 952px;
   --review-gutter: clamp(1.25rem, 4vw, 3rem);
+  /* How far the way back stands inside the feed it floats over. */
+  --review-back-margin: 0.75rem;
   display: flow-root;
   min-block-size: 100dvh;
   background: var(--color-review-background);

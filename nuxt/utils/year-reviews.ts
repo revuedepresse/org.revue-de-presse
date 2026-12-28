@@ -18,14 +18,14 @@ export type YearReviewAvailability = { year: number; lists: PublisherListId[] };
 // has a year the others lack, and each is reviewable for both years.
 const FRENCH_LISTS = listsForLocale('fr-FR').map((list) => list.id);
 
-// The US roster was collected from 2025-03-04 as well, but its own review is
-// of 2026 alone: 2025 is three months short, and a year the reader is told is
-// a year should be one. It is read in its own edition, where it is the only
-// list, so its review names no list.
+// The US roster was collected from 2025-03-04 too, so its two years are the
+// French ones: the same part-year in 2025 and the same whole one after. It is
+// read in its own edition, where it is the only list, so its review names no
+// list.
 const US_LISTS = listsForLocale('en-US').map((list) => list.id);
 
 export const YEAR_REVIEWS: [YearReviewAvailability, ...YearReviewAvailability[]] = [
-  { year: 2025, lists: [...FRENCH_LISTS] },
+  { year: 2025, lists: [...FRENCH_LISTS, ...US_LISTS] },
   { year: 2026, lists: [...FRENCH_LISTS, ...US_LISTS] },
 ];
 
