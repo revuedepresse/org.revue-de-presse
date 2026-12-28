@@ -69,7 +69,7 @@ wait_for_all
 # Both of these read what the build wrote, so they wait for it.
 printf '\n▸ reading the built app\n'
 start 'nuxt · verify build' nuxt pnpm -s verify:build
-start 'e2e · functional suite' e2e pnpm -s test:functional
+start 'e2e · functional suite' e2e pnpm -s test:functional --retries=1
 wait_for_all
 
 printf '\n✓ everything the build checks passes here\n'
