@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  yearReviewPath,
   canonicalForYearReview,
   parseDatedPath,
   parseYearReviewPath,
@@ -62,5 +63,34 @@ describe('year-review addresses', () => {
   it('is not mistaken for a dated path, and does not mistake one', () => {
     expect(parseDatedPath('/fr-FR/revue-de-l-annee-2026')).toBeUndefined();
     expect(parseDatedPath('/fr-FR/revue-de-l-annee-2026.md')).toBeUndefined();
+  });
+});
+
+describe('the review of the US list is read in its own edition', () => {
+  it('is at the US edition’s address, in its own words', () => {
+    expect(yearReviewPath(2026, 'us')).toBe('/en-US/year-in-review-2026');
+  });
+
+  it('names no list in the address: the edition has one', () => {
+    expect(yearReviewHtmlPathFor({ year: 2026, list: 'us' })).toBe('/en-US/year-in-review-2026');
+  });
+
+  it('reads its own address back', () => {
+    expect(parseYearReviewPath('/en-US/year-in-review-2026')).toEqual({
+      year: 2026,
+      list: 'us',
+      markdown: false,
+    });
+  });
+
+  it('is no address of the French edition, and the French review is none of its', () => {
+    expect(parseYearReviewPath('/en-US/revue-de-l-annee-2026')).toBeUndefined();
+    expect(parseYearReviewPath('/fr-FR/year-in-review-2026')).toBeUndefined();
+  });
+
+  it('offers the Markdown of it as every other page does', () => {
+    expect(yearReviewMarkdownPathFor({ year: 2026, list: 'us' })).toBe(
+      '/en-US/year-in-review-2026.md',
+    );
   });
 });

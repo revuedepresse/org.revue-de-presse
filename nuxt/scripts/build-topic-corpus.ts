@@ -17,7 +17,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { plainText } from '../utils/quotes';
 import { DEFAULT_RANKING } from '../utils/rankings';
-import { PUBLISHER_LIST_IDS, type PublisherListId } from '../utils/publisher-lists';
+import { type PublisherListId } from '../utils/publisher-lists';
+import { partsOfSnapshot } from '../utils/artifact-vocabulary';
 import type { SnapshotRecord } from '../utils/year-review';
 
 const flag = (name: string): string | undefined => {
@@ -32,8 +33,6 @@ if (!snapshots || !out) {
   console.error('usage: build-topic-corpus.ts --snapshots <dir> --out <file.jsonl>');
   process.exit(1);
 }
-
-const lists = new Set<string>(PUBLISHER_LIST_IDS);
 
 type Post = {
   day: string;
@@ -53,10 +52,13 @@ let read = 0;
 let dropped = 0;
 
 for (const file of readdirSync(snapshots).sort()) {
-  const parts = file.split('.');
-  if (parts.length !== 4 || parts[3] !== 'json') continue;
-  const [day, list, ranking] = parts as [string, string, string, string];
-  if (ranking !== DEFAULT_RANKING || !lists.has(list)) continue;
+  // The file names a list as the API did; the site spells it after its
+  // address, and everything below reads the site's spelling.
+  const named = partsOfSnapshot(file);
+  if (!named) continue;
+  const { day, ranking } = named;
+  const list = named.list as PublisherListId;
+  if (ranking !== DEFAULT_RANKING) continue;
 
   const records: SnapshotRecord[] = JSON.parse(readFileSync(join(snapshots, file), 'utf-8'));
   for (const record of records) {

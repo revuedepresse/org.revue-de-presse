@@ -66,8 +66,11 @@ export const renderLlmsTxt = (day: string): string => {
   }
 
   lines.push('## Revue de l’année', '');
+  // As everywhere else here: a list whose edition is unpublished is not an
+  // address to hand a crawler.
+  const published = new Set(publishedLists().map((list) => list.id));
   for (const { year, lists } of YEAR_REVIEWS) {
-    for (const list of lists) {
+    for (const list of lists.filter((one) => published.has(one))) {
       const label = PUBLISHER_LISTS.find((l) => l.id === list)?.label ?? list;
       lines.push(
         `- [L’année ${year} — ${label}](${yearReviewMarkdownPathFor({ year, list })}): ` +

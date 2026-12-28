@@ -35,7 +35,8 @@ export type YearReviewBundle = {
 };
 
 export type YearReviewIndex = {
-  years: { year: number; lists: PublisherListId[] }[];
+  // As the files are named: the API's word for each list, not the site's.
+  years: { year: number; lists: string[] }[];
 };
 
 // How the collection names a day's file: one per (day, list, ranking).

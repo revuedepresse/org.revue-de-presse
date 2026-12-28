@@ -8,6 +8,7 @@
 // Every value crosses as a string: the page renders text, and formatting a
 // number at the boundary beats each component deciding for itself.
 
+import { publishedLists } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS } from './publisher-lists';
 import { YEAR_REVIEWS } from './year-reviews';
 import { SPARK_BOX, TOP_OUTLETS } from './year-review-bundle';
@@ -198,10 +199,17 @@ export const yearReviewViewModel = (
 // Every year-review address, labelled for a human reading a list of links.
 // Derived from the registry so a year added there appears without a second
 // edit, and carrying no ranking, because the review has only one.
-export const yearReviewSitemapEntries = (): { href: string; label: string }[] =>
-  YEAR_REVIEWS.flatMap((entry) =>
-    entry.lists.map((list) => ({
-      href: yearReviewHtmlPathFor({ year: entry.year, list }),
-      label: `${entry.year} — ${listLabelOf(list)}`,
-    })),
+// Only the lists the site publishes: the US review is built and served, but
+// while its edition is unpublished it is not an address to advertise.
+export const yearReviewSitemapEntries = (): { href: string; label: string }[] => {
+  const published = new Set(publishedLists().map((list) => list.id));
+
+  return YEAR_REVIEWS.flatMap((entry) =>
+    entry.lists
+      .filter((list) => published.has(list))
+      .map((list) => ({
+        href: yearReviewHtmlPathFor({ year: entry.year, list }),
+        label: `${entry.year} — ${listLabelOf(list)}`,
+      })),
   );
+};

@@ -72,6 +72,8 @@ export function listForEdition(locale: Locale, value: unknown): PublisherListId 
 
 export type EditionSegments = {
   highlights: string;
+  /** What the year is written after: the review of a year, per edition. */
+  review: string;
   live: string;
   sources: string;
   legal: string;
@@ -88,6 +90,7 @@ export type EditionSegments = {
 const SEGMENTS: Record<Locale, EditionSegments> = {
   'fr-FR': {
     highlights: 'actualites-du-',
+    review: 'revue-de-l-annee-',
     live: 'en-direct',
     sources: 'sources',
     legal: 'mentions-legales',
@@ -99,6 +102,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
   },
   'en-US': {
     highlights: 'news-of-',
+    review: 'year-in-review-',
     live: 'live',
     sources: 'sources',
     legal: 'legal-notice',
@@ -114,7 +118,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
 // newsletter is deliberately absent: its signup offers the French lists by
 // name, and the US edition has one list of its own, so an English page there
 // would offer subscriptions that do not exist.
-export type EditionPage = keyof Omit<EditionSegments, 'highlights'>;
+export type EditionPage = keyof Omit<EditionSegments, 'highlights' | 'review'>;
 
 export function pathForPage(
   page: EditionPage,
@@ -130,7 +134,8 @@ export function pageForSegment(segment: string, locale: Locale): EditionPage | u
   const segments = SEGMENTS[locale];
 
   return (Object.keys(segments) as (keyof EditionSegments)[]).find(
-    (page): page is EditionPage => page !== 'highlights' && segments[page] === segment,
+    (page): page is EditionPage =>
+      page !== 'highlights' && page !== 'review' && segments[page] === segment,
   );
 }
 

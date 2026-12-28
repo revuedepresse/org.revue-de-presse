@@ -12,6 +12,7 @@ import {
   isYearReviewCellCollected,
   YEAR_REVIEW_CELLS,
 } from './year-reviews';
+import { listFromApiId } from './artifact-vocabulary';
 import { apiIdOf } from './publisher-lists';
 
 describe('the years the review carries', () => {
@@ -96,14 +97,30 @@ describe('the cell registry against the generated grid', () => {
       ),
     ) as { cells: { list: string; ranking: string; status: string }[] };
 
+    // Read as the app reads it: an artifact written before the lists were
+    // renamed names them as the API did, one written since names them as the
+    // site does, and the translation is what makes the two the same.
     expect(
       grid.cells.map((cell) => ({
-        list: cell.list,
+        list: listFromApiId(cell.list),
         ranking: cell.ranking,
         collected: cell.status === 'collected',
       })),
-    ).toEqual(
-      YEAR_REVIEW_CELLS.map((cell) => ({ ...cell, list: apiIdOf(cell.list) })),
-    );
+    ).toEqual(YEAR_REVIEW_CELLS.map((cell) => ({ ...cell })));
+  });
+});
+
+describe('the US list has a year of its own', () => {
+  it('is reviewed for 2026, the first year it covers end to end', () => {
+    expect(isYearReviewAvailable(2026, 'us')).toBe(true);
+  });
+
+  it('is not reviewed for 2025, which it only joined in March', () => {
+    expect(isYearReviewAvailable(2025, 'us')).toBe(false);
+  });
+
+  it('leaves the French lists as they were', () => {
+    expect(isYearReviewAvailable(2025, 'presse-francaise')).toBe(true);
+    expect(isYearReviewAvailable(2026, 'presse-francaise')).toBe(true);
   });
 });

@@ -23,6 +23,7 @@ import type { TopicPublicationsArtifact } from '../../utils/topic-publications';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 import { apiIdOf } from '../../utils/publisher-lists';
 import { inSiteVocabulary } from '../../utils/artifact-vocabulary';
+import { mergeTopicMaps, mergeTopicPublications } from '../../utils/topic-map-merge';
 
 // The artifacts are named as the API named the list, not as the site spells
 // it: those files were written before the site renamed its lists, and the
@@ -107,32 +108,36 @@ export const readTwoPresses = async (): Promise<TwoPressesArtifact | undefined> 
 // and the projection are computed once over the whole corpus, so splitting it
 // per page would store the same regions in the same places three times.
 export const TOPIC_MAP_ASSET_KEY = 'revue-de-l-annee/topic-map.json';
+// One artifact per edition: each map's subjects are clustered and named from
+// the articles of the lists it draws, so no French word names a US region.
+export const US_TOPIC_MAP_ASSET_KEY = 'revue-de-l-annee/topic-map.us.json';
 
-export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
+const readArtifact = async <T>(key: string): Promise<T | undefined> => {
   try {
-    const asset = await useStorage('assets:server').getItem(TOPIC_MAP_ASSET_KEY);
+    const asset = await useStorage('assets:server').getItem(key);
     if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string')
-      return inSiteVocabulary(JSON.parse(asset) as TopicMapArtifact);
-    return inSiteVocabulary(asset as TopicMapArtifact);
+    if (typeof asset === 'string') return inSiteVocabulary(JSON.parse(asset) as T);
+    return inSiteVocabulary(asset as T);
   } catch {
     return undefined;
   }
 };
+
+export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> =>
+  mergeTopicMaps(
+    await readArtifact<TopicMapArtifact>(TOPIC_MAP_ASSET_KEY),
+    await readArtifact<TopicMapArtifact>(US_TOPIC_MAP_ASSET_KEY),
+  );
 
 // The articles behind every subject, in their own asset: seven megabytes no
 // page should ever download whole, read server-side so a route can answer
 // with one subject's worth.
 export const TOPIC_PUBLICATIONS_ASSET_KEY = 'revue-de-l-annee/topic-map-publications.json';
+export const US_TOPIC_PUBLICATIONS_ASSET_KEY =
+  'revue-de-l-annee/topic-map-publications.us.json';
 
-export const readTopicPublications = async (): Promise<TopicPublicationsArtifact | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(TOPIC_PUBLICATIONS_ASSET_KEY);
-    if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string')
-      return inSiteVocabulary(JSON.parse(asset) as TopicPublicationsArtifact);
-    return inSiteVocabulary(asset as TopicPublicationsArtifact);
-  } catch {
-    return undefined;
-  }
-};
+export const readTopicPublications = async (): Promise<TopicPublicationsArtifact | undefined> =>
+  mergeTopicPublications(
+    await readArtifact<TopicPublicationsArtifact>(TOPIC_PUBLICATIONS_ASSET_KEY),
+    await readArtifact<TopicPublicationsArtifact>(US_TOPIC_PUBLICATIONS_ASSET_KEY),
+  );

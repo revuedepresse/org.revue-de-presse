@@ -46,6 +46,14 @@ const vectorsPath = flag('vectors') ?? process.env.TOPIC_MAP_VECTORS;
 const positionsPath = flag('positions') ?? process.env.TOPIC_MAP_POSITIONS;
 const clusters = Number(flag('clusters') ?? process.env.TOPIC_MAP_CLUSTERS ?? 60);
 const namesPath = flag('names') ?? process.env.TOPIC_MAP_NAMES;
+// Which lists this run is of, and what to call what it writes. One run per
+// edition: a map's subjects are clustered and named from the articles of the
+// lists it draws, so a French word never names a US region.
+const only = (flag('lists') ?? process.env.TOPIC_MAP_LISTS)
+  ?.split(',')
+  .map((name) => name.trim())
+  .filter(Boolean);
+const suffix = flag('suffix') ?? process.env.TOPIC_MAP_SUFFIX ?? '';
 
 if (!vectorsPath || !positionsPath) {
   console.error('usage: build-topic-map.ts --vectors <file.jsonl> --positions <file.json>');
@@ -54,9 +62,13 @@ if (!vectorsPath || !positionsPath) {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const assets = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
-const out = join(assets, 'topic-map.json');
-const outPublications = join(assets, 'topic-map-publications.json');
+const out = join(assets, `topic-map${suffix}.json`);
+const outPublications = join(assets, `topic-map-publications${suffix}.json`);
 
+// Where in the embedding each kept article sat, so the projection can be
+// read by the same line.
+const kept: number[] = [];
+let read = 0;
 const vectors: number[][] = [];
 const articles: MapArticle[] = [];
 const publications: PublicationArticle[] = [];
@@ -68,6 +80,8 @@ const reader = createInterface({
 });
 for await (const line of reader) {
   if (!line.trim()) continue;
+  const at = read;
+  read += 1;
   const row = JSON.parse(line) as {
     day: string;
     at?: string;
@@ -81,6 +95,11 @@ for await (const line of reader) {
     engagement: number;
     v: number[];
   };
+  const lists = only ? row.lists.filter((list) => only.includes(list)) : row.lists;
+  if (lists.length === 0) continue;
+  row.lists = lists;
+
+  kept.push(at);
   vectors.push(row.v);
   texts.push(row.text);
   publications.push({
@@ -106,7 +125,14 @@ for await (const line of reader) {
   });
 }
 
-const positions = JSON.parse(readFileSync(positionsPath, 'utf-8')) as [number, number][];
+const everyPosition = JSON.parse(readFileSync(positionsPath, 'utf-8')) as [number, number][];
+// The projection has a place for every article embedded; this run kept the
+// ones its lists carry, in the same order.
+const positions = kept.map((at) => everyPosition[at]!);
+if (everyPosition.length !== read) {
+  console.error(`✗ ${everyPosition.length} positions for ${read} vectors`);
+  process.exit(1);
+}
 if (positions.length !== vectors.length) {
   console.error(`✗ ${positions.length} positions for ${vectors.length} vectors`);
   process.exit(1);
@@ -179,7 +205,7 @@ const familyNames = familyLabels(
 
 console.log(`grouped ${regions} subjects into ${families} families: ${familyNames.join(', ')}`);
 
-const artifact = buildTopicMapArtifact({
+const whole = buildTopicMapArtifact({
   articles,
   assignment,
   terms,
@@ -188,6 +214,11 @@ const artifact = buildTopicMapArtifact({
   names,
   families: { of: familyOf, labels: familyNames },
 });
+
+const artifact = {
+  ...whole,
+  lists: whole.lists.filter((entry) => entry.map.regions.length > 0),
+};
 
 writeFileSync(out, JSON.stringify(artifact));
 writeFileSync(

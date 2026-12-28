@@ -14,16 +14,19 @@ import { listsForLocale } from '@revue-de-presse/addresses';
 
 export type YearReviewAvailability = { year: number; lists: PublisherListId[] };
 
-// Every list is reviewable for every year collected: the lists all start on
-// the same day (2025-03-04), so none of them has a year the others lack.
-// The review is the French edition's. The US list is published too, but its
-// roster has no closed year behind it and the generator wrote no artifact for
-// it, so naming it here would advertise a page that cannot be built.
-const REVIEWED_LISTS = listsForLocale('fr-FR').map((list) => list.id);
+// The French lists all start on the same day (2025-03-04), so none of them
+// has a year the others lack, and each is reviewable for both years.
+const FRENCH_LISTS = listsForLocale('fr-FR').map((list) => list.id);
+
+// The US roster was collected from 2025-03-04 as well, but its own review is
+// of 2026 alone: 2025 is three months short, and a year the reader is told is
+// a year should be one. It is read in its own edition, where it is the only
+// list, so its review names no list.
+const US_LISTS = listsForLocale('en-US').map((list) => list.id);
 
 export const YEAR_REVIEWS: [YearReviewAvailability, ...YearReviewAvailability[]] = [
-  { year: 2025, lists: [...REVIEWED_LISTS] },
-  { year: 2026, lists: [...REVIEWED_LISTS] },
+  { year: 2025, lists: [...FRENCH_LISTS] },
+  { year: 2026, lists: [...FRENCH_LISTS, ...US_LISTS] },
 ];
 
 export const YEAR_REVIEW_YEARS: number[] = YEAR_REVIEWS.map((entry) => entry.year);
@@ -77,7 +80,9 @@ export type YearReviewCell = {
 // the ones nothing was collected for. The cartesian product rather than the
 // collected pairs: the grid's shape is the same every year, so a cell that
 // gains collection fills in where it already sat.
-export const YEAR_REVIEW_CELLS: YearReviewCell[] = REVIEWED_LISTS.flatMap((list) =>
+// The French lists alone: the grid is the comparison the French review draws,
+// and a US page showing French lists would read as the US list's own figures.
+export const YEAR_REVIEW_CELLS: YearReviewCell[] = FRENCH_LISTS.flatMap((list) =>
   [...RANKINGS]
     .sort((a, b) => (a === b ? 0 : a === 'end-of-day' ? -1 : 1))
     .map((ranking) => ({ list, ranking, collected: isYearReviewCellCollected(list, ranking) })),
