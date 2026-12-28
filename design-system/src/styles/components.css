@@ -1217,9 +1217,9 @@
              list of two hundred cards. Sticky held it only while its own
              corner of the list was on screen. */
           position: fixed;
-          inset-block-end: var(--separation-2);
+          inset-block-end: var(--review-gutter);
           inset-inline-end: max(
-            var(--separation-2),
+            var(--review-gutter),
             calc((100vw - var(--review-measure)) / 2 + var(--review-gutter))
           );
           z-index: 3;
@@ -4094,6 +4094,81 @@
 
 .rdp-presses:focus {
   outline: none;
+}
+
+.rdp-presses__shortcuts-open {
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-size-content);
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.rdp-presses__shortcuts {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--review-gutter);
+  background: rgb(0 0 0 / 45%);
+}
+
+.rdp-presses__shortcuts-sheet {
+  max-inline-size: 34rem;
+  max-block-size: 90dvh;
+  overflow: auto;
+  padding: var(--separation-3);
+  background: var(--color-white);
+  color: var(--color-content-text);
+  border-radius: var(--radius-default);
+}
+
+.rdp-presses__shortcuts-title {
+  margin-block: 0 var(--separation-2);
+  font-size: var(--font-size-content);
+}
+
+.rdp-presses__shortcuts-list {
+  display: grid;
+  gap: var(--separation-2);
+  margin: 0;
+}
+
+.rdp-presses__shortcuts-group dd {
+  margin-inline-start: 0;
+}
+
+.rdp-presses__shortcuts-heading {
+  font-weight: 700;
+}
+
+.rdp-presses__shortcuts kbd {
+  display: inline-block;
+  min-inline-size: 2.2em;
+  padding: 0.1em 0.4em;
+  font-family: inherit;
+  font-size: 0.9em;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-default);
+}
+
+.rdp-presses__shortcuts-close {
+  margin-block-start: var(--separation-3);
+  padding: 0.3rem 0.9rem;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-default);
+  cursor: pointer;
 }
 
 .rdp-review-frame {

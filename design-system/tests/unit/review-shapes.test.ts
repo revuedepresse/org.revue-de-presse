@@ -364,9 +364,10 @@ describe('the way back to the map stays within reach', () => {
     const back = rule('.rdp-topic-map__back');
     expect(back).toMatch(/position:\s*(sticky|fixed)/);
     expect(back, 'it needs an inset to be pinned by').toMatch(/(inset-block-end|bottom):/);
-    // Clear of the edge: a control flush against it is hard to press and
-    // sits under a phone's own bar.
-    expect(back).toMatch(/inset-block-end:\s*var\(--separation-2\)/);
+    // Clear of the edge by the review's own gutter: a control flush against
+    // it is hard to press, sits under a phone's own bar, and the widened map
+    // leaves it nothing else to stand clear of.
+    expect(back).toMatch(/inset-block-end:\s*var\(--review-gutter\)/);
   });
 });
 

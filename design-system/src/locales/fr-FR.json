@@ -453,5 +453,17 @@
   "year-review.steps": "Semaine précédente et suivante",
   "year-review.timeline": "Chronologie",
   "year-review.topics": "Mots-clefs",
-  "year-review.year": "Année"
+  "year-review.year": "Année",
+  "year-review.shortcuts": "Raccourcis clavier",
+  "year-review.shortcuts.open": "Raccourcis clavier (?)",
+  "year-review.shortcuts.close": "Fermer",
+  "year-review.shortcuts.reading": "Lecture",
+  "year-review.shortcuts.previous": "Période précédente",
+  "year-review.shortcuts.next": "Période suivante",
+  "year-review.shortcuts.display": "Affichage",
+  "year-review.shortcuts.spread": "Élargir ou rétrécir la carte",
+  "year-review.shortcuts.help": "Aide",
+  "year-review.shortcuts.show": "Afficher ces raccourcis",
+  "year-review.shortcuts.escape": "Fermer, ou rétrécir la carte",
+  "year-review.shortcuts.escape-key": "Échap"
 }
