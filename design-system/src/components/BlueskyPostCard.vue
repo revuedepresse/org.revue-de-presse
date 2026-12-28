@@ -8,7 +8,7 @@
   <span class="rdp-bsky-post__initial" data-test="post-face-initial" aria-hidden="true"   >{{faceInitial}}</span>
 
   <template v-if="!!post.authorAvatarUrl && !lostFace">
-    <img alt="" width="48" height="48" loading="lazy" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
+    <img ref="face" alt="" width="48" height="48" loading="lazy" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
   </template>
 
   </a><a class="rdp-bsky-post__author" rel="noreferrer nofollow noopener" target="_blank" :href="profileUrl"  ><strong    >{{post.authorName}}</strong><span class="rdp-bsky-post__handle"   >{{t('bluesky.handle.prefix')}}{{post.authorHandle}}</span></a></header><p class="rdp-bsky-post__body" :lang="post.lang ?? undefined"  ><template :key="index" v-for="(seg, index) in bodySegments">
@@ -50,7 +50,7 @@
 
 
   <script setup lang='ts'>
-    import { computed, ref, watch } from "vue"
+    import { computed, onMounted, ref, watch } from "vue"
 
 
   import  { displayUrl, isTruncatedUrl } from '../utils/display-url';
@@ -120,6 +120,15 @@ const lostFace = ref(false);
 // The disc stands in its place until the picture is in, so a face arriving
 // late comes in over its source's initial instead of over nothing.
 const faceShown = ref(false);
+
+const face = ref<HTMLImageElement | null>(null);
+
+onMounted(() => {
+  // A picture the browser already holds fired its load event before this
+  // card was hydrated, so the handler on the element waits for an event
+  // that has been and gone: ask the element instead of waiting for it.
+  if (face.value?.complete && face.value.naturalWidth > 0) faceShown.value = true;
+});
 
 const faceInitial = computed(() => (props.post.authorName.trim()[0] ?? '?').toUpperCase());
 
