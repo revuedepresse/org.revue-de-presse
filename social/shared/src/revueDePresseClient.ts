@@ -39,8 +39,31 @@ export const DEFAULT_LIMIT = 3;
 // nuxt/server/api/highlights.get.ts asks for.
 export const PAGE_ITEMS_PER_PAGE = 10;
 
+// An account the API has judged to belong to its publisher, with the page
+// that said so.
+export type VettedAccount = {
+  publisherHandle: string;
+  username: string;
+  evidenceUrl: string;
+  reason?: string;
+  lastPostedOn?: string;
+  confirmedOn?: string;
+};
+
+export type AccountVerdict = {
+  publisherHandle: string;
+  username: string | null;
+  official: boolean;
+  evidenceUrl: string | null;
+  reason: string;
+  lastPostedOn?: string;
+  evidence?: unknown;
+};
+
 export type RevueDePresseClient = {
   fetchTop: (isoDate: string, query?: TopQuery) => Promise<Highlight[]>;
+  fetchVettedAccounts: () => Promise<VettedAccount[]>;
+  recordAccountVerdicts: (judgedBy: string, verdicts: readonly AccountVerdict[]) => Promise<number>;
 };
 
 type CachedToken = { value: string; expiresAt: number };
@@ -118,6 +141,20 @@ export function createRevueDePresseClient(opts: {
     });
   }
 
+  // Every call mints on 401 once, because a token outlives neither a
+  // deployment nor a long vetting run.
+  async function authorized(
+    path: string,
+    init: (token: string) => RequestInit,
+  ): Promise<Response> {
+    const url = new URL(path, opts.baseUrl).toString();
+    let res = await fetch(url, init(await getToken()));
+    if (res.status === 401) {
+      res = await fetch(url, init(await getToken(true)));
+    }
+    return res;
+  }
+
   // itemsPerPage is a request, not a promise: the answer can come back longer.
   function adapt(body: HydraCollection, limit: number): Highlight[] {
     const members = (body['hydra:member'] ?? body.member ?? []).slice(0, limit);
@@ -140,6 +177,43 @@ export function createRevueDePresseClient(opts: {
         throw new UpstreamError(res.status, `Highlights fetch failed: ${res.status}`);
       }
       return adapt((await res.json()) as HydraCollection, query.limit ?? DEFAULT_LIMIT);
+    },
+
+    async fetchVettedAccounts(): Promise<VettedAccount[]> {
+      const res = await authorized('/api/vetted-accounts', (token) => ({
+        headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
+      }));
+      if (!res.ok) {
+        throw new UpstreamError(res.status, `Vetted accounts fetch failed: ${res.status}`);
+      }
+
+      const body = (await res.json()) as { 'hydra:member'?: VettedAccount[]; member?: VettedAccount[] };
+      return body['hydra:member'] ?? body.member ?? [];
+    },
+
+    async recordAccountVerdicts(
+      judgedBy: string,
+      verdicts: readonly AccountVerdict[],
+    ): Promise<number> {
+      if (verdicts.length === 0) {
+        return 0;
+      }
+
+      const res = await authorized('/api/vetted-accounts', (token) => ({
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/ld+json',
+          accept: 'application/ld+json',
+        },
+        body: JSON.stringify({ judgedBy, verdicts }),
+      }));
+      if (!res.ok) {
+        throw new UpstreamError(res.status, `Recording verdicts failed: ${res.status}`);
+      }
+
+      const body = (await res.json()) as { recorded?: number };
+      return body.recorded ?? verdicts.length;
     },
   };
 }

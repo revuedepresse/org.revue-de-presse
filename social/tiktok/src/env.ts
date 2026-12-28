@@ -44,7 +44,6 @@ const EnvSchema = z.object({
     .default('https://api.revue-de-presse.org')
     .or(z.literal('').transform(() => 'https://api.revue-de-presse.org')),
   API_CLIENT_SECRET:          z.string().min(1, 'API_CLIENT_SECRET required'),
-  ACCOUNTS_DATABASE_URL:      z.string().optional(),
   DRY_RUN:                    z
     .enum(['true', 'false'])
     .default('false')

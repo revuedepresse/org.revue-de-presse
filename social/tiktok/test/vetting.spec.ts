@@ -6,7 +6,7 @@ import {
   type Evidence,
 } from '../src/vetting/evidence.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
-import { mentionFor } from '../src/tiktokMentions.ts';
+import { mentionFor, TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 import {
   gatherEvidence,
   guessedFromHandle,
@@ -14,7 +14,7 @@ import {
   pageNamesPublisher,
   type Fetcher,
 } from '../src/vetting/gather.ts';
-import { accountsFromRows } from '../src/vetting/accountStore.ts';
+import { accountsFromVetted, loadAccounts } from '../src/vetting/accountStore.ts';
 
 describe('reading a TikTok account off a publisher\u2019s own page', () => {
   it('finds a profile link wherever it sits in the markup', () => {
@@ -129,16 +129,16 @@ describe('gathering the evidence a judgement is made from', () => {
   });
 });
 
-describe('turning stored verdicts into the accounts a caption may mention', () => {
-  it('carries the handle, the evidence and the freshness date across', () => {
-    const accounts = accountsFromRows([
+describe('turning the API\u2019s answer into the accounts a caption may mention', () => {
+  it('carries the handle, the evidence and the freshness across', () => {
+    const accounts = accountsFromVetted([
       {
-        publisher_handle: 'wired.com',
+        publisherHandle: 'wired.com',
         username: 'wired',
-        official: true,
-        evidence_url: 'https://wired.com/about',
+        evidenceUrl: 'https://wired.com/about',
         reason: 'declared in sameAs',
-        last_posted_on: '2026-12-20',
+        lastPostedOn: '2026-12-20',
+        confirmedOn: '2026-12-28',
       },
     ]);
 
@@ -148,22 +148,49 @@ describe('turning stored verdicts into the accounts a caption may mention', () =
       evidence: 'https://wired.com/about',
       note: 'declared in sameAs',
       lastPostedOn: '2026-12-20',
+      confirmedOn: '2026-12-28',
     });
   });
 
-  it('reads a date back as a plain day, whatever the driver hands over', () => {
-    const accounts = accountsFromRows([
+  it('keeps an account the API dated only by its confirmation', () => {
+    const accounts = accountsFromVetted([
       {
-        publisher_handle: 'npr.org',
+        publisherHandle: 'npr.org',
         username: 'npr',
-        official: true,
-        evidence_url: 'https://npr.org/about',
-        reason: null,
-        last_posted_on: new Date('2026-12-20T00:00:00Z'),
+        evidenceUrl: 'https://npr.org/about',
+        confirmedOn: '2026-12-28',
       },
     ]);
 
-    expect(accounts['npr.org']?.lastPostedOn).toBe('2026-12-20');
+    expect(accounts['npr.org']?.confirmedOn).toBe('2026-12-28');
+    expect(accounts['npr.org']?.lastPostedOn).toBeUndefined();
+  });
+});
+
+describe('reaching the vetted accounts through the API', () => {
+  it('prefers what the API serves over the committed map', async () => {
+    const accounts = await loadAccounts({
+      fetchVettedAccounts: async () => [
+        { publisherHandle: 'lemonde.fr', username: 'lemonde-elsewhere', evidenceUrl: 'https://lemonde.fr/', confirmedOn: '2026-12-28' },
+      ],
+    });
+
+    expect(accounts['lemonde.fr']?.username).toBe('lemonde-elsewhere');
+  });
+
+  it('falls back to the committed map when the API will not answer', async () => {
+    const seen: unknown[] = [];
+    const accounts = await loadAccounts(
+      { fetchVettedAccounts: async () => { throw new Error('upstream down'); } },
+      (error) => seen.push(error),
+    );
+
+    expect(seen).toHaveLength(1);
+    expect(accounts['lemonde.fr']?.username).toBe('lemondefr');
+  });
+
+  it('uses the committed map alone when no client is given', async () => {
+    expect(await loadAccounts(undefined)).toBe(TIKTOK_ACCOUNTS);
   });
 });
 

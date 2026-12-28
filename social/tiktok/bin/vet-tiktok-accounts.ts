@@ -11,7 +11,7 @@ import {
 import { createLogger } from '@revue-de-presse/social-shared/logger';
 import { gatherEvidence } from '../src/vetting/gather.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
-import { saveVerdicts, storedHandles } from '../src/vetting/accountStore.ts';
+
 import type { Evidence } from '../src/vetting/evidence.ts';
 
 const CONCURRENCY = 6;
@@ -66,10 +66,7 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  const alreadyJudged =
-    env.ACCOUNTS_DATABASE_URL === undefined || env.ACCOUNTS_DATABASE_URL === ''
-      ? []
-      : await storedHandles(env.ACCOUNTS_DATABASE_URL);
+  const alreadyJudged = (await client.fetchVettedAccounts()).map((a) => a.publisherHandle);
   const handles = [
     ...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date())), ...alreadyJudged]),
   ];
@@ -104,25 +101,17 @@ async function main(): Promise<number> {
     );
   }
 
-  if (env.ACCOUNTS_DATABASE_URL === undefined || env.ACCOUNTS_DATABASE_URL === '') {
-    logger.warn('ACCOUNTS_DATABASE_URL is unset; nothing was stored');
-    return 0;
-  }
-
-  const saved = await saveVerdicts(
-    env.ACCOUNTS_DATABASE_URL,
+  const saved = await client.recordAccountVerdicts(
+    JUDGE,
     proposals.map(({ proposal, evidence }) => ({
+      publisherHandle: proposal.publisherHandle,
+      username: proposal.needsJudgement ? null : proposal.username,
+      official: proposal.needsJudgement ? false : proposal.official,
+      evidenceUrl: proposal.needsJudgement ? null : proposal.evidenceUrl,
+      reason: proposal.needsJudgement
+        ? `left to a person: ${[proposal.username, ...proposal.alternatives].join(' or ')}`
+        : proposal.reason,
       evidence,
-      verdict: {
-        publisherHandle: proposal.publisherHandle,
-        username: proposal.needsJudgement ? null : proposal.username,
-        official: proposal.needsJudgement ? false : proposal.official,
-        evidenceUrl: proposal.needsJudgement ? null : proposal.evidenceUrl,
-        reason: proposal.needsJudgement
-          ? `left to a person: ${[proposal.username, ...proposal.alternatives].join(' or ')}`
-          : proposal.reason,
-        judgedBy: JUDGE,
-      },
     })),
   );
 

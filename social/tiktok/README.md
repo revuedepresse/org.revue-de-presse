@@ -101,12 +101,14 @@ Research API, which is restricted to approved academic access. oEmbed proves
 a handle exists and gives its canonical spelling; it says nothing about who
 runs it, so a handle that merely resolves is never mentioned.
 
-Verdicts live in the `tiktok_account` table, which the API owns and creates
-through its own migrations; this package only reads and writes rows, through
-`ACCOUNTS_DATABASE_URL`. The committed map in
-`src/tiktokMentions.ts` is the seed and the fallback: with the variable unset,
-or the database unreachable, a run logs the fact and mentions what that map
-holds rather than dropping every mention.
+Verdicts live with the API, which owns the table and serves it on two
+authenticated routes: `GET /api/vetted-accounts` for the accounts a caption
+may name, and `POST /api/vetted-accounts` for a run's conclusions. Both use
+the Bearer token this package already mints with `API_CLIENT_SECRET`, so no
+database credential reaches the publisher. The committed map in
+`src/tiktokMentions.ts` is the seed and the fallback: when the API cannot be
+reached, a run logs the fact and mentions what that map holds rather than
+dropping every mention.
 
 ## Mailing the captions
 
