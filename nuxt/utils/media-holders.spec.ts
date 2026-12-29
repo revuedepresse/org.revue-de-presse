@@ -15,7 +15,7 @@ const sourced = {
 describe('the record of who holds a title', () => {
   it('reads a title held directly', () => {
     const holders = holdersAsRead(
-      [{ id: 'someone', label: 'Someone', kind: 'person', holds: ['lefigaro.fr'], ...sourced }],
+      [{ id: 'someone', label: 'Someone', kind: 'person', holds: [{ what: 'lefigaro.fr', share: 100 }], ...sourced }],
       handles,
     );
 
@@ -25,12 +25,12 @@ describe('the record of who holds a title', () => {
   it('follows a holding through to the titles at the end of it', () => {
     const holders = holdersAsRead(
       [
-        { id: 'person', label: 'A person', kind: 'person', holds: ['group'], ...sourced },
+        { id: 'person', label: 'A person', kind: 'person', holds: [{ what: 'group', share: 78 }], ...sourced },
         {
           id: 'group',
           label: 'A group',
           kind: 'group',
-          holds: ['lemonde.fr', 'telerama.bsky.social'],
+          holds: [{ what: 'lemonde.fr', share: 100 }, { what: 'telerama.bsky.social' }],
           ...sourced,
         },
       ],
@@ -43,8 +43,8 @@ describe('the record of who holds a title', () => {
   it('names the chain a title is held through, longest first', () => {
     const holders = holdersAsRead(
       [
-        { id: 'person', label: 'A person', kind: 'person', holds: ['group'], ...sourced },
-        { id: 'group', label: 'A group', kind: 'group', holds: ['lemonde.fr'], ...sourced },
+        { id: 'person', label: 'A person', kind: 'person', holds: [{ what: 'group', share: 78 }], ...sourced },
+        { id: 'group', label: 'A group', kind: 'group', holds: [{ what: 'lemonde.fr', share: 100 }], ...sourced },
       ],
       handles,
     );
@@ -55,7 +55,7 @@ describe('the record of who holds a title', () => {
   it('refuses a holding that names a title the review does not carry', () => {
     expect(() =>
       holdersAsRead(
-        [{ id: 'someone', label: 'Someone', kind: 'person', holds: ['absent.fr'], ...sourced }],
+        [{ id: 'someone', label: 'Someone', kind: 'person', holds: [{ what: 'absent.fr', share: 100 }], ...sourced }],
         handles,
       ),
     ).toThrow(/absent\.fr/);
@@ -65,8 +65,8 @@ describe('the record of who holds a title', () => {
     expect(() =>
       holdersAsRead(
         [
-          { id: 'one', label: 'One', kind: 'group', holds: ['two'], ...sourced },
-          { id: 'two', label: 'Two', kind: 'group', holds: ['one'], ...sourced },
+          { id: 'one', label: 'One', kind: 'group', holds: [{ what: 'two' }], ...sourced },
+          { id: 'two', label: 'Two', kind: 'group', holds: [{ what: 'one' }], ...sourced },
         ],
         handles,
       ),
@@ -81,7 +81,7 @@ describe('the record of who holds a title', () => {
             id: 'someone',
             label: 'Someone',
             kind: 'person',
-            holds: ['lefigaro.fr'],
+            holds: [{ what: 'lefigaro.fr', share: 100 }],
             source: '',
             recorded: '2026-12-29',
           },
@@ -89,5 +89,44 @@ describe('the record of who holds a title', () => {
         handles,
       ),
     ).toThrow(/someone/);
+  });
+});
+
+describe('the share a holding carries', () => {
+  it('keeps the share the source states, and allows a holding stated without one', () => {
+    const holders = holdersAsRead(
+      [
+        {
+          id: 'someone',
+          label: 'Someone',
+          kind: 'person',
+          holds: [{ what: 'lefigaro.fr', share: 51 }, { what: 'lemonde.fr' }],
+          ...sourced,
+        },
+      ],
+      handles,
+    );
+
+    expect(holders[0]!.holds).toEqual([
+      { what: 'lefigaro.fr', share: 51 },
+      { what: 'lemonde.fr' },
+    ]);
+  });
+
+  it('refuses a share that is not a part of something', () => {
+    expect(() =>
+      holdersAsRead(
+        [
+          {
+            id: 'someone',
+            label: 'Someone',
+            kind: 'person',
+            holds: [{ what: 'lefigaro.fr', share: 140 }],
+            ...sourced,
+          },
+        ],
+        handles,
+      ),
+    ).toThrow(/140/);
   });
 });

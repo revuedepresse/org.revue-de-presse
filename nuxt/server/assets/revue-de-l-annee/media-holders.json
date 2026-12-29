@@ -1,1 +1,624 @@
-[]
+[
+  {
+    "id": "alain-weill",
+    "label": "Alain Weill",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "lexpress.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "altice",
+    "label": "Altice",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "fonds-de-dotation-pour-une-presse-independante"
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "ard-zdf",
+    "label": "ARD / ZDF",
+    "kind": "public",
+    "holds": [
+      {
+        "what": "arte-deutschland-tv-gmbh",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "arte-deutschland-tv-gmbh",
+    "label": "Arte Deutschland TV GmbH",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "artefr.bsky.social",
+        "share": 50
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "arte-france",
+    "label": "Arte France",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "artefr.bsky.social",
+        "share": 50
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "artemis",
+    "label": "Artémis",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-sebdo-le-point",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "association-gunter-holzmann",
+    "label": "Association Günter-Holzmann",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "monde-diplomatique.fr",
+        "share": 24.5
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "bayard",
+    "label": "Bayard",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "la-croix.com",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "berlys-media",
+    "label": "Berlys Media",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "le-monde-libre",
+        "share": 27
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "bernard-arnault",
+    "label": "Bernard Arnault",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "lvmh",
+        "share": 47
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "cma-cgm",
+    "label": "CMA CGM",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "bfmtv.com",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "combat-solutions",
+    "label": "Combat Solutions",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "huffingtonpost.fr",
+        "share": 15
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "credit-agricole",
+    "label": "Crédit Agricole",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-rossel-la-voix",
+        "share": 25
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "credit-mutuel",
+    "label": "Crédit Mutuel",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-ebra",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "famille-dassault",
+    "label": "Famille Dassault",
+    "kind": "family",
+    "holds": [
+      {
+        "what": "groupe-dassault",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "famille-hurbain",
+    "label": "Famille Hurbain",
+    "kind": "family",
+    "holds": [
+      {
+        "what": "groupe-rossel"
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "famille-lemoine",
+    "label": "Famille Lemoine",
+    "kind": "family",
+    "holds": [
+      {
+        "what": "groupe-sud-ouest-france",
+        "share": 80
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "fonds-de-dotation-pour-une-presse-independante",
+    "label": "Fonds de Dotation pour une Presse Indépendante",
+    "kind": "non-profit",
+    "holds": [
+      {
+        "what": "liberation.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "fonds-pour-l-independance-de-la-presse",
+    "label": "Fonds pour l'indépendance de la presse",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "njj",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "france-medias-monde",
+    "label": "France Médias Monde",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "france24.com",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "france-television",
+    "label": "France Télévision",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "franceinfo.fr"
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "francois-pinault",
+    "label": "François Pinault",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "artemis",
+        "share": 57
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-dassault",
+    "label": "Groupe Dassault",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "lefigaro.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-ebra",
+    "label": "Groupe EBRA",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "humanoid",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-le-monde",
+    "label": "Groupe Le Monde",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "lemonde.fr",
+        "share": 100
+      },
+      {
+        "what": "telerama.bsky.social",
+        "share": 100
+      },
+      {
+        "what": "monde-diplomatique.fr",
+        "share": 51
+      },
+      {
+        "what": "courrierinter.bsky.social",
+        "share": 100
+      },
+      {
+        "what": "huffingtonpost.fr",
+        "share": 85
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-les-echos-le-parisien",
+    "label": "Groupe Les Échos - Le Parisien",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "leparisien.fr",
+        "share": 100
+      },
+      {
+        "what": "lesechosfr.bsky.social",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-rossel",
+    "label": "Groupe Rossel",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-rossel-la-voix",
+        "share": 73
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-rossel-la-voix",
+    "label": "Groupe Rossel La Voix",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "la-voix-du-nord-sa",
+        "share": 96
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-sebdo-le-point",
+    "label": "Groupe Sebdo-Le Point",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "lepoint.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "groupe-sud-ouest-france",
+    "label": "Groupe Sud Ouest France",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "sudouest.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "humanoid",
+    "label": "Humanoïd",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "numerama.com",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "la-voix-du-nord-sa",
+    "label": "La Voix du Nord SA",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "lavoixdunord.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "le-monde-libre",
+    "label": "Le Monde libre",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-le-monde",
+        "share": 72.5
+      },
+      {
+        "what": "nouvelobs.com",
+        "share": 98
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "les-amis-du-monde-diplomatique",
+    "label": "Les Amis du Monde diplomatique",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "monde-diplomatique.fr",
+        "share": 24.5
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "les-augustins-de-l-assomption",
+    "label": "Les Augustins de l’Assomption",
+    "kind": "non-profit",
+    "holds": [
+      {
+        "what": "bayard",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "lvmh",
+    "label": "LVMH",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-les-echos-le-parisien",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "madison-cox",
+    "label": "Madison Cox",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "berlys-media",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "matthieu-pigasse",
+    "label": "Matthieu Pigasse",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "combat-solutions",
+        "share": 78
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "njj",
+    "label": "NJJ",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "le-monde-libre",
+        "share": 53
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "patrick-drahi",
+    "label": "Patrick Drahi",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "altice",
+        "share": 92
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "radio-france",
+    "label": "Radio France",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "franceculture.fr",
+        "share": 100
+      },
+      {
+        "what": "franceinfo.fr"
+      },
+      {
+        "what": "franceinter.fr",
+        "share": 100
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "republique-federale-d-allemagne",
+    "label": "République fédérale d’Allemagne",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "ard-zdf"
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "republique-francaise",
+    "label": "République française",
+    "kind": "public",
+    "holds": [
+      {
+        "what": "radio-france"
+      },
+      {
+        "what": "arte-france"
+      },
+      {
+        "what": "france-medias-monde"
+      },
+      {
+        "what": "france-television"
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "rodolphe-saade",
+    "label": "Rodolphe Saadé",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "cma-cgm",
+        "share": 73
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  },
+  {
+    "id": "xavier-niel",
+    "label": "Xavier Niel",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "fonds-pour-l-independance-de-la-presse"
+      },
+      {
+        "what": "njj"
+      }
+    ],
+    "source": "https://github.com/mdiplo/Medias_francais",
+    "recorded": "2026-12-29"
+  }
+]
