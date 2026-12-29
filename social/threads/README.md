@@ -54,6 +54,11 @@ It also refreshes the access token, and removes staged videos older than a
 week. The record of what has been published is `threads-state.json` in
 `THREADS_RENDER_DIR`: run as an account that can rewrite it.
 
+That account must also be able to rewrite `.env.local`, which the token
+refresh replaces through a temporary file beside it, so this directory has to
+be writable too. If it cannot, the run only warns, and the token expires weeks
+later.
+
 | Code | Meaning |
 |---|---|
 | 0 | published, or dry run printed |

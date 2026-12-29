@@ -15,7 +15,7 @@ import {
   type PublishThreadDeps,
 } from './publishThread.ts';
 import { renderThread, type ThreadPost } from './renderThread.ts';
-import { ThreadStateError } from './threadState.ts';
+import { ThreadStateError, readThreadRecord } from './threadState.ts';
 
 export const EXIT = {
   OK: 0,
@@ -50,8 +50,13 @@ export type DailyDeps = Pick<
 };
 
 class Refusal extends Error {
-  constructor(public readonly code: number, message: string, public readonly fields: object = {}) {
-    super(message);
+  constructor(
+    public readonly code: number,
+    message: string,
+    public readonly fields: object = {},
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
     this.name = 'Refusal';
   }
 }
@@ -64,7 +69,7 @@ async function readDay(env: Env): Promise<Sidecar> {
   try {
     sidecar = await readSidecarFile(path);
   } catch (err) {
-    throw new Refusal(EXIT.SIDECAR, `no readable sidecar: ${reason(err)}`, { path });
+    throw new Refusal(EXIT.SIDECAR, `no readable sidecar: ${reason(err)}`, { path }, { cause: err });
   }
   if (sidecar.date !== env.date || sidecar.list !== env.list) {
     throw new Refusal(EXIT.SIDECAR, `the sidecar describes ${sidecar.list} ${sidecar.date}`, { path });
@@ -88,7 +93,7 @@ async function stage(env: Env, renderPath: string, log: Log): Promise<void> {
     const { path, staged } = await stageVideo(renderPath, env.mediaDir, env.date, env.list);
     log.info({ path, staged }, staged ? 'video staged' : 'video already staged');
   } catch (err) {
-    throw new Refusal(EXIT.STAGING, `the video cannot be staged: ${reason(err)}`);
+    throw new Refusal(EXIT.STAGING, `the video cannot be staged: ${reason(err)}`, {}, { cause: err });
   }
 }
 
@@ -102,7 +107,7 @@ async function probe(url: string, deps: DailyDeps): Promise<void> {
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
   } catch (err) {
-    throw new Refusal(EXIT.UNREACHABLE, `the staged URL does not answer: ${reason(err)}`, { url });
+    throw new Refusal(EXIT.UNREACHABLE, `the staged URL does not answer: ${reason(err)}`, { url }, { cause: err });
   }
 
   const type = res.headers.get('content-type') ?? '';
@@ -126,7 +131,7 @@ function render(env: Env, sidecar: Sidecar, videoUrl: string, accounts: VettedAc
   try {
     return renderThread(sidecar, { videoUrl, dayUrl, appUrl, newsletterUrl, membersUrl, accounts });
   } catch (err) {
-    throw new Refusal(EXIT.UNRENDERABLE, `the thread cannot be rendered: ${reason(err)}`);
+    throw new Refusal(EXIT.UNRENDERABLE, `the thread cannot be rendered: ${reason(err)}`, {}, { cause: err });
   }
 }
 
@@ -152,7 +157,7 @@ async function accessTokenFor(env: Env, deps: DailyDeps): Promise<string> {
   }
 }
 
-function exitCodeFor(err: unknown): number {
+export function exitCodeFor(err: unknown): number {
   if (err instanceof Refusal) return err.code;
   if (err instanceof ThreadAlreadyPublished) return EXIT.ALREADY_PUBLISHED;
   if (err instanceof ThreadLocked) return EXIT.LOCKED;
@@ -163,11 +168,21 @@ function exitCodeFor(err: unknown): number {
   return EXIT.FAILED;
 }
 
+// Asked first, so that a rerun answers "published" whatever else has changed since.
+async function refuseIfPublished(env: Env): Promise<void> {
+  const record = await readThreadRecord(env.statePath, env.date, env.list);
+  if (record !== null && record.completedAt !== null) {
+    throw new ThreadAlreadyPublished(env.date, env.list);
+  }
+}
+
 async function run(env: Env, deps: DailyDeps): Promise<void> {
+  const live = env.publishMode === 'live';
+  if (live) await refuseIfPublished(env);
+
   const sidecar = await readDay(env);
   const renderPath = await findRender(env);
   const videoUrl = stagedUrlFor(env.mediaBaseUrl, env.date, env.list);
-  const live = env.publishMode === 'live';
   if (live) {
     await stage(env, renderPath, deps.log);
     await probe(videoUrl, deps);
@@ -208,8 +223,9 @@ export async function postDailyThread(env: Env, deps: DailyDeps): Promise<number
     return EXIT.OK;
   } catch (err) {
     const fields = err instanceof Refusal ? err.fields : {};
-    deps.log.error({ ...fields, list: env.list, date: env.date }, reason(err));
+    const code = exitCodeFor(err);
+    deps.log.error({ ...fields, list: env.list, date: env.date, code, err }, reason(err));
 
-    return exitCodeFor(err);
+    return code;
   }
 }

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,7 +7,9 @@ import { sidecarPathFor, writeSidecarFile, type Sidecar } from '@revue-de-presse
 
 import { loadEnv, type Env } from '../env.ts';
 import { ThreadsContainerTimeout, ThreadsPublishError } from '../threads/publish.ts';
-import { EXIT, postDailyThread, type DailyDeps } from './postDailyThread.ts';
+import { InvalidThread } from './publishThread.ts';
+import { EXIT, exitCodeFor, postDailyThread, type DailyDeps } from './postDailyThread.ts';
+import { ThreadStateError } from './threadState.ts';
 
 let dir: string;
 beforeEach(async () => {
@@ -57,7 +60,10 @@ function fakes(overrides: Partial<DailyDeps> = {}) {
   let ids = 0;
   const written: string[] = [];
   const deps = {
-    fetch: vi.fn(async () => { calls.push('probe'); return videoAnswer(); }),
+    fetch: vi.fn(async () => {
+      calls.push(existsSync(join(dir, 'media', 'fr-2026-12-28.mp4')) ? 'probe of a staged video' : 'probe of nothing');
+      return videoAnswer();
+    }),
     fetchVettedAccounts: vi.fn(async () => {
       calls.push('accounts');
       return [{ publisherHandle: 'outlet1.example.org', username: 'outlet_one', evidenceUrl: 'https://example.org' }];
@@ -87,7 +93,7 @@ describe('postDailyThread', () => {
     const { deps, calls } = fakes();
 
     expect(await postDailyThread(envFor(), deps)).toBe(EXIT.OK);
-    expect(calls).toEqual(['probe', 'accounts', 'video', ...Array(6).fill('text')]);
+    expect(calls).toEqual(['probe of a staged video', 'accounts', 'video', ...Array(6).fill('text')]);
     expect(deps.fetch).toHaveBeenCalledWith(
       'https://media.example.org/threads/fr-2026-12-28.mp4',
       expect.objectContaining({ method: 'HEAD', redirect: 'manual' }),
@@ -193,12 +199,25 @@ describe('postDailyThread', () => {
 
   it('does not post a day twice', async () => {
     await render();
-    const { deps } = fakes();
-    await postDailyThread(envFor(), deps);
-    deps.publishContainer.mockClear();
+    await postDailyThread(envFor(), fakes().deps);
+    await rm(join(dir, 'media'), { recursive: true });
+    const { deps } = fakes({ fetch: vi.fn(async () => new Response(null, { status: 404 })) });
 
     expect(await postDailyThread(envFor(), deps)).toBe(EXIT.ALREADY_PUBLISHED);
-    expect(deps.publishContainer).not.toHaveBeenCalled();
+    expect(existsSync(join(dir, 'media'))).toBe(false);
+    expect(deps.fetch).not.toHaveBeenCalled();
+    expect(deps.refreshToken).not.toHaveBeenCalled();
+    nothingReachedMeta(deps);
+  });
+
+  it('still prints a published day on a dry run', async () => {
+    await render();
+    await postDailyThread(envFor(), fakes().deps);
+    const { deps, written } = fakes();
+
+    expect(await postDailyThread(envFor({ PUBLISH_MODE: 'dry' }), deps)).toBe(EXIT.OK);
+    expect(written.join('')).toContain('--- post 7/7');
+    nothingReachedMeta(deps);
   });
 
   it('says when another run holds the day', async () => {
@@ -232,8 +251,48 @@ describe('postDailyThread', () => {
     expect(await postDailyThread(envFor(), deps)).toBe(code);
   });
 
-  it('gives every outcome a code of its own', () => {
-    expect(new Set(Object.values(EXIT)).size).toBe(Object.values(EXIT).length);
+  // Literal on purpose: a schedule reads these by value, and the README lists them.
+  it('keeps the exit numbers a schedule depends on', () => {
+    expect(EXIT).toEqual({
+      OK: 0,
+      FAILED: 1,
+      CONFIG: 2,
+      TIMEOUT: 3,
+      SIDECAR: 4,
+      RENDER_MISSING: 5,
+      STAGING: 6,
+      UNREACHABLE: 7,
+      ALREADY_PUBLISHED: 8,
+      LOCKED: 9,
+      INVALID_THREAD: 10,
+      UNRENDERABLE: 11,
+      STATE: 12,
+    });
+  });
+
+  it('gives a malformed thread its own code', () => {
+    expect(exitCodeFor(new InvalidThread('no posts'))).toBe(10);
+  });
+
+  it('logs the code and the whole error, cause included', async () => {
+    await render();
+    await writeFile(join(dir, 'threads-state.json'), 'not json');
+    const { deps } = fakes();
+    await postDailyThread(envFor(), deps);
+
+    const [fields] = deps.log.error.mock.calls[0] as [{ code: number; err: Error }];
+    expect(fields.code).toBe(12);
+    expect(fields.err).toBeInstanceOf(ThreadStateError);
+    expect(fields.err.cause).toBeInstanceOf(SyntaxError);
+  });
+
+  it('keeps the cause behind a refusal', async () => {
+    const { deps } = fakes();
+    await postDailyThread(envFor(), deps);
+
+    const [fields] = deps.log.error.mock.calls[0] as [{ code: number; err: Error; path: string }];
+    expect(fields.code).toBe(4);
+    expect(fields.err.cause).toBeInstanceOf(Error);
   });
 
   it('writes the sidecar path it was looking for', async () => {

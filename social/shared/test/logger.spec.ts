@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createLogger } from '../src/logger.ts';
 
 // The three publishers decide "is this a terminal?" differently — two by
@@ -20,6 +20,18 @@ describe('createLogger', () => {
     } finally {
       if (before === undefined) delete process.env.LOG_LEVEL;
       else process.env.LOG_LEVEL = before;
+    }
+  });
+
+  // Importing must not throw, or a publisher never reaches its own validation.
+  it('survives an unknown LOG_LEVEL when it is imported', async () => {
+    vi.stubEnv('LOG_LEVEL', 'verbose');
+    vi.resetModules();
+    try {
+      const { logger } = await import('../src/logger.ts');
+      expect(logger.level).toBe('info');
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 

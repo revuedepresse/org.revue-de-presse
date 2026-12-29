@@ -68,6 +68,20 @@ describe('loadEnv', () => {
     expect(() => load(DEPLOYED)).not.toThrow();
   });
 
+  it('refuses a log level the logger does not know', () => {
+    for (const level of ['verbose', 'INFO', 'warning']) {
+      expect(() => load({ ...DEPLOYED, LOG_LEVEL: level })).toThrow(ConfigError);
+    }
+    expect(load({ ...DEPLOYED, LOG_LEVEL: 'debug' }).logLevel).toBe('debug');
+    expect(load({ ...DEPLOYED, LOG_LEVEL: '' }).logLevel).toBe('info');
+  });
+
+  it('says what a refused setting would have accepted', () => {
+    expect(() => load({ ...DEPLOYED, PUBLISH_MODE: 'yes' })).toThrow(/PUBLISH_MODE: accepts live or dry/);
+    expect(() => load({ ...DEPLOYED, DATE_OVERRIDE: 'today' })).toThrow(/DATE_OVERRIDE: must be a day/);
+    expect(() => load({ ...DEPLOYED, LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL: must be a log level/);
+  });
+
   it('takes a publisher list and rejects one it does not know', () => {
     for (const list of ['fr', 'coop-medias', 'us']) {
       expect(load({ ...DEPLOYED, PUBLISHER_LIST: list }).list).toBe(list);

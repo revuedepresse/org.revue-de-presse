@@ -24,16 +24,18 @@ const DEFAULT_NEWSLETTER_PATHS: Record<PublisherList, string> = {
   us: '/en-US/daily-newsletter',
 };
 
-const blank = z.literal('').transform(() => undefined);
-const optional = z.string().transform((value) => value === '' ? undefined : value).optional();
-const address = z.url({ protocol: /^https?$/ }).optional().or(blank);
+// A blank line in the file means unset. Not a union with `''`: that loses each setting's own message.
+const optionalOf = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => value === '' ? undefined : value, schema.optional());
+const optional = optionalOf(z.string());
+const address = optionalOf(z.url({ protocol: /^https?$/, error: 'must be an http or https URL' }));
 
 const Schema = z.object({
-  PUBLISH_MODE:             z.enum(['live', 'dry'], { error: 'accepts live or dry only' }).optional().or(blank),
+  PUBLISH_MODE:             optionalOf(z.enum(['live', 'dry'], { error: 'accepts live or dry only' })),
   PUBLISHER_LIST:           z.enum(PUBLISHER_LISTS as [PublisherList, ...PublisherList[]], {
     error: `must name one of: ${PUBLISHER_LISTS.join(', ')}`,
   }),
-  DATE_OVERRIDE:            z.iso.date('must be a day, YYYY-MM-DD').optional().or(blank),
+  DATE_OVERRIDE:            optionalOf(z.iso.date('must be a day, YYYY-MM-DD')),
   THREADS_ACCESS_TOKEN:     optional,
   THREADS_USER_ID:          optional,
   THREADS_MEDIA_BASE_URL:   z.url({ protocol: /^https$/, error: 'must be set to a public https URL' }),
@@ -48,7 +50,9 @@ const Schema = z.object({
   NEWSLETTER_URL_COOP_MEDIAS: address,
   NEWSLETTER_URL_US:        address,
   COOP_MEDIAS_MEMBERS_URL:  address,
-  LOG_LEVEL:                optional,
+  LOG_LEVEL:                optionalOf(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'], {
+    error: 'must be a log level: fatal, error, warn, info, debug, trace or silent',
+  })),
   TZ:                       optional,
 });
 

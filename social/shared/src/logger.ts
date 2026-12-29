@@ -20,4 +20,7 @@ export function createLogger(options: LoggerOptions = {}): Logger {
   });
 }
 
-export const logger = createLogger();
+// Built at import, before a publisher has validated anything: it must not throw.
+export const logger = createLogger({
+  level: pino.levels.values[process.env.LOG_LEVEL ?? ''] === undefined ? 'info' : process.env.LOG_LEVEL,
+});
