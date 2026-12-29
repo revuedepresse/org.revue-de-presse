@@ -5,12 +5,17 @@
 // that address stops answering, and so the year review does not depend on
 // someone else's cache to render.
 //
-//   pnpm exec tsx scripts/mirror-post-media.ts --into <directory> [--write]
+//   pnpm exec tsx scripts/mirror-post-media.ts --into <directory> [--write] [--full]
 //
 // On the deployment host the directory is the one kept beside the
 // publications and linked into each release, so a deploy does not discard
-// what was fetched. Nothing is overwritten: a picture already kept is left
-// alone, which makes a second run a resumption.
+// what was fetched. It is named apart from the directory that holds the
+// videos offered to Threads, which those are served from behind expiring
+// tokens: these are plainly and permanently fetchable, and two adjacent
+// names would invite one model to be applied to the other.
+//
+// Nothing is overwritten: a picture already kept is left alone, which
+// makes a second run a resumption.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -27,6 +32,10 @@ const run = async (): Promise<void> => {
   const write = process.argv.includes('--write');
   const intoAt = process.argv.indexOf('--into');
 
+  // Only what a card shows, unless asked for more: the large copies weigh
+  // twice what the small ones do and nothing displays them. Their addresses
+  // stay recorded, so they can be fetched the day something does.
+  const full = process.argv.includes('--full');
   const into = intoAt === -1 ? undefined : process.argv[intoAt + 1];
 
   if (into === undefined) {
@@ -40,7 +49,7 @@ const run = async (): Promise<void> => {
 
   for (const post of held.posts) {
     for (const picture of post.media ?? []) {
-      for (const address of [picture.thumb, picture.full]) {
+      for (const address of full ? [picture.thumb, picture.full] : [picture.thumb]) {
         const name = keptAt(address);
 
         if (name !== undefined) wanted.set(name, address);

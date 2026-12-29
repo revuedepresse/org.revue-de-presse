@@ -29,26 +29,6 @@
       />
     </div>
 
-      <fieldset class="rdp-topic-map__finishes" data-test="finish">
-        <legend class="rdp-topic-map__finishes-legend">
-          {{ t('topic-map.finishes', {}, locale) }}
-        </legend>
-        <label
-          v-for="finish in FINISHES"
-          :key="finish"
-          class="rdp-topic-map__finish"
-          :data-finish="finish"
-        >
-          <input
-            type="checkbox"
-            :value="finish"
-            :checked="applied.has(finish)"
-            @change="toggle(finish, ($event.target as HTMLInputElement).checked)"
-          />
-          <span>{{ t(`topic-map.finish.${finish}`, {}, locale) }}</span>
-        </label>
-      </fieldset>
-
     <svg
       v-if="dots.length > 0"
       :data-finish-ties="applied.has('ties') ? 'true' : 'false'"
@@ -243,6 +223,26 @@
       </g>
 
     </svg>
+
+    <fieldset class="rdp-topic-map__finishes" data-test="finish">
+      <legend class="rdp-topic-map__finishes-legend">
+        {{ t('topic-map.finishes', {}, locale) }}
+      </legend>
+      <label
+        v-for="finish in FINISHES"
+        :key="finish"
+        class="rdp-topic-map__finish"
+        :data-finish="finish"
+      >
+        <input
+          type="checkbox"
+          :value="finish"
+          :checked="applied.has(finish)"
+          @change="toggle(finish, ($event.target as HTMLInputElement).checked)"
+        />
+        <span>{{ t(`topic-map.finish.${finish}`, {}, locale) }}</span>
+      </label>
+    </fieldset>
 
     <p class="rdp-topic-map__ground">
       {{ t('topic-map.ground', { articles: exact(articles), regions }) }}

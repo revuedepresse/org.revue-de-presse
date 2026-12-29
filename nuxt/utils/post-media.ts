@@ -69,12 +69,15 @@ export const newestFirst = <T extends { at: string }>(posts: T[]): T[] =>
   [...posts].toSorted((a, b) => b.at.localeCompare(a.at));
 
 /**
- * Where a picture from the CDN is kept once mirrored: the account that
- * published it, then the content's own name. Both come from the address,
- * so the same picture is never kept twice and two never collide.
+ * Where a picture from the CDN is kept once mirrored: the size asked for,
+ * the account that published it, then the content's own name. The two
+ * sizes of one picture share a content name and differ only by the size,
+ * so the size has to be part of the path or one would be filed over the
+ * other. The CDN serves these variants as JPEG and states no extension of
+ * its own.
  */
 export const keptAt = (url: string): string | undefined => {
-  const said = /\/plain\/(did:[^/]+)\/([^/@]+)@([a-z0-9]+)$/.exec(url);
+  const said = /\/img\/feed_(thumbnail|fullsize)\/plain\/(did:[^/]+)\/([^/@?]+)$/.exec(url);
 
-  return said === null ? undefined : `${said[1]}/${said[2]}.${said[3]}`;
+  return said === null ? undefined : `${said[1]}/${said[2]}/${said[3]}.jpeg`;
 };
