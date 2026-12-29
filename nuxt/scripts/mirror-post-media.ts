@@ -1,0 +1,87 @@
+// Keep a copy of the pictures the publications carry.
+//
+// The addresses recorded by the backfill point at the Bluesky CDN. A
+// mirrored copy is kept instead, so a card still shows its picture when
+// that address stops answering, and so the year review does not depend on
+// someone else's cache to render.
+//
+//   pnpm exec tsx scripts/mirror-post-media.ts --into <directory> [--write]
+//
+// On the deployment host the directory is the one kept beside the
+// publications and linked into each release, so a deploy does not discard
+// what was fetched. Nothing is overwritten: a picture already kept is left
+// alone, which makes a second run a resumption.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { keptAt, type PostMedia } from '../utils/post-media';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const AT = join(HERE, '../server/assets/revue-de-l-annee/topic-map-publications.json');
+const AGENT = 'RevueDePresseMediaMirror/1.0 (year review; contact via repository)';
+
+type Post = { media?: PostMedia[] };
+
+const run = async (): Promise<void> => {
+  const write = process.argv.includes('--write');
+  const intoAt = process.argv.indexOf('--into');
+
+  const into = intoAt === -1 ? undefined : process.argv[intoAt + 1];
+
+  if (into === undefined) {
+    process.stderr.write('say where to keep them: --into <directory>\n');
+    process.exitCode = 1;
+
+    return;
+  }
+  const held = JSON.parse(readFileSync(AT, 'utf8')) as { posts: Post[] };
+  const wanted = new Map<string, string>();
+
+  for (const post of held.posts) {
+    for (const picture of post.media ?? []) {
+      for (const address of [picture.thumb, picture.full]) {
+        const name = keptAt(address);
+
+        if (name !== undefined) wanted.set(name, address);
+      }
+    }
+  }
+
+  let kept = 0;
+  let already = 0;
+  let missing = 0;
+
+  for (const [name, address] of wanted) {
+    const to = join(into, name);
+
+    if (existsSync(to)) {
+      already += 1;
+      continue;
+    }
+
+    const said = await fetch(address, { headers: { 'User-Agent': AGENT } });
+
+    if (!said.ok) {
+      missing += 1;
+      continue;
+    }
+
+    if (write) {
+      mkdirSync(dirname(to), { recursive: true });
+      writeFileSync(to, Buffer.from(await said.arrayBuffer()));
+    }
+
+    kept += 1;
+    if (kept % 25 === 0) process.stdout.write(`\r${kept} kept, ${already} already there`);
+    await new Promise((settle) => setTimeout(settle, 120));
+  }
+
+  process.stdout.write(
+    `\r${wanted.size} picture(s) carried by the publications: ${kept} kept, ` +
+      `${already} already there, ${missing} no longer answering` +
+      `${write ? '' : ' (nothing written: pass --write)'}\n`,
+  );
+};
+
+await run();

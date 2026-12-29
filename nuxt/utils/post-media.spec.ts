@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atUriOf, mediaOf, newestFirst } from './post-media';
+import { atUriOf, keptAt, mediaOf, newestFirst } from './post-media';
 
 describe('the address a post answers to in the API', () => {
   it('reads the record out of the address a reader follows', () => {
@@ -72,5 +72,26 @@ describe('the order a backfill walks', () => {
     ];
 
     expect(newestFirst(posts).map((one) => one.url)).toEqual(['b', 'c', 'a']);
+  });
+});
+
+describe('where a mirrored picture is kept', () => {
+  it('names it by the account and the content, as the CDN does', () => {
+    expect(
+      keptAt('https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkreixyz@jpeg'),
+    ).toBe('did:plc:abc/bafkreixyz.jpeg');
+  });
+
+  it('keeps the kind of picture it is', () => {
+    expect(keptAt('https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkrei@png')).toBe(
+      'did:plc:abc/bafkrei.png',
+    );
+  });
+
+  it('refuses an address it cannot name, rather than inventing one', () => {
+    // A guessed name would collide with another picture, so nothing is
+    // mirrored for an address this does not recognise.
+    expect(keptAt('https://example.com/a.jpg')).toBeUndefined();
+    expect(keptAt('https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkrei')).toBeUndefined();
   });
 });
