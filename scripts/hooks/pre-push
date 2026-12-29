@@ -127,10 +127,10 @@ directly() {
   rm -rf "$logs"
 }
 
-if command -v dagger > /dev/null 2>&1 && docker info > /dev/null 2>&1; then
+if "${root}/scripts/hooks/pre-push-can-contain"; then
   contained
 else
-  printf '\nDagger or its engine is unavailable, so the checks run directly:\n'
+  printf '\nThe build'"'"'s own image is unavailable, so the checks run directly:\n'
   printf 'that answers for this machine and not for the image the build uses.\n'
   directly
 fi
@@ -154,7 +154,7 @@ done
 # and the operating system that answered are then the same in both places,
 # and the app the suite reads is built beside it rather than found lying
 # about. The second pass over only the failures is inside the container too.
-if command -v dagger > /dev/null 2>&1 && docker info > /dev/null 2>&1; then
+if "${root}/scripts/hooks/pre-push-can-contain"; then
   if ! DAGGER_NO_NAG=1 dagger call browser-suite --source=.; then
     failed+=('e2e · functional suite, in the browser image')
   fi
