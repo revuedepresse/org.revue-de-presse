@@ -3,9 +3,17 @@
 // highlights, then forward to the browser. Started in globalSetup so it
 // catches SSR fetches that page.route() cannot.
 
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { listFromUid } from '@revue-de-presse/addresses/publisher-lists';
 import { getFixture } from '../fixtures/highlights';
+
+// A picture the browser really fetches. The site's own icon stands in for a
+// capture: real bytes with real dimensions, so a test can tell a drawn
+// picture from a broken address, which a placeholder of a few bytes cannot.
+const PICTURE = fileURLToPath(new URL('../../nuxt/public/icon.png', import.meta.url));
+export const PICTURE_PATH = '/pictures/capture.png';
 
 export const UPSTREAM_PORT = Number(process.env.E2E_UPSTREAM_PORT ?? 4000);
 export const UPSTREAM_URL = `http://localhost:${UPSTREAM_PORT}`;
@@ -53,10 +61,21 @@ export function startMockUpstream(): Promise<Server> {
             replies: s.replies,
             date: s.date,
             url: s.url,
+            // Served as the API serves it. Left out here, nothing between the
+            // API and the page was ever exercised with a picture, and the
+            // field could be — and was — dropped in between unnoticed.
+            ...(s.illustrations ? { illustrations: s.illustrations } : {}),
           })),
         };
         res.writeHead(200, { 'content-type': 'application/ld+json' });
         res.end(JSON.stringify(hydraBody));
+        return;
+      }
+
+      if (url.pathname === PICTURE_PATH) {
+        const bytes = readFileSync(PICTURE);
+        res.writeHead(200, { 'content-type': 'image/png', 'content-length': bytes.length });
+        res.end(bytes);
         return;
       }
 

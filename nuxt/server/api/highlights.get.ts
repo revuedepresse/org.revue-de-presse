@@ -32,6 +32,9 @@ type HydraHighlight = {
   // posts name no address in their text and carry the article here.
   linkUrl?: string | null;
   linkTitle?: string | null;
+  // What the post was captured with. Read as it arrived rather than trusted:
+  // the members say what the API names, not what it promises.
+  illustrations?: unknown[] | null;
 };
 
 type HydraCollection<T> = {
@@ -149,6 +152,7 @@ const legacyStatusOf = (h: HydraHighlight) => ({
   date: h.date,
   link_url: h.linkUrl ?? null,
   link_title: h.linkTitle ?? null,
+  illustrations: Array.isArray(h.illustrations) ? h.illustrations : null,
 });
 
 type LegacyStatus = ReturnType<typeof legacyStatusOf>;

@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+#
+# What the continuous build runs, run here first.
+#
+# Install it once, from any checkout or worktree:
+#   ln -sf ../../scripts/hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+#
+# Skipping it is the author's call, not a script's: git push can be told to
+# bypass its hooks.
+#
+# Two halves, for a reason:
+#
+#   * Everything that answers the same on any machine — the four workspaces
+#     and the build — runs in the image the build runs, through
+#     `dagger call all`. Same node, same pnpm, same packages, so a pass here
+#     is a pass there. Where Dagger or its engine is unavailable the checks
+#     run directly instead, and the run says so rather than implying it
+#     proved the same thing.
+#   * The end-to-end suite runs in Playwright's own image, which is where
+#     the build runs it, so the browser and the operating system that
+#     answered are the same in both places. It is the slower half by far.
+
+set -uo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+
+failed=()
+
+# What this machine can prove is what this machine holds, and the build
+# answers about the branch merged into its base. A branch behind its base is
+# therefore checked here as a tree that will never be built there: every
+# answer below is about something else.
+#
+# This is not hypothetical. A branch one commit behind passed every check
+# here and failed the build, on a test its base had gained and it had never
+# seen. Nothing was broken; the two were simply reading different trees.
+# A deletion asks the remote to drop a branch: there is no tree to check and
+# no base to be abreast of. git names each ref on stdin, and gives a local
+# sha of nothing but zeroes for one being deleted.
+only_deletions() {
+  local pushing='' local_ref local_sha rest seen=0
+
+  while read -r local_ref local_sha rest; do
+    [ -z "${local_ref}" ] && continue
+    seen=1
+    case "${local_sha}" in
+      *[!0]*) pushing='yes' ;;
+    esac
+  done
+
+  [ "${seen}" -eq 1 ] && [ -z "${pushing}" ]
+}
+
+if only_deletions; then
+  printf '\n▸ a deletion: nothing to check\n'
+  exit 0
+fi
+
+abreast_of_base() {
+  local base='main' here
+  here="$(git rev-parse --abbrev-ref HEAD)"
+
+  [ "${here}" = "${base}" ] && return 0
+
+  git fetch --quiet origin "${base}" 2>/dev/null || {
+    printf '\n  note: could not reach the base to compare; going on\n'
+    return 0
+  }
+
+  local behind
+  behind="$(git rev-list --count "HEAD..origin/${base}" 2>/dev/null || echo 0)"
+
+  [ "${behind}" -eq 0 ] && return 0
+
+  printf '\n✘ not pushing — this branch is %s commit(s) behind %s\n\n' \
+    "${behind}" "${base}"
+  printf '  The build checks this branch merged into %s, which is not the\n' "${base}"
+  printf '  tree anything here would check. Bring the base in first:\n\n'
+  printf '      git merge origin/%s\n\n' "${base}"
+  return 1
+}
+
+abreast_of_base || exit 1
+
+contained() {
+  printf "\n▸ the workspaces and the build, in the build's own image\n"
+  DAGGER_NO_NAG=1 dagger call all --source=. || failed+=('dagger · workspaces and build')
+}
+
+directly() {
+  printf '\n▸ the workspaces and the build, on this machine\n'
+  local logs
+  logs="$(mktemp -d)"
+  local pids=() labels=()
+
+  # The image installs each workspace before it checks one. Here the tree is
+  # whatever was left lying about, and a workspace whose links were never
+  # laid down fails on a module it cannot find — an answer about this
+  # checkout's state rather than about the code being pushed. Installing
+  # first is what makes the two paths comparable. Serially, because they
+  # share a store.
+  local workspace
+  for workspace in packages/addresses design-system social nuxt e2e; do
+    if ! ( cd "${workspace}" && pnpm install --frozen-lockfile ) \
+      > "${logs}/install" 2>&1; then
+      failed+=("${workspace} · install")
+      printf '  ✘ %s · install\n' "${workspace}"
+      sed 's/^/      /' "${logs}/install" | tail -20
+    fi
+  done
+
+  # The build and the typecheck that reads it share .nuxt, so they go one
+  # after the other rather than at once.
+  ( cd nuxt && pnpm -s build && pnpm -s typecheck && pnpm -s verify:build ) \
+    > "$logs/0" 2>&1 &
+  pids+=($!)
+  labels+=('nuxt · build, typecheck, verify')
+
+  local at=1
+  for one in \
+    'design-system|typecheck' 'design-system|test' \
+    'packages/addresses|typecheck' 'packages/addresses|test:run' \
+    'social|typecheck' 'social|test' \
+    'nuxt|test:run'
+  do
+    IFS='|' read -r dir script <<< "$one"
+    ( cd "$dir" && pnpm -s "$script" ) > "$logs/$at" 2>&1 &
+    pids+=($!)
+    labels+=("$dir · $script")
+    at=$((at + 1))
+  done
+
+  for slot in "${!labels[@]}"; do
+    if wait "${pids[$slot]}"; then
+      printf '  ✓ %s\n' "${labels[$slot]}"
+    else
+      failed+=("${labels[$slot]}")
+      printf '  ✘ %s\n' "${labels[$slot]}"
+      sed 's/^/      /' "$logs/$slot" | tail -40
+    fi
+  done
+  rm -rf "$logs"
+}
+
+if "${root}/scripts/hooks/pre-push-can-contain"; then
+  contained
+else
+  printf '\nThe build'"'"'s own image is unavailable, so the checks run directly:\n'
+  printf 'that answers for this machine and not for the image the build uses.\n'
+  directly
+fi
+
+# The browser suite reads a built app, and a stale build is a run that answers
+# about code nobody is pushing. The container cannot serve it to a browser
+# here, so it is built on this machine as well.
+printf '\n▸ the end-to-end suite, on this machine\n'
+
+# Whoever is serving this checkout is about to be serving a build that no
+# longer exists: the asset names move with every build, so the page they
+# answer with asks for files that are gone. It reads as a frozen site, not
+# as a stale one, and nothing in the page says so.
+served=''
+for pid in $(lsof -ti "tcp:${PORT:-3000}" 2>/dev/null); do
+  at="$(lsof -a -p "${pid}" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)"
+  case "${at}" in "$(pwd)"/*|"$(pwd)") served='yes' ;; esac
+done
+
+# In Playwright's own image, which is where the build runs it: the browser
+# and the operating system that answered are then the same in both places,
+# and the app the suite reads is built beside it rather than found lying
+# about. The second pass over only the failures is inside the container too.
+if "${root}/scripts/hooks/pre-push-can-contain"; then
+  if ! DAGGER_NO_NAG=1 dagger call browser-suite --source=.; then
+    failed+=('e2e · functional suite, in the browser image')
+  fi
+else
+  printf '\nThe browser image is unavailable, so the suite runs on this machine:\n'
+  printf 'this browser and this operating system answered, not the build'"'"'s.\n'
+
+  # The specs are typechecked ahead of the build, as they are in the image: a
+  # type error in a spec is cheaper to surface than after a full Nuxt build,
+  # and it is the whole of what the e2e workspace can be asked on its own.
+  if ( cd e2e && pnpm -s typecheck ); then
+    printf '  ✓ e2e · typecheck\n'
+  else
+    failed+=('e2e · typecheck')
+    printf '  ✘ e2e · typecheck\n'
+  fi
+
+  if ( cd nuxt && pnpm -s build ) > /dev/null 2>&1 \
+    && ( cd e2e && pnpm -s test:functional --retries=1 ); then
+    printf '  ✓ e2e · functional suite, on this machine\n'
+  else
+    failed+=('e2e · functional suite, on this machine')
+    printf '  ✘ e2e · functional suite, on this machine\n'
+  fi
+fi
+
+if [ -n "${served}" ]; then
+  printf '\n  note: the build above replaced the one a local server is holding\n'
+  printf '        open. Restart it to serve what was just built.\n'
+fi
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf '\n✘ not pushing — %d step(s) failed:\n' "${#failed[@]}"
+  printf '    %s\n' "${failed[@]}"
+  printf '\nFix them, or bypass the hooks if you mean to.\n'
+  exit 1
+fi
+
+printf '\n✓ everything the build checks passes here\n'

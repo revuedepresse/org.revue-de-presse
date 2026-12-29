@@ -66,6 +66,24 @@ jobs:
         run: pnpm typecheck
       - run: pnpm ${{ matrix.test_script }}
 
+  # The checks that run before a push are themselves code, and nothing ran
+  # their tests: a hook that stops covering a workspace, or passes a push it
+  # never checked, fails silently and is noticed by the thing it was meant to
+  # catch. They need no workspace, so they run on their own.
+  hooks:
+    name: hooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test the pre-push checks
+        run: |
+          status=0
+          for one in scripts/hooks/*.test.sh; do
+            printf '\n▸ %s\n' "$one"
+            bash "$one" || status=1
+          done
+          exit "$status"
+
   e2e:
     name: e2e
     runs-on: ubuntu-latest
