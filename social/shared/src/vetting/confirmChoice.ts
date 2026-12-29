@@ -1,7 +1,7 @@
 import type { Evidence } from './evidence.ts';
 import type { Proposal } from './judge.ts';
 import type { PlatformDescriptor } from './platforms.ts';
-import type { TikTokAccount } from '../tiktokMentions.ts';
+import type { MentionedAccount } from '../mentionedAccount.ts';
 
 /**
  * The verdict for a publisher whose account a person picked: the choice stands,
@@ -11,7 +11,7 @@ import type { TikTokAccount } from '../tiktokMentions.ts';
 export function confirmChosenAccount(
   proposal: Proposal,
   evidence: Evidence,
-  accounts: Record<string, TikTokAccount>,
+  accounts: Record<string, MentionedAccount>,
   descriptor: PlatformDescriptor,
 ): Proposal | null {
   if (!proposal.needsJudgement) return null;
@@ -47,7 +47,7 @@ export function confirmChosenAccount(
 /** The accounts a person has chosen, which a run confirms rather than re-decides. */
 export function chosenUsernames(
   publisherHandle: string,
-  accounts: Record<string, TikTokAccount>,
+  accounts: Record<string, MentionedAccount>,
 ): string[] {
   const chosen = accounts[publisherHandle];
   const username = chosen?.username;

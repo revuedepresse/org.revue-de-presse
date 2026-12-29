@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { websiteFor } from '../src/websiteFor.ts';
+import { websiteFor } from './websiteFor.ts';
 
 describe('websiteFor', () => {
   it('uses a domain handle as the outlet’s site', () => {

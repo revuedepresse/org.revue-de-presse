@@ -37,7 +37,8 @@ import {
   writeSidecarFile,
 } from '@revue-de-presse/social-shared/sidecar';
 import { buildCaption } from '../src/caption.ts';
-import { loadAccounts } from '../src/vetting/accountStore.ts';
+import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
+import { loadAccounts } from '@revue-de-presse/social-shared/vetting';
 import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';
 import { persistRefreshToken } from '../src/tiktok/rotateSecret.ts';
@@ -161,7 +162,7 @@ async function main(): Promise<number> {
       return 1;
     }
 
-    const accounts = await loadAccounts(client, (err) =>
+    const accounts = await loadAccounts(client, TIKTOK_ACCOUNTS, (err) =>
       logger.warn({ err: (err as Error).message }, 'vetted accounts unavailable; using the committed map'),
     );
     const caption = buildCaption(

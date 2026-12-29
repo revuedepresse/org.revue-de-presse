@@ -9,7 +9,10 @@
     "./logger": "./src/logger.ts",
     "./revueDePresseClient": "./src/revueDePresseClient.ts",
     "./publisherLocale": "./src/publisherLocale.ts",
-    "./sidecar": "./src/sidecar.ts"
+    "./sidecar": "./src/sidecar.ts",
+    "./mentionedAccount": "./src/mentionedAccount.ts",
+    "./websiteFor": "./src/websiteFor.ts",
+    "./vetting": "./src/vetting/index.ts"
   },
   "scripts": {
     "test": "vitest",

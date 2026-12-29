@@ -5,8 +5,8 @@ import {
   ROSTER_ATTEMPTS,
   rankedRoster,
   recentDays,
-} from '../src/vetting/roster.ts';
-import { PUBLISHER_LISTS } from '../src/types.ts';
+} from './roster.ts';
+import { PUBLISHER_LISTS } from '../sidecar.ts';
 
 const noPause = async (): Promise<void> => {};
 

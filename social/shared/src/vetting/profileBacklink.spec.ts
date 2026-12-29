@@ -3,10 +3,10 @@ import {
   pageDeclaresWebsite,
   registrableDomain,
   type Evidence,
-} from '../src/vetting/evidence.ts';
-import { probeProfileBacklink } from '../src/vetting/gather.ts';
-import { proposeVerdict } from '../src/vetting/judge.ts';
-import { THREADS, TIKTOK } from '../src/vetting/platforms.ts';
+} from './evidence.ts';
+import { probeProfileBacklink, suffixedUsernames } from './gather.ts';
+import { proposeVerdict } from './judge.ts';
+import { THREADS, TIKTOK } from './platforms.ts';
 
 const bare = (over: Partial<Evidence> = {}): Evidence => ({
   publisherHandle: 'mediapart.fr',
@@ -83,6 +83,23 @@ describe('reading a profile as evidence in its own right', () => {
     );
 
     expect(verdict.official).toBe(false);
+  });
+
+  it('offers the address\u2019s suffix appended, with and without a separator', () => {
+    // The handles these catch: @lemondefr, @arretsurimages_net.
+    expect(suffixedUsernames('lemonde.fr')).toEqual(['lemondefr', 'lemonde_fr']);
+    expect(suffixedUsernames('arretsurimages.net')).toEqual([
+      'arretsurimagesnet',
+      'arretsurimages_net',
+    ]);
+  });
+
+  it('drops the www and any path before shaping a handle', () => {
+    expect(suffixedUsernames('https://www.lesjours.fr/abonnez-vous')).toEqual(['lesjoursfr', 'lesjours_fr']);
+  });
+
+  it('shapes nothing from an address with no suffix to append', () => {
+    expect(suffixedUsernames('localhost')).toEqual([]);
   });
 
   it('records the profile it read and whether it confirmed', async () => {
