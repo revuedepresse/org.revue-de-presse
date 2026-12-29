@@ -224,26 +224,6 @@
 
     </svg>
 
-    <fieldset class="rdp-topic-map__finishes" data-test="finish">
-      <legend class="rdp-topic-map__finishes-legend">
-        {{ t('topic-map.finishes', {}, locale) }}
-      </legend>
-      <label
-        v-for="finish in FINISHES"
-        :key="finish"
-        class="rdp-topic-map__finish"
-        :data-finish="finish"
-      >
-        <input
-          type="checkbox"
-          :value="finish"
-          :checked="applied.has(finish)"
-          @change="toggle(finish, ($event.target as HTMLInputElement).checked)"
-        />
-        <span>{{ t(`topic-map.finish.${finish}`, {}, locale) }}</span>
-      </label>
-    </fieldset>
-
     <p class="rdp-topic-map__ground">
       {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
     </p>
@@ -321,6 +301,7 @@ import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import {
+  finishesFor,
   FINISHES,
   FINISHES_BY_DEFAULT,
   type Finish,
@@ -414,7 +395,15 @@ watch(
   },
 );
 
-const applied = computed((): ReadonlySet<Finish> => chosenFinishes.value);
+// What the view asks for, unless a caller insists. The switches are gone:
+// a reader chooses a disposition and whether to see who holds what, and the
+// finishes that suit those choices follow from them. A page that passes
+// `finishes` explicitly still wins, so a deep link can say something else.
+const applied = computed((): ReadonlySet<Finish> =>
+  props.finishes === undefined
+    ? finishesFor({ arrangement: how.value, holding: holding.value })
+    : chosenFinishes.value,
+);
 
 const toggle = (finish: Finish, on: boolean): void => {
   const now = new Set(applied.value);

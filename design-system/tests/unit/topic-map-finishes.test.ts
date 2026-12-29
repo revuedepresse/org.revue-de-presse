@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  finishesFor,
   FINISHES,
   FINISHES_BY_DEFAULT,
   finishesAsText,
@@ -52,5 +53,45 @@ describe('what is on before a reader chooses', () => {
   it('still offers every finish, including the one left off', () => {
     expect(FINISHES).toContain('volume');
     expect([...FINISHES_BY_DEFAULT].every((one) => FINISHES.includes(one))).toBe(true);
+  });
+});
+
+describe('what the view asks for, without anyone choosing it', () => {
+  // The reader chose a disposition and whether to see who holds what. The
+  // finishes that suit those choices follow from them, so they are derived
+  // rather than offered as seven more boxes to tick.
+  it('tints by volume when the map is laid out by volume', () => {
+    expect(finishesFor({ arrangement: 'volume', holding: 'hidden' }).has('volume')).toBe(true);
+  });
+
+  it('leaves the tint off under every other disposition, where it hides the family', () => {
+    for (const arrangement of ['families', 'reading', 'holders'] as const) {
+      expect(finishesFor({ arrangement, holding: 'hidden' }).has('volume')).toBe(false);
+    }
+  });
+
+  it('shades the regions only when the regions are what the layout means', () => {
+    expect(finishesFor({ arrangement: 'families', holding: 'hidden' }).has('regions')).toBe(true);
+    expect(finishesFor({ arrangement: 'volume', holding: 'hidden' }).has('regions')).toBe(false);
+  });
+
+  it('gives the marks more room once the holders are drawn beside them', () => {
+    expect(finishesFor({ arrangement: 'families', holding: 'shown' }).has('spacing')).toBe(true);
+    expect(finishesFor({ arrangement: 'families', holding: 'hidden' }).has('spacing')).toBe(false);
+  });
+
+  it('always names the keywords and always separates the marks', () => {
+    for (const arrangement of ['families', 'reading', 'volume', 'holders'] as const) {
+      const applied = finishesFor({ arrangement, holding: 'hidden' });
+      expect(applied.has('labels')).toBe(true);
+      expect(applied.has('ties')).toBe(true);
+      expect(applied.has('rings')).toBe(true);
+    }
+  });
+
+  it('never asks for the legend, which the map no longer draws', () => {
+    for (const arrangement of ['families', 'reading', 'volume', 'holders'] as const) {
+      expect(finishesFor({ arrangement, holding: 'shown' }).has('legend')).toBe(false);
+    }
   });
 });

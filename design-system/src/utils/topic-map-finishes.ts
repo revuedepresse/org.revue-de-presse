@@ -64,3 +64,39 @@ export const finishesFromText = (said: string | undefined): ReadonlySet<Finish> 
       .filter((one): one is Finish => one !== undefined),
   );
 };
+
+/** The choices a reader has actually made, from which the finishes follow. */
+export type MapView = {
+  arrangement: 'families' | 'reading' | 'volume' | 'holders';
+  holding: 'shown' | 'hidden';
+};
+
+/**
+ * The finishes a view asks for, so that nobody has to tick seven boxes to
+ * see the map at its best under the disposition they chose.
+ *
+ * Three are constant, because a map without them is worse under every
+ * disposition: the keywords are named, the subjects are tied to the ones
+ * they sit near, and the marks are edged so two that overlap stay two. The
+ * rest follow the choice:
+ *
+ *   - the volume tint, only where the layout is by volume. It replaces the
+ *     wash that says which family a subject belongs to, which is a fair
+ *     trade when volume is the question and a loss when it is not.
+ *   - the shaded regions, only where the regions mean something: laid out
+ *     by family, a zone is a family; laid out any other way it is a shape
+ *     drawn around whatever happens to fall inside it.
+ *   - the wider spacing, once the holders are drawn, since that is when the
+ *     canvas carries squares as well as circles.
+ *
+ * The legend is never asked for: the map no longer draws one.
+ */
+export const finishesFor = (view: MapView): ReadonlySet<Finish> => {
+  const applied = new Set<Finish>(['labels', 'ties', 'rings']);
+
+  if (view.arrangement === 'volume') applied.add('volume');
+  if (view.arrangement === 'families') applied.add('regions');
+  if (view.holding === 'shown') applied.add('spacing');
+
+  return applied;
+};
