@@ -253,7 +253,7 @@
 
     <section v-if="holderRows.length > 0" class="rdp-topic-map__holding-section">
       <h3>{{ t('topic-map.holding.table', {}, locale) }}</h3>
-      <table>
+      <table data-test="holding-table">
         <thead>
           <tr>
             <th scope="col">{{ t('topic-map.holding.heading.holder', {}, locale) }}</th>

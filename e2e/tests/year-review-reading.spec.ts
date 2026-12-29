@@ -468,8 +468,12 @@ test.describe('the year review, as it was asked for', () => {
     await open(page);
     await page.getByRole('tab', { name: /mots-clefs/i }).click();
 
-    await expect(page.locator('thead')).toContainText(/mot-clef/i);
-    await expect(page.locator('thead')).not.toContainText(/sujet/i);
+    // The tab holds a second table, of who holds which titles, so the one
+    // under test is named rather than reached by being the only one.
+    const keywords = page.locator('.rdp-topic-map__table thead');
+
+    await expect(keywords).toContainText(/mot-clef/i);
+    await expect(keywords).not.toContainText(/sujet/i);
   });
 
   test('lists under a keyword only the publications that say it', async ({ page }) => {
