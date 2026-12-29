@@ -301,9 +301,13 @@ describe('buildLegacySitemapUrls', () => {
     expect(matchingToday.length).toBe(0);
   });
 
-  it('lists no address carrying a query', async () => {
+  // The review is the one page whose views are addresses of their own: a
+  // week, a keyword, an outlet, an investor. Everything else — the days, the
+  // sources, the static pages — is still one address with no query.
+  it('lists no address carrying a query outside the review', async () => {
     const urls = allUrls;
-    expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);
+    const queried = urls.filter((u) => u.loc.includes('?'));
+    expect(queried.filter((u) => !/revue-de-l-annee|year-in-review/.test(u.loc))).toEqual([]);
   });
 
   it('advertises only sources addresses a route can answer', async () => {
@@ -350,10 +354,27 @@ describe('the year review in the sitemap', () => {
     expect(locs().join('\n')).not.toContain('revue-de-l-annee-2027');
   });
 
-  it('emits six year-review addresses, and no Markdown one', () => {
+  it('still emits each review itself, and no Markdown one', () => {
     const reviews = locs().filter((l) => l.includes('revue-de-l-annee'));
-    expect(reviews).toHaveLength(6);
+    expect(reviews.filter((l) => !l.includes('?'))).toHaveLength(6);
     expect(reviews.filter((l) => l.endsWith('.md'))).toEqual([]);
+  });
+
+  // Each view the review offers is an address a reader can be sent, so each
+  // is advertised. The bare six were the whole of it before.
+  it('advertises the views of the review, not only the review', () => {
+    const reviews = locs().filter((l) => /revue-de-l-annee|year-in-review/.test(l));
+    expect(reviews.filter((l) => l.includes('par=semaine')).length).toBeGreaterThan(40);
+    expect(reviews.filter((l) => l.includes('par=mois')).length).toBeGreaterThan(9);
+    expect(reviews.filter((l) => l.includes('onglet=carte&sujet=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('onglet=sujets&sujet=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('presse=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('detenteur=')).length).toBeGreaterThan(20);
+  });
+
+  it('advertises each address once', () => {
+    const reviews = locs().filter((l) => /revue-de-l-annee|year-in-review/.test(l));
+    expect(new Set(reviews).size).toBe(reviews.length);
   });
 
   it('never puts a ranking on a year-review address', () => {

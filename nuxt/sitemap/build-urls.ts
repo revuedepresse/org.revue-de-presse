@@ -28,6 +28,8 @@ import {
   type YearReviewVariant,
 } from '../utils/addresses';
 import { YEAR_REVIEWS } from '../utils/year-reviews';
+import { reviewSitemapAddresses } from './review-urls';
+import { reviewSourcesFromArtifacts } from './review-sources';
 
 // Re-exported so that this module's callers keep addressing day arithmetic and
 // day addresses through the module they already import.
@@ -188,12 +190,11 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // is advertised for every list: there are six addresses in all, not
   // thousands, so there is no crawl budget to protect by hiding them, and each
   // is a genuinely different reading rather than a near-duplicate.
-  const yearReviews: SitemapUrl[] = YEAR_REVIEW_VARIANTS.flatMap((variant) => {
-    const lastmod = yearReviewLastmod(variant.year);
-    return [
-      { loc: yearReviewHtmlPathFor(variant), lastmod },
-    ];
-  });
+  const yearReviews: SitemapUrl[] = reviewSitemapAddresses(
+    YEAR_REVIEW_VARIANTS,
+    reviewSourcesFromArtifacts(),
+    yearReviewLastmod,
+  ).map((address) => ({ loc: address.path, lastmod: address.lastmod }));
 
   return [...fixed, ...yearReviews, ...dynamic];
 };

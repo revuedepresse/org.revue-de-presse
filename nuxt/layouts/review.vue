@@ -10,7 +10,9 @@ import {
   yearReviewMarkdownUrlFor,
   type YearReviewVariant,
 } from '~/utils/addresses';
-import { yearReviewDescriptionFor, yearReviewTitleFor } from '~/utils/page-meta-text';
+import { yearReviewTitleFor } from '~/utils/page-meta-text';
+import { reviewAddressDescription, reviewAddressTitle } from '~/utils/review-address-meta';
+import { canonicalForReviewAddress, reviewAddressFrom } from '~/utils/review-addresses';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { listOfReviewAt } from '~/utils/year-review-read';
 import { yearReviewFromParam } from '~/utils/year-reviews';
@@ -49,16 +51,21 @@ const shareText = computed(() => (variant.value ? yearReviewTitleFor(variant.val
 useHead(() => {
   const review = variant.value;
   if (!review) return {};
-  const canonical = canonicalForYearReview(review);
+  // The view the reader is on, not the review it belongs to: each advertised
+  // address answers for itself, and the bare one answers as it always did.
+  const address = reviewAddressFrom(review, route.query);
+  const canonical = canonicalForReviewAddress(address);
+  const title = reviewAddressTitle(address);
+  const description = reviewAddressDescription(address);
   return {
-    title: yearReviewTitleFor(review),
+    title,
     meta: [
-      { name: 'description', content: yearReviewDescriptionFor(review) },
-      { property: 'og:title', content: yearReviewTitleFor(review) },
-      { property: 'og:description', content: yearReviewDescriptionFor(review) },
+      { name: 'description', content: description },
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
       { property: 'og:url', content: canonical },
-      { name: 'twitter:title', content: yearReviewTitleFor(review) },
-      { name: 'twitter:description', content: yearReviewDescriptionFor(review) },
+      { name: 'twitter:title', content: title },
+      { name: 'twitter:description', content: description },
     ],
     link: [
       { rel: 'canonical', href: canonical },
