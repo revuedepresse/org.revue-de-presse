@@ -54,7 +54,6 @@ export type Config = {
   apiBaseUrl: string;
   apiClientSecret: string;
   logLevel: string;
-  tz: string;
   // The review link and the closing hashtag, in each edition's own language:
   // an English post carries neither a French tag nor a French store page.
   postFooterUrls: Record<Locale, string>;

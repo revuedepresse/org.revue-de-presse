@@ -60,7 +60,6 @@ export function loadConfig(): Config {
     apiBaseUrl: process.env.API_BASE_URL!,
     apiClientSecret: process.env.API_CLIENT_SECRET!,
     logLevel: process.env.LOG_LEVEL ?? 'info',
-    tz: process.env.TZ || 'Europe/Paris',
     postFooterUrls: {
       'fr-FR':
         process.env.POST_FOOTER_URL ??

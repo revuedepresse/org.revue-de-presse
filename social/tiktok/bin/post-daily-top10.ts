@@ -4,6 +4,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from '@revue-de-presse/social-shared/logger';
+import { yesterdayIn, zoneForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
 import { DEFAULT_RANKING } from '@revue-de-presse/addresses/rankings';
 
 import { loadEnv } from '../src/env.ts';
@@ -31,6 +32,7 @@ import {
 import {
   buildSidecar,
   artefactsHoldFor,
+  fileBaseFor,
   sidecarPathFor,
   writeSidecarFile,
 } from '@revue-de-presse/social-shared/sidecar';
@@ -54,17 +56,6 @@ const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
 const OUT_DIR = resolve(HERE, 'out');
 
-function yesterdayParis(): string {
-  const fmt = new Intl.DateTimeFormat('fr-CA', {
-    timeZone: 'Europe/Paris',
-    year:  'numeric',
-    month: '2-digit',
-    day:   '2-digit',
-  });
-  const todayInParis = fmt.format(new Date());
-  const [y, m, d] = todayInParis.split('-').map(Number);
-  return fmt.format(new Date(Date.UTC(y, m - 1, d - 1)));
-}
 
 async function main(): Promise<number> {
   dotenvConfig({ path: ENV_PATH });
@@ -84,17 +75,14 @@ async function main(): Promise<number> {
     pretty: process.stdout.isTTY,
     colorize: false,
   });
-  const date = env.DATE_OVERRIDE ?? yesterdayParis();
   const list = env.PUBLISHER_LIST;
+  // The day a list calls yesterday is counted on its readers' clock.
+  const date = env.DATE_OVERRIDE ?? yesterdayIn(zoneForPublisherList(list));
   logger.info({ date, list, mode: env.PUBLISH_MODE, dryRun: env.DRY_RUN }, 'starting tiktok post');
 
   await mkdir(OUT_DIR, { recursive: true });
 
-  const fileBase = env.OUT_VARIANT
-    ? `${date}-${env.OUT_VARIANT}`
-    : list === 'fr'
-      ? date
-      : `${date}-${list}`;
+  const fileBase = fileBaseFor(date, list, env.OUT_VARIANT);
   const mp4Path = resolve(OUT_DIR, `${fileBase}.mp4`);
 
   const client = createRevueDePresseClient({

@@ -15,7 +15,11 @@ import { hasPostedFor, recordPost, StateFileError } from '../src/stateStore.ts';
 import { renderPost } from '../src/renderPost.ts';
 import { escapeLittleText } from '../src/littleText.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
-import { localeForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
+import {
+  localeForPublisherList,
+  yesterdayIn,
+  zoneForPublisherList,
+} from '@revue-de-presse/social-shared/publisherLocale';
 import { PUBLISHER_LISTS, type Highlight, type PublisherList } from '../src/types.ts';
 
 // How many publications a post carries.
@@ -29,24 +33,6 @@ const EXIT = {
   CONFIG: 4,
 };
 
-function previousDateInTz(tz: string): string {
-  const now = new Date();
-  const fmt = new Intl.DateTimeFormat('en-CA', {
-    timeZone: tz,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  const todayInTz = fmt.format(now); // YYYY-MM-DD
-  const [y, m, d] = todayInTz.split('-').map(Number);
-  const yesterday = new Date(Date.UTC(y, m - 1, d - 1));
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(yesterday);
-}
 
 async function main(): Promise<number> {
   const { values } = parseArgs({
@@ -62,8 +48,12 @@ async function main(): Promise<number> {
 
   const cfg = loadConfig();
   const envMode = cfg.linkedinRefreshTokenEnv !== null;
-  const targetDate = values.date ?? previousDateInTz(cfg.tz);
-  logger.info({ targetDate, dryRun: values['dry-run'], force: values.force, envMode }, 'starting');
+  // Each list's day is counted on its own readers' clock: one date for the
+  // whole run gives every list the same day, which holds only while the zones
+  // it spans agree.
+  const dateFor = (list: PublisherList): string =>
+    values.date ?? yesterdayIn(zoneForPublisherList(list));
+  logger.info({ dateOverride: values.date ?? null, dryRun: values['dry-run'], force: values.force, envMode }, 'starting');
 
   let lists: readonly PublisherList[] = cfg.publishLists;
   if (values.list !== undefined) {
@@ -78,8 +68,8 @@ async function main(): Promise<number> {
   // this date is skipped, the others still go out.
   const pending: PublisherList[] = [];
   for (const list of lists) {
-    if (!values.force && !envMode && (await hasPostedFor(cfg.linkedinStateFile, targetDate, list))) {
-      logger.warn({ targetDate, list }, 'already posted for this date — pass --force to override');
+    if (!values.force && !envMode && (await hasPostedFor(cfg.linkedinStateFile, dateFor(list), list))) {
+      logger.warn({ date: dateFor(list), list }, 'already posted for this date — pass --force to override');
       continue;
     }
     pending.push(list);
@@ -100,14 +90,14 @@ async function main(): Promise<number> {
   for (const list of pending) {
     let highlights: Highlight[];
     try {
-      highlights = await upstream.fetchTop(targetDate, { list, limit: ITEMS_PER_POST });
+      highlights = await upstream.fetchTop(dateFor(list), { list, limit: ITEMS_PER_POST });
     } catch (err) {
       logger.error({ err, list }, 'upstream fetchTop failed');
       exitCode = Math.max(exitCode, EXIT.UPSTREAM);
       continue;
     }
     if (highlights.length === 0) {
-      logger.error({ targetDate, list }, 'upstream returned 0 highlights — refusing to post empty digest');
+      logger.error({ date: dateFor(list), list }, 'upstream returned 0 highlights — refusing to post empty digest');
       exitCode = Math.max(exitCode, EXIT.UPSTREAM);
       continue;
     }
@@ -130,7 +120,7 @@ async function main(): Promise<number> {
   }
 
   const render = (list: PublisherList, highlights: Highlight[], escapeText?: (s: string) => string) =>
-    renderPost(highlights, targetDate, {
+    renderPost(highlights, dateFor(list), {
       list,
       newsletterUrl: cfg.newsletterUrls[list],
       footerUrl: cfg.postFooterUrls[localeForPublisherList(list)],
@@ -262,9 +252,9 @@ async function main(): Promise<number> {
     }
 
     if (!envMode) {
-      await recordPost(cfg.linkedinStateFile, targetDate, postUrn, new Date().toISOString(), list);
+      await recordPost(cfg.linkedinStateFile, dateFor(list), postUrn, new Date().toISOString(), list);
     }
-    logger.info({ postUrn, targetDate, list }, 'posted');
+    logger.info({ postUrn, date: dateFor(list), list }, 'posted');
     process.stdout.write(postUrn + '\n');
   }
   return exitCode;
