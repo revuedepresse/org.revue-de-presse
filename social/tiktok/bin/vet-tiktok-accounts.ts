@@ -16,13 +16,16 @@ import { proposeVerdict } from '../src/vetting/judge.ts';
 import { chosenUsernames, confirmChosenAccount } from '../src/vetting/confirmChoice.ts';
 import { withholdsVerdict } from '../src/vetting/informative.ts';
 import { DESCRIPTORS, THREADS, TIKTOK } from '../src/vetting/platforms.ts';
-import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
+import { TIKTOK_ACCOUNTS, type TikTokAccount } from '../src/tiktokMentions.ts';
 
 import type { Evidence } from '../src/vetting/evidence.ts';
 import type { Proposal } from '../src/vetting/judge.ts';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 type Judged = { evidence: Evidence; proposal: Proposal };
+
+// No person has chosen a Threads account yet: a withheld verdict mentions nobody.
+const THREADS_ACCOUNTS: Record<string, TikTokAccount> = {};
 
 const CONCURRENCY = 6;
 const JUDGE = 'rules/1 over publisher-declared evidence';
@@ -80,10 +83,10 @@ async function main(): Promise<number> {
         if (tiktok.username !== null && !tiktok.needsJudgement) {
           await offerCandidate(threadsEvidence, tiktok.username, THREADS);
         }
-        judged.get(THREADS.platform)?.push({
-          evidence: threadsEvidence,
-          proposal: proposeVerdict(threadsEvidence, THREADS),
-        });
+        const proposedThreads = proposeVerdict(threadsEvidence, THREADS);
+        const threads =
+          confirmChosenAccount(proposedThreads, threadsEvidence, THREADS_ACCOUNTS) ?? proposedThreads;
+        judged.get(THREADS.platform)?.push({ evidence: threadsEvidence, proposal: threads });
       }
     }),
   );
@@ -113,7 +116,7 @@ async function record(
   for (const { proposal } of undecided) {
     logger.warn(
       { publisher: proposal.publisherHandle, candidates: [proposal.username, ...proposal.alternatives] },
-      'evidence does not settle the account; left unjudged',
+      'evidence admits more than one account; left unjudged',
     );
   }
 

@@ -114,10 +114,7 @@ export function proposeVerdict(
     official: true,
     evidenceUrl: chosen.declaredOn,
     needsJudgement:
-      tied ||
-      isUnclaimed(resolutionOf.get(chosen.username)) ||
-      exactElsewhere !== undefined ||
-      (!descriptor.corroboratesByName && !chosen.inSameAs),
+      tied || isUnclaimed(resolutionOf.get(chosen.username)) || exactElsewhere !== undefined,
     alternatives: [
       ...ranked.slice(1).map((d) => d.username),
       ...(exactElsewhere === undefined ? [] : [exactElsewhere.username]),

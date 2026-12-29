@@ -108,26 +108,9 @@ describe('the Threads judge', () => {
     });
   });
 
-  it('leaves an account known only from a bare link to a person', async () => {
-    const web = fakeWeb(
-      { 'https://propublica.org/about': '<a href="https://threads.net/@propublica">Threads</a>' },
-      ['propublica'],
-    );
-
-    const verdict = proposeVerdict(await threadsEvidence('propublica.org', web.fetch), THREADS);
-
-    expect(verdict).toMatchObject({
-      username: 'propublica',
-      official: true,
-      needsJudgement: true,
-      evidenceUrl: 'https://propublica.org/about',
-    });
-  });
-
-  it('asks for no judgement of an account declared in sameAs', async () => {
+  it('vets an account the publisher links without a sameAs claim', async () => {
     const web = fakeWeb({
       'https://propublica.org/about': '<a href="https://threads.net/@propublica">Threads</a>',
-      'https://propublica.org/contact': '{"sameAs":["https://threads.net/@propublica"]}',
     });
 
     const verdict = proposeVerdict(await threadsEvidence('propublica.org', web.fetch), THREADS);
