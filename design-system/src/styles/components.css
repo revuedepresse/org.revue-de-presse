@@ -4819,15 +4819,16 @@
 
 /* Separating rings: with marks overlapping, a ring in the surface colour
    tells one circle from the one behind it. */
+/* The edge is widened, never recoloured: the stroke is what says which
+   family a subject belongs to, and a ring painted in the surface colour
+   took that away from all fifty-five of them at once. */
 .rdp-topic-map__plot[data-finish-rings='true'] .rdp-topic-map__dot {
   paint-order: stroke fill;
-  stroke: var(--rdp-topic-map-surface, #fff);
   stroke-width: 0.45;
 }
 
 .rdp-topic-map__plot[data-finish-rings='true'] [data-test='holder'] rect {
   paint-order: stroke fill;
-  stroke: var(--rdp-topic-map-surface, #fff);
   stroke-width: 0.4;
 }
 

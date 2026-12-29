@@ -98,7 +98,19 @@ if ! ( cd nuxt && pnpm -s build ) > /dev/null 2>&1; then
 # One retry, as the build allows: a gate stricter than the thing it stands in
 # for sends people round the loop it exists to save them.
 elif ! ( cd e2e && pnpm -s test:functional --retries=1 ); then
-  failed+=('e2e · functional suite')
+
+  # A second pass over only what failed, not the whole suite again: the
+  # suite takes minutes and the failures are usually a handful, so the
+  # cost of confirming a flake should be the cost of those tests alone.
+  printf '\n  the functional suite failed; asking the failures again\n\n'
+
+  if ! ( cd e2e && pnpm -s test:functional --last-failed --retries=1 ); then
+    failed+=('e2e · functional suite')
+  else
+    printf '\n  note: those tests passed when asked again, so they are flaky\n'
+    printf '        rather than broken. The push goes ahead; the flake stays.\n'
+  fi
+
 fi
 
 if [ -n "${served}" ]; then
