@@ -5,6 +5,7 @@ import type { PlatformDescriptor } from './platforms.ts';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 import {
   DECLARATION_PATHS,
+  pageDeclaresWebsite,
   sameAsUsernames,
   usernamesIn,
   type Declaration,
@@ -72,6 +73,44 @@ export async function offerCandidate(
 ): Promise<void> {
   if (evidence.resolutions.some((resolution) => resolution.username === username)) return;
   evidence.resolutions.push(await resolveUsername(username, fetchImpl, descriptor));
+}
+
+/**
+ * Reads a candidate's own profile and records whether it declares the
+ * publisher's address. The guess alone proves nothing; this is what may
+ * turn it into evidence.
+ */
+export async function probeProfileBacklink(
+  evidence: Evidence,
+  username: string,
+  descriptor: PlatformDescriptor,
+  fetchImpl: Fetcher = fetch,
+): Promise<void> {
+  const { profilePageUrlFor } = descriptor;
+  if (profilePageUrlFor === undefined || evidence.website === null) return;
+  if (evidence.backlinks.some((backlink) => backlink.username === username)) return;
+
+  const profileUrl = profilePageUrlFor(username);
+  try {
+    const response = await fetchImpl(profileUrl, {
+      headers: { accept: 'text/html', 'user-agent': USER_AGENT },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok) {
+      await discard(response);
+      evidence.backlinks.push({ username, declaresWebsite: false, profileUrl });
+      return;
+    }
+
+    const html = await response.text();
+    evidence.backlinks.push({
+      username,
+      declaresWebsite: pageDeclaresWebsite(html, evidence.website),
+      profileUrl,
+    });
+  } catch {
+    evidence.backlinks.push({ username, declaresWebsite: false, profileUrl });
+  }
 }
 
 // The obvious guess, offered to the judge as a candidate and never as a fact:
@@ -180,6 +219,7 @@ export async function gatherEvidence(
       resolutions,
       pagesRead: [...pagesRead],
       pagesFailed: [...pagesFailed],
+      backlinks: [],
     });
   }
 
