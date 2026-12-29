@@ -6,7 +6,7 @@ import { publisherListFromKnownId } from '@revue-de-presse/addresses/publisher-l
 import { localeForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
 import { PUBLISHER_LISTS, type PublisherList } from '@revue-de-presse/social-shared/sidecar';
 
-import { TIME_ZONE } from './thread/renderThread.ts';
+import { TIME_ZONE, yesterdayIn } from '@revue-de-presse/social-shared/publisherLocale';
 
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -89,25 +89,13 @@ export type Env = {
   logLevel: string;
 };
 
-/** The name the TikTok publisher gives a day's render, without its extension. */
-export function fileBaseFor(date: string, list: PublisherList): string {
-  return list === 'fr' ? date : `${date}-${list}`;
-}
+export { fileBaseFor } from '@revue-de-presse/social-shared/sidecar';
 
 // The only place the record's address is derived: a second one could post a day twice.
 export function statePathFor(renderDir: string): string {
   return join(renderDir, 'threads-state.json');
 }
 
-function yesterdayIn(timeZone: string, now: Date): string {
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(now);
-  const day = new Date(`${today}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() - 1);
-
-  return day.toISOString().slice(0, 10);
-}
 
 /** Relative directories are read from `moduleDir`, never from the working directory. */
 export function loadEnv(

@@ -47,6 +47,24 @@ export class SidecarError extends Error {
   }
 }
 
+/**
+ * The name a day's artefacts share, without extension.
+ *
+ * One producer writes the video, the caption and the sidecar under this name
+ * and another reads them back by it, so the rule has to be the same rule and
+ * not two that agree today. A variant renames the set, which is why it cannot
+ * be a detail of the writer alone: a reader that does not know about it looks
+ * for a file nobody wrote.
+ */
+export function fileBaseFor(
+  date: string,
+  list: PublisherList,
+  variant?: string,
+): string {
+  if (variant !== undefined && variant !== '') return `${date}-${variant}`;
+  return list === 'fr' ? date : `${date}-${list}`;
+}
+
 export function sidecarPathFor(outDir: string, fileBase: string): string {
   return join(outDir, `${fileBase}.photographed.json`);
 }

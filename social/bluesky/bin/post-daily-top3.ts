@@ -29,7 +29,11 @@ import {
 } from '../src/stateStore.ts';
 import { hasAuthoredTodayInTz } from '../src/dailyGuard.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
-import { localeForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
+import {
+  localeForPublisherList,
+  yesterdayIn,
+  zoneForPublisherList,
+} from '@revue-de-presse/social-shared/publisherLocale';
 import { EXIT, worstExit } from '../src/exitCodes.ts';
 import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
 
@@ -37,12 +41,6 @@ import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
 const ITEMS_PER_THREAD = 3;
 
 
-function previousDateInTz(tz: string): string {
-  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-  const [y, m, d] = fmt.format(new Date()).split('-').map(Number);
-  const y2 = new Date(Date.UTC(y, m - 1, d - 1));
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(y2);
-}
 
 function setEqualsStrings(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
@@ -86,8 +84,7 @@ async function main(): Promise<number> {
     lists = [values.list as PublisherList];
   }
   const envMode = cfg.blueskyOauthSessionEnv !== null;
-  const targetDate = values.date ?? previousDateInTz(cfg.tz);
-  logger.info({ targetDate, dryRun: values['dry-run'], force: values.force, envMode }, 'starting');
+  logger.info({ dateOverride: values.date ?? null, dryRun: values['dry-run'], force: values.force, envMode }, 'starting');
 
   const confidential = isConfidential(cfg);
   logger.info({ confidential }, confidential
@@ -176,7 +173,7 @@ async function main(): Promise<number> {
     if (!values.force) {
       try {
         if (await hasAuthoredTodayInTz(agent, did, cfg.tz)) {
-          logger.warn({ targetDate, did }, 'dailyGuard.skip — already authored a post today in tz');
+          logger.warn({ did, tz: cfg.tz }, 'dailyGuard.skip — already authored a post today in tz');
           return EXIT.ALREADY_POSTED;
         }
       } catch (err) {
@@ -192,6 +189,10 @@ async function main(): Promise<number> {
   // One thread per list, each checked and recorded on its own; the daily
   // guard above ran once, before any of them.
   const publish = async (list: PublisherList): Promise<number> => {
+    // Each list's day is counted on its own readers' clock, not on one zone
+    // shared by the run: a single date here gives every list the same day,
+    // which is only right while those zones agree.
+    const targetDate = values.date ?? yesterdayIn(zoneForPublisherList(list));
       let highlights;
     try {
       highlights = await upstream.fetchTop(targetDate, { list, limit: ITEMS_PER_THREAD });
