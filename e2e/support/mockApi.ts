@@ -1,8 +1,6 @@
 import type { Page } from '@playwright/test';
 import { getFixture } from '../fixtures/highlights';
 
-// Intercepts /api/highlights at the browser level so neither app reaches
-// upstream. Both apps expose the same proxy URL with the same response shape.
 export async function mockHighlights(page: Page): Promise<void> {
   await page.route('**/api/highlights*', async (route) => {
     const url = new URL(route.request().url());

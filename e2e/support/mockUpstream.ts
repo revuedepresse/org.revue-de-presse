@@ -4,8 +4,22 @@
 // catches SSR fetches that page.route() cannot.
 
 import { createServer, type Server } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { listFromUid } from '@revue-de-presse/addresses/publisher-lists';
 import { getFixture } from '../fixtures/highlights';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+// Real bytes at the weight a post's picture arrives in. A placeholder of a
+// few bytes would decode instantly and report a stability and a largest
+// paint the live page never reaches, so the budgets would pass on a page
+// nobody is served.
+const PICTURES: Record<string, Buffer> = {
+  own: readFileSync(join(HERE, '../fixtures/pictures/own.jpg')),
+  link: readFileSync(join(HERE, '../fixtures/pictures/link.jpg')),
+};
 
 export const UPSTREAM_PORT = Number(process.env.E2E_UPSTREAM_PORT ?? 4000);
 export const UPSTREAM_URL = `http://localhost:${UPSTREAM_PORT}`;
@@ -14,6 +28,14 @@ export function startMockUpstream(): Promise<Server> {
   return new Promise((resolve, reject) => {
     const server = createServer((req, res) => {
       const url = new URL(req.url ?? '/', UPSTREAM_URL);
+
+      if (url.pathname.startsWith('/pictures/')) {
+        const picture = url.pathname.includes('link') ? PICTURES.link : PICTURES.own;
+
+        res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': String(picture.length) });
+        res.end(picture);
+        return;
+      }
 
       // POST /api/token — token mint endpoint
       if (url.pathname === '/api/token' && req.method === 'POST') {

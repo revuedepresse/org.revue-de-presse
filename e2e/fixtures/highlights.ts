@@ -1,3 +1,5 @@
+import { UPSTREAM_URL } from '../support/mockUpstream';
+
 // /api/highlights mock payloads. Shape matches both apps' proxy output:
 // { aggregates: [], statuses: Status[], version: 'v6.x.x' }.
 
@@ -11,6 +13,14 @@ export type Status = {
   likes: number;
   replies: number;
   date: string;
+  illustrations?: {
+    thumb: string;
+    full: string;
+    alt: string;
+    kind: 'picture' | 'link';
+    width?: number;
+    height?: number;
+  }[];
   status?: unknown;
 };
 
@@ -49,6 +59,34 @@ const SHAPES: ((ymd: string, n: number) => string)[] = [
   (ymd, n) => `Synthetic post ${n} for ${ymd}.\n\u{1f5a4}`,
 ];
 
+// Pictures in the proportions the store actually holds them: of 40 posts
+// read from it, 14 showed their own, 25 showed the one a link previews and
+// one showed none. A post's own states its proportions and the card
+// reserves exactly that room; a link's states none and the card reserves a
+// box of its own. A fixture carrying only one of those, or none, would let
+// the page's measured stability pass without ever testing either.
+const SHOWN: ((handle: string) => Status['illustrations'])[] = [
+  (handle) => [
+    {
+      thumb: `${UPSTREAM_URL}/pictures/own-${handle}.jpg`,
+      full: `${UPSTREAM_URL}/pictures/own-full-${handle}.jpg`,
+      alt: 'une photographie',
+      kind: 'picture',
+      width: 1000,
+      height: 666,
+    },
+  ],
+  (handle) => [
+    {
+      thumb: `${UPSTREAM_URL}/pictures/link-${handle}.jpg`,
+      full: `${UPSTREAM_URL}/pictures/link-${handle}.jpg`,
+      alt: '',
+      kind: 'link',
+    },
+  ],
+  () => undefined,
+];
+
   const handle = handles[(seed + i) % handles.length];
   const status: Status = {
     screen_name: handle,
@@ -60,6 +98,7 @@ const SHAPES: ((ymd: string, n: number) => string)[] = [
     likes: 100 + ((seed * 3 + i) % 500),
     replies: 10 + ((seed + i * 2) % 80),
     date: `${ymd}T08:00:00Z`,
+    illustrations: SHOWN[i % SHOWN.length](handle),
   };
   status.status = { ...status };
   return status;
