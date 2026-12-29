@@ -94,6 +94,22 @@ directly() {
   logs="$(mktemp -d)"
   local pids=() labels=()
 
+  # The image installs each workspace before it checks one. Here the tree is
+  # whatever was left lying about, and a workspace whose links were never
+  # laid down fails on a module it cannot find — an answer about this
+  # checkout's state rather than about the code being pushed. Installing
+  # first is what makes the two paths comparable. Serially, because they
+  # share a store.
+  local workspace
+  for workspace in packages/addresses design-system social nuxt e2e; do
+    if ! ( cd "${workspace}" && pnpm install --frozen-lockfile ) \
+      > "${logs}/install" 2>&1; then
+      failed+=("${workspace} · install")
+      printf '  ✘ %s · install\n' "${workspace}"
+      sed 's/^/      /' "${logs}/install" | tail -20
+    fi
+  done
+
   # The build and the typecheck that reads it share .nuxt, so they go one
   # after the other rather than at once.
   ( cd nuxt && pnpm -s build && pnpm -s typecheck && pnpm -s verify:build ) \
