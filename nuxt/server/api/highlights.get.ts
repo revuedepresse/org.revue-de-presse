@@ -1,4 +1,5 @@
 import { setResponseHeader } from 'h3';
+import { messageOf, statusOf } from '../utils/upstream';
 import { cacheControlFor } from '../utils/freshness';
 import {
   PUBLISHER_LIST_IDS,
@@ -109,18 +110,18 @@ export default defineEventHandler(async (event) => {
   let body: HydraCollection<HydraHighlight>;
   try {
     body = await callOnce(await getApiToken());
-  } catch (err: any) {
-    if (err?.statusCode === 401) {
+  } catch (err: unknown) {
+    if (statusOf(err) === 401) {
       log.info({ startDate, endDate }, 'upstream highlights returned 401 — refreshing token');
       body = await callOnce(await refreshApiToken());
     } else {
       log.warn(
-        { startDate, endDate, status: err?.statusCode, err: err?.message },
+        { startDate, endDate, status: statusOf(err), err: messageOf(err) },
         'upstream highlights fetch failed',
       );
       throw createError({
-        statusCode: err?.statusCode ?? 502,
-        statusMessage: `Upstream highlights fetch failed: ${err?.message ?? 'unknown error'}`,
+        statusCode: statusOf(err) ?? 502,
+        statusMessage: `Upstream highlights fetch failed: ${messageOf(err) ?? 'unknown error'}`,
       });
     }
   }
@@ -136,9 +137,25 @@ export default defineEventHandler(async (event) => {
   return adaptHydraToLegacyShape(body);
 });
 
+const legacyStatusOf = (h: HydraHighlight) => ({
+  screen_name: h.screenName,
+  publication_id: h.publicationId,
+  url: h.url,
+  avatar_url: h.avatarUrl ?? null,
+  text: h.text,
+  reposts: h.reposts,
+  likes: h.likes,
+  replies: h.replies ?? 0,
+  date: h.date,
+  link_url: h.linkUrl ?? null,
+  link_title: h.linkTitle ?? null,
+});
+
+type LegacyStatus = ReturnType<typeof legacyStatusOf>;
+
 function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>): {
   aggregates: never[];
-  statuses: any[];
+  statuses: (LegacyStatus & { status: LegacyStatus })[];
   version: string;
 } {
   const members = body['hydra:member'] ?? body.member ?? [];
@@ -146,19 +163,7 @@ function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>): {
   return {
     aggregates: [],
     statuses: members.map((h) => {
-      const status = {
-        screen_name: h.screenName,
-        publication_id: h.publicationId,
-        url: h.url,
-        avatar_url: h.avatarUrl ?? null,
-        text: h.text,
-        reposts: h.reposts,
-        likes: h.likes,
-        replies: h.replies ?? 0,
-        date: h.date,
-        link_url: h.linkUrl ?? null,
-        link_title: h.linkTitle ?? null,
-      };
+      const status = legacyStatusOf(h);
       // Legacy parity: client code may access status.status (self-reference).
       return { ...status, status };
     }),

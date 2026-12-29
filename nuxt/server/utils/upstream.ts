@@ -1,0 +1,56 @@
+/**
+ * What can be learnt from a value that came off the network, or from
+ * whatever a catch was handed.
+ *
+ * These take `unknown` on purpose. `unknown` is not `any` with a longer
+ * name: it admits the value and refuses every use of it until something
+ * here proves the shape. A payload nobody has parsed and an error nobody
+ * has identified are the two places where that is the only honest type,
+ * and these are the few lines that do the proving, once, for everyone.
+ */
+
+/** The status an upstream error carries, wherever the client put it. */
+export const statusOf = (error: unknown): number | undefined => {
+  if (typeof error !== 'object' || error === null) return undefined;
+
+  const carried = error as {
+    statusCode?: unknown;
+    status?: unknown;
+    response?: { status?: unknown };
+  };
+  const found = carried.statusCode ?? carried.status ?? carried.response?.status;
+
+  return typeof found === 'number' ? found : undefined;
+};
+
+/** What an upstream error says, when it says anything. */
+export const messageOf = (error: unknown): string | undefined => {
+  if (error instanceof Error) return error.message;
+
+  return typeof error === 'string' ? error : undefined;
+};
+
+/**
+ * The members of a Hydra collection, which states them under one of two
+ * names depending on its version, and which may stand for nothing at all.
+ */
+export const membersOf = (body: unknown): unknown[] => {
+  if (typeof body !== 'object' || body === null) return [];
+
+  const collection = body as { 'hydra:member'?: unknown; member?: unknown };
+  const members = collection['hydra:member'] ?? collection.member;
+
+  return Array.isArray(members) ? members : [];
+};
+
+/**
+ * The statuses an older payload stated directly, before the collection
+ * form. A caller that finds no members falls back to these.
+ */
+export const legacyStatusesOf = <T>(body: unknown): T[] => {
+  if (typeof body !== 'object' || body === null) return [];
+
+  const { statuses } = body as { statuses?: unknown };
+
+  return Array.isArray(statuses) ? (statuses as T[]) : [];
+};
