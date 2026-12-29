@@ -75,6 +75,7 @@ export function startMockUpstream(): Promise<Server> {
             replies: s.replies,
             date: s.date,
             url: s.url,
+            ...(s.illustrations ? { illustrations: s.illustrations } : {}),
           })),
         };
         res.writeHead(200, { 'content-type': 'application/ld+json' });
