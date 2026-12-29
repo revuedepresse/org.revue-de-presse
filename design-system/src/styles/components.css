@@ -4752,3 +4752,98 @@
      not shift the row it sits in. */
   min-inline-size: 1ch;
 }
+
+/* Each refinement is declared on the drawing and applied here alone, so a
+   reader may withhold any one of them and see the map without it. */
+
+.rdp-topic-map__finishes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--separation-1) var(--separation-2);
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rdp-topic-map__finishes-legend {
+  padding: 0;
+  font-size: var(--font-size-status-text);
+  opacity: 0.75;
+}
+
+.rdp-topic-map__finish {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  font-size: var(--font-size-status-text);
+  cursor: pointer;
+}
+
+/* Ranked links: a tie's weight says how much it carries, and hovering a
+   subject withdraws every tie that does not touch it. */
+.rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie {
+  stroke-opacity: 0.18;
+  transition: stroke-opacity 140ms ease-out;
+}
+
+.rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie--lit {
+  stroke-opacity: 0.85;
+  stroke-width: 0.34;
+}
+
+.rdp-topic-map__plot[data-finish-ties='true']:has(.rdp-topic-map__tie--lit)
+  .rdp-topic-map__tie:not(.rdp-topic-map__tie--lit) {
+  stroke-opacity: 0.05;
+}
+
+/* Separating rings: with marks overlapping, a ring in the surface colour
+   tells one circle from the one behind it. */
+.rdp-topic-map__plot[data-finish-rings='true'] .rdp-topic-map__dot {
+  paint-order: stroke fill;
+  stroke: var(--rdp-topic-map-surface, #fff);
+  stroke-width: 0.45;
+}
+
+.rdp-topic-map__plot[data-finish-rings='true'] [data-test='holder'] rect {
+  paint-order: stroke fill;
+  stroke: var(--rdp-topic-map-surface, #fff);
+  stroke-width: 0.4;
+}
+
+/* Selective labels: a name on every subject is why they collide, so the
+   quiet ones give theirs up until they are pointed at. */
+.rdp-topic-map__plot[data-finish-labels='true'] .rdp-topic-map__label--aside {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease-out;
+}
+
+.rdp-topic-map__plot[data-finish-labels='true']:not(:hover)
+  .rdp-topic-map__label--aside {
+  opacity: 0.25;
+}
+
+/* Faded regions: the hulls overlap one another, so they mark nothing until
+   they recede behind the marks they are meant to gather. */
+.rdp-topic-map__plot[data-finish-regions='true'] .rdp-topic-map__family-ground {
+  opacity: 0.35;
+}
+
+.rdp-topic-map__plot[data-finish-regions='true'] .rdp-topic-map__ground {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie,
+  .rdp-topic-map__plot[data-finish-labels='true'] .rdp-topic-map__label--aside {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .rdp-topic-map__plot[data-finish-rings='true'] .rdp-topic-map__dot,
+  .rdp-topic-map__plot[data-finish-rings='true'] [data-test='holder'] rect {
+    stroke: Canvas;
+  }
+}

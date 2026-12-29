@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { FINISHES } from '../../src/utils/topic-map-finishes';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import TopicMapPlot from '../../src/components/TopicMapPlot.vue';
@@ -1355,5 +1356,58 @@ describe('TopicMap — the page describing a holder', () => {
 
     expect(page.find('[data-test="holder-page"]').exists()).toBe(false);
     expect(page.find('[data-test="reading"]').text()).toContain('Someone');
+  });
+});
+
+describe('TopicMap — choosing which refinements apply', () => {
+  it('declares each applied finish on the drawing, so styling can answer it', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties', 'rings'] } });
+    await nextTick();
+
+    const plot = page.find('.rdp-topic-map__plot');
+
+    expect(plot.attributes('data-finish-ties')).toBe('true');
+    expect(plot.attributes('data-finish-rings')).toBe('true');
+    expect(plot.attributes('data-finish-volume')).toBe('false');
+  });
+
+  it('offers a reader a switch for every finish there is', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
+    await nextTick();
+
+    expect(page.findAll('[data-test="finish"] input[type="checkbox"]')).toHaveLength(
+      FINISHES.length,
+    );
+  });
+
+  it('says which way each switch stands', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
+    await nextTick();
+
+    const ties = page.find('[data-test="finish"] input[value="ties"]');
+    const rings = page.find('[data-test="finish"] input[value="rings"]');
+
+    expect((ties.element as HTMLInputElement).checked).toBe(true);
+    expect((rings.element as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('tells its reader when one is turned on, naming all that then apply', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
+    await nextTick();
+
+    await page.find('[data-test="finish"] input[value="rings"]').setValue(true);
+
+    const said = page.emitted('finishes')?.at(-1)?.[0] as string[];
+
+    expect([...said].toSorted()).toEqual(['rings', 'ties']);
+  });
+
+  it('applies every finish when told of none', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await nextTick();
+
+    const plot = page.find('.rdp-topic-map__plot');
+
+    for (const finish of FINISHES) expect(plot.attributes(`data-finish-${finish}`)).toBe('true');
   });
 });

@@ -27,10 +27,36 @@
         :choices="holdings"
         @choose="showHolders"
       />
+      <fieldset class="rdp-topic-map__finishes" data-test="finish">
+        <legend class="rdp-topic-map__finishes-legend">
+          {{ t('topic-map.finishes', {}, locale) }}
+        </legend>
+        <label
+          v-for="finish in FINISHES"
+          :key="finish"
+          class="rdp-topic-map__finish"
+          :data-finish="finish"
+        >
+          <input
+            type="checkbox"
+            :value="finish"
+            :checked="applied.has(finish)"
+            @change="toggle(finish, ($event.target as HTMLInputElement).checked)"
+          />
+          <span>{{ t(`topic-map.finish.${finish}`, {}, locale) }}</span>
+        </label>
+      </fieldset>
     </div>
 
     <svg
       v-if="dots.length > 0"
+      :data-finish-ties="applied.has('ties') ? 'true' : 'false'"
+      :data-finish-labels="applied.has('labels') ? 'true' : 'false'"
+      :data-finish-rings="applied.has('rings') ? 'true' : 'false'"
+      :data-finish-volume="applied.has('volume') ? 'true' : 'false'"
+      :data-finish-regions="applied.has('regions') ? 'true' : 'false'"
+      :data-finish-legend="applied.has('legend') ? 'true' : 'false'"
+      :data-finish-spacing="applied.has('spacing') ? 'true' : 'false'"
       :id="`${figureId}-plot`"
       :data-arrangement="how"
       ref="plot"
@@ -265,6 +291,11 @@ import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import {
+  FINISHES,
+  FINISHES_BY_DEFAULT,
+  type Finish,
+} from '../utils/topic-map-finishes';
+import {
   ARRANGEMENTS,
   ARRANGEMENTS_WITH_HOLDERS,
   homesOf,
@@ -310,6 +341,8 @@ type Mark = {
 type Tie = { handle: string; to: number; x1: number; y1: number; x2: number; y2: number };
 
 const props = defineProps<{
+  /** Which refinements to apply; every one of them when not said. */
+  finishes?: Finish[];
   figureId: string;
   caption: string;
   articles: number;
@@ -330,7 +363,24 @@ const props = defineProps<{
   locale?: Locale;
 }>();
 
-const emit = defineEmits<{ open: [{ key: string; subjects: number[] }]; again: [] }>();
+const emit = defineEmits<{
+  open: [{ key: string; subjects: number[] }];
+  again: [];
+  finishes: [Finish[]];
+}>();
+
+const applied = computed((): ReadonlySet<Finish> =>
+  props.finishes === undefined ? FINISHES_BY_DEFAULT : new Set(props.finishes),
+);
+
+const toggle = (finish: Finish, on: boolean): void => {
+  const now = new Set(applied.value);
+
+  if (on) now.add(finish);
+  else now.delete(finish);
+
+  emit('finishes', FINISHES.filter((one) => now.has(one)));
+};
 
 // The drawing the reader sees: the projection's own coordinates, relaxed so
 // that marks stop covering one another, and moved by hand when a reader
@@ -652,11 +702,46 @@ const build = (): void => {
     });
   }
 
+  const drawn = new Set(laidOutMarks.value.map((mark) => mark.handle));
+
   springs = [
     ...props.links.map((link) => ({ a: keyOfDot(link.from), b: keyOfDot(link.to) })),
     ...(props.ties ?? []).map((tie) => ({ a: keyOfMark(tie.handle), b: keyOfDot(tie.to) })),
+    // A holder is held beside the titles it holds, wherever those settle:
+    // without this it keeps only the seat it was given and drifts away from
+    // them as soon as an arrangement moves them.
+    ...holderSeats.value.flatMap((holder) =>
+      holder.holds
+        .filter((handle) => drawn.has(handle))
+        .map((handle) => ({ a: keyOfHolder(holder.id), b: keyOfMark(handle) })),
+    ),
   ];
+  const byKey = new Map(bodies.map((body) => [body.id, body]));
+
+  anchored = holderSeats.value
+    .map((holder) => ({
+      holder: byKey.get(keyOfHolder(holder.id)),
+      titles: holder.holds
+        .map((handle) => byKey.get(keyOfMark(handle)))
+        .filter((body): body is NonNullable<typeof body> => body !== undefined),
+    }))
+    .filter(
+      (one): one is { holder: NonNullable<typeof one.holder>; titles: typeof one.titles } =>
+        one.holder !== undefined && one.titles.length > 0,
+    );
+
   publish();
+};
+
+// A holder's home is the middle of what it holds, read afresh each tick: a
+// seat worked out once anchors it where its titles stood before the current
+// arrangement moved them, and the home pull then holds it there against the
+// ties, which are six times weaker.
+const reseat = (): void => {
+  for (const { holder, titles } of anchored) {
+    holder.homeX = titles.reduce((sum, one) => sum + one.x, 0) / titles.length;
+    holder.homeY = titles.reduce((sum, one) => sum + one.y, 0) / titles.length;
+  }
 };
 
 const stillness = (): boolean =>
@@ -675,7 +760,8 @@ const run = (): void => {
   const tick = (): void => {
     const elapsed = now() - began;
     heat = heatAt(elapsed, SETTLING);
-    step(bodies, springs, heat, field.value);
+    reseat();
+    step(bodies, springs, heat, field.value, breathing.value);
     publish();
     if (elapsed < SETTLING) frame = requestAnimationFrame(tick);
     else heat = 0;
@@ -687,13 +773,21 @@ const warm = (): void => {
   if (stillness()) {
     // No animation for a reader who asked for less movement: the layout
     // arrives already settled.
-    settle(bodies, springs, 160, field.value);
+    for (let tick = 0; tick < 160; tick += 1) {
+      reseat();
+      step(bodies, springs, Math.max(0.05, 1 - tick / 160), field.value, breathing.value);
+    }
     publish();
     heat = 0;
     return;
   }
   run();
 };
+
+let anchored: { holder: ForceNode; titles: ForceNode[] }[] = [];
+
+// More room between marks when the reader asks for it.
+const breathing = computed((): number => (applied.value.has('spacing') ? 2.2 : 1));
 
 let watcher: ResizeObserver | undefined;
 
