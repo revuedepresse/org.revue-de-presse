@@ -174,6 +174,10 @@ const openFromAddress = async (): Promise<void> => {
 
   if (said === undefined || !model.value || arrived.value) return;
 
+  // Both parts are mounted at once and both can read the address. Only the
+  // one the address's tab shows may act on it.
+  if (partAddressed(route.query.onglet) !== props.part) return;
+
   arrived.value = true;
 
   if (said.kind === 'sujet') {

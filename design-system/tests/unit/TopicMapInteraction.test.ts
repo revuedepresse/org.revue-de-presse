@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import TopicMapReading from '../../src/components/TopicMapReading.vue';
-import { FINISHES } from '../../src/utils/topic-map-finishes';
+import { FINISHES_BY_DEFAULT, FINISHES } from '../../src/utils/topic-map-finishes';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import TopicMapPlot from '../../src/components/TopicMapPlot.vue';
@@ -1403,13 +1403,17 @@ describe('TopicMap — choosing which refinements apply', () => {
     expect([...said].toSorted()).toEqual(['rings', 'ties']);
   });
 
-  it('applies every finish when told of none', async () => {
+  it('applies the finishes it starts with when told of none', async () => {
     const page = mount(TopicMapPlot, { props });
     await nextTick();
 
     const plot = page.find('.rdp-topic-map__plot');
 
-    for (const finish of FINISHES) expect(plot.attributes(`data-finish-${finish}`)).toBe('true');
+    for (const finish of FINISHES) {
+      expect(plot.attributes(`data-finish-${finish}`)).toBe(
+        FINISHES_BY_DEFAULT.has(finish) ? 'true' : 'false',
+      );
+    }
   });
 });
 

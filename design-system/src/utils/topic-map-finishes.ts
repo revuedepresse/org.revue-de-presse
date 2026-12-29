@@ -21,7 +21,12 @@ export const FINISHES: Finish[] = [
   'spacing',
 ];
 
-export const FINISHES_BY_DEFAULT: ReadonlySet<Finish> = new Set(FINISHES);
+// Every finish but the volume tint, which replaces the wash that says
+// which family a subject belongs to. The size already carries the volume,
+// so the tint is offered rather than assumed.
+export const FINISHES_BY_DEFAULT: ReadonlySet<Finish> = new Set(
+  FINISHES.filter((finish) => finish !== 'volume'),
+);
 
 /** The word each finish answers to in an address. */
 const WORDS: Record<Finish, string> = {
