@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const control = vi.hoisted(() => ({ refuseNextRename: false }));
 const renames: Array<{ from: string; to: string; fromBytes: string | null; toBefore: string | null }> = [];
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -10,6 +11,10 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return {
     ...actual,
     rename: vi.fn(async (from: string, to: string) => {
+      if (control.refuseNextRename) {
+        control.refuseNextRename = false;
+        throw new Error('rename refused');
+      }
       const fromBytes = await actual.readFile(from, 'utf8').catch(() => null);
       const toBefore = await actual.readFile(to, 'utf8').catch(() => null);
       renames.push({ from, to, fromBytes, toBefore });
@@ -39,6 +44,7 @@ beforeEach(async () => {
   mediaDir = join(work, 'served');
   source = join(work, 'render.mp4');
   renames.length = 0;
+  control.refuseNextRename = false;
 });
 
 afterEach(async () => {
@@ -85,6 +91,37 @@ describe('stageVideo', () => {
     expect(await readFile(result.path, 'utf8')).toBe('second-render');
   });
 
+  it('restages when the bytes differ at the same length', async () => {
+    await writeFile(source, 'render-AAAA');
+    await stageVideo(source, mediaDir, DATE, LIST);
+    await writeFile(source, 'render-BBBB');
+
+    const result = await stageVideo(source, mediaDir, DATE, LIST);
+
+    expect(result.staged).toBe(true);
+    expect(await readFile(result.path, 'utf8')).toBe('render-BBBB');
+  });
+
+  it('does nothing when only the staged file mtime changed', async () => {
+    await writeFile(source, 'same-bytes');
+    const { path } = await stageVideo(source, mediaDir, DATE, LIST);
+    const later = new Date('2030-01-01T00:00:00Z');
+    await utimes(path, later, later);
+
+    const result = await stageVideo(source, mediaDir, DATE, LIST);
+
+    expect(result.staged).toBe(false);
+  });
+
+  it('removes its temporary file when the rename fails', async () => {
+    await writeFile(source, 'render');
+    control.refuseNextRename = true;
+
+    await expect(stageVideo(source, mediaDir, DATE, LIST)).rejects.toThrow('rename refused');
+
+    expect(await readdir(mediaDir)).toEqual([]);
+  });
+
   it('throws StagingError when the render it was given is not there', async () => {
     await expect(stageVideo(join(work, 'missing.mp4'), mediaDir, DATE, LIST))
       .rejects.toBeInstanceOf(StagingError);
@@ -116,7 +153,6 @@ describe('sweepStaged', () => {
     const recent = join(mediaDir, 'fr-2026-12-28.mp4');
     await writeFile(old, 'old');
     await writeFile(recent, 'recent');
-    // The age comes from the day in the name, so the mtimes are deliberately the wrong way round.
     await utimes(old, justNow, justNow);
     await utimes(recent, longAgo, longAgo);
 
@@ -158,6 +194,17 @@ describe('sweepStaged', () => {
     expect((await readdir(mediaDir)).sort()).toEqual(
       [...strangers, 'fr-2001-01-02.mp4'].sort(),
     );
+  });
+
+  it('leaves a date that only rolls over into another day untouched', async () => {
+    await mkdir(mediaDir, { recursive: true });
+    const rolled = join(mediaDir, 'fr-2001-02-30.mp4'); // Date.parse reads this as March 2
+    await writeFile(rolled, 'not mine');
+
+    const removed = await sweepStaged(mediaDir, 3, now);
+
+    expect(removed).toEqual([]);
+    await expect(stat(rolled)).resolves.toBeDefined();
   });
 
   it('returns an empty list when the directory does not exist', async () => {

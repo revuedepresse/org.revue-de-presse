@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { PUBLISHER_LISTS, type PublisherList } from '@revue-de-presse/social-shared/sidecar';
 
 export class StagingError extends Error {
-  constructor(message: string, public readonly cause?: unknown) {
-    super(message);
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
     this.name = 'StagingError';
   }
 }
 
-// Deterministic on purpose: a same-day retry must reference the same URL.
+// Deterministic: a same-day retry references the same URL.
 export function stagedNameFor(date: string, list: PublisherList): string {
   return `${list}-${date}.mp4`;
 }
@@ -29,7 +29,7 @@ export async function stageVideo(
   try {
     bytes = await readFile(mp4Path);
   } catch (err) {
-    throw new StagingError(`no render to stage at ${mp4Path}`, err);
+    throw new StagingError(`no render to stage at ${mp4Path}`, { cause: err });
   }
 
   await mkdir(mediaDir, { recursive: true });
@@ -39,10 +39,14 @@ export async function stageVideo(
     return { path, staged: false };
   }
 
-  // Unique temporary name in the same directory: same filesystem for rename, and two runs never share a temporary file.
   const tmp = join(mediaDir, `.${stagedNameFor(date, list)}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`);
-  await writeFile(tmp, bytes);
-  await rename(tmp, path);
+  try {
+    await writeFile(tmp, bytes);
+    await rename(tmp, path);
+  } catch (err) {
+    await unlink(tmp).catch(() => undefined);
+    throw err;
+  }
 
   return { path, staged: true };
 }
@@ -52,12 +56,13 @@ const LISTS = PUBLISHER_LISTS.join('|');
 const STAGED = new RegExp(`^(?:${LISTS})-(\\d{4}-\\d{2}-\\d{2})\\.mp4$`);
 const TEMPORARY = new RegExp(`^\\.(?:${LISTS})-(\\d{4}-\\d{2}-\\d{2})\\.mp4\\.\\d+\\.[0-9a-f]{12}\\.tmp$`);
 
-// The day comes from the name, not the mtime: a file's age is a property of the day it belongs to.
+// The day is read from the name, never from the file.
 function dayOf(name: string): number | null {
   const match = STAGED.exec(name) ?? TEMPORARY.exec(name);
   if (match === null) return null;
   const day = Date.parse(`${match[1]}T00:00:00Z`);
-  return Number.isNaN(day) ? null : day;
+  if (Number.isNaN(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) return null;
+  return day;
 }
 
 export async function sweepStaged(mediaDir: string, keepDays: number, now: Date = new Date()): Promise<string[]> {
