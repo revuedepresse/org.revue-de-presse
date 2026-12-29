@@ -180,6 +180,20 @@ describe('renderThread', () => {
     expect(post.indexOf('https://bsky.app/')).toBeLessThan(post.indexOf('Reporterre.net'));
   });
 
+  it('counts bare domains against the post\'s five, cutting the snippet before the one too many', () => {
+    const snippetOf = (text: string): string =>
+      renderThread(sidecar('fr', [text, 'b', 'c']), opts)[1].text.split('\n\n')[1];
+
+    expect(snippetOf('Voir a.fr, b.fr, c.fr, d.fr puis encore A.fr')).toBe('Voir a.fr, b.fr, c.fr, d.fr puis encore A.fr');
+    expect(snippetOf('Voir a.fr, b.fr, c.fr, d.fr puis lemonde.fr ensuite')).toBe('Voir a.fr, b.fr, c.fr, d.fr puis…');
+  });
+
+  it('writes no domain ahead of the item\'s own URL for an outlet unknown by name', () => {
+    const post = renderThread(sidecar('us', ['a', 'b', 'c'], ['bbc.co.uk']), opts)[1].text;
+
+    expect(post.split('\n')[0].split(' — ')[1]).toBe('bbc co');
+  });
+
   it('passes the topic tag as a parameter, never inside the text', () => {
     for (const [list, tag] of [['fr', 'RevueDePresse'], ['coop-medias', 'RevueDePresse'], ['us', 'PressReview']] as const) {
       const posts = renderThread(sidecar(list, ['#Une', '#Deux', '#Trois']), { ...opts, membersUrl });

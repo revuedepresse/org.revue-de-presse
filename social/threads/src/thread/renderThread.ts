@@ -5,7 +5,7 @@ import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-press
 import type { VettedAccount } from '@revue-de-presse/social-shared/revueDePresseClient';
 import type { PhotographedPublication, PublisherList, Sidecar } from '@revue-de-presse/social-shared/sidecar';
 
-import { trimToFit } from './fit.ts';
+import { postLength, trimToFit } from './fit.ts';
 
 export type ThreadPost = { text: string; topicTag: string; videoUrl?: string };
 
@@ -83,6 +83,23 @@ function snippetFrom(text: string): string {
     .trim();
 }
 
+// The platform may link an unschemed domain, so each distinct one takes a link slot.
+const BARE_DOMAIN = /(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}(?![\p{L}\p{N}])/gu;
+const MAX_LINKS = 5;
+
+// Ends the snippet before the domain that, with the item's URL, would exceed MAX_LINKS.
+function withinLinkLimit(snippet: string): string {
+  const domains = new Set<string>();
+  for (const match of snippet.matchAll(BARE_DOMAIN)) {
+    domains.add(match[0].toLowerCase());
+    if (domains.size > MAX_LINKS - 1) {
+      return snippet.slice(0, Math.max(0, snippet.lastIndexOf(' ', match.index)));
+    }
+  }
+
+  return snippet;
+}
+
 // Throws PostTooLong rather than leave the platform to truncate.
 const whole = (text: string): string => trimToFit(text, '', '').text;
 
@@ -97,13 +114,16 @@ function itemText(item: PhotographedPublication, name: string, locale: Locale): 
   const join = '\n\n';
   const snippet = snippetFrom(item.text);
 
-  const full = trimToFit(fixed, snippet, join);
-  if (full.trimmed === 0) return full.text;
+  const linkable = withinLinkLimit(snippet);
+
+  const full = trimToFit(fixed, linkable, join);
+  if (full.trimmed === 0 && linkable === snippet) return full.text;
 
   // Cut again with room for the ellipsis.
-  const cut = trimToFit(`${fixed}…`, snippet, join);
+  const cut = trimToFit(`${fixed}…`, linkable, join);
   const kept = cut.text.slice(`${fixed}…${join}`.length).replace(/[\s,;:.!?-]+$/u, '');
-  logger.info({ rank: item.rank, trimmed: cut.trimmed }, 'renderThread: snippet trimmed');
+  const trimmed = cut.trimmed + postLength(snippet).chars - postLength(linkable).chars;
+  logger.info({ rank: item.rank, trimmed }, 'renderThread: snippet trimmed');
 
   return kept === '' ? fixed : `${fixed}${join}${kept}…`;
 }
@@ -123,7 +143,7 @@ export function renderThread(sidecar: Sidecar, opts: RenderThreadOpts): ThreadPo
   const root = whole(`${LEAD[list](detailed, longDateIn(locale, sidecar.date))}\n\n📱 ${opts.appUrl}`);
   const items = photographed.slice(0, detailed).map((item) => {
     const username = usernames.get(item.screenName);
-    const name = username ? `@${username}` : handleToDisplayName(item.screenName);
+    const name = username ? `@${username}` : handleToDisplayName(item.screenName).replaceAll('.', ' ');
 
     return post(itemText(item, name, locale));
   });
