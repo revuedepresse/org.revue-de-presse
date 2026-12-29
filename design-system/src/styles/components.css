@@ -5024,3 +5024,30 @@
 .rdp-topic-map__finishes {
   margin-block-start: var(--separation-1);
 }
+
+.rdp-bsky-post__illustrations {
+  display: grid;
+  gap: var(--separation-1);
+  margin-block: var(--separation-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdp-bsky-post__illustrations:has(> :nth-child(2)) {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* The room is held from the picture's own proportions, so nothing below
+   it moves when it arrives. */
+.rdp-bsky-post__illustration {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-default);
+}
+
+.rdp-bsky-post__illustration > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

@@ -130,3 +130,59 @@ describe('the list of a year holds that year', () => {
     ).toHaveLength(2);
   });
 });
+
+describe('the pictures a card is given', () => {
+  const record = {
+    handle: 'telerama.bsky.social',
+    at: '2026-01-27T07:03:00',
+    text: 'Le dessin du jour',
+    likes: '378',
+    reposts: '130',
+    url: 'https://bsky.app/profile/did:plc:abc/post/3lx',
+    media: [
+      {
+        thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkrei',
+        full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkrei',
+        alt: 'un dessin',
+        width: 1200,
+        height: 1712,
+      },
+    ],
+  } as unknown as PublicationRecord;
+
+  it('carries the proportions through, so the room is reserved before it loads', () => {
+    const [card] = publicationCards([record]);
+
+    expect(card?.illustrations).toEqual([
+      {
+        src: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkrei',
+        full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkrei',
+        alt: 'un dessin',
+        width: 1200,
+        height: 1712,
+      },
+    ]);
+  });
+
+  it('reads them from our own copies where we keep them', () => {
+    // The addresses recorded point at a cache that is not ours; given a
+    // place of our own, the card is told to read from there instead.
+    const [card] = publicationCards([record], undefined, 'https://example.org/illustrations');
+
+    expect(card?.illustrations?.[0]?.src).toBe(
+      'https://example.org/illustrations/thumbnail/did:plc:abc/bafkrei.jpeg',
+    );
+    expect(card?.illustrations?.[0]?.full).toBe(
+      'https://example.org/illustrations/fullsize/did:plc:abc/bafkrei.jpeg',
+    );
+  });
+
+  it('says a post has a picture only when it has one', () => {
+    const [with_] = publicationCards([record]);
+    const [without] = publicationCards([{ ...record, media: undefined } as PublicationRecord]);
+
+    expect(with_?.hasMedia).toBe(true);
+    expect(without?.hasMedia).toBe(false);
+    expect(without?.illustrations).toBeUndefined();
+  });
+});
