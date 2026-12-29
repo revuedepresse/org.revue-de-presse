@@ -25,3 +25,12 @@ export function displayUrl(url: string): string {
 export function isTruncatedUrl(candidate: string): boolean {
   return /(\.\.\.|…)$/.test(candidate.trim());
 }
+
+// The site an address points at, as a reader would name it. Shown under a
+// link card's headline: when the anchor is the article's title, this is the
+// only way to see where the link goes before following it.
+export function urlHost(url: string): string {
+  const bare = url.replace(/^https?:\/\//, '').replace(/^www\./, '');
+
+  return bare.split(/[/?#]/)[0] ?? '';
+}

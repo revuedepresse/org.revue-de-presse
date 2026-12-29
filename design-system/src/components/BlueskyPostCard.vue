@@ -39,6 +39,14 @@
 
 
     </template></p>
+  <template v-if="!!post.linkUrl">
+    <a class="rdp-bsky-post__card-link" rel="noreferrer nofollow noopener" target="_blank" :href="post.linkUrl"  ><span class="rdp-bsky-post__card-title"   >{{cardTitle}}</span>
+    <template v-if="!!cardHost">
+      <span class="rdp-bsky-post__card-host"   >{{cardHost}}</span>
+    </template>
+    </a>
+  </template>
+
   <template v-if="!!post.hasMedia">
     <MediaPlaceholder  :width="270" :height="160"  ></MediaPlaceholder>
   </template>
@@ -51,7 +59,7 @@
     import { computed } from "vue"
 
 
-  import  { displayUrl, isTruncatedUrl } from '../utils/display-url';
+  import  { displayUrl, isTruncatedUrl, urlHost } from '../utils/display-url';
 import  { refinePostText } from '../utils/post-text';
 import  { t } from '../utils/i18n';
 import  { formatDate, formatTime } from '../utils/intl';
@@ -76,6 +84,11 @@ metrics: {
 };
 hasMedia?: boolean;
 publicationUrl?: string;
+// The article the post attaches as a link card — Bluesky's
+// `app.bsky.embed.external`. Most posts name no address in their text and
+// carry it here instead, so without these the card leads nowhere.
+linkUrl?: string;
+linkTitle?: string;
 // The language of the post text, when the source states one, as a BCP 47
 // tag. Left undefined the body declares nothing and inherits the page's
 // French: a lang="" is invalid, and defaulting to "fr" would assert a
@@ -112,6 +125,17 @@ return `https://bsky.app/profile/${props.post.authorHandle}`;
 })
 const publicationUrl = computed(() => {
 return props.post.publicationUrl ?? `https://bsky.app/profile/${props.post.authorHandle}`;
+})
+const cardHost = computed(() => {
+return props.post.linkUrl === undefined ? '' : urlHost(props.post.linkUrl);
+})
+const cardTitle = computed(() => {
+const title = props.post.linkTitle;
+if (title !== undefined && title !== '') {
+  return title;
+}
+
+return props.post.linkUrl === undefined ? '' : displayUrl(props.post.linkUrl);
 })
 const bodySegments = computed(() => {
 const text = props.post.body ?? '';

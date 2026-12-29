@@ -28,6 +28,8 @@ type RawStatus = {
   publication_id?: string;
   date?: string;
   url?: string;
+  link_url?: string | null;
+  link_title?: string | null;
   status?: RawStatus;
 };
 
@@ -58,6 +60,10 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
     },
     hasMedia: false,
     publicationUrl: item.url,
+    linkUrl: item.link_url ?? undefined,
+    // The card's headline arrives as the publisher wrote it, escapes and
+    // all, exactly as the body does, so it is cleaned the same way.
+    linkTitle: item.link_title ? renderPostBody(item.link_title) : undefined,
   };
 }
 
