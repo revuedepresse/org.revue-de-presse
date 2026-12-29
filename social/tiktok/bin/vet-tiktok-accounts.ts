@@ -16,6 +16,7 @@ import {
   guessedUsername,
   offerCandidate,
   probeProfileBacklink,
+  suffixedUsernames,
 } from '../src/vetting/gather.ts';
 import { DAYS_SURVEYED, rankedRoster } from '../src/vetting/roster.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
@@ -122,6 +123,7 @@ function candidatesFor(handle: string, evidence: Evidence): string[] {
   const guesses = [
     ...(evidence.website === null ? [] : [guessedUsername(evidence.website)]),
     guessedFromHandle(handle),
+    ...(evidence.website === null ? [] : suffixedUsernames(evidence.website)),
   ];
   return [...new Set(guesses.filter((guess) => guess.length >= 3))];
 }
