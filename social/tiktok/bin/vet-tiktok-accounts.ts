@@ -76,16 +76,20 @@ async function main(): Promise<number> {
 
         const tiktokEvidence = gathered.get(TIKTOK.platform) as Evidence;
         const proposed = proposeVerdict(tiktokEvidence, TIKTOK);
-        const tiktok = confirmChosenAccount(proposed, tiktokEvidence, TIKTOK_ACCOUNTS) ?? proposed;
+        const tiktok = confirmChosenAccount(proposed, tiktokEvidence, TIKTOK_ACCOUNTS, TIKTOK) ?? proposed;
         judged.get(TIKTOK.platform)?.push({ evidence: tiktokEvidence, proposal: tiktok });
 
         const threadsEvidence = gathered.get(THREADS.platform) as Evidence;
         if (tiktok.username !== null && !tiktok.needsJudgement) {
           await offerCandidate(threadsEvidence, tiktok.username, THREADS);
         }
+        for (const username of chosenUsernames(handle, THREADS_ACCOUNTS)) {
+          await offerCandidate(threadsEvidence, username, THREADS);
+        }
         const proposedThreads = proposeVerdict(threadsEvidence, THREADS);
         const threads =
-          confirmChosenAccount(proposedThreads, threadsEvidence, THREADS_ACCOUNTS) ?? proposedThreads;
+          confirmChosenAccount(proposedThreads, threadsEvidence, THREADS_ACCOUNTS, THREADS) ??
+          proposedThreads;
         judged.get(THREADS.platform)?.push({ evidence: threadsEvidence, proposal: threads });
       }
     }),

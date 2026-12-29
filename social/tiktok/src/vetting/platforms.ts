@@ -27,7 +27,7 @@ export const TIKTOK: PlatformDescriptor = {
 export const THREADS: PlatformDescriptor = {
   platform: 'threads',
   // A link to one post is no claim on its author's profile.
-  profileLink: /threads\.(?:net|com)\/@([A-Za-z0-9_.]{1,30})(?![A-Za-z0-9_.]|\/post\/)/g,
+  profileLink: /(?<![A-Za-z0-9-])threads\.(?:net|com)\/@([A-Za-z0-9_.]{1,30})(?![A-Za-z0-9_.]|\/post\/)/g,
   oembedUrlFor: (username) =>
     `https://graph.threads.net/v1.0/oembed?url=${encodeURIComponent(`https://www.threads.com/@${username}`)}`,
   readResolution: () => ({ exists: true }),

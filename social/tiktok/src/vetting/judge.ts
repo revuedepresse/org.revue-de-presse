@@ -1,6 +1,6 @@
 import { handleToDisplayName } from '../displayNames.ts';
 import type { Evidence, Resolution } from './evidence.ts';
-import { TIKTOK, type PlatformDescriptor } from './platforms.ts';
+import type { PlatformDescriptor } from './platforms.ts';
 
 // TikTok gives an unclaimed account a numbered display name. A handle whose
 // only name is one of those has nobody behind it.
@@ -34,7 +34,7 @@ export function isUnclaimed(resolution: Resolution | undefined): boolean {
 
 export function proposeVerdict(
   evidence: Evidence,
-  descriptor: PlatformDescriptor = TIKTOK,
+  descriptor: PlatformDescriptor,
 ): Proposal {
   const { publisherHandle, declarations, resolutions } = evidence;
   const resolutionOf = new Map(resolutions.map((r) => [r.username, r]));

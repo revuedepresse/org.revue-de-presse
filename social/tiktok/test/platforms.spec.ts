@@ -58,6 +58,12 @@ describe('THREADS', () => {
     expect(sameAsUsernames(html, THREADS)).toEqual(['propublica']);
   });
 
+  it('takes no account from a hostname that only ends in threads', () => {
+    const html = '<a href="https://mythreads.com/@someone"></a><a href="https://my-threads.net/@other"></a>';
+
+    expect(usernamesIn(html, THREADS)).toEqual([]);
+  });
+
   it('takes no account from a link to a single post', () => {
     const html = '<a href="https://www.threads.net/@somebody/post/C8abc">quoted</a>';
 

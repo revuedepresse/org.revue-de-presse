@@ -1,7 +1,7 @@
 import { websiteFor } from '../websiteFor.ts';
 import { handleToDisplayName } from '../displayNames.ts';
 import { PUBLISHER_WEBSITES } from './publisherWebsites.ts';
-import { TIKTOK, type PlatformDescriptor } from './platforms.ts';
+import type { PlatformDescriptor } from './platforms.ts';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 import {
   DECLARATION_PATHS,
@@ -45,7 +45,7 @@ async function readPage(url: string, fetchImpl: Fetcher): Promise<string | null>
 export async function resolveUsername(
   username: string,
   fetchImpl: Fetcher,
-  descriptor: PlatformDescriptor = TIKTOK,
+  descriptor: PlatformDescriptor,
 ): Promise<Resolution> {
   try {
     const response = await fetchImpl(descriptor.oembedUrlFor(username), {

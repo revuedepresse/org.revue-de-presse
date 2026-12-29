@@ -1,4 +1,4 @@
-import { TIKTOK, type PlatformDescriptor } from './platforms.ts';
+import type { PlatformDescriptor } from './platforms.ts';
 
 // Pages an outlet is likely to declare its accounts on, tried in this order.
 export const DECLARATION_PATHS = ['/', '/about', '/about-us', '/contact'];
@@ -30,7 +30,7 @@ export type Evidence = {
   pagesFailed: string[];
 };
 
-export function usernamesIn(html: string, descriptor: PlatformDescriptor = TIKTOK): string[] {
+export function usernamesIn(html: string, descriptor: PlatformDescriptor): string[] {
   const found = new Set<string>();
   for (const [, username] of html.matchAll(descriptor.profileLink)) {
     if (username !== undefined) found.add(username.replace(/\.$/, '').toLowerCase());
@@ -40,7 +40,7 @@ export function usernamesIn(html: string, descriptor: PlatformDescriptor = TIKTO
 
 // schema.org puts an organisation's own profiles in sameAs, which is a
 // stronger claim than a link anywhere on the page.
-export function sameAsUsernames(html: string, descriptor: PlatformDescriptor = TIKTOK): string[] {
+export function sameAsUsernames(html: string, descriptor: PlatformDescriptor): string[] {
   const found = new Set<string>();
   for (const [, block] of html.matchAll(/"sameAs"\s*:\s*(\[[^\]]*\])/g)) {
     for (const username of usernamesIn(block ?? '', descriptor)) found.add(username);

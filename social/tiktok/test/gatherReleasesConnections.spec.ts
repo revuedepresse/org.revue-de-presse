@@ -18,7 +18,7 @@ function refusal(status: number): { response: Response; cancelled: () => boolean
 describe('a refused request', () => {
   it('releases the connection the oEmbed reply holds', async () => {
     const refused = refusal(400);
-    const resolution = await resolveUsername('nobody', async () => refused.response);
+    const resolution = await resolveUsername('nobody', async () => refused.response, TIKTOK);
 
     expect(resolution).toEqual({ username: 'nobody', exists: false });
     expect(refused.cancelled()).toBe(true);
