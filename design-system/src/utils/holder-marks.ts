@@ -20,6 +20,8 @@ export type Holder = {
   kind: HolderKind;
   holds: Holding[];
   source: string;
+  /** The day the source itself was last revised, ISO-8601. */
+  asOf: string;
   recorded: string;
 };
 
@@ -43,6 +45,44 @@ export type HolderMark = {
  *  A holder of one title would otherwise sit exactly on it, behind the mark
  *  it is there to explain. */
 const CLEARANCE = 7;
+
+/** Whether anybody else holds this holder: an ultimate holder is the one the
+ *  drawing places, because a chain drawn whole buries the map. */
+export const isUltimate = (holders: Holder[], id: string): boolean => {
+  const byId = new Set(holders.map((holder) => holder.id));
+
+  return !holders.some((holder) =>
+    holder.holds.some((one) => one.what === id && byId.has(one.what)),
+  );
+};
+
+/** Every title at the end of a holder's chains, however many companies lie
+ *  between. The titles themselves are whatever is not a holder. */
+export const heldTitles = (holders: Holder[], id: string): string[] => {
+  const byId = new Map(holders.map((holder) => [holder.id, holder]));
+  const titles: string[] = [];
+  const seen = new Set<string>();
+
+  const walk = (at: string): void => {
+    if (seen.has(at)) return;
+
+    seen.add(at);
+
+    for (const { what } of byId.get(at)?.holds ?? []) {
+      if (byId.has(what)) {
+        walk(what);
+
+        continue;
+      }
+
+      if (!titles.includes(what)) titles.push(what);
+    }
+  };
+
+  walk(id);
+
+  return titles;
+};
 
 export const holderMarks = (
   holders: Holder[],

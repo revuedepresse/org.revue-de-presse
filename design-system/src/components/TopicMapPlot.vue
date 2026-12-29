@@ -129,15 +129,21 @@
 
 
       <g v-if="holding === 'shown' && holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
-        <line
+        <g
           v-for="tie in holderTies"
           :key="tie.key"
-          class="rdp-topic-map__holding"
-          :x1="tie.x1"
-          :y1="tie.y1"
-          :x2="tie.x2"
-          :y2="tie.y2"
-        />
+          data-test="holding-tie"
+          :data-kind="tie.kind"
+        >
+          <line
+            class="rdp-topic-map__holding"
+            :x1="tie.x1"
+            :y1="tie.y1"
+            :x2="tie.x2"
+            :y2="tie.y2"
+          />
+          <title>{{ tie.says }}</title>
+        </g>
       </g>
 
       <g
@@ -212,6 +218,17 @@
       {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
     </p>
 
+    <p
+      v-if="holderCredit !== undefined"
+      class="rdp-topic-map__credit"
+      data-test="holding-credit"
+    >
+      {{ t('topic-map.holding.credit', { asOf: holderCredit.asOf }, locale) }}
+      <a :href="holderCredit.source" rel="noreferrer nofollow noopener" target="_blank">{{
+        t('topic-map.holding.credit.source', {}, locale)
+      }}</a>
+    </p>
+
     <TopicMapReading
       :at="reading"
       :cards="cards"
@@ -242,9 +259,15 @@ import { t, type Locale, getLocale } from '../utils/i18n';
 import { wordsOfLabel } from '../utils/publications-by-words';
 import TopicMapReading from './TopicMapReading.vue';
 import ChoiceBar from './ChoiceBar.vue';
-import { ARRANGEMENTS, homesOf, type Arrangement } from '../utils/topic-map-arrangements';
+import {
+  ARRANGEMENTS,
+  ARRANGEMENTS_WITH_HOLDERS,
+  homesOf,
+  type Arrangement,
+} from '../utils/topic-map-arrangements';
+import { holderHomes } from '../utils/holder-homes';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
-import { formatCount, formatExactCount } from '../utils/intl';
+import { formatCount, formatDate, formatExactCount } from '../utils/intl';
 
 type Dot = {
   id: number;
@@ -381,9 +404,16 @@ const holderTies = computed(() =>
 
       if (outlet === undefined) return [];
 
+      const chain = holder.through[handle] ?? [];
+
       return [
         {
           key: `${holder.id}-${handle}`,
+          kind: holder.kind,
+          says:
+            chain.length === 0
+              ? `${holder.label} → ${handle}`
+              : `${holder.label} → ${chain.join(' → ')} → ${handle}`,
           x1: holder.x,
           y1: holder.y,
           x2: outlet.cx,
@@ -395,6 +425,25 @@ const holderTies = computed(() =>
 );
 
 // What a holder holds, and through what, in the reader's own words.
+const holderCredit = computed(() => {
+  const [first] = props.holders ?? [];
+
+  if (first === undefined) return undefined;
+
+  // Split rather than parsed whole: `new Date('2024-12-17')` is UTC midnight,
+  // which reads as November west of Greenwich.
+  const [year, month, day] = first.asOf.split('-').map(Number);
+
+  return {
+    source: first.source,
+    asOf: formatDate(
+      new Date(year ?? 0, (month ?? 1) - 1, day ?? 1),
+      'monthYear',
+      props.locale ?? getLocale(),
+    ),
+  };
+});
+
 const holderSays = (holder: HolderMark): string =>
   holder.holds
     .map((handle) => {
@@ -509,8 +558,10 @@ const familySlot = (dot: { family?: number }): string | undefined => {
   return slot === undefined ? undefined : String(slot);
 };
 
+const onOffer = computed(() => (anyHolder.value ? ARRANGEMENTS_WITH_HOLDERS : ARRANGEMENTS));
+
 const arrangements = computed(() =>
-  ARRANGEMENTS.map((key) => ({
+  onOffer.value.map((key) => ({
     key,
     label: t(`topic-map.arrangement.${key}`, {}, props.locale),
     hint: t(`topic-map.arrangement.${key}.hint`, {}, props.locale),
@@ -519,7 +570,7 @@ const arrangements = computed(() =>
 );
 
 const arrange = (key: string): void => {
-  how.value = (ARRANGEMENTS.find((candidate) => candidate === key) ?? 'reading') as Arrangement;
+  how.value = (onOffer.value.find((candidate) => candidate === key) ?? 'reading') as Arrangement;
   build();
   warm();
 };
@@ -545,21 +596,49 @@ const build = (): void => {
     };
   };
 
+  const byHolder =
+    how.value === 'holders'
+      ? holderHomes(
+          props.holders ?? [],
+          spreadMarks.value.map((mark) => mark.handle),
+          field.value,
+        )
+      : new Map<string, { x: number; y: number }>();
+
+  // A subject stands among the titles that carried it, which is the reverse
+  // of the arrangements that place the subjects first.
+  const among = (id: number, fallback: { cx: number; cy: number }) => {
+    const carriers = (props.ties ?? [])
+      .filter((tie) => tie.to === id)
+      .flatMap((tie) => {
+        const at = byHolder.get(tie.handle);
+
+        return at ? [at] : [];
+      });
+
+    if (carriers.length === 0) return { x: fallback.cx, y: fallback.cy };
+
+    return {
+      x: carriers.reduce((sum, at) => sum + at.x, 0) / carriers.length,
+      y: carriers.reduce((sum, at) => sum + at.y, 0) / carriers.length,
+    };
+  };
+
   bodies = [
     ...spreadDots.value.map((dot) => ({
       id: keyOfDot(dot.id),
       x: dot.cx,
       y: dot.cy,
-      homeX: homeOf(dot).x,
-      homeY: homeOf(dot).y,
+      homeX: how.value === 'holders' ? among(dot.id, dot).x : homeOf(dot).x,
+      homeY: how.value === 'holders' ? among(dot.id, dot).y : homeOf(dot).y,
       r: dot.r,
     })),
     ...spreadMarks.value.map((mark) => ({
       id: keyOfMark(mark.handle),
       x: mark.cx,
       y: mark.cy,
-      homeX: standing(mark.handle, mark).x,
-      homeY: standing(mark.handle, mark).y,
+      homeX: byHolder.get(mark.handle)?.x ?? standing(mark.handle, mark).x,
+      homeY: byHolder.get(mark.handle)?.y ?? standing(mark.handle, mark).y,
       r: mark.r,
     })),
   ];

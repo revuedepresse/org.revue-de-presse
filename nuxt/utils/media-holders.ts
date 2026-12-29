@@ -26,6 +26,8 @@ export type MediaHolder = {
   holds: Holding[];
   /** Where the claim was read. */
   source: string;
+  /** The day the source itself was last revised, ISO-8601. */
+  asOf: string;
   /** The day it was read, ISO-8601. */
   recorded: string;
 };
@@ -112,6 +114,8 @@ export const holdersAsRead = (raw: MediaHolder[], handles: string[]): MediaHolde
     if (holder.label === '') refuse(`${holder.id} has no label`);
     if (!KINDS.includes(holder.kind)) refuse(`${holder.id} is of no known kind: ${holder.kind}`);
     if (holder.source.trim() === '') refuse(`${holder.id} names no source for its holding`);
+    if (holder.asOf.trim() === '')
+      refuse(`${holder.id} does not say when the source it was read from was last revised`);
     if (holder.recorded.trim() === '') refuse(`${holder.id} does not say when it was read`);
     if (holder.holds.length === 0) refuse(`${holder.id} holds nothing`);
 

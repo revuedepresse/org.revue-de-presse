@@ -13,6 +13,9 @@ import { join } from 'node:path';
 import type { HolderKind, MediaHolder, Holding } from '../utils/media-holders';
 
 const SOURCE = 'https://github.com/mdiplo/Medias_francais';
+// The day the source itself last changed, which is what says how old the
+// claims are. Read it from the upstream repository when re-importing.
+const SOURCE_AS_OF = '2024-12-17';
 
 /** The dataset's name for each handle the review carries. Titles it does not
  *  cover — the independent and alternative press, and the wire — are absent
@@ -154,6 +157,7 @@ const main = (): void => {
       kind: kindOf(name),
       holds: what.map((one) => (carried.has(one.what) ? one : { ...one, what: slug(one.what) })),
       source: SOURCE,
+      asOf: SOURCE_AS_OF,
       recorded,
     }))
     .sort((one, other) => one.id.localeCompare(other.id));

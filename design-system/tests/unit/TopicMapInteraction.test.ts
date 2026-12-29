@@ -1082,6 +1082,7 @@ describe('TopicMap — showing and hiding who holds the titles', () => {
       kind: 'person' as const,
       holds: [{ what: 'mediapart.fr', share: 100 }],
       source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
       recorded: '2026-12-29',
     },
   ];
@@ -1123,5 +1124,121 @@ describe('TopicMap — showing and hiding who holds the titles', () => {
     await radios[0]!.setValue(true);
 
     expect(page.findAll('[data-test="holder"]').length).toBe(1);
+  });
+});
+
+describe('TopicMap — crediting where the holdings were read', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  it('credits the source, and links it, where a holding is drawn', () => {
+    const credit = mount(TopicMapPlot, { props: { ...props, holders } }).find(
+      '[data-test="holding-credit"]',
+    );
+
+    expect(credit.exists()).toBe(true);
+    expect(credit.find('a').attributes('href')).toBe('https://github.com/mdiplo/Medias_francais');
+  });
+
+  it('dates the claim by the source, not by the day it was read', () => {
+    // Two years lie between the two, and only the first says whether the
+    // holdings still stand.
+    const credit = mount(TopicMapPlot, { props: { ...props, holders } }).find(
+      '[data-test="holding-credit"]',
+    );
+
+    expect(credit.text()).toContain('2024');
+  });
+
+  it('credits nothing where no holding is recorded', () => {
+    expect(
+      mount(TopicMapPlot, { props }).find('[data-test="holding-credit"]').exists(),
+    ).toBe(false);
+  });
+});
+
+describe('TopicMap — the line from a holder to what it holds', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  it('draws one line per title held', () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+
+    expect(page.findAll('[data-test="holding-tie"]').length).toBe(1);
+  });
+
+  it('marks the line with its holder, so it is read as holding and not as a subject tie', () => {
+    const tie = mount(TopicMapPlot, { props: { ...props, holders } }).find(
+      '[data-test="holding-tie"]',
+    );
+
+    expect(tie.attributes('data-kind')).toBe('person');
+  });
+
+  it('says in words what the line joins', () => {
+    const tie = mount(TopicMapPlot, { props: { ...props, holders } }).find(
+      '[data-test="holding-tie"]',
+    );
+
+    expect(tie.find('title').text()).toContain('Someone');
+    expect(tie.find('title').text()).toContain('mediapart.fr');
+  });
+});
+
+describe('TopicMap — arranging the map around who holds the titles', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  const choices = (page: ReturnType<typeof mount>): string[] =>
+    page.findAll('[data-test="arrangement"] label').map((one) => one.text());
+
+  it('offers the arrangement where a holding is recorded', () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+
+    expect(choices(page).some((label) => /actionnaire/i.test(label))).toBe(true);
+  });
+
+  it('offers it nowhere else, because there would be nothing to gather by', () => {
+    const page = mount(TopicMapPlot, { props });
+
+    expect(choices(page).some((label) => /actionnaire/i.test(label))).toBe(false);
+  });
+
+  it('records the reader\u2019s choice on the drawing', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+    const chosen = page
+      .findAll('[data-test="arrangement"] input[type="radio"]')
+      .at(-1)!;
+
+    await chosen.setValue(true);
+
+    expect(page.find('svg').attributes('data-arrangement')).toBe('holders');
   });
 });

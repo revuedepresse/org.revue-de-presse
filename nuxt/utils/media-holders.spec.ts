@@ -9,6 +9,7 @@ const handles = ['lemonde.fr', 'telerama.bsky.social', 'lefigaro.fr'];
 
 const sourced = {
   source: 'https://www.monde-diplomatique.fr/cartes/PPA',
+  asOf: '2024-12-17',
   recorded: '2026-12-29',
 };
 
@@ -83,6 +84,7 @@ describe('the record of who holds a title', () => {
             kind: 'person',
             holds: [{ what: 'lefigaro.fr', share: 100 }],
             source: '',
+            asOf: '2024-12-17',
             recorded: '2026-12-29',
           },
         ],
@@ -128,5 +130,29 @@ describe('the share a holding carries', () => {
         handles,
       ),
     ).toThrow(/140/);
+  });
+});
+
+describe('a holding record says how old the claim it carries is', () => {
+  const held = {
+    id: 'someone',
+    label: 'Someone',
+    kind: 'person' as const,
+    holds: [{ what: 'lefigaro.fr', share: 100 }],
+  };
+
+  it('refuses a holder that does not date the source it was read from', () => {
+    expect(() =>
+      holdersAsRead([{ ...held, ...sourced, asOf: '  ' }], handles),
+    ).toThrow(/does not say when the source/i);
+  });
+
+  it('keeps the day the source was last revised apart from the day it was read', () => {
+    const [one] = holdersAsRead([{ ...held, ...sourced }], handles);
+
+    // A reader judging "is this still true?" needs the source's own date; the
+    // day we read it says only when the import ran.
+    expect(one?.asOf).toBe('2024-12-17');
+    expect(one?.recorded).toBe('2026-12-29');
   });
 });

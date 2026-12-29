@@ -4,9 +4,13 @@
 // set of homes the simulation springs to, not a drawing of its own: the
 // nodes travel there and keep every other force they had.
 
-export type Arrangement = 'reading' | 'families' | 'volume';
+export type Arrangement = 'reading' | 'families' | 'volume' | 'holders';
 
 export const ARRANGEMENTS: Arrangement[] = ['reading', 'families', 'volume'];
+
+/** Arranging by holder needs a holding to arrange by, so it is offered only
+ *  where one is recorded. */
+export const ARRANGEMENTS_WITH_HOLDERS: Arrangement[] = [...ARRANGEMENTS, 'holders'];
 
 type Dot = {
   id: number;
@@ -68,7 +72,7 @@ const inFamilies = (dots: Dot[], field: Field): Map<number, Spot> => {
 
 export const homesOf = (dots: Dot[], field: Field, how: Arrangement): Map<number, Spot> => {
   const raw: Map<number, Spot> =
-    how === 'reading'
+    how === 'reading' || how === 'holders'
       ? new Map(dots.map((dot) => [dot.id, { x: dot.cx, y: dot.cy }]))
       : how === 'families'
         ? inFamilies(dots, field)

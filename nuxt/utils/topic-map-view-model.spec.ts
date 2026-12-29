@@ -708,6 +708,7 @@ describe('who holds the titles the map draws', () => {
         kind: 'person' as const,
         holds: [{ what: 'lemonde.fr', share: 100 }],
         source: 'https://github.com/mdiplo/Medias_francais',
+        asOf: '2024-12-17',
         recorded: '2026-12-29',
       },
     ];

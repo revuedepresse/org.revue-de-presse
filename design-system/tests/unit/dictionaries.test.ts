@@ -29,6 +29,7 @@ describe('the English dictionaries', () => {
         /revue[- ]de[- ]presse(\.org)?/gi,
         /\d+ rue [^,]+,/gi,
         /Commission Nationale Informatique et Libertés/gi,
+        /Le Monde diplomatique/gi,
       ];
       const withoutTheBrand = (said: string): string =>
         NAMES.reduce((text, name) => text.replace(name, 'a name'), said);
