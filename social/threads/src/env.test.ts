@@ -69,10 +69,12 @@ describe('loadEnv', () => {
   });
 
   it('refuses a log level the logger does not know', () => {
-    for (const level of ['verbose', 'INFO', 'warning']) {
+    for (const level of ['verbose', 'warning']) {
       expect(() => load({ ...DEPLOYED, LOG_LEVEL: level })).toThrow(ConfigError);
     }
     expect(load({ ...DEPLOYED, LOG_LEVEL: 'debug' }).logLevel).toBe('debug');
+    expect(load({ ...DEPLOYED, LOG_LEVEL: 'INFO' }).logLevel).toBe('info');
+    expect(load({ ...DEPLOYED, LOG_LEVEL: 'Warn' }).logLevel).toBe('warn');
     expect(load({ ...DEPLOYED, LOG_LEVEL: '' }).logLevel).toBe('info');
   });
 

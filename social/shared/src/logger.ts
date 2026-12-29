@@ -20,7 +20,26 @@ export function createLogger(options: LoggerOptions = {}): Logger {
   });
 }
 
+// Asked of pino, whose own rule on case is the one to follow.
+function accepts(level: string): boolean {
+  try {
+    pino({ level });
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Built at import, before a publisher has validated anything: it must not throw.
-export const logger = createLogger({
-  level: pino.levels.values[process.env.LOG_LEVEL ?? ''] === undefined ? 'info' : process.env.LOG_LEVEL,
-});
+function sharedLogger(): Logger {
+  const level = process.env.LOG_LEVEL;
+  if (level === undefined || accepts(level)) return createLogger();
+
+  const fallback = createLogger({ level: 'info' });
+  fallback.warn(`LOG_LEVEL ${JSON.stringify(level)} is not a log level; logging at info`);
+
+  return fallback;
+}
+
+export const logger = sharedLogger();

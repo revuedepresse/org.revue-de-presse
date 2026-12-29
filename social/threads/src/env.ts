@@ -50,9 +50,12 @@ const Schema = z.object({
   NEWSLETTER_URL_COOP_MEDIAS: address,
   NEWSLETTER_URL_US:        address,
   COOP_MEDIAS_MEMBERS_URL:  address,
-  LOG_LEVEL:                optionalOf(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'], {
-    error: 'must be a log level: fatal, error, warn, info, debug, trace or silent',
-  })),
+  LOG_LEVEL:                z.preprocess(
+    (value) => typeof value === 'string' ? value.toLowerCase() : value,
+    optionalOf(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'], {
+      error: 'must be a log level: fatal, error, warn, info, debug, trace or silent',
+    })),
+  ),
   TZ:                       optional,
 });
 
