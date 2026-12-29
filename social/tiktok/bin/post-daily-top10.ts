@@ -30,6 +30,7 @@ import {
 } from '@revue-de-presse/social-shared/revueDePresseClient';
 import {
   buildSidecar,
+  artefactsHoldFor,
   sidecarPathFor,
   writeSidecarFile,
 } from '@revue-de-presse/social-shared/sidecar';
@@ -100,92 +101,104 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  let column: CapturedColumn;
-  let ranked: Highlight[];
+  const sidecarPath = sidecarPathFor(OUT_DIR, fileBase);
 
-  try {
-    // Before the browser: a list whose page the site does not serve yet has
-    // nothing to record, and that is a turn not come rather than a failure.
-    await assertEditionPublished(env.NUXT_CAPTURE_URL, date, list);
+  // A repeat run for the same day would capture the same page and render the
+  // same frames: the browser, the render and the reads they need are the
+  // expensive part, and the upload below is not.
+  if (await artefactsHoldFor({ videoPath: mp4Path, sidecarPath, date, list })) {
+    logger.info(
+      { mp4Path, sidecarPath, date, list },
+      'the day\'s video and sidecar are already made; skipping capture and render',
+    );
+  } else {
+    let column: CapturedColumn;
+    let ranked: Highlight[];
 
-    // A sidecar must never outlive the video it describes.
-    await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });
+    try {
+      // Before the browser: a list whose page the site does not serve yet has
+      // nothing to record, and that is a turn not come rather than a failure.
+      await assertEditionPublished(env.NUXT_CAPTURE_URL, date, list);
 
-    column = await captureColumn({
-      baseUrl: env.NUXT_CAPTURE_URL,
+      // A sidecar must never outlive the video it describes.
+      await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });
+
+      column = await captureColumn({
+        baseUrl: env.NUXT_CAPTURE_URL,
+        date,
+        list,
+        itemLimit: env.ITEMS_PER_VIDEO,
+        outDir: OUT_DIR,
+        fileBase,
+      });
+      ranked = await client.fetchTop(date, { list, limit: PAGE_ITEMS_PER_PAGE });
+      assertRankingAgrees(column.publications, ranked.map((h) => h.screenName), { date, list });
+
+      const plan = planPan({
+        distancePx: column.distancePx,
+        targetPanMs: column.targetPanMs,
+        holdTopMs: column.holdTopMs,
+        holdEndMs: column.holdEndMs,
+        fps: env.VIDEO_FPS,
+      });
+      logger.info(
+        {
+          columnPath: column.columnPath,
+          distancePx: column.distancePx,
+          pxPerFrame: Math.round(plan.pxPerFrame * 100) / 100,
+          pxPerSecond: Math.round(plan.pxPerFrame * env.VIDEO_FPS),
+          totalFrames: plan.totalFrames,
+          durationMs: Math.round(plan.durationMs),
+        },
+        'column captured',
+      );
+
+      await renderPan(column, plan, mp4Path, env.VIDEO_FPS);
+      logger.info({ mp4Path }, 'pan rendered');
+
+      // Kept until the render has succeeded, so a failure leaves the frames it
+      // failed on to look at.
+      await rm(column.columnPath, { force: true });
+      if (column.dockPath !== undefined) await rm(column.dockPath, { force: true });
+    } catch (e) {
+      if (e instanceof RenderInvariantError) { logger.error({ err: e.message }, 'invariant'); return 10; }
+      if (e instanceof RenderNavigationError) { logger.error({ err: e.message }, 'nav'); return 11; }
+      if (e instanceof RenderArtifactError) { logger.error({ err: e.message }, 'artifact'); return 12; }
+      if (e instanceof RenderPanError) { logger.error({ err: e.message }, 'pan'); return 15; }
+      if (e instanceof RankingDisagreementError) {
+        logger.error({ err: e.message, list, date }, 'the page captured is not showing the day\'s ranking');
+        return 16;
+      }
+      logger.error({ err: (e as Error).message }, 'render');
+      return 1;
+    }
+
+    const accounts = await loadAccounts(client, (err) =>
+      logger.warn({ err: (err as Error).message }, 'vetted accounts unavailable; using the committed map'),
+    );
+    const caption = buildCaption(
+      column.publications.map((screenName) => ({ screenName })),
       date,
       list,
-      itemLimit: env.ITEMS_PER_VIDEO,
-      outDir: OUT_DIR,
-      fileBase,
-    });
-    ranked = await client.fetchTop(date, { list, limit: PAGE_ITEMS_PER_PAGE });
-    assertRankingAgrees(column.publications, ranked.map((h) => h.screenName), { date, list });
-
-    const plan = planPan({
-      distancePx: column.distancePx,
-      targetPanMs: column.targetPanMs,
-      holdTopMs: column.holdTopMs,
-      holdEndMs: column.holdEndMs,
-      fps: env.VIDEO_FPS,
-    });
-    logger.info(
-      {
-        columnPath: column.columnPath,
-        distancePx: column.distancePx,
-        pxPerFrame: Math.round(plan.pxPerFrame * 100) / 100,
-        pxPerSecond: Math.round(plan.pxPerFrame * env.VIDEO_FPS),
-        totalFrames: plan.totalFrames,
-        durationMs: Math.round(plan.durationMs),
-      },
-      'column captured',
+      accounts,
     );
+    process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
+    process.stdout.write(caption);
+    process.stdout.write('\n--- end caption ---\n');
 
-    await renderPan(column, plan, mp4Path, env.VIDEO_FPS);
-    logger.info({ mp4Path }, 'pan rendered');
-
-    // Kept until the render has succeeded, so a failure leaves the frames it
-    // failed on to look at.
-    await rm(column.columnPath, { force: true });
-    if (column.dockPath !== undefined) await rm(column.dockPath, { force: true });
-  } catch (e) {
-    if (e instanceof RenderInvariantError) { logger.error({ err: e.message }, 'invariant'); return 10; }
-    if (e instanceof RenderNavigationError) { logger.error({ err: e.message }, 'nav'); return 11; }
-    if (e instanceof RenderArtifactError) { logger.error({ err: e.message }, 'artifact'); return 12; }
-    if (e instanceof RenderPanError) { logger.error({ err: e.message }, 'pan'); return 15; }
-    if (e instanceof RankingDisagreementError) {
-      logger.error({ err: e.message, list, date }, 'the page captured is not showing the day\'s ranking');
-      return 16;
+    try {
+      const captionPath = await writeCaptionFile(OUT_DIR, fileBase, caption);
+      logger.info({ captionPath }, 'caption written');
+      const writtenSidecar = await writeSidecarFile(
+        OUT_DIR,
+        fileBase,
+        buildSidecar(column.publications, ranked, { date, list, ranking: DEFAULT_RANKING }),
+      );
+      logger.info({ sidecarPath: writtenSidecar }, 'sidecar written');
+    } catch (e) {
+      logger.error({ err: (e as Error).message }, 'caption or sidecar file');
+      return 14;
     }
-    logger.error({ err: (e as Error).message }, 'render');
-    return 1;
-  }
-
-  const accounts = await loadAccounts(client, (err) =>
-    logger.warn({ err: (err as Error).message }, 'vetted accounts unavailable; using the committed map'),
-  );
-  const caption = buildCaption(
-    column.publications.map((screenName) => ({ screenName })),
-    date,
-    list,
-    accounts,
-  );
-  process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
-  process.stdout.write(caption);
-  process.stdout.write('\n--- end caption ---\n');
-
-  try {
-    const captionPath = await writeCaptionFile(OUT_DIR, fileBase, caption);
-    logger.info({ captionPath }, 'caption written');
-    const sidecarPath = await writeSidecarFile(
-      OUT_DIR,
-      fileBase,
-      buildSidecar(column.publications, ranked, { date, list, ranking: DEFAULT_RANKING }),
-    );
-    logger.info({ sidecarPath }, 'sidecar written');
-  } catch (e) {
-    logger.error({ err: (e as Error).message }, 'caption or sidecar file');
-    return 14;
   }
 
   if (env.DRY_RUN) {

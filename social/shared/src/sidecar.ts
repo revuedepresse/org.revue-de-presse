@@ -1,6 +1,7 @@
 // The record of which publications a render shows, written beside the video.
 
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, stat, writeFile } from 'node:fs/promises';
+import type { Stats } from 'node:fs';
 import { join } from 'node:path';
 import type {
   LegacyPublisherListId,
@@ -160,4 +161,40 @@ function stringAt(value: unknown, at: string): string {
     throw new SidecarError(`${at} is not a string`);
   }
   return value;
+}
+
+/**
+ * Whether a day's video and sidecar are both present and describe that day.
+ *
+ * The production run names its artefacts for the day they describe, so a run
+ * repeated for the same day would capture the same page and render the same
+ * frames again. Reuse is only safe when the sidecar names this day and list —
+ * one from another day cannot stand in — and when it is no older than the
+ * video, which is the invariant the run keeps by removing it before starting.
+ */
+export async function artefactsHoldFor(params: {
+  videoPath: string;
+  sidecarPath: string;
+  date: string;
+  list: PublisherList;
+}): Promise<boolean> {
+  let video: Stats;
+  let sidecarFile: Stats;
+  try {
+    [video, sidecarFile] = await Promise.all([stat(params.videoPath), stat(params.sidecarPath)]);
+  } catch {
+    return false;
+  }
+
+  if (video.size === 0 || sidecarFile.size === 0) return false;
+  if (sidecarFile.mtimeMs < video.mtimeMs) return false;
+
+  let sidecar: Sidecar;
+  try {
+    sidecar = await readSidecarFile(params.sidecarPath);
+  } catch {
+    return false;
+  }
+
+  return sidecar.date === params.date && sidecar.list === params.list;
 }
