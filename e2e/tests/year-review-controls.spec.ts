@@ -97,3 +97,55 @@ test.describe('the year review, under the reader’s thumb', () => {
       .toBeLessThanOrEqual(0.05);
   });
 });
+
+// Arranging by holder moves the titles. It must not crush the subjects: the
+// map is still the subjects, and an arrangement that gathers them all into
+// one corner answers its question by destroying the drawing.
+test.describe('the year review, arranged by who holds the titles', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  const spread = async (page: Page) =>
+    page.evaluate(() => {
+      const first = document.querySelector('[data-test="dot"]');
+      const plot = first?.closest('svg');
+
+      if (!plot) return { tall: 0, wide: 0, height: 1, width: 1 };
+
+      const [, , width, height] = (plot.getAttribute('viewBox') ?? '0 0 1 1')
+        .split(' ')
+        .map(Number);
+      const at = [...plot.querySelectorAll('[data-test="dot"]')].map((dot) => ({
+        x: Number(dot.getAttribute('cx')),
+        y: Number(dot.getAttribute('cy')),
+      }));
+
+      return {
+        tall: Math.max(...at.map((one) => one.y)) - Math.min(...at.map((one) => one.y)),
+        wide: Math.max(...at.map((one) => one.x)) - Math.min(...at.map((one) => one.x)),
+        height: height ?? 1,
+        width: width ?? 1,
+      };
+    });
+
+  test('keeps the subjects spread over the drawing', async ({ page }) => {
+    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
+    await page.waitForTimeout(4000);
+
+    const before = await spread(page);
+
+    const choices = page.locator('[data-test="arrangement"] input[type="radio"]');
+    await choices.nth((await choices.count()) - 1).check();
+    await expect(page.locator('svg[data-arrangement="holders"]')).toBeAttached();
+    await page.waitForTimeout(5000);
+
+    const after = await spread(page);
+
+    // Half of what the subjects covered before is the floor: the arrangement
+    // may gather them, never fold them into a band.
+    expect(
+      after.tall,
+      `the subjects covered ${before.tall.toFixed(0)} of ${before.height} and now cover ${after.tall.toFixed(0)}`,
+    ).toBeGreaterThan(before.tall / 2);
+  });
+});

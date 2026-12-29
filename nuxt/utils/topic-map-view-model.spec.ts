@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { topicMapViewModel, TOPIC_MAP_VIEWBOX } from './topic-map-view-model';
 import type { ReadMap } from './topic-map-as-read';
@@ -719,4 +720,35 @@ describe('who holds the titles the map draws', () => {
   it('carries none where the map records none', () => {
     expect(topicMapViewModel(bare, [2025, 2026]).holders).toBeUndefined();
   });
+});
+
+describe('every node the drawing is given stands inside the drawing', () => {
+  // The subjects are recorded as fractions of the square and the outlets in
+  // units of their own, and both were laid out with the fraction's formula,
+  // so an outlet landed hundreds of units outside the frame. The simulation
+  // moved it back on its first run, so the fault showed only before that: in
+  // the served HTML, and wherever the simulation does not run.
+  const recorded = JSON.parse(
+    readFileSync(
+      new URL('../server/assets/revue-de-l-annee/topic-map.json', import.meta.url),
+      'utf8',
+    ),
+  ) as { lists: { list: string; map: ReadMap }[] };
+
+  for (const list of recorded.lists) {
+    it(`places every title of ${list.list} within the frame`, () => {
+      const view = topicMapViewModel(list.map, [2025, 2026]);
+      const outside = (view.marks ?? []).filter(
+        (mark) =>
+          mark.cx < 0 ||
+          mark.cy < 0 ||
+          mark.cx > TOPIC_MAP_VIEWBOX.width ||
+          mark.cy > TOPIC_MAP_VIEWBOX.height,
+      );
+
+      expect(
+        outside.map((mark) => `${mark.handle} at ${mark.cx.toFixed(0)},${mark.cy.toFixed(0)}`),
+      ).toEqual([]);
+    });
+  }
 });

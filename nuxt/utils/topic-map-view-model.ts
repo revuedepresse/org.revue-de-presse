@@ -314,7 +314,21 @@ export const topicMapViewModel = (
     return closest === undefined ? [] : [closest];
   };
 
+  // The subjects are recorded as fractions of the square; the outlets are
+  // recorded in units of their own and have to be brought onto the same
+  // scale before the square's own formula can place them.
+  const reach = {
+    low: { x: Math.min(...carrying.map((one) => one.x)), y: Math.min(...carrying.map((one) => one.y)) },
+    high: { x: Math.max(...carrying.map((one) => one.x)), y: Math.max(...carrying.map((one) => one.y)) },
+  };
+  const asFraction = (at: number, low: number, high: number): number =>
+    high - low <= 0 ? 0.5 : (at - low) / (high - low);
+
   const marks: TopicMapMark[] = carrying.map((outlet) => {
+    const fraction = {
+      x: asFraction(outlet.x, reach.low.x, reach.high.x),
+      y: asFraction(outlet.y, reach.low.y, reach.high.y),
+    };
     const r =
       loudestOutlet <= 0
         ? MARK_RADIUS.min
@@ -326,11 +340,14 @@ export const topicMapViewModel = (
     return {
       handle: outlet.handle,
       ...(outlet.avatar ? { avatar: outlet.avatar } : {}),
-      cx: r + outlet.x * span.x,
-      cy: r + outlet.y * span.y,
+      cx: r + fraction.x * span.x,
+      cy: r + fraction.y * span.y,
       r,
       articles: held(outlet),
-      subjects: standsOn(outlet, { cx: r + outlet.x * span.x, cy: r + outlet.y * span.y }).flatMap(
+      subjects: standsOn(outlet, {
+        cx: r + fraction.x * span.x,
+        cy: r + fraction.y * span.y,
+      }).flatMap(
         (id) => {
           const label = named.get(id);
           return label === undefined ? [] : [label];
