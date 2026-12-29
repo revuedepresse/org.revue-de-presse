@@ -15,6 +15,13 @@ export type Resolution = {
   authorName?: string;
 };
 
+export type Backlink = {
+  username: string;
+  /** Whether the profile's own page declares the publisher's address. */
+  declaresWebsite: boolean;
+  profileUrl: string;
+};
+
 export type Evidence = {
   publisherHandle: string;
   website: string | null;
@@ -28,7 +35,31 @@ export type Evidence = {
   resolutions: Resolution[];
   pagesRead: string[];
   pagesFailed: string[];
+  /** Profiles read from the platform's side; empty until one is probed. */
+  backlinks: Backlink[];
 };
+
+// The address a publisher is held under, as a profile would print it: no
+// scheme, no www, no path. Comparing whole registrable domains keeps a
+// profile naming "lemonde.fr" from confirming an entry for "monde.fr".
+export function registrableDomain(website: string): string {
+  return website
+    .replace(/^[a-z]+:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/[/?#].*$/, '')
+    .toLowerCase();
+}
+
+export function pageDeclaresWebsite(html: string, website: string): boolean {
+  const domain = registrableDomain(website);
+  if (domain.length < 4) return false;
+
+  // A domain is matched whole. A dot may precede it, the publisher's own host
+  // usually being a subdomain, but a letter or a hyphen may not: another
+  // outlet owns "not-mediapart.fr". Nor may a further label follow it.
+  const escaped = domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-]|\\.[A-Za-z])`, 'i').test(html);
+}
 
 export function usernamesIn(html: string, descriptor: PlatformDescriptor): string[] {
   const found = new Set<string>();

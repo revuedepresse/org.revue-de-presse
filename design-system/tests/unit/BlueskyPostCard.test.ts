@@ -288,14 +288,14 @@ describe('BlueskyPostCard — an avatar that no longer answers', () => {
     return renderToString(createSSRApp({ render: () => h(component, { post }) }));
   };
 
-  // The page is rendered on the server, so the browser meets the dead
-  // address first and draws its broken-picture mark before any of our code
-  // runs. The swap has to be in the markup it is given.
-  it('carries the swap in the markup, not only in code that must hydrate', async () => {
+  // The site forbids inline event handlers, so the stand-in cannot ride in
+  // the markup as an onerror attribute: the browser refuses it and the
+  // broken-picture mark stays. It is bound instead, and the markup must
+  // carry no such attribute for the page to load without a policy error.
+  it('binds the stand-in rather than writing a handler the policy refuses', async () => {
     const html = await render('https://cdn.bsky.app/img/avatar/plain/did:plc:x/retired');
 
-    expect(html).toContain('onerror=');
-    expect(html).toContain('data:image/svg+xml');
+    expect(html).not.toContain('onerror=');
   });
 
   // An outlet with no picture at all keeps its initial, which says which

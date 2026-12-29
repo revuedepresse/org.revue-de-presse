@@ -20,6 +20,7 @@ function evidenceWith(resolutions: Evidence['resolutions']): Evidence {
     website: 'arte.tv',
     websiteSource: 'mapping',
     websiteNamesPublisher: true,
+    backlinks: [],
     declarations: [],
     resolutions,
     pagesRead: [],

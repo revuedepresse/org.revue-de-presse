@@ -206,6 +206,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
     pagesRead: ['https://wired.com/'],
     pagesFailed: [],
     ...over,
+    backlinks: over.backlinks ?? [],
   });
 
   it('accepts an account the publisher declares and that exists', () => {
@@ -388,6 +389,7 @@ describe('an address looked up rather than read off the handle', () => {
       website: 'somewhere-else.fr',
       websiteSource: 'mapping',
       websiteNamesPublisher: false,
+      backlinks: [],
       declarations: [{ username: 'someone', declaredOn: 'https://somewhere-else.fr/', inSameAs: true }],
       resolutions: [{ username: 'someone', exists: true, authorName: 'Télérama' }],
       pagesRead: ['https://somewhere-else.fr/'],
