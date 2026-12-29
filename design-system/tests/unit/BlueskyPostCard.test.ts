@@ -178,3 +178,134 @@ describe('BlueskyPostCard — the article a post links only through its card', (
     expect(html).toMatch(/rdp-bsky-post__card-link[^>]*rel="noreferrer nofollow noopener"/);
   });
 });
+
+describe('BlueskyPostCard — a picture whose proportions nobody stated', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+
+  const render = async (illustrations: unknown[]): Promise<string> => {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    const post = {
+      id: 'a-post',
+      authorName: 'Disclose',
+      authorHandle: 'disclose.ngo',
+      body: 'un texte',
+      publishedAt: new Date('2026-12-24T12:38:00Z'),
+      metrics: { replies: 0, reposts: 0, likes: 0 },
+      illustrations,
+    };
+    return renderToString(createSSRApp({ render: () => h(component, { post }) }));
+  };
+
+  it('never writes an aspect-ratio out of values it does not have', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link' }]);
+
+    expect(html).not.toContain('undefined');
+    expect(html).not.toMatch(/aspect-ratio:\s*(undefined|NaN)/);
+  });
+
+  // The box is the card's, not a claim about the picture: a reserved box of
+  // the wrong shape crops, while no box at all moves the page as it loads.
+  it('marks it as unshaped, so the card gives it a box of its own', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link' }]);
+
+    expect(html).toContain('rdp-bsky-post__illustration--unshaped');
+  });
+
+  it('still reserves the picture’s own room when the shape is known', async () => {
+    const html = await render([
+      { src: 't.jpg', full: 'f.jpg', alt: 'x', kind: 'picture', width: 1200, height: 800 },
+    ]);
+
+    expect(html).toMatch(/aspect-ratio:\s*1200\s*\/\s*800/);
+    expect(html).not.toContain('rdp-bsky-post__illustration--unshaped');
+  });
+});
+
+describe('BlueskyPostCard — the blurred stand-in a picture arrives over', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+  const blur = 'data:image/webp;base64,UklGRg==';
+
+  const render = async (illustrations: unknown[]): Promise<string> => {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    const post = {
+      id: 'a-post',
+      authorName: 'Disclose',
+      authorHandle: 'disclose.ngo',
+      body: 'un texte',
+      publishedAt: new Date('2026-12-24T12:38:00Z'),
+      metrics: { replies: 0, reposts: 0, likes: 0 },
+      illustrations,
+    };
+    return renderToString(createSSRApp({ render: () => h(component, { post }) }));
+  };
+
+  it('holds the stand-in behind the picture, so the box is never bare', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link', blur }]);
+
+    expect(html).toContain('UklGRg==');
+    expect(html).toMatch(/background-image:\s*url\(/);
+  });
+
+  it('asks for no background at all when no stand-in was made', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link' }]);
+
+    expect(html).not.toContain('background-image');
+  });
+
+  it('keeps the stand-in out of the picture the reader is given', async () => {
+    const html = await render([
+      { src: 't.jpg', full: 'f.jpg', alt: 'x', kind: 'picture', width: 1200, height: 800, blur },
+    ]);
+
+    expect(html).toMatch(/<img[^>]+src="t\.jpg"/);
+    expect(html).not.toMatch(/<img[^>]+src="data:image\/webp/);
+  });
+});
+
+describe('BlueskyPostCard — an avatar that no longer answers', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+
+  const render = async (authorAvatarUrl?: string): Promise<string> => {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    const post = {
+      id: 'a-post',
+      authorName: 'Telerama',
+      authorHandle: 'telerama.bsky.social',
+      body: 'un texte',
+      publishedAt: new Date('2026-01-27T08:03:00Z'),
+      metrics: { replies: 0, reposts: 0, likes: 0 },
+      authorAvatarUrl,
+    };
+    return renderToString(createSSRApp({ render: () => h(component, { post }) }));
+  };
+
+  // The site forbids inline event handlers, so the stand-in cannot ride in
+  // the markup as an onerror attribute: the browser refuses it and the
+  // broken-picture mark stays. It is bound instead, and the markup must
+  // carry no such attribute for the page to load without a policy error.
+  it('binds the stand-in rather than writing a handler the policy refuses', async () => {
+    const html = await render('https://cdn.bsky.app/img/avatar/plain/did:plc:x/retired');
+
+    expect(html).not.toContain('onerror=');
+  });
+
+  // An outlet with no picture at all keeps its initial, which says which
+  // outlet it is; the drawn figure says only that a picture is missing, so
+  // it stands in where one was expected and did not come.
+  it('keeps the outlet’s initial where there is no picture to begin with', async () => {
+    const html = await render(undefined);
+
+    expect(html).toContain('post-face-initial');
+    expect(html).toContain('>T<');
+    expect(html).not.toContain('data:image/svg+xml');
+  });
+});

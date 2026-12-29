@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { illustrationsOfStatus } from './highlight-pictures';
+
+describe('the pictures a highlight carries', () => {
+  it('names the small one as the card asks for it, and keeps the large one', () => {
+    expect(
+      illustrationsOfStatus({
+        illustrations: [
+          {
+            thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/one',
+            full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:a/one',
+            alt: 'une photo',
+            kind: 'picture',
+            width: 1000,
+            height: 666,
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        src: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/one',
+        full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:a/one',
+        alt: 'une photo',
+        kind: 'picture',
+        width: 1000,
+        height: 666,
+      },
+    ]);
+  });
+
+  // The card reserves the room a picture needs from its proportions; one
+  // that states none must not arrive carrying empty ones, or the card
+  // reserves a box of nothing and the page jumps when the picture lands.
+  it('leaves the proportions out rather than carrying empty ones', () => {
+    const seen = illustrationsOfStatus({
+      illustrations: [
+        {
+          thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:b/link',
+          full: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:b/link',
+          alt: '',
+          kind: 'link',
+        },
+      ],
+    });
+
+    expect(seen?.[0]).not.toHaveProperty('width');
+    expect(seen?.[0]).not.toHaveProperty('height');
+    expect(seen?.[0]?.kind).toBe('link');
+  });
+
+  it('says nothing where a post showed nothing, so the card draws no box', () => {
+    expect(illustrationsOfStatus({ illustrations: [] })).toBeUndefined();
+    expect(illustrationsOfStatus({})).toBeUndefined();
+  });
+
+  it('refuses an address that is not one a picture is served from', () => {
+    expect(
+      illustrationsOfStatus({
+        illustrations: [{ thumb: 'javascript:alert(1)', full: 'x', alt: '', kind: 'picture' }],
+      }),
+    ).toBeUndefined();
+  });
+});

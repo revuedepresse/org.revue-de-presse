@@ -1,27 +1,36 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { uidForList } from '../../utils/publisher-lists';
 
-declare const globalThis: any;
+import { handing, serverGlobals, type Handler, type StubEvent } from '../../test/nitro';
+
+/** What the fixture states as a member of the collection. */
+type HydraItem = Record<string, unknown>;
+
+/** The body a handler answers with, read as the assertions read it. */
+type AnsweredBody = { statuses?: Record<string, unknown>[]; version?: string };
+
+const handingBody = async (handler: Handler, event: StubEvent): Promise<AnsweredBody> =>
+  (await handing(handler, event)) as AnsweredBody;
 
 beforeEach(() => {
   vi.resetModules();
-  globalThis.useRuntimeConfig = () => ({
+  serverGlobals.useRuntimeConfig = () => ({
     apiBaseUrl: 'https://api.example.test',
     apiClientSecret: 'shared-secret',
   });
-  globalThis.getQuery = (event: any) => event.__query ?? {};
-  globalThis.getCookie = (event: any, name: string) => event.__cookies?.[name];
-  globalThis.createError = (e: any) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
-  globalThis.defineEventHandler = (handler: any) => handler;
+  serverGlobals.getQuery = (event: StubEvent) => event.__query ?? {};
+  serverGlobals.getCookie = (event: StubEvent, name: string) => event.__cookies?.[name];
+  serverGlobals.createError = (e: { statusCode?: number; statusMessage?: string }) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
+  serverGlobals.defineEventHandler = <T,>(handler: Handler<T>) => handler;
 });
 
 afterEach(() => {
-  delete globalThis.useRuntimeConfig;
-  delete globalThis.$fetch;
-  delete globalThis.getQuery;
-  delete globalThis.getCookie;
-  delete globalThis.createError;
-  delete globalThis.defineEventHandler;
+  delete serverGlobals.useRuntimeConfig;
+  delete serverGlobals.$fetch;
+  delete serverGlobals.getQuery;
+  delete serverGlobals.getCookie;
+  delete serverGlobals.createError;
+  delete serverGlobals.defineEventHandler;
 });
 
 function makeEvent(query: Record<string, string>, cookies: Record<string, string> = {}) {
@@ -46,7 +55,7 @@ function makeEvent(query: Record<string, string>, cookies: Record<string, string
 }
 
 
-function makeHydraBody(items: any[]) {
+function makeHydraBody(items: HydraItem[]) {
   return {
     '@context': '/api/contexts/Highlight',
     '@id': '/api/highlights',
@@ -58,20 +67,20 @@ function makeHydraBody(items: any[]) {
 
 describe('GET /api/highlights (Nitro proxy)', () => {
   it('lets the edge keep a settled day, so a crawler does not reach upstream twice', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'test-bearer'),
       refreshApiToken: vi.fn(async () => 'fresh-bearer'),
     }));
     const handler = (await import('./highlights.get')).default;
     const event = makeEvent({ startDate: '2025-05-01', endDate: '2025-05-01' });
-    await handler(event as any);
+    await handing(handler, event);
     expect(event.__headers['cache-control']).toContain('max-age=2592000');
     expect(event.__headers['netlify-cdn-cache-control']).toContain('max-age=2592000');
   });
 
   it('holds today only briefly, because it is still being measured', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'test-bearer'),
       refreshApiToken: vi.fn(async () => 'fresh-bearer'),
@@ -79,13 +88,13 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     const handler = (await import('./highlights.get')).default;
     const today = new Date().toISOString().slice(0, 10);
     const event = makeEvent({ startDate: today, endDate: today });
-    await handler(event as any);
+    await handing(handler, event);
     expect(event.__headers['cache-control']).toContain('max-age=900');
   });
 
   it('calls upstream with Bearer authorization', async () => {
-    let observedHeaders: any = null;
-    globalThis.$fetch = vi.fn(async (_url: string, opts: any) => {
+    let observedHeaders: Record<string, string> | null = null;
+    serverGlobals.$fetch = vi.fn(async (_url: string, opts: { headers?: Record<string, string> }) => {
       observedHeaders = opts.headers;
       return makeHydraBody([]);
     });
@@ -103,7 +112,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
   it('calls /api/highlights, not /api/twitter/highlights', async () => {
     let observedUrl = '';
-    globalThis.$fetch = vi.fn(async (url: string) => {
+    serverGlobals.$fetch = vi.fn(async (url: string) => {
       observedUrl = url;
       return makeHydraBody([]);
     });
@@ -121,7 +130,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
   it('passes itemsPerPage=10 (not pageSize)', async () => {
     let observedUrl = '';
-    globalThis.$fetch = vi.fn(async (url: string) => {
+    serverGlobals.$fetch = vi.fn(async (url: string) => {
       observedUrl = url;
       return makeHydraBody([]);
     });
@@ -139,7 +148,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
   it('forwards list only for lists other than French media', async () => {
     const observedUrls: string[] = [];
-    globalThis.$fetch = vi.fn(async (url: string) => {
+    serverGlobals.$fetch = vi.fn(async (url: string) => {
       observedUrls.push(url);
       return makeHydraBody([]);
     });
@@ -165,7 +174,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
   it('forwards a known ranking, and nothing without one', async () => {
     const observedUrls: string[] = [];
-    globalThis.$fetch = vi.fn(async (url: string) => {
+    serverGlobals.$fetch = vi.fn(async (url: string) => {
       observedUrls.push(url);
       return makeHydraBody([]);
     });
@@ -185,7 +194,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
   });
 
   it('rejects an unknown ranking with 400 without calling upstream', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'b'),
       refreshApiToken: vi.fn(async () => 'b'),
@@ -196,11 +205,11 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     await expect(
       handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', ranking: 'bogus' })),
     ).rejects.toMatchObject({ statusCode: 400 });
-    expect(globalThis.$fetch).not.toHaveBeenCalled();
+    expect(serverGlobals.$fetch).not.toHaveBeenCalled();
   });
 
   it('rejects an unknown list with 400 without calling upstream', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'b'),
       refreshApiToken: vi.fn(async () => 'b'),
@@ -211,11 +220,11 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     await expect(
       handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: '../etc' })),
     ).rejects.toMatchObject({ statusCode: 400 });
-    expect(globalThis.$fetch).not.toHaveBeenCalled();
+    expect(serverGlobals.$fetch).not.toHaveBeenCalled();
   });
 
   it('returns legacy shape so useHighlights is unchanged', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([{
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{
       '@id': '/api/highlights/x',
       publicationId: 'pub-1',
       screenName: 'lemonde.fr',
@@ -233,7 +242,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     }));
 
     const handler = (await import('./highlights.get')).default;
-    const body: any = await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01' }));
+    const body = await handingBody(handler, makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01' }));
 
     expect(body.aggregates).toEqual([]);
     expect(body.statuses).toHaveLength(1);
@@ -245,10 +254,10 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
   it('retries once with refreshed token on 401', async () => {
     let call = 0;
-    globalThis.$fetch = vi.fn(async () => {
+    serverGlobals.$fetch = vi.fn(async () => {
       call++;
       if (call === 1) {
-        const err: any = new Error('Unauthorized');
+        const err = Object.assign(new Error('Unauthorized'), { statusCode: 401 });
         err.statusCode = 401;
         throw err;
       }
@@ -268,7 +277,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
   });
 
   it('throws 400 when startDate/endDate missing', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([]));
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'b'),
       refreshApiToken: vi.fn(async () => 'b'),
@@ -283,10 +292,10 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 describe('a client that has not reloaded yet', () => {
   const ask = async (list: string): Promise<URL> => {
     let asked: URL | undefined;
-    globalThis.$fetch = vi.fn(async (url: string) => {
+    serverGlobals.$fetch = vi.fn(async (url: string) => {
       asked = new URL(url);
       return makeHydraBody([]);
-    }) as unknown as typeof globalThis.$fetch;
+    }) as unknown as typeof serverGlobals.$fetch;
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'b'),
       refreshApiToken: vi.fn(async () => 'b'),
@@ -311,7 +320,7 @@ describe('a client that has not reloaded yet', () => {
   });
 
   it('carries the link card through, so a post that names no address still leads somewhere', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([{
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{
       '@id': '/api/highlights/x',
       publicationId: 'at://did:plc:alter/app.bsky.feed.post/abc',
       screenName: 'alternatives-economiques.fr',
@@ -330,14 +339,14 @@ describe('a client that has not reloaded yet', () => {
     }));
 
     const handler = (await import('./highlights.get')).default;
-    const body: any = await handler(makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
+    const body = await handingBody(handler, makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
 
     expect(body.statuses[0].link_url).toBe('https://www.altereco.media/izo');
     expect(body.statuses[0].link_title).toBe('Magasins Grand Frais : les coûts cachés de la perfection en rayon');
   });
 
   it('leaves the link fields out for a post that carries no card', async () => {
-    globalThis.$fetch = vi.fn(async () => makeHydraBody([{
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{
       '@id': '/api/highlights/x',
       publicationId: 'pub-1',
       screenName: 'humanite.fr',
@@ -354,7 +363,7 @@ describe('a client that has not reloaded yet', () => {
     }));
 
     const handler = (await import('./highlights.get')).default;
-    const body: any = await handler(makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
+    const body = await handingBody(handler, makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
 
     expect(body.statuses[0].link_url).toBeNull();
     expect(body.statuses[0].link_title).toBeNull();

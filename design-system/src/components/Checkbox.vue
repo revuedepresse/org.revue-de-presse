@@ -24,7 +24,7 @@ type CheckboxProps = {
   onChange?: (checked: boolean) => void;
   labelKey?: string;
   label?: string;
-  labelChildren?: any;
+  labelChildren?: string;
   disabled?: boolean;
 };
 

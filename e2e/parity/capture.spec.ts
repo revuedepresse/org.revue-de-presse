@@ -125,7 +125,7 @@ for (const screen of SCREENS) {
       const styles = await locator.evaluate((el, props) => {
         const cs = window.getComputedStyle(el as Element);
         const out: Record<string, string> = {};
-        for (const p of props as string[]) out[p] = cs.getPropertyValue(toKebab(p)) || (cs as any)[p];
+        for (const p of props as string[]) out[p] = cs.getPropertyValue(toKebab(p)) || (cs as unknown as Record<string, string>)[p];
         function toKebab(s: string) {
           return s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
         }

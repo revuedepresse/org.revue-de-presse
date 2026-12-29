@@ -1,4 +1,5 @@
 import { TIKTOK_ENDPOINTS } from './tiktok';
+import { messageOf } from './upstream';
 
 type CachedToken = { value: string; expiresAt: number };
 
@@ -70,7 +71,7 @@ async function mintToken(): Promise<CachedToken> {
     });
   } catch (error) {
     throw new TikTokAuthUnavailable(
-      `TikTok refused the refresh token (${(error as Error).message}); run \`make tiktok-bootstrap\` again`,
+      `TikTok refused the refresh token (${(messageOf(error) ?? 'unknown error')}); run \`make tiktok-bootstrap\` again`,
     );
   }
 

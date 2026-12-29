@@ -1,4 +1,5 @@
 import type { Ref } from 'vue';
+import { illustrationsOfStatus, type ServedPicture } from '~/utils/highlight-pictures';
 import { isDefaultList, type PublisherListId } from '~/utils/publisher-lists';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { renderPostBody } from '../utils/clean-text';
@@ -31,6 +32,11 @@ type RawStatus = {
   link_url?: string | null;
   link_title?: string | null;
   status?: RawStatus;
+  /**
+   * What the post showed. Each field is read as it arrived rather than
+   * trusted, so the members say what the API names, not what it promises.
+   */
+  illustrations?: ServedPicture[];
 };
 
 function deriveAuthorName(handle?: string): string {
@@ -46,6 +52,7 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
   const item = raw.status ?? raw;
   const handle = item.screen_name ?? '';
   const id = item.publication_id ?? item.url ?? Math.random().toString(36).slice(2);
+  const shown = illustrationsOfStatus(item);
   return {
     id,
     authorName: deriveAuthorName(handle),
@@ -58,7 +65,8 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
       reposts: item.reposts ?? 0,
       likes: item.likes ?? 0,
     },
-    hasMedia: false,
+    illustrations: shown,
+    hasMedia: shown !== undefined,
     publicationUrl: item.url,
     linkUrl: item.link_url ?? undefined,
     // The card's headline arrives as the publisher wrote it, escapes and

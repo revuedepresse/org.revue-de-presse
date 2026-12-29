@@ -16,6 +16,7 @@
 // feed still renders with channel metadata and zero items rather than 5xx.
 
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
+import { legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '../utils/upstream';
 import { isDefaultList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
@@ -212,18 +213,18 @@ export default defineNitroPlugin((nitroApp) => {
     const day = yesterdayYmd();
     const url = buildUpstreamUrl(apiBaseUrl, day, source.list);
 
-    const callOnce = async (token: string) =>
-      $fetch<any>(url.toString(), {
+    const callOnce = async (token: string): Promise<unknown> =>
+      $fetch<unknown>(url.toString(), {
         headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
       });
 
-    let upstream: any;
+    let upstream: unknown;
     try {
       const { getApiToken, refreshApiToken } = await import('../utils/apiToken');
       try {
         upstream = await callOnce(await getApiToken());
-      } catch (err: any) {
-        if (err?.statusCode === 401) {
+      } catch (err: unknown) {
+        if (statusOf(err) === 401) {
           upstream = await callOnce(await refreshApiToken());
         } else {
           throw err;
@@ -231,20 +232,16 @@ export default defineNitroPlugin((nitroApp) => {
       }
     } catch (err) {
       log.warn(
-        { day, feed: source.path, list: source.list, err: (err as Error).message },
+        { day, feed: source.path, list: source.list, err: messageOf(err) },
         'upstream fetch failed; emitting empty feed',
       );
       return;
     }
 
     // Adapt Hydra collection → legacy RawStatus[] so mapStatusToFeedItem stays unchanged.
-    const members = Array.isArray(upstream?.['hydra:member'])
-      ? upstream['hydra:member']
-      : Array.isArray(upstream?.member)
-        ? upstream.member
-        : null;
-    const statuses: RawStatus[] = members !== null
-      ? members.map((h: any): RawStatus => ({
+    const members = shapedLike<HydraHighlight>(membersOf(upstream));
+    const statuses: RawStatus[] = members.length > 0
+      ? members.map((h: HydraHighlight): RawStatus => ({
           screen_name: h.screenName,
           publication_id: h.publicationId,
           url: h.url,
@@ -254,7 +251,7 @@ export default defineNitroPlugin((nitroApp) => {
           link_url: h.linkUrl ?? null,
           link_title: h.linkTitle ?? null,
         }))
-      : (upstream?.statuses ?? []);
+      : legacyStatusesOf<RawStatus>(upstream);
 
     for (const raw of statuses) {
       feed.addItem(mapStatusToFeedItem(raw));

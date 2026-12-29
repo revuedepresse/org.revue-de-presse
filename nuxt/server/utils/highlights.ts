@@ -11,6 +11,7 @@
 // default.
 
 import { getApiToken, refreshApiToken } from './apiToken';
+import { membersOf, messageOf, shapedLike, statusOf } from './upstream';
 import { uidForList, isDefaultList } from '../../utils/publisher-lists';
 import { logger } from './logger';
 import type { DigestPost } from '../../utils/markdown-digest';
@@ -74,27 +75,26 @@ export const fetchDigestPosts = async (opts: {
 }): Promise<DigestPost[] | undefined> => {
   const url = buildHighlightsUrl(opts);
 
-  const callOnce = async (token: string) =>
-    $fetch<any>(url.toString(), {
+  const callOnce = async (token: string): Promise<unknown> =>
+    $fetch<unknown>(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
     });
 
   try {
-    let body: any;
+    let body: unknown;
     try {
       body = await callOnce(await getApiToken());
-    } catch (err: any) {
-      if (err?.statusCode === 401) {
+    } catch (err: unknown) {
+      if (statusOf(err) === 401) {
         body = await callOnce(await refreshApiToken());
       } else {
         throw err;
       }
     }
-    const members = body?.['hydra:member'] ?? body?.member ?? [];
-    return mapToDigestPosts(Array.isArray(members) ? members : []);
-  } catch (err: any) {
+    return mapToDigestPosts(shapedLike<HydraHighlight>(membersOf(body)));
+  } catch (err: unknown) {
     log.warn(
-      { day: opts.day, list: opts.list, status: err?.statusCode, err: err?.message },
+      { day: opts.day, list: opts.list, status: statusOf(err), err: messageOf(err) },
       'upstream highlights fetch failed for the Markdown variant',
     );
     return undefined;

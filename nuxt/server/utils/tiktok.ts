@@ -1,5 +1,6 @@
 
 import { isPrivacyLevel, type CreatorInfo } from '../../utils/tiktok';
+import { messageOf } from './upstream';
 
 export const TIKTOK_ENDPOINTS = {
   oauthToken: 'https://open.tiktokapis.com/v2/oauth/token/',
@@ -54,7 +55,7 @@ export async function fetchCreatorInfo(accessToken: string): Promise<CreatorInfo
     });
   } catch (error) {
     throw new TikTokUpstreamError(
-      `creator_info/query failed: ${(error as Error).message}`,
+      `creator_info/query failed: ${(messageOf(error) ?? 'unknown error')}`,
       statusOf(error),
     );
   }
