@@ -182,7 +182,7 @@ async function run(env: Env, deps: DailyDeps): Promise<void> {
 
   const sidecar = await readDay(env);
   const renderPath = await findRender(env);
-  const videoUrl = stagedUrlFor(env.mediaBaseUrl, env.date, env.list);
+  const videoUrl = env.videoUrl ?? stagedUrlFor(env.mediaBaseUrl ?? '', env.date, env.list);
   if (live) {
     await stage(env, renderPath, deps.log);
     await probe(videoUrl, deps);

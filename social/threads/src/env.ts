@@ -38,7 +38,12 @@ const Schema = z.object({
   DATE_OVERRIDE:            optionalOf(z.iso.date('must be a day, YYYY-MM-DD')),
   THREADS_ACCESS_TOKEN:     optional,
   THREADS_USER_ID:          optional,
-  THREADS_MEDIA_BASE_URL:   z.url({ protocol: /^https$/, error: 'must be set to a public https URL' }),
+  THREADS_MEDIA_BASE_URL:   z.url({ protocol: /^https$/, error: 'must be set to a public https URL' })
+                              .optional(),
+  // A URL minted elsewhere, used verbatim. The API mints one that expires and
+  // cannot be guessed; a base URL serves the same file at a predictable name.
+  THREADS_VIDEO_URL:        z.url({ protocol: /^https$/, error: 'must be a public https URL' })
+                              .optional(),
   THREADS_MEDIA_DIR:        z.string({ error: 'must be set' }).min(1, 'must be set'),
   THREADS_RENDER_DIR:       optional,
   API_BASE_URL:             address,
@@ -68,7 +73,9 @@ export type Env = {
   renderDir: string;
   statePath: string;
   mediaDir: string;
-  mediaBaseUrl: string;
+  mediaBaseUrl: string | undefined;
+  /** Used verbatim when present, in place of one built from mediaBaseUrl. */
+  videoUrl: string | undefined;
   accessToken: string;
   userId: string;
   apiBaseUrl: string;
@@ -119,6 +126,12 @@ export function loadEnv(
     if (missing.length > 0) throw new ConfigError(`publishing needs ${missing.join(', ')}`);
   }
 
+  if (env.THREADS_MEDIA_BASE_URL === undefined && env.THREADS_VIDEO_URL === undefined) {
+    throw new ConfigError(
+      'set THREADS_VIDEO_URL to a minted URL, or THREADS_MEDIA_BASE_URL to serve one',
+    );
+  }
+
   const list = env.PUBLISHER_LIST;
   const locale = localeForPublisherList(list);
   const date = env.DATE_OVERRIDE ?? yesterdayIn(TIME_ZONE[locale], now);
@@ -141,6 +154,7 @@ export function loadEnv(
     statePath: statePathFor(renderDir),
     mediaDir: resolve(moduleDir, env.THREADS_MEDIA_DIR),
     mediaBaseUrl: env.THREADS_MEDIA_BASE_URL,
+    videoUrl: env.THREADS_VIDEO_URL,
     accessToken: env.THREADS_ACCESS_TOKEN ?? '',
     userId: env.THREADS_USER_ID ?? '',
     apiBaseUrl: env.API_BASE_URL ?? DEFAULT_API_BASE_URL,

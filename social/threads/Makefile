@@ -51,7 +51,11 @@ cut: ## Cut one permission's clip from the master take (NAME FROM AUTH USE)
 post: ## Post yesterday's thread for one list: make post PUBLISHER_LIST=fr (dry unless PUBLISH_MODE=live)
 	@pnpm --silent post
 
+post-offered: ## Post a thread behind a minted URL: make post-offered PUBLISHER_LIST=fr
+	@PUBLISHER_LIST="$(PUBLISHER_LIST)" ./bin/post-offered-thread.sh
+
 check: ## Typecheck and run the tests
 	@pnpm --silent typecheck && pnpm --silent test:run
 
+.PHONY: post-offered
 .PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish post record prepare cut delete-post demo take check
