@@ -17,6 +17,14 @@ const SOURCE = 'https://github.com/mdiplo/Medias_francais';
 // claims are. Read it from the upstream repository when re-importing.
 const SOURCE_AS_OF = '2024-12-17';
 
+// The page describing each holder, kept here rather than looked up on every
+// build. Only where the title is the holder's own name, or a plain rename of
+// it: a page reached through a redirect can describe something else entirely,
+// and a page wrongly attached to a named person makes a claim about them.
+const PAGES: Record<string, string> = JSON.parse(
+  readFileSync(new URL('./media-holder-pages.json', import.meta.url), 'utf8'),
+) as Record<string, string>;
+
 /** The dataset's name for each handle the review carries. Titles it does not
  *  cover — the independent and alternative press, and the wire — are absent
  *  by the map's own stated choice, not by oversight. */
@@ -158,6 +166,7 @@ const main = (): void => {
       holds: what.map((one) => (carried.has(one.what) ? one : { ...one, what: slug(one.what) })),
       source: SOURCE,
       asOf: SOURCE_AS_OF,
+      ...(PAGES[name] === undefined ? {} : { wikipedia: PAGES[name] }),
       recorded,
     }))
     .sort((one, other) => one.id.localeCompare(other.id));

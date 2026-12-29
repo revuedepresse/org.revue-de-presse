@@ -48,15 +48,17 @@
     <template v-else>
       <p data-test="publications-tally" class="rdp-topic-map__publications-state">
         {{
-          holdsMore
-            ? t(
-                'topic-map.publications.tally-of',
-                { count: tally, held: held, word: said },
-                locale,
-              )
-            : said
-              ? t('topic-map.publications.tally-said', { count: tally, word: said }, locale)
-              : t('topic-map.publications.tally', { count: tally }, locale)
+          holder
+            ? t('topic-map.publications.tally-held', { count: tally, holder }, locale)
+            : holdsMore
+              ? t(
+                  'topic-map.publications.tally-of',
+                  { count: tally, held: held, word: said },
+                  locale,
+                )
+              : said
+                ? t('topic-map.publications.tally-said', { count: tally, word: said }, locale)
+                : t('topic-map.publications.tally', { count: tally }, locale)
         }}
       </p>
       <p
@@ -126,6 +128,8 @@ const props = defineProps<{
   // When a holder is opened, every title it holds: the list keeps what any
   // of them published, rather than one of them.
   presses?: string[];
+  // The holder those titles belong to, where a holder is what was opened.
+  holder?: string;
   pending?: boolean;
   // The year the review walks, named so an empty panel can say which year.
   year?: number;

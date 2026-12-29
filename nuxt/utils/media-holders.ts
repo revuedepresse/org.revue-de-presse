@@ -30,6 +30,8 @@ export type MediaHolder = {
   asOf: string;
   /** The day it was read, ISO-8601. */
   recorded: string;
+  /** The page describing this holder, where one was matched with confidence. */
+  wikipedia?: string;
 };
 
 const refuse = (why: string): never => {
@@ -117,6 +119,14 @@ export const holdersAsRead = (raw: MediaHolder[], handles: string[]): MediaHolde
     if (holder.asOf.trim() === '')
       refuse(`${holder.id} does not say when the source it was read from was last revised`);
     if (holder.recorded.trim() === '') refuse(`${holder.id} does not say when it was read`);
+    // A holder is a named person or company, so a page attached to the wrong
+    // one makes a claim about them: only Wikipedia, and only over https.
+    if (
+      holder.wikipedia !== undefined &&
+      !/^https:\/\/[a-z-]+\.wikipedia\.org\/wiki\/\S+$/.test(holder.wikipedia)
+    ) {
+      refuse(`${holder.id} names ${holder.wikipedia}, which is no page on Wikipedia`);
+    }
     if (holder.holds.length === 0) refuse(`${holder.id} holds nothing`);
 
     for (const { what, share } of holder.holds) {

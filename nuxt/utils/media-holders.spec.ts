@@ -156,3 +156,35 @@ describe('a holding record says how old the claim it carries is', () => {
     expect(one?.recorded).toBe('2026-12-29');
   });
 });
+
+describe('a holder may carry the page that describes it', () => {
+  const held = {
+    id: 'someone',
+    label: 'Someone',
+    kind: 'person' as const,
+    holds: [{ what: 'lefigaro.fr', share: 100 }],
+  };
+
+  it('keeps an address on Wikipedia', () => {
+    const [one] = holdersAsRead(
+      [{ ...held, ...sourced, wikipedia: 'https://fr.wikipedia.org/wiki/Someone' }],
+      handles,
+    );
+
+    expect(one?.wikipedia).toBe('https://fr.wikipedia.org/wiki/Someone');
+  });
+
+  it('refuses an address that is not one', () => {
+    // A holder is a named person or company, and a page wrongly attached to
+    // one makes a claim about them. Only Wikipedia, and only over https.
+    expect(() =>
+      holdersAsRead([{ ...held, ...sourced, wikipedia: 'https://example.com/Someone' }], handles),
+    ).toThrow(/wikipedia/i);
+  });
+
+  it('is content to carry none', () => {
+    const [one] = holdersAsRead([{ ...held, ...sourced }], handles);
+
+    expect(one?.wikipedia).toBeUndefined();
+  });
+});

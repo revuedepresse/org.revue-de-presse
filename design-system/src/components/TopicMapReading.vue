@@ -11,6 +11,15 @@
     <template v-else>
       <p class="rdp-topic-map__reading-name">
         <SourceName v-if="press" :handle="press" />
+        <a
+          v-else-if="holderPage"
+          data-test="holder-page"
+          class="rdp-topic-map__reading-word"
+          :href="holderPage"
+          rel="noreferrer nofollow noopener"
+          target="_blank"
+          >{{ at.name }}</a
+        >
         <span v-else class="rdp-topic-map__reading-word">{{ at.name }}</span>
         <span
           v-if="at.articles > 0 && cards.length === 0"
@@ -28,6 +37,7 @@
         :words="said"
         :press="press"
         :presses="presses"
+        :holder="holder"
         :pending="pending"
         :asked="asked"
         :year="year"
@@ -65,6 +75,11 @@ const props = defineProps<{
   // Several titles at once, as when a holder is opened: the list keeps what
   // any of them published.
   presses?: string[];
+  // Named when a holder is what was opened, so the list can say the titles
+  // are its rather than that they say its name.
+  holder?: string;
+  // Where a reader may read about that holder, when a page was matched.
+  holderPage?: string;
   // The id of the drawing, so a reader deep in a list can go back to it.
   backTo?: string;
   // Passed through to the list, which says what happened.
@@ -103,8 +118,10 @@ const tally = computed(() => formatExactCount(props.at?.articles ?? 0, props.loc
 // keep is matched on its own name, never on nothing: a list matched on
 // nothing holds whatever the page sent back.
 const said = computed(() => {
-  // A press is read by what it published, not by a word it must also say.
+  // A press is read by what it published, not by a word it must also say,
+  // and a holder by what the titles it holds published.
   if (props.press) return [];
+  if (props.presses && props.presses.length > 0) return [];
   const given = (props.words ?? []).filter((word) => word.trim() !== '');
   if (given.length > 0) return given;
   const at = props.at;

@@ -23,6 +23,8 @@ export type Holder = {
   /** The day the source itself was last revised, ISO-8601. */
   asOf: string;
   recorded: string;
+  /** The page describing this holder, where one was matched with confidence. */
+  wikipedia?: string;
 };
 
 export type PlacedOutlet = { handle: string; x: number; y: number };
@@ -30,6 +32,7 @@ export type PlacedOutlet = { handle: string; x: number; y: number };
 export type HolderMark = {
   id: string;
   label: string;
+  wikipedia?: string;
   kind: HolderKind;
   x: number;
   y: number;
@@ -167,6 +170,7 @@ export const holderMarks = (
       id: holder.id,
       label: holder.label,
       kind: holder.kind,
+      ...(holder.wikipedia === undefined ? {} : { wikipedia: holder.wikipedia }),
       x:
         field === undefined
           ? centre.x + step.x * clearance

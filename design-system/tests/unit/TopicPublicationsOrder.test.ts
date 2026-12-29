@@ -139,3 +139,37 @@ describe('the publications under a holder', () => {
     expect(page.find('[data-test="publications-tally"]').text()).toContain('1');
   });
 });
+
+describe('what the tally says of a holder’s publications', () => {
+  const byHand = (id: string, handle: string) => ({
+    id,
+    authorName: handle,
+    authorHandle: handle,
+    body: 'un article',
+    publishedAt: new Date('2026-05-05T10:00:00'),
+    metrics: { replies: 0, reposts: 0, likes: 0 },
+  });
+
+  const mixed = [byHand('1', 'lemonde.fr'), byHand('2', 'afp.com')];
+
+  it('says the publications come from the titles the holder holds', () => {
+    const page = mount(TopicPublicationsList, {
+      props: { cards: mixed, presses: ['lemonde.fr'], holder: 'Bernard Arnault' },
+    });
+
+    const said = page.find('[data-test="publications-tally"]').text();
+
+    expect(said).toContain('Bernard Arnault');
+    expect(said).toMatch(/détenus|détient/i);
+  });
+
+  it('never claims they say the holder’s name, which they do not', () => {
+    // The publications were gathered by who holds the title, not by a word
+    // they contain: "1 publication contains « Bernard Arnault »" is false.
+    const page = mount(TopicPublicationsList, {
+      props: { cards: mixed, presses: ['lemonde.fr'], holder: 'Bernard Arnault' },
+    });
+
+    expect(page.find('[data-test="publications-tally"]').text()).not.toContain('contiennent');
+  });
+});
