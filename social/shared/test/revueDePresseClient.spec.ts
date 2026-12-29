@@ -232,3 +232,94 @@ describe('the counts a day is ranked on', () => {
     expect(url.searchParams.get('ranking')).toBe('end-of-day');
   });
 });
+
+describe('the platform a vetted-accounts call names', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  const client = () =>
+    createRevueDePresseClient({ baseUrl: 'https://api.revue-de-presse.org', clientSecret: 's' });
+
+  const verdict = {
+    publisherHandle: 'lemonde',
+    username: 'lemonde_fr',
+    official: true,
+    evidenceUrl: 'https://x/1',
+    reason: 'declared on its site',
+  };
+
+  function stub(second: Response, third?: Response) {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't', expires_in: 3600, token_type: 'Bearer' }))
+      .mockResolvedValueOnce(second);
+    if (third) {
+      fetchMock.mockResolvedValueOnce(jsonResponse({ access_token: 't2', expires_in: 3600, token_type: 'Bearer' }))
+        .mockResolvedValueOnce(third);
+    }
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  it('asks for the platform it was given', async () => {
+    const fetchMock = stub(jsonResponse({ 'hydra:member': [] }));
+
+    await client().fetchVettedAccounts('threads');
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.get('platform')).toBe('threads');
+  });
+
+  it('asks for nothing when given no platform', async () => {
+    const fetchMock = stub(jsonResponse({ 'hydra:member': [] }));
+
+    await client().fetchVettedAccounts();
+
+    expect(String(fetchMock.mock.calls[1][0])).toBe('https://api.revue-de-presse.org/api/vetted-accounts');
+  });
+
+  it('sends the platform on the batch it posts', async () => {
+    const fetchMock = stub(jsonResponse({ recorded: 1 }));
+
+    await client().recordAccountVerdicts('judge', [verdict], 'threads');
+
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body as string);
+    expect(body.platform).toBe('threads');
+  });
+
+  it('posts no platform key when given none', async () => {
+    const fetchMock = stub(jsonResponse({ recorded: 1 }));
+
+    await client().recordAccountVerdicts('judge', [verdict]);
+
+    expect(fetchMock.mock.calls[1][1].body).toBe(
+      JSON.stringify({ judgedBy: 'judge', verdicts: [verdict] }),
+    );
+  });
+
+  it('mints again once on 401 and keeps the platform', async () => {
+    const fetchMock = stub(new Response('', { status: 401 }), jsonResponse({ 'hydra:member': [] }));
+
+    await client().fetchVettedAccounts('threads');
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(new URL(fetchMock.mock.calls[1][0] as string).searchParams.get('platform')).toBe('threads');
+    expect(new URL(fetchMock.mock.calls[3][0] as string).searchParams.get('platform')).toBe('threads');
+  });
+
+  it('sends an empty platform rather than dropping it, so the API can refuse it', async () => {
+    const fetchMock = stub(jsonResponse({ 'hydra:member': [] }));
+
+    await client().fetchVettedAccounts('' as never);
+
+    expect(new URL(fetchMock.mock.calls[1][0] as string).searchParams.get('platform')).toBe('');
+  });
+
+  it('lets an unknown-platform refusal reach the caller, not an empty list', async () => {
+    const fetchMock = stub(new Response('', { status: 400 }));
+
+    const failure = await client().fetchVettedAccounts('tikctok' as never).catch((e: unknown) => e);
+
+    expect(new URL(fetchMock.mock.calls[1][0] as string).searchParams.get('platform')).toBe('tikctok');
+    expect(failure).toBeInstanceOf(UpstreamError);
+    expect((failure as UpstreamError).statusCode).toBe(400);
+  });
+});

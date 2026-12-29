@@ -4,6 +4,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from '@revue-de-presse/social-shared/logger';
+import { DEFAULT_RANKING } from '@revue-de-presse/addresses/rankings';
 
 import { loadEnv } from '../src/env.ts';
 import {
@@ -25,7 +26,13 @@ import {
 import {
   PAGE_ITEMS_PER_PAGE,
   createRevueDePresseClient,
+  type Highlight,
 } from '@revue-de-presse/social-shared/revueDePresseClient';
+import {
+  buildSidecar,
+  sidecarPathFor,
+  writeSidecarFile,
+} from '@revue-de-presse/social-shared/sidecar';
 import { buildCaption } from '../src/caption.ts';
 import { loadAccounts } from '../src/vetting/accountStore.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
@@ -94,11 +101,15 @@ async function main(): Promise<number> {
     clientSecret: env.API_CLIENT_SECRET,
   });
   let column: CapturedColumn;
+  let ranked: Highlight[];
 
   try {
     // Before the browser: a list whose page the site does not serve yet has
     // nothing to record, and that is a turn not come rather than a failure.
     await assertEditionPublished(env.NUXT_CAPTURE_URL, date, list);
+
+    // A sidecar must never outlive the video it describes.
+    await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });
 
     column = await captureColumn({
       baseUrl: env.NUXT_CAPTURE_URL,
@@ -108,7 +119,7 @@ async function main(): Promise<number> {
       outDir: OUT_DIR,
       fileBase,
     });
-    const ranked = await client.fetchTop(date, { list, limit: PAGE_ITEMS_PER_PAGE });
+    ranked = await client.fetchTop(date, { list, limit: PAGE_ITEMS_PER_PAGE });
     assertRankingAgrees(column.publications, ranked.map((h) => h.screenName), { date, list });
 
     const plan = planPan({
@@ -166,8 +177,14 @@ async function main(): Promise<number> {
   try {
     const captionPath = await writeCaptionFile(OUT_DIR, fileBase, caption);
     logger.info({ captionPath }, 'caption written');
+    const sidecarPath = await writeSidecarFile(
+      OUT_DIR,
+      fileBase,
+      buildSidecar(column.publications, ranked, { date, list, ranking: DEFAULT_RANKING }),
+    );
+    logger.info({ sidecarPath }, 'sidecar written');
   } catch (e) {
-    logger.error({ err: (e as Error).message }, 'caption file');
+    logger.error({ err: (e as Error).message }, 'caption or sidecar file');
     return 14;
   }
 

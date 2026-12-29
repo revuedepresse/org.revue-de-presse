@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { TIKTOK } from '../src/vetting/platforms.ts';
 import {
-  oembedUrlFor,
   sameAsUsernames,
   usernamesIn,
   type Evidence,
 } from '../src/vetting/evidence.ts';
-import { proposeVerdict } from '../src/vetting/judge.ts';
+import { namesTheSameOutlet, proposeVerdict } from '../src/vetting/judge.ts';
 import { mentionFor, TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 import {
   gatherEvidence,
@@ -18,32 +18,32 @@ import { accountsFromVetted, loadAccounts } from '../src/vetting/accountStore.ts
 
 describe('reading a TikTok account off a publisher\u2019s own page', () => {
   it('finds a profile link wherever it sits in the markup', () => {
-    expect(usernamesIn('<a href="https://www.tiktok.com/@wired">TikTok</a>')).toEqual(['wired']);
+    expect(usernamesIn('<a href="https://www.tiktok.com/@wired">TikTok</a>', TIKTOK)).toEqual(['wired']);
   });
 
   it('reads a handle once however often the page repeats it', () => {
     const html = '<a href="https://tiktok.com/@npr"></a><a href="https://www.tiktok.com/@NPR"></a>';
 
-    expect(usernamesIn(html)).toEqual(['npr']);
+    expect(usernamesIn(html, TIKTOK)).toEqual(['npr']);
   });
 
   it('ignores a link to something that is not a profile', () => {
-    expect(usernamesIn('<a href="https://www.tiktok.com/legal/terms">terms</a>')).toEqual([]);
+    expect(usernamesIn('<a href="https://www.tiktok.com/legal/terms">terms</a>', TIKTOK)).toEqual([]);
   });
 
   it('marks a handle the page declares as the organisation\u2019s own', () => {
     const html = '{"@type":"Organization","sameAs":["https://www.tiktok.com/@cnn","https://x.com/cnn"]}';
 
-    expect(sameAsUsernames(html)).toEqual(['cnn']);
-    expect(usernamesIn(html)).toEqual(['cnn']);
+    expect(sameAsUsernames(html, TIKTOK)).toEqual(['cnn']);
+    expect(usernamesIn(html, TIKTOK)).toEqual(['cnn']);
   });
 
   it('does not treat a link elsewhere on the page as a sameAs claim', () => {
-    expect(sameAsUsernames('<a href="https://www.tiktok.com/@someone">x</a>')).toEqual([]);
+    expect(sameAsUsernames('<a href="https://www.tiktok.com/@someone">x</a>', TIKTOK)).toEqual([]);
   });
 
   it('asks oEmbed about a profile, not a video', () => {
-    expect(oembedUrlFor('npr')).toBe(
+    expect(TIKTOK.oembedUrlFor('npr')).toBe(
       'https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40npr',
     );
   });
@@ -55,6 +55,9 @@ describe('reading a TikTok account off a publisher\u2019s own page', () => {
 });
 
 describe('gathering the evidence a judgement is made from', () => {
+  const tiktokEvidence = async (publisherHandle: string, web: Fetcher) =>
+    (await gatherEvidence(publisherHandle, [TIKTOK], web)).get('tiktok') as Evidence;
+
   const page = (body: string) => new Response(body, { status: 200 });
 
   function fakeWeb(pages: Record<string, string>, resolving: readonly string[]): Fetcher {
@@ -71,7 +74,7 @@ describe('gathering the evidence a judgement is made from', () => {
   }
 
   it('records which page declared the account, and whether it was a sameAs claim', async () => {
-    const evidence = await gatherEvidence(
+    const evidence = await tiktokEvidence(
       'wired.com',
       fakeWeb(
         { 'https://wired.com/about': '{"sameAs":["https://www.tiktok.com/@wired"]}' },
@@ -91,34 +94,34 @@ describe('gathering the evidence a judgement is made from', () => {
   });
 
   it('offers the guessed handle as a candidate when no page declares one', async () => {
-    const evidence = await gatherEvidence('npr.org', fakeWeb({ 'https://npr.org/': '<p/>' }, ['npr']));
+    const evidence = await tiktokEvidence('npr.org', fakeWeb({ 'https://npr.org/': '<p/>' }, ['npr']));
 
     expect(evidence.declarations).toEqual([]);
     expect(evidence.resolutions).toEqual([{ username: 'npr', exists: true, authorName: 'npr' }]);
   });
 
   it('reports a handle that resolves to nothing rather than omitting it', async () => {
-    const evidence = await gatherEvidence('nosuch.org', fakeWeb({ 'https://nosuch.org/': '<p/>' }, []));
+    const evidence = await tiktokEvidence('nosuch.org', fakeWeb({ 'https://nosuch.org/': '<p/>' }, []));
 
     expect(evidence.resolutions).toEqual([{ username: 'nosuch', exists: false }]);
   });
 
   it('notes the pages it could not read, so a thin bundle is not read as an absence', async () => {
-    const evidence = await gatherEvidence('blocked.org', fakeWeb({}, []));
+    const evidence = await tiktokEvidence('blocked.org', fakeWeb({}, []));
 
     expect(evidence.pagesRead).toEqual([]);
     expect(evidence.pagesFailed).toHaveLength(4);
   });
 
   it('checks nothing for a publisher with no address, read or looked up', async () => {
-    const evidence = await gatherEvidence('nobody-knows-this.bsky.social', fakeWeb({}, []));
+    const evidence = await tiktokEvidence('nobody-knows-this.bsky.social', fakeWeb({}, []));
 
     expect(evidence.website).toBeNull();
     expect(evidence.pagesFailed).toEqual([]);
   });
 
   it('falls back to the address held for a publisher the handle cannot give one', async () => {
-    const evidence = await gatherEvidence(
+    const evidence = await tiktokEvidence(
       'telerama.bsky.social',
       fakeWeb({ 'https://telerama.fr/': '<title>Télérama</title>' }, []),
     );
@@ -209,7 +212,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
     const verdict = proposeVerdict(bundle({
       declarations: [{ username: 'wired', declaredOn: 'https://wired.com/', inSameAs: false }],
       resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED' }],
-    }));
+    }), TIKTOK);
 
     expect(verdict).toMatchObject({ username: 'wired', official: true, needsJudgement: false });
     expect(verdict.evidenceUrl).toBe('https://wired.com/');
@@ -219,7 +222,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
     const verdict = proposeVerdict(bundle({
       declarations: [{ username: 'wired', declaredOn: 'https://wired.com/', inSameAs: false }],
       resolutions: [{ username: 'wired', exists: false }],
-    }));
+    }), TIKTOK);
 
     expect(verdict.official).toBe(false);
     expect(verdict.username).toBeNull();
@@ -231,7 +234,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
       website: 'disclose.ngo',
       declarations: [{ username: 'akakpo1992', declaredOn: 'https://disclose.ngo/', inSameAs: false }],
       resolutions: [{ username: 'akakpo1992', exists: true, authorName: 'bienvenido' }],
-    }));
+    }), TIKTOK);
 
     expect(verdict.official).toBe(false);
     expect(verdict.username).toBeNull();
@@ -242,7 +245,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
     const verdict = proposeVerdict(bundle({
       declarations: [{ username: 'wired', declaredOn: 'https://wired.com/', inSameAs: false }],
       resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED.COM' }],
-    }));
+    }), TIKTOK);
 
     expect(verdict).toMatchObject({ username: 'wired', official: true });
   });
@@ -256,7 +259,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
         { username: 'france24_en', exists: true, authorName: 'FRANCE 24 English' },
         { username: 'france24', exists: true, authorName: 'FRANCE 24' },
       ],
-    }));
+    }), TIKTOK);
 
     expect(verdict.needsJudgement).toBe(true);
     expect(verdict.alternatives).toContain('france24');
@@ -265,7 +268,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
   it('refuses an existing account that the publisher never declared', () => {
     const verdict = proposeVerdict(bundle({
       resolutions: [{ username: 'wired', exists: true, authorName: 'WIRED' }],
-    }));
+    }), TIKTOK);
 
     expect(verdict.official).toBe(false);
     expect(verdict.reason).toContain('declares no account');
@@ -277,14 +280,14 @@ describe('judging whether an account is the publisher\u2019s own', () => {
       publisherHandle: 'wsj.com',
       website: 'wsj.com',
       resolutions: [{ username: 'wsj', exists: true, authorName: 'user9670320074756' }],
-    }));
+    }), TIKTOK);
 
     expect(verdict.reason).toContain('unclaimed');
     expect(verdict.official).toBe(false);
   });
 
   it('separates a publisher that declared nothing from one it could not read', () => {
-    expect(proposeVerdict(bundle({ pagesRead: [], pagesFailed: ['https://wired.com/'] })).reason)
+    expect(proposeVerdict(bundle({ pagesRead: [], pagesFailed: ['https://wired.com/'] }), TIKTOK).reason)
       .toBe('none of its pages could be read');
   });
 
@@ -300,7 +303,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
         { username: 'vox', exists: true, authorName: 'Vox' },
         { username: 'voxdotcom', exists: true, authorName: 'Vox' },
       ],
-    }));
+    }), TIKTOK);
 
     expect(verdict.username).toBe('voxdotcom');
     expect(verdict.alternatives).toEqual(['vox']);
@@ -318,7 +321,7 @@ describe('judging whether an account is the publisher\u2019s own', () => {
         { username: 'ctinsider', exists: true, authorName: 'CT Insider' },
         { username: 'sfchronicle', exists: true, authorName: 'San Francisco Chronicle' },
       ],
-    }));
+    }), TIKTOK);
 
     expect(verdict.username).toBe('sfchronicle');
   });
@@ -333,13 +336,13 @@ describe('judging whether an account is the publisher\u2019s own', () => {
         { username: 'wiredone', exists: true, authorName: 'Something Else' },
         { username: 'wiredtwo', exists: true, authorName: 'Another Thing' },
       ],
-    }));
+    }), TIKTOK);
 
     expect(verdict.needsJudgement).toBe(true);
   });
 
   it('checks nothing for a publisher with no website', () => {
-    const verdict = proposeVerdict(bundle({ website: null, pagesRead: [] }));
+    const verdict = proposeVerdict(bundle({ website: null, pagesRead: [] }), TIKTOK);
 
     expect(verdict.official).toBe(false);
     expect(verdict.reason).toContain('no website of its own');
@@ -389,9 +392,17 @@ describe('an address looked up rather than read off the handle', () => {
       resolutions: [{ username: 'someone', exists: true, authorName: 'Télérama' }],
       pagesRead: ['https://somewhere-else.fr/'],
       pagesFailed: [],
-    });
+    }, TIKTOK);
 
     expect(verdict.official).toBe(false);
     expect(verdict.reason).toContain('does not name it');
+  });
+});
+
+describe('an outlet written with accents or articles on a profile', () => {
+  it('is still matched by the name its handle carries', () => {
+    expect(namesTheSameOutlet('Alternatives Economiques', 'alternatives-economiques.fr')).toBe(true);
+    expect(namesTheSameOutlet('lecanardenchaine', 'lecanardenchaine.fr')).toBe(true);
+    expect(pageNamesPublisher('<a href="https://mob-media.info">', 'mob-media.info')).toBe(true);
   });
 });

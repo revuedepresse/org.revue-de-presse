@@ -113,6 +113,9 @@ importers:
 
   threads:
     dependencies:
+      '@revue-de-presse/addresses':
+        specifier: link:../../packages/addresses
+        version: link:../../packages/addresses
       '@revue-de-presse/social-shared':
         specifier: workspace:*
         version: link:../shared

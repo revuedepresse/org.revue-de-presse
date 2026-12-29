@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { withholdsVerdict } from '../src/vetting/informative.ts';
-import { gatherEvidence } from '../src/vetting/gather.ts';
+import { gatherEvidence, type Fetcher } from '../src/vetting/gather.ts';
 import type { Evidence } from '../src/vetting/evidence.ts';
+import { TIKTOK } from '../src/vetting/platforms.ts';
 
 function evidence(over: Partial<Evidence> = {}): Evidence {
   return {
@@ -16,6 +17,10 @@ function evidence(over: Partial<Evidence> = {}): Evidence {
     pagesFailed: [],
     ...over,
   };
+}
+
+async function gatherTikTok(publisherHandle: string, web: Fetcher): Promise<Evidence> {
+  return (await gatherEvidence(publisherHandle, [TIKTOK], web)).get('tiktok') as Evidence;
 }
 
 const CHALLENGE =
@@ -46,7 +51,7 @@ describe('withholding a verdict a run cannot justify', () => {
   });
 
   it('withholds for a bot challenge served with 200', async () => {
-    const gathered = await gatherEvidence('sfchronicle.com', async (url) =>
+    const gathered = await gatherTikTok('sfchronicle.com', async (url) =>
       url.includes('oembed')
         ? new Response(JSON.stringify({ author_name: 'San Francisco Chronicle' }), { status: 200 })
         : new Response(CHALLENGE, { status: 200 }),
@@ -59,7 +64,7 @@ describe('withholding a verdict a run cannot justify', () => {
 
   it('reports the same publisher when its real pages come back', async () => {
     const real = '<html><body><h1>San Francisco Chronicle</h1></body></html>';
-    const gathered = await gatherEvidence('sfchronicle.com', async (url) =>
+    const gathered = await gatherTikTok('sfchronicle.com', async (url) =>
       url.includes('oembed')
         ? new Response(JSON.stringify({ author_name: 'San Francisco Chronicle' }), { status: 200 })
         : new Response(real, { status: 200 }),

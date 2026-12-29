@@ -1,9 +1,10 @@
 import { websiteFor } from '../websiteFor.ts';
-import { handleToDisplayName } from '../displayNames.ts';
+import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
 import { PUBLISHER_WEBSITES } from './publisherWebsites.ts';
+import type { PlatformDescriptor } from './platforms.ts';
+import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 import {
   DECLARATION_PATHS,
-  oembedUrlFor,
   sameAsUsernames,
   usernamesIn,
   type Declaration,
@@ -41,9 +42,13 @@ async function readPage(url: string, fetchImpl: Fetcher): Promise<string | null>
   }
 }
 
-export async function resolveUsername(username: string, fetchImpl: Fetcher): Promise<Resolution> {
+export async function resolveUsername(
+  username: string,
+  fetchImpl: Fetcher,
+  descriptor: PlatformDescriptor,
+): Promise<Resolution> {
   try {
-    const response = await fetchImpl(oembedUrlFor(username), {
+    const response = await fetchImpl(descriptor.oembedUrlFor(username), {
       headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(20_000),
     });
@@ -52,15 +57,21 @@ export async function resolveUsername(username: string, fetchImpl: Fetcher): Pro
       return { username, exists: false };
     }
 
-    const body = (await response.json()) as { author_name?: unknown };
-    return {
-      username,
-      exists: true,
-      ...(typeof body.author_name === 'string' ? { authorName: body.author_name } : {}),
-    };
+    return { username, ...descriptor.readResolution(await response.json()) };
   } catch {
     return { username, exists: false };
   }
+}
+
+/** Resolves a candidate learnt after the crawl, unless it was already asked about. */
+export async function offerCandidate(
+  evidence: Evidence,
+  username: string,
+  descriptor: PlatformDescriptor,
+  fetchImpl: Fetcher = fetch,
+): Promise<void> {
+  if (evidence.resolutions.some((resolution) => resolution.username === username)) return;
+  evidence.resolutions.push(await resolveUsername(username, fetchImpl, descriptor));
 }
 
 // The obvious guess, offered to the judge as a candidate and never as a fact:
@@ -79,80 +90,98 @@ export function guessedFromHandle(publisherHandle: string): string {
 // what stops a wrong entry in the lookup from vetting another outlet's
 // account.
 export function pageNamesPublisher(html: string, publisherHandle: string): boolean {
-  const name = handleToDisplayName(publisherHandle).toLowerCase();
+  const name = handleToMatchingName(publisherHandle).toLowerCase();
   if (name.length < 4) return false;
 
   const flattened = html.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
   return flattened.includes(name.replace(/[^a-z0-9]+/g, ' ').trim());
 }
 
+function noteDeclarations(
+  declared: Map<string, Declaration>,
+  html: string,
+  url: string,
+  descriptor: PlatformDescriptor,
+): void {
+  const strong = new Set(sameAsUsernames(html, descriptor));
+  for (const username of usernamesIn(html, descriptor)) {
+    const seen = declared.get(username);
+    if (seen === undefined) {
+      declared.set(username, { username, declaredOn: url, inSameAs: strong.has(username) });
+    } else if (strong.has(username) && !seen.inSameAs) {
+      declared.set(username, { ...seen, declaredOn: url, inSameAs: true });
+    }
+  }
+}
+
+/** One crawl of the publisher's pages, answering for every platform asked about. */
 export async function gatherEvidence(
   publisherHandle: string,
+  descriptors: readonly PlatformDescriptor[],
   fetchImpl: Fetcher = fetch,
   alsoProbe: readonly string[] = [],
-): Promise<Evidence> {
+): Promise<Map<SocialPlatform, Evidence>> {
   const fromHandle = websiteFor(publisherHandle);
   const website = fromHandle ?? PUBLISHER_WEBSITES[publisherHandle] ?? null;
   const websiteSource = fromHandle === null && website !== null ? 'mapping' : 'handle';
-  const evidence: Evidence = {
-    publisherHandle,
-    website,
-    websiteSource,
-    websiteNamesPublisher: websiteSource === 'handle',
-    pagesNamedPublisher: false,
-    declarations: [],
-    resolutions: [],
-    pagesRead: [],
-    pagesFailed: [],
-  };
-  if (website === null) {
-    for (const username of new Set(alsoProbe)) {
-      evidence.resolutions.push(await resolveUsername(username, fetchImpl));
-    }
-    return evidence;
-  }
+  let websiteNamesPublisher = websiteSource === 'handle';
+  let pagesNamedPublisher = false;
+  const pagesRead: string[] = [];
+  const pagesFailed: string[] = [];
+  const platforms = descriptors.map((descriptor) => ({
+    descriptor,
+    declared: new Map<string, Declaration>(),
+  }));
 
-  const declared = new Map<string, Declaration>();
-  for (const path of DECLARATION_PATHS) {
+  for (const path of website === null ? [] : DECLARATION_PATHS) {
     const url = `https://${website}${path}`;
     const html = await readPage(url, fetchImpl);
     if (html === null) {
-      evidence.pagesFailed.push(url);
+      pagesFailed.push(url);
       continue;
     }
-    evidence.pagesRead.push(url);
+    pagesRead.push(url);
     if (pageNamesPublisher(html, publisherHandle)) {
-      evidence.pagesNamedPublisher = true;
+      pagesNamedPublisher = true;
       if (websiteSource === 'mapping') {
-        evidence.websiteNamesPublisher = true;
+        websiteNamesPublisher = true;
       }
     }
 
-    const strong = new Set(sameAsUsernames(html));
-    for (const username of usernamesIn(html)) {
-      const seen = declared.get(username);
-      if (seen === undefined) {
-        declared.set(username, { username, declaredOn: url, inSameAs: strong.has(username) });
-      } else if (strong.has(username) && !seen.inSameAs) {
-        declared.set(username, { ...seen, declaredOn: url, inSameAs: true });
-      }
+    for (const { descriptor, declared } of platforms) {
+      noteDeclarations(declared, html, url, descriptor);
     }
   }
-  evidence.declarations = [...declared.values()];
 
-  const candidates = new Set(
-    [
-      ...declared.keys(),
-      guessedUsername(website),
-      guessedFromHandle(publisherHandle),
-      ...alsoProbe,
-    ].filter(
-      (username) => username !== '',
-    ),
-  );
-  for (const username of candidates) {
-    evidence.resolutions.push(await resolveUsername(username, fetchImpl));
+  const gathered = new Map<SocialPlatform, Evidence>();
+  for (const { descriptor, declared } of platforms) {
+    const candidates = new Set(
+      website === null
+        ? alsoProbe
+        : [
+            ...declared.keys(),
+            guessedUsername(website),
+            guessedFromHandle(publisherHandle),
+            ...alsoProbe,
+          ].filter((username) => username !== ''),
+    );
+    const resolutions: Resolution[] = [];
+    for (const username of candidates) {
+      resolutions.push(await resolveUsername(username, fetchImpl, descriptor));
+    }
+
+    gathered.set(descriptor.platform, {
+      publisherHandle,
+      website,
+      websiteSource,
+      websiteNamesPublisher,
+      pagesNamedPublisher,
+      declarations: [...declared.values()],
+      resolutions,
+      pagesRead: [...pagesRead],
+      pagesFailed: [...pagesFailed],
+    });
   }
 
-  return evidence;
+  return gathered;
 }

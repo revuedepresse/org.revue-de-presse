@@ -7,16 +7,25 @@ import { PUBLISHER_LISTS } from '../src/types.ts';
 import {
   createRevueDePresseClient,
   PAGE_ITEMS_PER_PAGE,
+  type RevueDePresseClient,
 } from '@revue-de-presse/social-shared/revueDePresseClient';
 import { createLogger } from '@revue-de-presse/social-shared/logger';
-import { gatherEvidence } from '../src/vetting/gather.ts';
+import { gatherEvidence, offerCandidate } from '../src/vetting/gather.ts';
 import { DAYS_SURVEYED, rankedRoster } from '../src/vetting/roster.ts';
 import { proposeVerdict } from '../src/vetting/judge.ts';
 import { chosenUsernames, confirmChosenAccount } from '../src/vetting/confirmChoice.ts';
 import { withholdsVerdict } from '../src/vetting/informative.ts';
-import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
+import { DESCRIPTORS, THREADS, TIKTOK } from '../src/vetting/platforms.ts';
+import { TIKTOK_ACCOUNTS, type TikTokAccount } from '../src/tiktokMentions.ts';
 
 import type { Evidence } from '../src/vetting/evidence.ts';
+import type { Proposal } from '../src/vetting/judge.ts';
+import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
+
+type Judged = { evidence: Evidence; proposal: Proposal };
+
+// No person has chosen a Threads account yet: a withheld verdict mentions nobody.
+const THREADS_ACCOUNTS: Record<string, TikTokAccount> = {};
 
 const CONCURRENCY = 6;
 const JUDGE = 'rules/1 over publisher-declared evidence';
@@ -42,33 +51,62 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  const alreadyJudged = (await client.fetchVettedAccounts()).map((a) => a.publisherHandle);
+  const alreadyJudged: string[] = [];
+  for (const { platform } of DESCRIPTORS) {
+    alreadyJudged.push(...(await client.fetchVettedAccounts(platform)).map((a) => a.publisherHandle));
+  }
   const handles = [
     ...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date(), PAGE_ITEMS_PER_PAGE)), ...alreadyJudged]),
   ];
   logger.info({ publishers: handles.length, lists: PUBLISHER_LISTS.length }, 'roster assembled');
   const queue = [...handles];
-  const gathered: Evidence[] = [];
+  const judged = new Map<SocialPlatform, Judged[]>(DESCRIPTORS.map((d) => [d.platform, []]));
 
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
       for (;;) {
         const handle = queue.shift();
         if (handle === undefined) return;
-        gathered.push(
-          await gatherEvidence(handle, fetch, chosenUsernames(handle, TIKTOK_ACCOUNTS)),
+        const gathered = await gatherEvidence(
+          handle,
+          DESCRIPTORS,
+          fetch,
+          chosenUsernames(handle, TIKTOK_ACCOUNTS),
         );
+
+        const tiktokEvidence = gathered.get(TIKTOK.platform) as Evidence;
+        const proposed = proposeVerdict(tiktokEvidence, TIKTOK);
+        const tiktok = confirmChosenAccount(proposed, tiktokEvidence, TIKTOK_ACCOUNTS, TIKTOK) ?? proposed;
+        judged.get(TIKTOK.platform)?.push({ evidence: tiktokEvidence, proposal: tiktok });
+
+        const threadsEvidence = gathered.get(THREADS.platform) as Evidence;
+        if (tiktok.username !== null && !tiktok.needsJudgement) {
+          await offerCandidate(threadsEvidence, tiktok.username, THREADS);
+        }
+        for (const username of chosenUsernames(handle, THREADS_ACCOUNTS)) {
+          await offerCandidate(threadsEvidence, username, THREADS);
+        }
+        const proposedThreads = proposeVerdict(threadsEvidence, THREADS);
+        const threads =
+          confirmChosenAccount(proposedThreads, threadsEvidence, THREADS_ACCOUNTS, THREADS) ??
+          proposedThreads;
+        judged.get(THREADS.platform)?.push({ evidence: threadsEvidence, proposal: threads });
       }
     }),
   );
 
-  const proposals = gathered.map((evidence) => {
-    const proposal = proposeVerdict(evidence);
-    return {
-      evidence,
-      proposal: confirmChosenAccount(proposal, evidence, TIKTOK_ACCOUNTS) ?? proposal,
-    };
-  });
+  for (const [platform, proposals] of judged) {
+    await record(client, logger.child({ platform }), platform, proposals);
+  }
+  return 0;
+}
+
+async function record(
+  client: RevueDePresseClient,
+  logger: ReturnType<typeof createLogger>,
+  platform: SocialPlatform,
+  proposals: readonly Judged[],
+): Promise<void> {
   const withheld = proposals.filter(({ evidence }) => withholdsVerdict(evidence));
   for (const { proposal, evidence } of withheld) {
     logger.warn(
@@ -106,6 +144,7 @@ async function main(): Promise<number> {
         : proposal.reason,
       evidence,
     })),
+    platform,
   );
 
   logger.info(
@@ -117,7 +156,6 @@ async function main(): Promise<number> {
     },
     'vetting stored',
   );
-  return 0;
 }
 
 process.exitCode = await main();

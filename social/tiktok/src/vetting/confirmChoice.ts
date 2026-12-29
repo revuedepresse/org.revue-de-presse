@@ -1,16 +1,18 @@
 import type { Evidence } from './evidence.ts';
 import type { Proposal } from './judge.ts';
+import type { PlatformDescriptor } from './platforms.ts';
 import type { TikTokAccount } from '../tiktokMentions.ts';
 
 /**
  * The verdict for a publisher whose account a person picked: the choice stands,
- * and the run only reports whether that account still answers. Null when there
- * is nothing to confirm, so the caller keeps the proposal it had.
+ * unless the platform proves that account gone. Null when there is nothing to
+ * confirm, so the caller keeps the proposal it had.
  */
 export function confirmChosenAccount(
   proposal: Proposal,
   evidence: Evidence,
   accounts: Record<string, TikTokAccount>,
+  descriptor: PlatformDescriptor,
 ): Proposal | null {
   if (!proposal.needsJudgement) return null;
 
@@ -23,7 +25,7 @@ export function confirmChosenAccount(
   const answers = evidence.resolutions.some(
     (resolution) => resolution.username === username && resolution.exists,
   );
-  if (!answers) return null;
+  if (!answers && descriptor.resolutionProvesAbsence) return null;
 
   const evidenceUrl = chosen.evidence ?? evidence.website;
   if (evidenceUrl === null || evidenceUrl === undefined) return null;
@@ -36,7 +38,7 @@ export function confirmChosenAccount(
     reason: `a person chose @${username} among ${[proposal.username, ...proposal.alternatives]
       .filter((candidate): candidate is string => candidate !== null)
       .map((candidate) => `@${candidate}`)
-      .join(' and ')}, and the account still answers`,
+      .join(' and ')}${answers ? ', and the account still answers' : ''}`,
     needsJudgement: false,
     alternatives: [],
   };
