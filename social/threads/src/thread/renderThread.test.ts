@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PublisherList, Sidecar } from '@revue-de-presse/social-shared/sidecar';
 
 import { fits, PostTooLong } from './fit.ts';
-import { renderThread, ThreadTooShort } from './renderThread.ts';
+import { LISTED_ITEMS, MIN_LISTED, renderDailyPost, renderThread, ThreadTooShort } from './renderThread.ts';
 
 const publication = (rank: number, screenName: string, text: string) => ({
   rank,
@@ -233,5 +233,55 @@ describe('renderThread', () => {
       expect(posts.filter((p) => p.text.includes('#'))).toEqual([]);
       expect(new Set(posts.map((p) => p.topicTag))).toEqual(new Set([tag]));
     }
+  });
+});
+
+describe('renderDailyPost', () => {
+  const ten = (): Sidecar =>
+    sidecar(
+      'fr',
+      Array.from({ length: 10 }, (_, i) => `Enquête ${i + 1}`),
+      Array.from({ length: 10 }, (_, i) => `outlet${i + 1}.fr`),
+    );
+
+  it('names every outlet of the top 10 in one post that fits', () => {
+    const post = renderDailyPost(ten(), opts);
+
+    expect(fits(post.text)).toBe(true);
+    expect(post.videoUrl).toBe(opts.videoUrl);
+    for (let rank = 1; rank <= LISTED_ITEMS; rank += 1) {
+      expect(post.text).toContain(`${rank}. outlet${rank}`);
+    }
+    expect(post.text).toContain(opts.appUrl);
+    expect(post.text).toContain(opts.dayUrl);
+  });
+
+  it('mentions a vetted outlet and names an unvetted one', () => {
+    const post = renderDailyPost(sidecar(), { ...opts, accounts });
+
+    expect(post.text).toContain('@lemondefr');
+    expect(post.text).toContain('Mediapart');
+  });
+
+  it('shortens the roster rather than refuse when the names overflow', () => {
+    const long = Array.from({ length: 10 }, (_, i) => `${'outlet-with-a-very-long-handle'.repeat(2)}-${i}.fr`);
+    const post = renderDailyPost(sidecar('fr', long.map((_, i) => `Enquête ${i}`), long), opts);
+
+    expect(fits(post.text)).toBe(true);
+    expect(post.text).toContain('1. ');
+  });
+
+  it('counts in the lead only the outlets it actually names', () => {
+    const post = renderDailyPost(ten(), { ...opts, listed: 4 });
+
+    expect(post.text).toContain('Les 4 médias');
+    expect(post.text).not.toContain('5. ');
+  });
+
+  it('refuses a day too short to be a top 10', () => {
+    const short = sidecar('fr', ['Seule enquête'], ['lemonde.fr']);
+
+    expect(() => renderDailyPost(short, opts)).toThrow(ThreadTooShort);
+    expect(MIN_LISTED).toBe(3);
   });
 });

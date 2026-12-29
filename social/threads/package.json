@@ -13,6 +13,7 @@
     "test-calls": "tsx bin/api-test-calls.ts",
     "delete-post": "tsx bin/delete-post.ts",
     "post": "tsx bin/post-daily-thread.ts",
+    "stage-only": "tsx bin/stage-only.ts",
     "demo": "tsx bin/demo-type.ts",
     "take": "tsx bin/run-take.ts"
   },
