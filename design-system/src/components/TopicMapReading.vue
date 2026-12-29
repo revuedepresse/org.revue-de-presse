@@ -20,6 +20,13 @@
           target="_blank"
           >{{ at.name }}</a
         >
+        <a
+          v-else-if="subjectAt"
+          data-test="subject-elsewhere"
+          class="rdp-topic-map__reading-word"
+          :href="subjectAt"
+          >{{ at.name }}</a
+        >
         <span v-else class="rdp-topic-map__reading-word">{{ at.name }}</span>
         <span
           v-if="at.articles > 0 && cards.length === 0"
@@ -80,6 +87,8 @@ const props = defineProps<{
   holder?: string;
   // Where a reader may read about that holder, when a page was matched.
   holderPage?: string;
+  // Where this subject is read in full, in the subjects reading.
+  subjectAt?: string;
   // The id of the drawing, so a reader deep in a list can go back to it.
   backTo?: string;
   // Passed through to the list, which says what happened.

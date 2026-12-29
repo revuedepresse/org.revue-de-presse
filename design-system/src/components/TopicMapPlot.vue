@@ -27,6 +27,8 @@
         :choices="holdings"
         @choose="showHolders"
       />
+    </div>
+
       <fieldset class="rdp-topic-map__finishes" data-test="finish">
         <legend class="rdp-topic-map__finishes-legend">
           {{ t('topic-map.finishes', {}, locale) }}
@@ -46,7 +48,6 @@
           <span>{{ t(`topic-map.finish.${finish}`, {}, locale) }}</span>
         </label>
       </fieldset>
-    </div>
 
     <svg
       v-if="dots.length > 0"
@@ -273,40 +274,6 @@
       </template>
     </dl>
 
-    <details v-if="anyHolder" class="rdp-topic-map__holding-table" data-test="holding-table">
-      <summary>{{ t('topic-map.holding.table', {}, locale) }}</summary>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{{ t('topic-map.holding.heading.holder', {}, locale) }}</th>
-            <th scope="col">{{ t('topic-map.holding.heading.kind', {}, locale) }}</th>
-            <th scope="col">{{ t('topic-map.holding.heading.titles', {}, locale) }}</th>
-            <th scope="col">{{ t('topic-map.holding.heading.read', {}, locale) }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="holder in holderRows" :key="holder.id" data-test="holder-row">
-            <th scope="row">
-              <a
-                v-if="holder.wikipedia"
-                :href="holder.wikipedia"
-                rel="noreferrer nofollow noopener"
-                target="_blank"
-                >{{ holder.label }}</a
-              >
-              <template v-else>{{ holder.label }}</template>
-            </th>
-            <td>{{ t(`topic-map.holding.kind.${holder.kind}`, {}, locale) }}</td>
-            <td>{{ holder.holds.join(', ') }}</td>
-            <td>
-              <button type="button" @click="readHolder(holder)">
-                {{ t('topic-map.holding.read', { holder: holder.label }, locale) }}
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </details>
 
     <p
       v-if="holderCredit !== undefined"
@@ -327,6 +294,7 @@
       :presses="shown?.presses"
       :holder="shown?.holder"
       :holder-page="shown?.holderPage"
+      :subject-at="subjectAt"
       :open="cards.length > 0"
       :pending="pending"
       :asked="shown !== undefined"
@@ -405,6 +373,8 @@ type Tie = { handle: string; to: number; x1: number; y1: number; x2: number; y2:
 const props = defineProps<{
   /** Which refinements to apply; every one of them when not said. */
   finishes?: Finish[];
+  /** The address of the subjects reading, for a picked subject to lead to. */
+  subjectsAt?: string;
   figureId: string;
   caption: string;
   articles: number;
@@ -875,18 +845,21 @@ const volumeSteps = computed((): Map<number, number> => {
 
 const volumeStep = (dot: { id: number }): number => volumeSteps.value.get(dot.id) ?? 1;
 
-/**
- * The same holders the drawing shows, as rows: the drawing is aria-hidden
- * and answers a pointer, so everything it offers has to be had here too.
- */
-const holderRows = computed((): HolderMark[] =>
-  [...holderSeats.value].toSorted((a, b) => a.label.localeCompare(b.label)),
-);
 
 /** The kinds of holder the drawing actually shows, for the legend to name. */
 const kindsDrawn = computed((): string[] => [
   ...new Set((props.holders ?? []).map((holder) => holder.kind)),
 ]);
+
+// Where the subject now open is read in full. The drawing names a subject
+// in a word; its row carries the counts, the carriers and the keywords.
+const subjectAt = computed((): string | undefined => {
+  const dot = readDot.value;
+
+  return props.subjectsAt === undefined || dot === undefined
+    ? undefined
+    : `${props.subjectsAt}#sujet-${dot.id}`;
+});
 
 // More room between marks when the reader asks for it.
 const breathing = computed((): number => (applied.value.has('spacing') ? 2.2 : 1));

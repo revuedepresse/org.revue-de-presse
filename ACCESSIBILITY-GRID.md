@@ -51,6 +51,13 @@ Chaque critère applicable est tranché : il ne reste aucun « à évaluer ». L
 seul ne décide pas de l’état déclaré — une non-conformité bloquante suffit à
 imposer « non conforme », quel que soit le pourcentage.
 
+Le 2026-12-29, le dépliant « Qui détient quoi » posé sous la carte a été retiré
+sur demande. Il tenait 13.11 et 13.13 à lui seul, qui sont donc repassés non
+conformes le temps d’un commit, puis rétablis en portant la même liste dans
+l’onglet « Mots-clefs », où siège déjà l’équivalent textuel sur lequel ces deux
+critères reposent. Ce n’est pas la place qui comptait, c’est qu’un chemin sans
+pointeur existe.
+
 
 ## Thème 1 — Images
 
@@ -222,9 +229,9 @@ imposer « non conforme », quel que soit le pourcentage.
 | **13.8** | Non applicable | Aucun effet de flash ni changement brusque de luminosité. |
 | **13.9** | Conforme | La revue de l’année anime la croissance des deux barres quand le lecteur découvre la réponse. Rien ne démarre tout seul : le mouvement ne répond qu’à une action, dure moins d’une seconde, ne se répète pas et n’accompagne aucun autre contenu à lire. Il n’y a donc rien à suspendre au sens du critère, et l’animation est déclarée en opt-in sous `prefers-reduced-motion: no-preference` plutôt que posée puis annulée — y compris l’estompage des liens non survolés, écrit d’abord en opt-out puis repris sur ce modèle. Rien ne clignote. |
 | **13.10** | Conforme | Consultable dans les deux orientations ; aucune contrainte d’orientation. |
-| **13.11** | Conforme | Le seul geste au tracé du site est le glissement d’un nœud sur la carte de la revue de l’année, actionnaires compris, et aucune fonctionnalité n’en dépend : le dessin est `aria-hidden`, il ne fait que figurer des tableaux placés à côté de lui, et tout ce qu’il montre — sujets, familles, titres portés, effectifs, évolutions, et désormais les actionnaires et les publications des titres qu’ils détiennent — se lit et s’ouvre dans ces tableaux au clavier seul. L’ouverture par actionnaire, qui n’existait d’abord qu’au clic sur un carré, a son bouton dans le tableau « Qui détient quoi » : vérifié au clavier seul, focus puis Entrée, le panneau s’ouvre sur le même actionnaire. Le glissement réarrange la figure, il ne produit ni information ni action qu’on ne puisse obtenir autrement. |
+| **13.11** | Conforme | Le seul geste au tracé du site est le glissement d’un nœud sur la carte de la revue de l’année, actionnaires compris, et aucune fonctionnalité n’en dépend : le dessin est `aria-hidden`, il ne fait que figurer un tableau placé à côté de lui, et tout ce qu’il montre — sujets, familles, titres portés, effectifs, évolutions, et désormais les actionnaires et les publications des titres qu’ils détiennent — se lit et s’ouvre dans ce tableau au clavier seul. L’ouverture par actionnaire, qui n’existait d’abord qu’au clic sur un carré, a son bouton dans l’onglet « Mots-clefs », sous « Qui détient quoi » : même liste, même nature en toutes lettres, même ouverture. Le glissement réarrange la figure, il ne produit ni information ni action qu’on ne puisse obtenir autrement. |
 | **13.12** | Non applicable | Aucune action simultanée. |
-| **13.13** | Conforme | La carte de la revue de l’année se déplace au glissement, et cette manipulation est une commodité, pas un chemin : rien ne s’obtient en tirant un nœud qui ne s’obtienne sans pointeur dans les tableaux équivalents. Il n’y a donc pas d’alternative à fournir au glissement lui-même — il n’y a pas de fonctionnalité derrière. Le carré d’un actionnaire se tire comme les autres nœuds depuis qu’il est un corps de la simulation, ce qui ne change pas ce constat : ce qu’il ouvre au clic s’ouvre au clavier dans le tableau. |
+| **13.13** | Conforme | La carte de la revue de l’année se déplace au glissement, et cette manipulation est une commodité, pas un chemin : rien ne s’obtient en tirant un nœud qui ne s’obtienne sans pointeur dans le tableau équivalent, l’ouverture des publications d’un actionnaire comprise. Le carré d’un actionnaire se tire comme les autres nœuds depuis qu’il est un corps de la simulation, ce qui ne change pas ce constat. |
 | **13.14** | Conforme | Les actions se déclenchent au clic (et non au contact initial), donc annulables. |
 | **13.15** | Non applicable | Aucune fonctionnalité liée au mouvement de l’appareil. |
 | **13.16** | Non applicable | Aucune répétition de touches. |

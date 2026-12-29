@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HOLDER_MARK, holderMarks } from '../../src/utils/holder-marks';
+import { HOLDER_MARK, holderMarks, subjectsHeldBy } from '../../src/utils/holder-marks';
 
 const outlets = [
   { handle: 'lemonde.fr', x: 10, y: 10 },
@@ -134,5 +134,33 @@ describe('a holder stands inside the drawing', () => {
       expect(mark.x + half).toBeLessThanOrEqual(field.width);
       expect(mark.y + half).toBeLessThanOrEqual(field.height);
     }
+  });
+});
+
+describe('the subjects a holder reaches through its titles', () => {
+  const holders = [
+    { id: 'top', label: 'Top', kind: 'person' as const, holds: [{ what: 'Mid' }],
+      source: 's', asOf: '2024-12-17', recorded: '2026-12-29' },
+    { id: 'Mid', label: 'Mid', kind: 'group' as const, holds: [{ what: 'a.fr' }, { what: 'b.fr' }],
+      source: 's', asOf: '2024-12-17', recorded: '2026-12-29' },
+  ];
+
+  const ties = [
+    { handle: 'a.fr', to: 1 },
+    { handle: 'a.fr', to: 2 },
+    { handle: 'b.fr', to: 2 },
+    { handle: 'c.fr', to: 9 },
+  ];
+
+  it('gathers what every title it holds carried, through the chain', () => {
+    expect(subjectsHeldBy(holders, ties, 'top').toSorted()).toEqual([1, 2]);
+  });
+
+  it('counts a subject two of its titles carried only once', () => {
+    expect(subjectsHeldBy(holders, ties, 'top').filter((one) => one === 2)).toHaveLength(1);
+  });
+
+  it('reaches nothing for a holder that holds nothing drawn', () => {
+    expect(subjectsHeldBy(holders, [{ handle: 'c.fr', to: 9 }], 'top')).toEqual([]);
   });
 });

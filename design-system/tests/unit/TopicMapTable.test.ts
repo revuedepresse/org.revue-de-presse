@@ -355,6 +355,3 @@ describe('TopicMapTable — subjects under their family', () => {
     expect(html).not.toMatch(/carrier-name">mediapart\.fr/);
   });
 });
-
-
-
