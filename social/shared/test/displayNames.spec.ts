@@ -30,7 +30,8 @@ describe('the outlets the publisher lists name', () => {
     expect(handleToDisplayName('lecanardenchaine.fr')).toBe('Le Canard enchaîné');
     expect(handleToDisplayName('humanite.fr')).toBe('L’Humanité');
     expect(handleToDisplayName('franceinfo.fr')).toBe('franceinfo');
-    expect(handleToDisplayName('alternatives-economiques.fr')).toBe('Alternatives Économiques');
+    expect(handleToDisplayName('alternatives-economiques.fr')).toBe('Alternatives économiques');
+    expect(handleToDisplayName('blast-info.fr')).toBe('Blast le souffle de l’info');
   });
 
   // Account vetting compares these with what a page or profile spells.
