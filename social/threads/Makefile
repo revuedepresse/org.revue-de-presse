@@ -47,7 +47,11 @@ prepare: ## Transcode a capture made elsewhere: make prepare FROM=~/Desktop/clip
 cut: ## Cut one permission's clip from the master take (NAME FROM AUTH USE)
 	@CROP="$(CROP)" bin/cut-clip.sh "$(NAME)" "$(FROM)" "$(AUTH)" "$(USE)"
 
+# make reports any failure as its own status 2: a schedule that reads exit codes runs `pnpm --silent post`.
+post: ## Post yesterday's thread for one list: make post PUBLISHER_LIST=fr (dry unless PUBLISH_MODE=live)
+	@pnpm --silent post
+
 check: ## Typecheck and run the tests
 	@pnpm --silent typecheck && pnpm --silent test:run
 
-.PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish record prepare cut delete-post demo take check
+.PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish post record prepare cut delete-post demo take check

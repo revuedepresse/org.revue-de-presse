@@ -1,6 +1,6 @@
 # @revue-de-presse/social-threads
 
-Groundwork for posting the daily 9:16 scroll capture to Threads.
+Posts the daily 9:16 scroll capture to Threads as a seven-post thread.
 
 Authorization, publishing and the App Review test calls all run from here;
 `make help` lists the targets. The package is registered in
@@ -22,6 +22,55 @@ so a publisher must be told to post in so many words.
 
 The renders already satisfy the video specification: 1080×1920, H.264, 4:2:0,
 `+faststart`, 30 fps, AAC, inside the 5-minute and 1 GB ceilings.
+
+## The daily thread
+
+    make post PUBLISHER_LIST=fr
+
+It takes one list (`fr`, `coop-medias` or `us`) and posts yesterday's thread,
+yesterday being counted in the list's own time zone: run `us` only once the
+day has ended in New York. `DATE_OVERRIDE=YYYY-MM-DD` picks another day.
+
+Only `PUBLISH_MODE=live` publishes. Otherwise the run reads the day's sidecar
+and render, prints the seven posts and the address the video would have, and
+stages, records and publishes nothing.
+
+A live run, each step refusing without the one before it:
+
+1. reads the sidecar the TikTok publisher wrote for that day and list;
+2. finds the render beside it;
+3. copies it into `THREADS_MEDIA_DIR`;
+4. checks that its address under `THREADS_MEDIA_BASE_URL` answers 200 with a
+   video content type, without following redirects;
+5. asks the API for the vetted Threads accounts, and goes on without mentions
+   if it cannot;
+6. renders and publishes the thread.
+
+It also refreshes the access token, and removes staged videos older than a
+week. The record of what has been published is `threads-state.json` in
+`THREADS_RENDER_DIR`: run as an account that can rewrite it.
+
+| Code | Meaning |
+|---|---|
+| 0 | published, or dry run printed |
+| 1 | publishing failed, or an unexpected error |
+| 2 | the environment or the list is invalid; nothing was done |
+| 3 | Meta had not finished a container in time; run again |
+| 4 | no sidecar for the day and list, or one that cannot be read or describes another |
+| 5 | the render is missing or empty |
+| 6 | the video could not be staged |
+| 7 | the staged address did not answer 200 with a video |
+| 8 | the thread is already published |
+| 9 | another run holds the thread |
+| 10 | the thread is malformed |
+| 11 | the thread cannot be rendered, for one with too few publications |
+| 12 | the thread's record cannot be read or is inconsistent; needs a person |
+
+`make` answers 2 to any failure and prints the code as `Error <n>`. A schedule
+that acts on the codes runs `pnpm --silent post` in this directory, with
+`PUBLISHER_LIST` in its environment.
+
+The other commands here keep their own codes.
 
 ## Publishing flow
 

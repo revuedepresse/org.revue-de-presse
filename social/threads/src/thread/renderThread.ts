@@ -36,7 +36,7 @@ const TOPIC_TAG: Record<PublisherList, string> = {
   us: 'PressReview',
 };
 
-const TIME_ZONE: Record<Locale, string> = {
+export const TIME_ZONE: Record<Locale, string> = {
   'fr-FR': 'Europe/Paris',
   'en-US': 'America/New_York',
 };

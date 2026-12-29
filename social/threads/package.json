@@ -12,10 +12,12 @@
     "publish:dry": "PUBLISH_MODE=dry tsx bin/publish-video.ts",
     "test-calls": "tsx bin/api-test-calls.ts",
     "delete-post": "tsx bin/delete-post.ts",
+    "post": "tsx bin/post-daily-thread.ts",
     "demo": "tsx bin/demo-type.ts",
     "take": "tsx bin/run-take.ts"
   },
   "dependencies": {
+    "@revue-de-presse/addresses": "link:../../packages/addresses",
     "@revue-de-presse/social-shared": "workspace:*",
     "dotenv": "^17.2.4",
     "zod": "^4.1.13"
