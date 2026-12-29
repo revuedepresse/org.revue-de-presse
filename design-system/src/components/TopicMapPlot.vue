@@ -127,6 +127,7 @@
         :data-read="chosen === dot.id ? 'true' : 'false'"
         :class="rest(dot.id) ? 'rdp-topic-map__dot--aside' : ''"
         :data-family-slot="familySlot(dot)"
+        :data-volume="applied.has('volume') ? volumeStep(dot) : undefined"
         :cx="dot.cx"
         :cy="dot.cy"
         :r="dot.r"
@@ -245,6 +246,67 @@
     <p class="rdp-topic-map__ground">
       {{ t('topic-map.ground', { articles: exact(articles), regions }) }}
     </p>
+
+    <dl v-if="applied.has('legend')" class="rdp-topic-map__legend" data-test="map-legend">
+      <div class="rdp-topic-map__legend-entry">
+        <span class="rdp-topic-map__legend-mark rdp-topic-map__legend-mark--dot" aria-hidden="true"></span>
+        <dd>{{ t('topic-map.legend.dot', {}, locale) }}</dd>
+      </div>
+      <div class="rdp-topic-map__legend-entry">
+        <span class="rdp-topic-map__legend-mark rdp-topic-map__legend-mark--size" aria-hidden="true"></span>
+        <dd>{{ t('topic-map.legend.size', {}, locale) }}</dd>
+      </div>
+      <template v-if="anyHolder">
+        <div class="rdp-topic-map__legend-entry">
+          <span class="rdp-topic-map__legend-mark rdp-topic-map__legend-mark--holder" aria-hidden="true"></span>
+          <dd>{{ t('topic-map.legend.mark', {}, locale) }}</dd>
+        </div>
+        <div
+          v-for="kind in kindsDrawn"
+          :key="kind"
+          class="rdp-topic-map__legend-entry"
+          :data-kind="kind"
+        >
+          <span class="rdp-topic-map__legend-mark rdp-topic-map__legend-mark--tie" aria-hidden="true"></span>
+          <dd>{{ t(`topic-map.holding.kind.${kind}`, {}, locale) }}</dd>
+        </div>
+      </template>
+    </dl>
+
+    <details v-if="anyHolder" class="rdp-topic-map__holding-table" data-test="holding-table">
+      <summary>{{ t('topic-map.holding.table', {}, locale) }}</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ t('topic-map.holding.heading.holder', {}, locale) }}</th>
+            <th scope="col">{{ t('topic-map.holding.heading.kind', {}, locale) }}</th>
+            <th scope="col">{{ t('topic-map.holding.heading.titles', {}, locale) }}</th>
+            <th scope="col">{{ t('topic-map.holding.heading.read', {}, locale) }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="holder in holderRows" :key="holder.id" data-test="holder-row">
+            <th scope="row">
+              <a
+                v-if="holder.wikipedia"
+                :href="holder.wikipedia"
+                rel="noreferrer nofollow noopener"
+                target="_blank"
+                >{{ holder.label }}</a
+              >
+              <template v-else>{{ holder.label }}</template>
+            </th>
+            <td>{{ t(`topic-map.holding.kind.${holder.kind}`, {}, locale) }}</td>
+            <td>{{ holder.holds.join(', ') }}</td>
+            <td>
+              <button type="button" @click="readHolder(holder)">
+                {{ t('topic-map.holding.read', { holder: holder.label }, locale) }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
 
     <p
       v-if="holderCredit !== undefined"
@@ -369,9 +431,20 @@ const emit = defineEmits<{
   finishes: [Finish[]];
 }>();
 
-const applied = computed((): ReadonlySet<Finish> =>
+// Held here as well as announced, so the switches work on their own and a
+// page that wants to remember the choice may still take it from the event.
+const chosenFinishes = ref<ReadonlySet<Finish>>(
   props.finishes === undefined ? FINISHES_BY_DEFAULT : new Set(props.finishes),
 );
+
+watch(
+  () => props.finishes,
+  (said) => {
+    chosenFinishes.value = said === undefined ? FINISHES_BY_DEFAULT : new Set(said);
+  },
+);
+
+const applied = computed((): ReadonlySet<Finish> => chosenFinishes.value);
 
 const toggle = (finish: Finish, on: boolean): void => {
   const now = new Set(applied.value);
@@ -379,6 +452,7 @@ const toggle = (finish: Finish, on: boolean): void => {
   if (on) now.add(finish);
   else now.delete(finish);
 
+  chosenFinishes.value = now;
   emit('finishes', FINISHES.filter((one) => now.has(one)));
 };
 
@@ -785,6 +859,34 @@ const warm = (): void => {
 };
 
 let anchored: { holder: ForceNode; titles: ForceNode[] }[] = [];
+
+// Which fifth of the subjects a subject's size puts it in: the shade says
+// how much it carried, where before only its width did.
+const volumeSteps = computed((): Map<number, number> => {
+  const bySize = [...props.dots].toSorted((a, b) => a.r - b.r);
+  const steps = new Map<number, number>();
+
+  bySize.forEach((dot, rank) => {
+    steps.set(dot.id, Math.min(5, 1 + Math.floor((rank / Math.max(1, bySize.length)) * 5)));
+  });
+
+  return steps;
+});
+
+const volumeStep = (dot: { id: number }): number => volumeSteps.value.get(dot.id) ?? 1;
+
+/**
+ * The same holders the drawing shows, as rows: the drawing is aria-hidden
+ * and answers a pointer, so everything it offers has to be had here too.
+ */
+const holderRows = computed((): HolderMark[] =>
+  [...holderSeats.value].toSorted((a, b) => a.label.localeCompare(b.label)),
+);
+
+/** The kinds of holder the drawing actually shows, for the legend to name. */
+const kindsDrawn = computed((): string[] => [
+  ...new Set((props.holders ?? []).map((holder) => holder.kind)),
+]);
 
 // More room between marks when the reader asks for it.
 const breathing = computed((): number => (applied.value.has('spacing') ? 2.2 : 1));
