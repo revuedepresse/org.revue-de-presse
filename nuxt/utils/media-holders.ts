@@ -11,12 +11,19 @@ export type HolderKind =
   | 'non-profit'
   | 'employees';
 
+/** One holding: an outlet handle or another holder's id, and the share stated. */
+export type Holding = {
+  what: string;
+  /** Percentage, where the source states one. "contrôle" states none. */
+  share?: number;
+};
+
 export type MediaHolder = {
   id: string;
   label: string;
   kind: HolderKind;
   /** Outlet handles and other holder ids, in the record's own order. */
-  holds: string[];
+  holds: Holding[];
   /** Where the claim was read. */
   source: string;
   /** The day it was read, ISO-8601. */
@@ -38,14 +45,14 @@ export const heldBy = (holders: MediaHolder[], id: string): string[] => {
 
     seen.add(at);
 
-    for (const held of byId.get(at)?.holds ?? []) {
-      if (byId.has(held)) {
-        walk(held);
+    for (const { what } of byId.get(at)?.holds ?? []) {
+      if (byId.has(what)) {
+        walk(what);
 
         continue;
       }
 
-      if (!titles.includes(held)) titles.push(held);
+      if (!titles.includes(what)) titles.push(what);
     }
   };
 
@@ -57,7 +64,11 @@ export const heldBy = (holders: MediaHolder[], id: string): string[] => {
 /** Every chain of entries that reaches a title, each from the top down. */
 export const pathTo = (holders: MediaHolder[], handle: string): string[][] => {
   const byId = new Map(holders.map((holder) => [holder.id, holder]));
-  const held = new Set(holders.flatMap((holder) => holder.holds.filter((one) => byId.has(one))));
+  const held = new Set(
+    holders.flatMap((holder) =>
+      holder.holds.map((one) => one.what).filter((what) => byId.has(what)),
+    ),
+  );
   const chains: string[][] = [];
 
   const walk = (at: string, sofar: string[]): void => {
@@ -67,9 +78,9 @@ export const pathTo = (holders: MediaHolder[], handle: string): string[][] => {
 
     const taken = [...sofar, at];
 
-    if (holder.holds.includes(handle)) chains.push(taken);
+    if (holder.holds.some((one) => one.what === handle)) chains.push(taken);
 
-    for (const next of holder.holds) if (byId.has(next)) walk(next, taken);
+    for (const { what } of holder.holds) if (byId.has(what)) walk(what, taken);
   };
 
   for (const holder of holders) if (!held.has(holder.id)) walk(holder.id, []);
@@ -104,10 +115,14 @@ export const holdersAsRead = (raw: MediaHolder[], handles: string[]): MediaHolde
     if (holder.recorded.trim() === '') refuse(`${holder.id} does not say when it was read`);
     if (holder.holds.length === 0) refuse(`${holder.id} holds nothing`);
 
-    for (const held of holder.holds) {
-      if (ids.has(held) || known.has(held)) continue;
+    for (const { what, share } of holder.holds) {
+      if (share !== undefined && (share <= 0 || share > 100)) {
+        refuse(`${holder.id} holds ${what} at ${share}, which is not a part of something`);
+      }
 
-      refuse(`${holder.id} holds ${held}, which is neither a holder nor a title carried here`);
+      if (ids.has(what) || known.has(what)) continue;
+
+      refuse(`${holder.id} holds ${what}, which is neither a holder nor a title carried here`);
     }
   }
 
@@ -121,7 +136,7 @@ export const holdersAsRead = (raw: MediaHolder[], handles: string[]): MediaHolde
 
     standing.add(at);
 
-    for (const held of byId.get(at)?.holds ?? []) if (byId.has(held)) walk(held);
+    for (const { what } of byId.get(at)?.holds ?? []) if (byId.has(what)) walk(what);
 
     standing.delete(at);
     done.add(at);
