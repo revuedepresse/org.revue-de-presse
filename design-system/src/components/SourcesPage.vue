@@ -37,7 +37,8 @@
               width="48"
               height="48"
               loading="lazy"
-              :src="row.avatar"
+              :onerror="fallBackToDefault"
+              :src="row.avatar || DEFAULT_AVATAR"
             /><span class="rdp-sources-page__meta"
               ><span class="rdp-sources-page__name">{{ row.displayName }}</span
               ><span class="rdp-sources-page__handle"
@@ -61,6 +62,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { DEFAULT_AVATAR, fallBackToDefault } from '../utils/default-avatar';
 
 import { t } from "../utils/i18n";
 import type { SourceRow } from "../utils/sources";

@@ -166,6 +166,7 @@
                         <img
                           v-if="outlet.avatar && !lost.has(outlet.avatar)"
                           class="rdp-topic-map__carrier-face"
+                          :onerror="fallBackToDefault"
                           :src="outlet.avatar"
                           :alt="outlet.handle"
                           loading="lazy"
@@ -316,6 +317,7 @@
 
 <script setup lang="ts">
 import { heldTitles, subjectsHeldBy, type Holder } from '../utils/holder-marks';
+import { DEFAULT_AVATAR, fallBackToDefault } from '../utils/default-avatar';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
