@@ -14,7 +14,7 @@ import {
   publishThread,
   type PublishThreadDeps,
 } from './publishThread.ts';
-import { renderThread, type ThreadPost } from './renderThread.ts';
+import { renderDailyPost, type ThreadPost } from './renderThread.ts';
 import { ThreadStateError, readThreadRecord } from './threadState.ts';
 
 export const EXIT = {
@@ -127,9 +127,9 @@ async function loadAccounts(deps: DailyDeps): Promise<VettedAccount[]> {
 }
 
 function render(env: Env, sidecar: Sidecar, videoUrl: string, accounts: VettedAccount[]): ThreadPost[] {
-  const { dayUrl, appUrl, newsletterUrl, membersUrl } = env;
+  const { dayUrl, appUrl } = env;
   try {
-    return renderThread(sidecar, { videoUrl, dayUrl, appUrl, newsletterUrl, membersUrl, accounts });
+    return [renderDailyPost(sidecar, { videoUrl, dayUrl, appUrl, accounts })];
   } catch (err) {
     throw new Refusal(EXIT.UNRENDERABLE, `the thread cannot be rendered: ${reason(err)}`, {}, { cause: err });
   }

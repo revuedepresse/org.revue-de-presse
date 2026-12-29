@@ -5,9 +5,13 @@ import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-press
 import type { VettedAccount } from '@revue-de-presse/social-shared/revueDePresseClient';
 import type { PhotographedPublication, PublisherList, Sidecar } from '@revue-de-presse/social-shared/sidecar';
 
-import { postLength, trimToFit } from './fit.ts';
+import { fits, postLength, trimToFit } from './fit.ts';
 
 export type ThreadPost = { text: string; topicTag: string; videoUrl?: string };
+
+export type RenderDailyPostOpts = Omit<RenderThreadOpts, 'detailed' | 'newsletterUrl'> & {
+  listed?: number;
+};
 
 export type RenderThreadOpts = {
   videoUrl: string;
@@ -22,6 +26,8 @@ export type RenderThreadOpts = {
 };
 
 export const DETAILED_ITEMS = 3;
+export const LISTED_ITEMS = 10;
+export const MIN_LISTED = 3;
 
 export class ThreadTooShort extends Error {
   constructor(named: number, detailed: number) {
@@ -47,6 +53,18 @@ const LEAD: Record<PublisherList, (count: number, day: string) => string> = {
   'coop-medias': (count, day) =>
     `Top ${count} des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${day} :`,
   us: (count, day) => `The ${count} most-shared posts from US news outlets on Bluesky, ${day}:`,
+};
+
+const ROSTER_LEAD: Record<PublisherList, (count: number, day: string) => string> = {
+  fr: (count, day) => `Les ${count} médias les plus relayés sur Bluesky le ${day} :`,
+  'coop-medias': (count, day) =>
+    `Les ${count} médias de Coop-médias les plus relayés sur Bluesky le ${day} :`,
+  us: (count, day) => `The ${count} most-shared US news outlets on Bluesky, ${day}:`,
+};
+
+const ROSTER_DAY: Record<Locale, (url: string) => string> = {
+  'fr-FR': (url) => `🗓 Le top 10 commenté du jour : ${url}`,
+  'en-US': (url) => `🗓 The day's annotated top 10: ${url}`,
 };
 
 const DAY_PAGE: Record<PublisherList, (url: string) => string> = {
@@ -169,4 +187,46 @@ export function renderThread(sidecar: Sidecar, opts: RenderThreadOpts): ThreadPo
     post(whole(INSTALL_APP[locale](opts.appUrl))),
     post(whole(SUBSCRIBE[list](opts.newsletterUrl))),
   ];
+}
+
+// One post, because the platform refuses every reply this app asks it to create.
+// The video already shows the ranking with each headline, so the text names the
+// outlets behind it and links the day rather than repeating what the video says.
+export function renderDailyPost(sidecar: Sidecar, opts: RenderDailyPostOpts): ThreadPost {
+  const { list, photographed } = sidecar;
+  // A roster shorter than this reads as a top 10 that is not one.
+  if (photographed.length < MIN_LISTED) {
+    throw new ThreadTooShort(photographed.length, MIN_LISTED);
+  }
+
+  const locale = localeForPublisherList(list);
+  const usernames = new Map(opts.accounts?.map((a) => [a.publisherHandle, a.username]));
+  const named = photographed.slice(0, opts.listed ?? LISTED_ITEMS).map((item) => {
+    const username = usernames.get(item.screenName);
+    const name = username ? `@${username}` : handleToDisplayName(item.screenName).replaceAll('.', ' ');
+
+    return `${item.rank}. ${name}`;
+  });
+  const tail = `📱 ${opts.appUrl}\n${ROSTER_DAY[locale](opts.dayUrl)}`;
+  const day = longDateIn(locale, sidecar.date);
+
+  // A roster one outlet shorter beats a refusal: drop from the end until it fits,
+  // and let the lead's count follow what is actually named.
+  for (let kept = named.length; kept > 0; kept -= 1) {
+    const text = `${ROSTER_LEAD[list](kept, day)}\n\n${named.slice(0, kept).join(' · ')}\n\n${tail}`;
+    if (fits(text)) {
+      if (kept < named.length) {
+        logger.info({ named: named.length, kept }, 'renderDailyPost: roster shortened to fit');
+      }
+
+      return { text, topicTag: TOPIC_TAG[list], videoUrl: opts.videoUrl };
+    }
+  }
+
+  // Throws PostTooLong, naming what overflowed, rather than publishing a truncation.
+  return {
+    text: whole(`${ROSTER_LEAD[list](1, day)}\n\n${named[0]}\n\n${tail}`),
+    topicTag: TOPIC_TAG[list],
+    videoUrl: opts.videoUrl,
+  };
 }
