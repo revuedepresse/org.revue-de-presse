@@ -192,3 +192,50 @@ describe('TopicMapTable — a table wider than the screen', () => {
     expect(scroller.attributes('aria-label')).toBe(tableProps.caption);
   });
 });
+
+describe('TopicMapPlot — a reader moves a holder', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'afp.com', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  const square = (page: ReturnType<typeof mount>) => {
+    const mark = page.find('.rdp-topic-map__holder-mark');
+
+    return { x: Number(mark.attributes('x')), y: Number(mark.attributes('y')) };
+  };
+
+  it('follows the pointer, as every other node does', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+    const was = square(page);
+
+    await page
+      .find('[data-test="holder"]')
+      .trigger('pointerdown', { clientX: was.x + 1.6, clientY: was.y + 1.6, pointerId: 1 });
+    await page.find('svg').trigger('pointermove', { clientX: 25, clientY: 75, pointerId: 1 });
+
+    const now = square(page);
+
+    expect(now.x + 1.6).toBeCloseTo(25, 0);
+    expect(now.y + 1.6).toBeCloseTo(75, 0);
+  });
+
+  it('carries its name and its line to what it holds', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+
+    await page
+      .find('[data-test="holder"]')
+      .trigger('pointerdown', { clientX: 50, clientY: 50, pointerId: 1 });
+    await page.find('svg').trigger('pointermove', { clientX: 25, clientY: 75, pointerId: 1 });
+
+    expect(Number(page.find('[data-test="holder-name"]').attributes('y'))).toBeCloseTo(75 - 2.4, 0);
+    expect(Number(page.find('[data-test="holding-tie"] line').attributes('x1'))).toBeCloseTo(25, 0);
+  });
+});

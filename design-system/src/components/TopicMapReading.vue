@@ -27,6 +27,7 @@
         :cards="cards"
         :words="said"
         :press="press"
+        :presses="presses"
         :pending="pending"
         :asked="asked"
         :year="year"
@@ -61,6 +62,9 @@ const props = defineProps<{
   pending?: boolean;
   // The press whose own publications are listed, where a face opened them.
   press?: string;
+  // Several titles at once, as when a holder is opened: the list keeps what
+  // any of them published.
+  presses?: string[];
   // The id of the drawing, so a reader deep in a list can go back to it.
   backTo?: string;
   // Passed through to the list, which says what happened.

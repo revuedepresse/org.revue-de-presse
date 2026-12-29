@@ -192,6 +192,8 @@
           class="rdp-topic-map__holder"
           @mouseenter="point(holder.id)"
           @mouseleave="over = undefined"
+          @click="readHolder(holder)"
+          @pointerdown.prevent="takeHold(keyOfHolder(holder.id), $event)"
         >
           <rect
             class="rdp-topic-map__holder-mark"
@@ -234,6 +236,7 @@
       :cards="cards"
       :words="shown?.words"
       :press="shown?.press"
+      :presses="shown?.presses"
       :open="cards.length > 0"
       :pending="pending"
       :asked="shown !== undefined"
@@ -347,6 +350,7 @@ const spreadMarks = computed(() =>
 
 const keyOfDot = (id: number): string => `s${id}`;
 const keyOfMark = (handle: string): string => `o${handle}`;
+const keyOfHolder = (id: string): string => `h${id}`;
 
 const placed = (key: string, fallback: { cx: number; cy: number }) =>
   live.value.get(key) ?? { x: fallback.cx, y: fallback.cy };
@@ -372,13 +376,23 @@ const laidOutMarks = computed(() =>
 );
 
 
-const holderNodes = computed((): HolderMark[] =>
+const holderSeats = computed((): HolderMark[] =>
   holderMarks(
     props.holders ?? [],
     laidOutMarks.value.map((mark) => ({ handle: mark.handle, x: mark.cx, y: mark.cy })),
     undefined,
     field.value,
   ),
+);
+
+// Where each holder is drawn: the simulation's place for it once it has one,
+// so a holder a reader has moved stays where it was put.
+const holderNodes = computed((): HolderMark[] =>
+  holderSeats.value.map((holder) => {
+    const at = placed(keyOfHolder(holder.id), { cx: holder.x, cy: holder.y });
+
+    return { ...holder, x: at.x, y: at.y };
+  }),
 );
 
 // Who holds a title is a second reading of the same drawing: it is offered
@@ -625,6 +639,17 @@ const build = (): void => {
       r: mark.r,
     })),
   ];
+  for (const holder of holderSeats.value) {
+    bodies.push({
+      id: keyOfHolder(holder.id),
+      x: holder.x,
+      y: holder.y,
+      homeX: holder.x,
+      homeY: holder.y,
+      r: HOLDER_MARK / 2,
+    });
+  }
+
   springs = [
     ...props.links.map((link) => ({ a: keyOfDot(link.from), b: keyOfDot(link.to) })),
     ...(props.ties ?? []).map((tie) => ({ a: keyOfMark(tie.handle), b: keyOfDot(tie.to) })),
@@ -783,6 +808,19 @@ const read = (id: number | string): void => {
   openPointed();
 };
 
+// A holder is read through the titles it holds: the subjects they carried,
+// gathered, with the list narrowed afterwards to those titles alone.
+const readHolder = (holder: HolderMark): void => {
+  const subjects = [...new Set(holder.holds.flatMap((handle) => subjectsOfPress(handle)))];
+
+  if (subjects.length === 0) return;
+
+  openedHolder.value = holder.id;
+  chosen.value = undefined;
+  named.value = undefined;
+  emit('open', { key: keyOfHeld(holder.id), subjects });
+};
+
 // A handful of the stored avatar addresses have gone stale on the CDN; an
 // outlet whose face 404s keeps a plain mark rather than an empty hole.
 const broken = reactive(new Set<string>());
@@ -892,6 +930,17 @@ const readDot = computed(() => {
   return laidOutDots.value.find((dot) => keyOfSubject(dot.id) === key);
 });
 
+// Which holder a reader has opened, if any. Kept apart from the subject and
+// the title a reader can open, because a holder is neither.
+const openedHolder = ref<string | undefined>(undefined);
+
+const readHeld = computed(() => {
+  const key = props.publications?.key;
+  const id = key === undefined ? openedHolder.value : heldOfKey(key);
+
+  return id === undefined ? undefined : holderNodes.value.find((one) => one.id === id);
+});
+
 const readMark = computed(() => {
   const key = readKey.value;
   const handle = key === undefined ? undefined : pressOfKey(key);
@@ -900,6 +949,14 @@ const readMark = computed(() => {
 });
 
 const subject = computed(() => {
+  const holder = readHeld.value;
+  if (holder) {
+    return {
+      name: holder.label,
+      articles: 0,
+      about: holder.holds.join(', '),
+    };
+  }
   const dot = readDot.value;
   if (dot) return { name: dot.label, articles: dot.articles, about: carriedBy(dot) };
   const mark = readMark.value;
@@ -953,6 +1010,11 @@ const keyOfSubject = (id: number): string => `sujet-${id}`;
 
 const keyOfPress = (handle: string): string => `presse-${handle}`;
 
+const keyOfHeld = (id: string): string => `detenteur-${id}`;
+
+const heldOfKey = (key: string): string | undefined =>
+  key.startsWith('detenteur-') ? key.slice('detenteur-'.length) : undefined;
+
 // The subjects an outlet carried, read from the ties the drawing holds.
 const subjectsOfPress = (handle: string): number[] =>
   (props.ties ?? []).filter((tie) => tie.handle === handle).map((tie) => tie.to);
@@ -961,7 +1023,14 @@ const subjectsOfPress = (handle: string): number[] =>
 // kept while the next node's travel: a list that empties and refills under
 // the reader flickers at every press.
 const held = ref<
-  { key: string; posts: BlueskyPost[]; words: string[]; press?: string } | undefined
+  | {
+      key: string;
+      posts: BlueskyPost[];
+      words: string[];
+      press?: string;
+      presses?: string[];
+    }
+  | undefined
 >(undefined);
 
 const pressOfKey = (key: string): string | undefined =>
@@ -989,6 +1058,14 @@ watch(
 );
 
 const shown = computed(() => {
+  const holder = readHeld.value;
+  if (holder && props.publications?.key === keyOfHeld(holder.id)) {
+    return {
+      posts: props.publications.posts,
+      words: [],
+      presses: holder.holds,
+    };
+  }
   const mark = readMark.value;
   if (mark && props.publications?.key === keyOfPress(mark.handle)) {
     return { posts: props.publications.posts, words: [], press: mark.handle };

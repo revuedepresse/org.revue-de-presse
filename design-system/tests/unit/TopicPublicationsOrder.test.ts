@@ -107,3 +107,35 @@ describe('the publications under a keyword, before anything is asked for', () =>
     expect(page.text().trim()).toBe('');
   });
 });
+
+describe('the publications under a holder', () => {
+  const byHand = (id: string, handle: string) => ({
+    id,
+    authorName: handle,
+    authorHandle: handle,
+    body: 'un article',
+    publishedAt: new Date('2026-05-05T10:00:00'),
+    metrics: { replies: 0, reposts: 0, likes: 0 },
+  });
+
+  const mixed = [byHand('1', 'lemonde.fr'), byHand('2', 'afp.com'), byHand('3', 'telerama.fr')];
+
+  it('keeps what any of the titles it holds published', () => {
+    const page = mount(TopicPublicationsList, {
+      props: { cards: mixed, presses: ['lemonde.fr', 'telerama.fr'] },
+    });
+
+    const read = page.findAll('[data-test="publications"] li');
+
+    expect(read).toHaveLength(2);
+    expect(page.text()).not.toContain('afp.com');
+  });
+
+  it('counts the titles it kept, not the ones it was handed', () => {
+    const page = mount(TopicPublicationsList, {
+      props: { cards: mixed, presses: ['lemonde.fr'] },
+    });
+
+    expect(page.find('[data-test="publications-tally"]').text()).toContain('1');
+  });
+});
