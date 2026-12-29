@@ -1,4 +1,4 @@
-import { UPSTREAM_URL } from '../support/mockUpstream';
+import { UPSTREAM_URL } from '../support/upstreamAddress';
 
 // /api/highlights mock payloads. Shape matches both apps' proxy output:
 // { aggregates: [], statuses: Status[], version: 'v6.x.x' }.
