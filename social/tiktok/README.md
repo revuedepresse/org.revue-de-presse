@@ -105,9 +105,9 @@ logged for a person to settle.
 
 The same crawl vets Threads accounts, from `threads.net/@…` and
 `threads.com/@…` links, and stores them under their own platform. Threads'
-oEmbed carries no name and refuses some profiles that exist, so there the
-declaration alone vets an account, and two equally declared ones are left to a
-person.
+oEmbed carries no name and refuses some profiles that exist, so there only a
+`sameAs` claim vets an account: one known from a bare link, or two equally
+declared ones, are left to a person.
 
 TikTok's API cannot help here: `is_verified` is exposed only through the
 Research API, which is restricted to approved academic access. oEmbed proves

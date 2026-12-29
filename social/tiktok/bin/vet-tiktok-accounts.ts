@@ -113,7 +113,7 @@ async function record(
   for (const { proposal } of undecided) {
     logger.warn(
       { publisher: proposal.publisherHandle, candidates: [proposal.username, ...proposal.alternatives] },
-      'evidence admits more than one account; left unjudged',
+      'evidence does not settle the account; left unjudged',
     );
   }
 
