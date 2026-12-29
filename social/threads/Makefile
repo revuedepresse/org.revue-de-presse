@@ -54,8 +54,24 @@ post: ## Post yesterday's thread for one list: make post PUBLISHER_LIST=fr (dry 
 post-offered: ## Post a thread behind a minted URL: make post-offered PUBLISHER_LIST=fr
 	@PUBLISHER_LIST="$(PUBLISHER_LIST)" ./bin/post-offered-thread.sh
 
+post-offered-all: ## Cron entry: every list behind a minted URL, each attempted
+	@failed=''; for l in fr coop-medias us; do \
+		printf '=== %s ===\n' "$$l"; \
+		PUBLISHER_LIST="$$l" ./bin/post-offered-thread.sh || failed="$$failed $$l"; \
+	done; \
+	if [ -n "$$failed" ]; then printf 'FAILED:%s\n' "$$failed" >&2; exit 1; fi; \
+	printf 'all three lists published\n'
+
+post-offered-all-dry: ## Same as post-offered-all, publishing nothing
+	@failed=''; for l in fr coop-medias us; do \
+		printf '=== %s ===\n' "$$l"; \
+		PUBLISH_MODE=dry PUBLISHER_LIST="$$l" ./bin/post-offered-thread.sh || failed="$$failed $$l"; \
+	done; \
+	if [ -n "$$failed" ]; then printf 'FAILED:%s\n' "$$failed" >&2; exit 1; fi; \
+	printf 'all three lists rendered\n'
+
 check: ## Typecheck and run the tests
 	@pnpm --silent typecheck && pnpm --silent test:run
 
-.PHONY: post-offered
+.PHONY: post-offered post-offered-all post-offered-all-dry
 .PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish post record prepare cut delete-post demo take check
