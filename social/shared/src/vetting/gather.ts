@@ -6,6 +6,7 @@ import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePress
 import {
   DECLARATION_PATHS,
   pageDeclaresWebsite,
+  registrableDomain,
   sameAsUsernames,
   usernamesIn,
   type Declaration,
@@ -117,6 +118,22 @@ export async function probeProfileBacklink(
 // a resolving handle proves something is there, not who runs it.
 export function guessedUsername(website: string): string {
   return website.replace(/\.[a-z.]+$/i, '').replace(/[^a-z0-9_.]/gi, '').toLowerCase();
+}
+
+/**
+ * The shapes a handle takes when the plain name is taken or ambiguous: the
+ * address's suffix appended, with and without a separator. Each is a guess
+ * like any other, and the profile still has to declare the publisher's
+ * address before any of them is recorded.
+ */
+export function suffixedUsernames(website: string): string[] {
+  const domain = registrableDomain(website);
+  const [name, ...rest] = domain.split('.');
+  const suffix = rest.join('').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const bare = (name ?? '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  if (bare === '' || suffix === '') return [];
+
+  return [`${bare}${suffix}`, `${bare}_${suffix}`];
 }
 
 // The name the publisher goes by, probed alongside the address so a plainer

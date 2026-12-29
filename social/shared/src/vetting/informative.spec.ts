@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { withholdsVerdict } from '../src/vetting/informative.ts';
-import { gatherEvidence, type Fetcher } from '../src/vetting/gather.ts';
-import type { Evidence } from '../src/vetting/evidence.ts';
-import { TIKTOK } from '../src/vetting/platforms.ts';
+import { withholdsVerdict } from './informative.ts';
+import { gatherEvidence, type Fetcher } from './gather.ts';
+import type { Evidence } from './evidence.ts';
+import { TIKTOK } from './platforms.ts';
 
 function evidence(over: Partial<Evidence> = {}): Evidence {
   return {

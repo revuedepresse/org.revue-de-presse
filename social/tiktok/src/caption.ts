@@ -1,7 +1,7 @@
 import type { Highlight, PublisherList } from './types.ts';
 import { handleToDisplayName, knownDisplayName } from '@revue-de-presse/social-shared/displayNames';
 import { handleToHashtag } from './handleToHashtag.ts';
-import { websiteFor } from './websiteFor.ts';
+import { websiteFor } from '@revue-de-presse/social-shared/websiteFor';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
 import { htmlUrlFor } from './siteAddresses.ts';
 import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-presse/social-shared/publisherLocale';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DESCRIPTORS, THREADS, TIKTOK } from '../src/vetting/platforms.ts';
-import { sameAsUsernames, usernamesIn, type Evidence } from '../src/vetting/evidence.ts';
-import { gatherEvidence, offerCandidate, type Fetcher } from '../src/vetting/gather.ts';
-import { proposeVerdict } from '../src/vetting/judge.ts';
+import { DESCRIPTORS, THREADS, TIKTOK } from './platforms.ts';
+import { sameAsUsernames, usernamesIn, type Evidence } from './evidence.ts';
+import { gatherEvidence, offerCandidate, type Fetcher } from './gather.ts';
+import { proposeVerdict } from './judge.ts';
 
 const page = (body: string) => new Response(body, { status: 200 });
 const refused = () => new Response('', { status: 400 });
