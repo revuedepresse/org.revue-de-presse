@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  createTextContainer,
   createVideoContainer,
   publishContainer,
   waitForContainer,
@@ -53,6 +54,34 @@ describe('createVideoContainer', () => {
     await expect(createVideoContainer({
       userId: USER, accessToken: TOKEN, videoUrl: 'https://e.org/v.mp4',
     })).rejects.toThrow(/Invalid video_url \(code 100\)/);
+  });
+});
+
+describe('createTextContainer', () => {
+  const sent = (): URLSearchParams =>
+    new URLSearchParams((vi.mocked(fetch).mock.calls[0] as [string, RequestInit])[1].body as string);
+
+  it('replies to a post and carries the topic tag', async () => {
+    respondWith([{ id: 'c1' }]);
+    await createTextContainer({ userId: USER, accessToken: TOKEN, text: 'hi', replyToId: 'p0', topicTag: 'Tag' });
+
+    expect(sent().get('reply_to_id')).toBe('p0');
+    expect(sent().get('topic_tag')).toBe('Tag');
+  });
+
+  it('sends neither when not asked to', async () => {
+    respondWith([{ id: 'c1' }]);
+    await createTextContainer({ userId: USER, accessToken: TOKEN, text: 'hi' });
+
+    expect(sent().has('reply_to_id')).toBe(false);
+    expect(sent().has('topic_tag')).toBe(false);
+  });
+
+  it('carries the topic tag on a video container too', async () => {
+    respondWith([{ id: 'c1' }]);
+    await createVideoContainer({ userId: USER, accessToken: TOKEN, videoUrl: 'https://e.org/v.mp4', topicTag: 'Tag' });
+
+    expect(sent().get('topic_tag')).toBe('Tag');
   });
 });
 
