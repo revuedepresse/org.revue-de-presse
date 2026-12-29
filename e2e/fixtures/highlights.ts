@@ -1,19 +1,7 @@
-// Where the mock upstream serves its pictures. Named here rather than
-// imported, because the fixtures are read by the mock itself.
-const PICTURES_FROM = `http://localhost:${Number(process.env.E2E_UPSTREAM_PORT ?? 4000)}`;
+import { UPSTREAM_URL } from '../support/mockUpstream';
 
 // /api/highlights mock payloads. Shape matches both apps' proxy output:
 // { aggregates: [], statuses: Status[], version: 'v6.x.x' }.
-
-/** What a post was captured with, as the API serves it. */
-export type Picture = {
-  thumb: string;
-  full: string;
-  alt: string;
-  kind: 'picture' | 'link';
-  width?: number;
-  height?: number;
-};
 
 export type Status = {
   screen_name: string;
@@ -25,7 +13,14 @@ export type Status = {
   likes: number;
   replies: number;
   date: string;
-  illustrations?: Picture[];
+  illustrations?: {
+    thumb: string;
+    full: string;
+    alt: string;
+    kind: 'picture' | 'link';
+    width?: number;
+    height?: number;
+  }[];
   status?: unknown;
 };
 
@@ -64,6 +59,34 @@ const SHAPES: ((ymd: string, n: number) => string)[] = [
   (ymd, n) => `Synthetic post ${n} for ${ymd}.\n\u{1f5a4}`,
 ];
 
+// Pictures in the proportions the store actually holds them: of 40 posts
+// read from it, 14 showed their own, 25 showed the one a link previews and
+// one showed none. A post's own states its proportions and the card
+// reserves exactly that room; a link's states none and the card reserves a
+// box of its own. A fixture carrying only one of those, or none, would let
+// the page's measured stability pass without ever testing either.
+const SHOWN: ((handle: string) => Status['illustrations'])[] = [
+  (handle) => [
+    {
+      thumb: `${UPSTREAM_URL}/pictures/own-${handle}.jpg`,
+      full: `${UPSTREAM_URL}/pictures/own-full-${handle}.jpg`,
+      alt: 'une photographie',
+      kind: 'picture',
+      width: 1000,
+      height: 666,
+    },
+  ],
+  (handle) => [
+    {
+      thumb: `${UPSTREAM_URL}/pictures/link-${handle}.jpg`,
+      full: `${UPSTREAM_URL}/pictures/link-${handle}.jpg`,
+      alt: '',
+      kind: 'link',
+    },
+  ],
+  () => undefined,
+];
+
   const handle = handles[(seed + i) % handles.length];
   const status: Status = {
     screen_name: handle,
@@ -75,6 +98,7 @@ const SHAPES: ((ymd: string, n: number) => string)[] = [
     likes: 100 + ((seed * 3 + i) % 500),
     replies: 10 + ((seed + i * 2) % 80),
     date: `${ymd}T08:00:00Z`,
+    illustrations: SHOWN[i % SHOWN.length](handle),
   };
   status.status = { ...status };
   return status;
@@ -100,22 +124,21 @@ export const fixtures: Record<string, HighlightsResponse> = {
         replies: 40 + i * 5,
         date: '2026-05-01T08:00:00Z',
       };
-      // The first curated post carries one, so a day under test draws a
-      // picture rather than only describing one. The address is the site's
-      // own asset: a browser really loads it, which a placeholder would not.
+      // The first curated post carries a face and a picture the mock really
+      // serves, so one day under test draws both rather than describing
+      // them. The rest keep an address that does not resolve, which is how
+      // the fallback initial is covered in one test and left standing in
+      // the others.
       if (i === 0) {
-        // A face the browser can really fetch. The others keep an address
-        // that does not resolve, which is how the initial letter is covered
-        // in one test and left standing in the rest.
-        s.avatar_url = `${PICTURES_FROM}/pictures/capture.png`;
+        s.avatar_url = `${UPSTREAM_URL}/pictures/own-face.jpg`;
         s.illustrations = [
           {
-            thumb: `${PICTURES_FROM}/pictures/capture.png`,
-            full: `${PICTURES_FROM}/pictures/capture.png`,
-            alt: 'Une illustration de la publication',
+            thumb: `${UPSTREAM_URL}/pictures/own-${handle}.jpg`,
+            full: `${UPSTREAM_URL}/pictures/own-full-${handle}.jpg`,
+            alt: 'une photographie',
             kind: 'picture',
-            width: 192,
-            height: 192,
+            width: 1000,
+            height: 666,
           },
         ];
       }
