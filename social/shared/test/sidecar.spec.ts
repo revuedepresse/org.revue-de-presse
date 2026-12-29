@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Highlight } from '../src/revueDePresseClient.ts';
 import {
   buildSidecar,
+  PUBLISHER_LISTS,
+  type PublisherList,
   readSidecarFile,
   SidecarError,
   sidecarPathFor,
@@ -121,6 +123,28 @@ describe('writeSidecarFile / readSidecarFile', () => {
 
     await expect(readSidecarFile(path)).rejects.toThrow(SidecarError);
     await expect(readSidecarFile(path)).rejects.toThrow(message);
+  });
+
+  it.each([
+    ['shuffled', [2, 1], /photographed\[0\]\.rank/],
+    ['repeated', [1, 1], /photographed\[1\]\.rank/],
+  ])('throws SidecarError when the ranks are %s', async (_, ranks, message) => {
+    const photographed = ranks.map((rank, index) => entry(rank, `${index}.fr`));
+    const path = await onDisk(JSON.stringify({ ...sidecar, photographed }));
+
+    await expect(readSidecarFile(path)).rejects.toThrow(SidecarError);
+    await expect(readSidecarFile(path)).rejects.toThrow(message);
+  });
+
+  it('reads back every list a publisher posts to', async () => {
+    const covered = { fr: true, 'coop-medias': true, us: true } satisfies Record<PublisherList, true>;
+
+    expect(PUBLISHER_LISTS).toEqual(Object.keys(covered));
+    for (const list of PUBLISHER_LISTS) {
+      const path = await onDisk(JSON.stringify({ ...sidecar, list }));
+
+      expect((await readSidecarFile(path)).list).toBe(list);
+    }
   });
 
   it('throws SidecarError for a file that is not there', async () => {

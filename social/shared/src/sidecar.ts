@@ -13,7 +13,11 @@ export type PublisherList = Extract<
   'fr' | 'coop-medias' | 'us'
 >;
 
-const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias', 'us'];
+export const PUBLISHER_LISTS = Object.keys({
+  fr: true,
+  'coop-medias': true,
+  us: true,
+} satisfies Record<PublisherList, true>) as readonly PublisherList[];
 
 const VERSION = 1;
 
@@ -130,8 +134,8 @@ function sidecarFrom(value: unknown): Sidecar {
 function publicationFrom(value: unknown, index: number): PhotographedPublication {
   const at = `photographed[${index}]`;
   const fields = objectAt(value, at);
-  if (typeof fields.rank !== 'number') {
-    throw new SidecarError(`${at}.rank is not a number`);
+  if (fields.rank !== index + 1) {
+    throw new SidecarError(`${at}.rank is ${JSON.stringify(fields.rank)}, expected ${index + 1}`);
   }
 
   return {
