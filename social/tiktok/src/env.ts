@@ -68,7 +68,6 @@ const EnvSchema = z.object({
     .max(60, 'VIDEO_FPS must not exceed 60')
     .default(60),
   LOG_LEVEL:                  z.string().default('info'),
-  TZ:                          z.string().default('Europe/Paris'),
   OUT_VARIANT:                z
     .string()
     .regex(/^[a-z0-9][a-z0-9-]*$/, 'OUT_VARIANT must match [a-z0-9][a-z0-9-]*')

@@ -1,3 +1,4 @@
+import { TIME_ZONE } from '@revue-de-presse/social-shared/publisherLocale';
 import { cleanText } from '@revue-de-presse/social-shared/cleanText';
 import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames';
 import { logger } from '@revue-de-presse/social-shared/logger';
@@ -42,10 +43,7 @@ const TOPIC_TAG: Record<PublisherList, string> = {
   us: 'PressReview',
 };
 
-export const TIME_ZONE: Record<Locale, string> = {
-  'fr-FR': 'Europe/Paris',
-  'en-US': 'America/New_York',
-};
+export { TIME_ZONE };
 
 const LEAD: Record<PublisherList, (count: number, day: string) => string> = {
   fr: (count, day) =>

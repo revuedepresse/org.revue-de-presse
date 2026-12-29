@@ -1,3 +1,4 @@
+import { zoneForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 
 const REQUIRED = {
@@ -50,7 +51,6 @@ describe('loadConfig', () => {
     expect(cfg.linkedinOrganizationUrn).toBe('urn:li:organization:75720423');
     expect(cfg.linkedinVersion).toBe('202605');
     expect(cfg.logLevel).toBe('info');
-    expect(cfg.tz).toBe('Europe/Paris');
     expect(cfg.postFooterUrls['fr-FR']).toBe(
       'https://play.google.com/store/apps/details?id=org.revue_2_presse&hl=fr',
     );
@@ -74,10 +74,9 @@ describe('loadConfig', () => {
     Object.assign(process.env, REQUIRED, { TZ: '' });
     const { loadConfig } = await import('../src/config.ts');
     const cfg = loadConfig();
-    expect(cfg.tz).toBe('Europe/Paris');
-    expect(() =>
-      new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz }).format(new Date()),
-    ).not.toThrow();
+    // The zone is no longer the run's to choose: each list is counted on its
+    // own readers' clock, so the day comes from the list and not from config.
+    expect(cfg.publishLists.map(zoneForPublisherList)).not.toContain(undefined);
   });
 
   it('posts the lists LINKEDIN_PUBLISH_LISTS names, refusing unknown ones', async () => {
@@ -105,7 +104,6 @@ describe('loadConfig', () => {
     expect(cfg.linkedinOrganizationUrn).toBe('urn:li:organization:999');
     expect(cfg.linkedinVersion).toBe('202601');
     expect(cfg.logLevel).toBe('debug');
-    expect(cfg.tz).toBe('UTC');
     expect(cfg.postFooterUrls['fr-FR']).toBe('https://example.org/digest');
     expect(cfg.postHashtags['fr-FR']).toBe('#MyDigest');
     expect(cfg.newsletterUrls).toEqual({

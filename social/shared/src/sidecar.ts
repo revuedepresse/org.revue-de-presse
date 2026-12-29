@@ -1,6 +1,7 @@
 // The record of which publications a render shows, written beside the video.
 
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, stat, writeFile } from 'node:fs/promises';
+import type { Stats } from 'node:fs';
 import { join } from 'node:path';
 import type {
   LegacyPublisherListId,
@@ -44,6 +45,24 @@ export class SidecarError extends Error {
     super(message);
     this.name = 'SidecarError';
   }
+}
+
+/**
+ * The name a day's artefacts share, without extension.
+ *
+ * One producer writes the video, the caption and the sidecar under this name
+ * and another reads them back by it, so the rule has to be the same rule and
+ * not two that agree today. A variant renames the set, which is why it cannot
+ * be a detail of the writer alone: a reader that does not know about it looks
+ * for a file nobody wrote.
+ */
+export function fileBaseFor(
+  date: string,
+  list: PublisherList,
+  variant?: string,
+): string {
+  if (variant !== undefined && variant !== '') return `${date}-${variant}`;
+  return list === 'fr' ? date : `${date}-${list}`;
 }
 
 export function sidecarPathFor(outDir: string, fileBase: string): string {
@@ -160,4 +179,40 @@ function stringAt(value: unknown, at: string): string {
     throw new SidecarError(`${at} is not a string`);
   }
   return value;
+}
+
+/**
+ * Whether a day's video and sidecar are both present and describe that day.
+ *
+ * The production run names its artefacts for the day they describe, so a run
+ * repeated for the same day would capture the same page and render the same
+ * frames again. Reuse is only safe when the sidecar names this day and list —
+ * one from another day cannot stand in — and when it is no older than the
+ * video, which is the invariant the run keeps by removing it before starting.
+ */
+export async function artefactsHoldFor(params: {
+  videoPath: string;
+  sidecarPath: string;
+  date: string;
+  list: PublisherList;
+}): Promise<boolean> {
+  let video: Stats;
+  let sidecarFile: Stats;
+  try {
+    [video, sidecarFile] = await Promise.all([stat(params.videoPath), stat(params.sidecarPath)]);
+  } catch {
+    return false;
+  }
+
+  if (video.size === 0 || sidecarFile.size === 0) return false;
+  if (sidecarFile.mtimeMs < video.mtimeMs) return false;
+
+  let sidecar: Sidecar;
+  try {
+    sidecar = await readSidecarFile(params.sidecarPath);
+  } catch {
+    return false;
+  }
+
+  return sidecar.date === params.date && sidecar.list === params.list;
 }
