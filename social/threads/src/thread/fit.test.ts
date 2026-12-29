@@ -52,7 +52,7 @@ describe('trimToFit', () => {
   });
 
   it('trims accented text to the byte limit, not only the character limit', () => {
-    // 399 characters but 600 bytes: only the byte limit is exceeded.
+    // Elastic is 399 characters and 599 bytes; the whole post is 405 characters and 605 bytes.
     const elastic = 'à '.repeat(200).trim();
     const whole = `Lead. ${elastic}`;
     expect(postLength(whole).chars).toBeLessThan(POST_LIMIT);
@@ -62,6 +62,10 @@ describe('trimToFit', () => {
 
     expect(fits(text)).toBe(true);
     expect(trimmed).toBeGreaterThan(0);
+  });
+
+  it('returns the fixed part alone when the elastic part is empty', () => {
+    expect(trimToFit('Lead.', '', ' ')).toEqual({ text: 'Lead.', trimmed: 0 });
   });
 
   it('throws PostTooLong when the fixed part alone will not fit', () => {

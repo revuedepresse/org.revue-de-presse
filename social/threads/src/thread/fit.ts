@@ -12,6 +12,7 @@ export function postLength(text: string): { chars: number; bytes: number } {
   return { chars: countGraphemes(text), bytes: Buffer.byteLength(text, 'utf8') };
 }
 
+// Bound is POST_LIMIT minus SAFETY_MARGIN, on both characters and bytes.
 export function fits(text: string): boolean {
   const { chars, bytes } = postLength(text);
 
@@ -37,6 +38,7 @@ function wordEndsDescending(elastic: string): number[] {
 
 // Shortens `elastic` from the tail, on word boundaries, until the composed post fits.
 // Falls back to `fixed` alone (dropping the join) when no word of `elastic` fits.
+// `trimmed` counts graphemes removed from `elastic`; the dropped join is not counted.
 export function trimToFit(
   fixed: string,
   elastic: string,
