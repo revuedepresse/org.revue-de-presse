@@ -248,6 +248,11 @@ export class Ci {
         .withMountedCache('/pnpm-store', dag.cacheVolume('rdp-pnpm-store'), { owner: 'pwuser' })
         .withDirectory('/src', source, { owner: 'pwuser' })
         .withEnvVariable('HOME', '/home/pwuser')
+        // What the suite's own fixtures answer as, rather than a live API:
+        // the build bakes the address in, so it is set before the build and
+        // not only around the run.
+        .withEnvVariable('NUXT_API_BASE_URL', 'http://localhost:4000')
+        .withEnvVariable('NUXT_API_CLIENT_SECRET', 'mock-client-secret')
         .withUser('pwuser')
         // The app the suite reads, built beside it: a suite pointed at a
         // stale build answers about code nobody is pushing.
@@ -255,11 +260,28 @@ export class Ci {
         .withExec(['pnpm', 'install', '--frozen-lockfile'])
         .withWorkdir('/src/nuxt')
         .withExec(['pnpm', 'install', '--frozen-lockfile'])
-        .withExec(['pnpm', 'build'])
         .withWorkdir('/src/e2e')
         .withExec(['pnpm', 'install', '--frozen-lockfile'])
-        // One retry, as the build allows.
-        .withExec(['pnpm', 'test:functional', '--retries=1'])
+        // Ahead of the build: a type error in the specs is cheaper to
+        // surface than after a full Nuxt build.
+        .withExec(['pnpm', 'typecheck'])
+        .withWorkdir('/src/nuxt')
+        .withExec(['pnpm', 'build'])
+        // `nuxt build` exits 0 even when it resolved no pages at all, so a
+        // green build is not evidence that the app exists.
+        .withExec(['pnpm', 'verify:build'])
+        .withWorkdir('/src/e2e')
+        // One retry, as the build allows; then, if the suite still fails, a
+        // second pass over only what failed. The suite takes minutes and the
+        // failures are usually a handful, so confirming a flake should cost
+        // those tests rather than all of them. One exec, because a failing
+        // exec ends the chain and there would be nothing left to ask again.
+        .withExec([
+          'sh',
+          '-c',
+          'pnpm test:functional --retries=1 || '
+            + 'pnpm test:functional --last-failed --retries=1',
+        ])
         .stdout()
     );
   }

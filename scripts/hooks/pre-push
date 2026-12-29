@@ -16,8 +16,9 @@
 #     is a pass there. Where Dagger or its engine is unavailable the checks
 #     run directly instead, and the run says so rather than implying it
 #     proved the same thing.
-#   * The end-to-end suite runs on this machine, because it needs a browser
-#     and the servers its config starts. It is the slower half by far.
+#   * The end-to-end suite runs in Playwright's own image, which is where
+#     the build runs it, so the browser and the operating system that
+#     answered are the same in both places. It is the slower half by far.
 
 set -uo pipefail
 
@@ -25,6 +26,40 @@ root="$(git rev-parse --show-toplevel)"
 cd "$root" || exit 1
 
 failed=()
+
+# What this machine can prove is what this machine holds, and the build
+# answers about the branch merged into its base. A branch behind its base is
+# therefore checked here as a tree that will never be built there: every
+# answer below is about something else.
+#
+# This is not hypothetical. A branch one commit behind passed every check
+# here and failed the build, on a test its base had gained and it had never
+# seen. Nothing was broken; the two were simply reading different trees.
+abreast_of_base() {
+  local base='main' here
+  here="$(git rev-parse --abbrev-ref HEAD)"
+
+  [ "${here}" = "${base}" ] && return 0
+
+  git fetch --quiet origin "${base}" 2>/dev/null || {
+    printf '\n  note: could not reach the base to compare; going on\n'
+    return 0
+  }
+
+  local behind
+  behind="$(git rev-list --count "HEAD..origin/${base}" 2>/dev/null || echo 0)"
+
+  [ "${behind}" -eq 0 ] && return 0
+
+  printf '\n✘ not pushing — this branch is %s commit(s) behind %s\n\n' \
+    "${behind}" "${base}"
+  printf '  The build checks this branch merged into %s, which is not the\n' "${base}"
+  printf '  tree anything here would check. Bring the base in first:\n\n'
+  printf '      git merge origin/%s\n\n' "${base}"
+  return 1
+}
+
+abreast_of_base || exit 1
 
 contained() {
   printf "\n▸ the workspaces and the build, in the build's own image\n"
@@ -93,24 +128,12 @@ for pid in $(lsof -ti "tcp:${PORT:-3000}" 2>/dev/null); do
   case "${at}" in "$(pwd)"/*|"$(pwd)") served='yes' ;; esac
 done
 
-if ! ( cd nuxt && pnpm -s build ) > /dev/null 2>&1; then
-  failed+=('nuxt · build for the suite')
-# One retry, as the build allows: a gate stricter than the thing it stands in
-# for sends people round the loop it exists to save them.
-elif ! ( cd e2e && pnpm -s test:functional --retries=1 ); then
-
-  # A second pass over only what failed, not the whole suite again: the
-  # suite takes minutes and the failures are usually a handful, so the
-  # cost of confirming a flake should be the cost of those tests alone.
-  printf '\n  the functional suite failed; asking the failures again\n\n'
-
-  if ! ( cd e2e && pnpm -s test:functional --last-failed --retries=1 ); then
-    failed+=('e2e · functional suite')
-  else
-    printf '\n  note: those tests passed when asked again, so they are flaky\n'
-    printf '        rather than broken. The push goes ahead; the flake stays.\n'
-  fi
-
+# In Playwright's own image, which is where the build runs it: the browser
+# and the operating system that answered are then the same in both places,
+# and the app the suite reads is built beside it rather than found lying
+# about. The second pass over only the failures is inside the container too.
+if ! DAGGER_NO_NAG=1 dagger call browser-suite --source=.; then
+  failed+=('e2e · functional suite, in the browser image')
 fi
 
 if [ -n "${served}" ]; then

@@ -52,52 +52,23 @@ jobs:
           BASE_IMAGE: ${{ vars.CI_BASE_IMAGE }}
 
 
+  # In Playwright's own image, the same call a push runs before it leaves.
+  # Assembling node, pnpm and a browser on the runner answered about this
+  # runner; the image answers about the image, and both ends now ask it.
   e2e:
     name: e2e
     runs-on: ubuntu-latest
-    env:
-      NUXT_API_BASE_URL: http://localhost:4000
-      NUXT_API_CLIENT_SECRET: mock-client-secret
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      # Version comes from the workspace "packageManager" pin — see the note in
-      # the `test` job above.
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: e2e/package.json
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: e2e/.nvmrc
-          cache: pnpm
-          cache-dependency-path: |
-            nuxt/pnpm-lock.yaml
-            e2e/pnpm-lock.yaml
-      - name: Install nuxt deps
-        run: pnpm install --frozen-lockfile
-        working-directory: nuxt
-      - name: Install e2e deps
-        run: pnpm install --frozen-lockfile
-        working-directory: e2e
-      # Ahead of the build: a type error in the specs is cheaper to surface
-      # than after a full Nuxt build and a browser download.
-      - name: Typecheck
-        run: pnpm typecheck
-        working-directory: e2e
-      - name: Build Nuxt app
-        run: pnpm build
-        working-directory: nuxt
-      # `nuxt build` exits 0 even when it resolved no pages at all, so a green
-      # build is not evidence that the app exists. Assert the routes were
-      # emitted before anything downstream trusts this output.
-      - name: Verify build output
-        run: pnpm verify:build
-        working-directory: nuxt
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-        working-directory: e2e
-      - name: Run e2e functional suite
-        run: pnpm test:functional
-        working-directory: e2e
+      - name: Install Dagger
+        run: |
+          curl -fsSL https://dl.dagger.io/dagger/install.sh \
+            | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
+      - name: The browser suite
+        run: dagger call browser-suite --source=.
+        env:
+          DAGGER_NO_NAG: '1'
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v6
