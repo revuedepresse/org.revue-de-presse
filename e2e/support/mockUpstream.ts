@@ -3,6 +3,7 @@
 // highlights, then forward to the browser. Started in globalSetup so it
 // catches SSR fetches that page.route() cannot.
 
+import { UPSTREAM_PORT, UPSTREAM_URL } from './upstreamAddress';
 import { createServer, type Server } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -21,8 +22,7 @@ const PICTURES: Record<string, Buffer> = {
   link: readFileSync(join(HERE, '../fixtures/pictures/link.jpg')),
 };
 
-export const UPSTREAM_PORT = Number(process.env.E2E_UPSTREAM_PORT ?? 4000);
-export const UPSTREAM_URL = `http://localhost:${UPSTREAM_PORT}`;
+export { UPSTREAM_PORT, UPSTREAM_URL } from './upstreamAddress';
 
 export function startMockUpstream(): Promise<Server> {
   return new Promise((resolve, reject) => {
