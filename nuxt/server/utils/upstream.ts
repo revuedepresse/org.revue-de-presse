@@ -54,3 +54,17 @@ export const legacyStatusesOf = <T>(body: unknown): T[] => {
 
   return Array.isArray(statuses) ? (statuses as T[]) : [];
 };
+
+/**
+ * A member shaped like the records we read: an object, which is the most
+ * that can be asked when every field of one is optional.
+ *
+ * This is a predicate rather than an assertion because there is something
+ * to check. Asserting the array's element type claimed each member was a
+ * record; a string among them passed that claim and failed on first use.
+ */
+export const shapedLike = <T>(members: unknown[]): T[] =>
+  members.filter(
+    (member): member is T =>
+      typeof member === 'object' && member !== null && !Array.isArray(member),
+  );

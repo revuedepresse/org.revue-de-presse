@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { membersOf, messageOf, statusOf } from './upstream';
+import { membersOf, messageOf, shapedLike, statusOf } from './upstream';
+
+// Every field of a highlight is optional, so what tells a member apart
+// from anything else is being an object at all — and that is precisely
+// what an assertion over the array never checked. A string in the list
+// used to arrive as a highlight and fail on first use.
+describe('which members are shaped like what we read', () => {
+  it('keeps the ones that could carry the fields', () => {
+    expect(shapedLike([{ screenName: 'a' }, { url: 'u' }, {}])).toHaveLength(3);
+  });
+
+  it('drops the ones that could not', () => {
+    expect(shapedLike(['a string', 7, null, undefined, []])).toEqual([]);
+  });
+
+  it('keeps only the shaped ones out of a mixed list', () => {
+    expect(shapedLike([{ screenName: 'a' }, 'rubbish', null])).toEqual([{ screenName: 'a' }]);
+  });
+});
 
 describe('what an upstream answer can be asked', () => {
   describe('its status', () => {

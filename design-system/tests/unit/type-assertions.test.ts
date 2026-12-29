@@ -29,7 +29,7 @@ const THE_CHECK = 'design-system/tests/unit/type-assertions.test.ts';
  * Not counted, because neither takes the checker's word for anything:
  * `as const`, which narrows a literal to itself, and the `as` of an import.
  */
-const BUDGET = { production: 65, specs: 127 };
+const BUDGET = { production: 63, specs: 127 };
 
 const walk = (at: string, found: string[] = []): string[] => {
   for (const entry of readdirSync(at)) {

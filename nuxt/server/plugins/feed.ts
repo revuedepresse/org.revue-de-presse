@@ -16,7 +16,7 @@
 // feed still renders with channel metadata and zero items rather than 5xx.
 
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
-import { legacyStatusesOf, membersOf, messageOf, statusOf } from '../utils/upstream';
+import { legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '../utils/upstream';
 import { isDefaultList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
@@ -239,7 +239,7 @@ export default defineNitroPlugin((nitroApp) => {
     }
 
     // Adapt Hydra collection → legacy RawStatus[] so mapStatusToFeedItem stays unchanged.
-    const members = membersOf(upstream) as HydraHighlight[];
+    const members = shapedLike<HydraHighlight>(membersOf(upstream));
     const statuses: RawStatus[] = members.length > 0
       ? members.map((h: HydraHighlight): RawStatus => ({
           screen_name: h.screenName,

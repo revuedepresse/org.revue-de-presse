@@ -31,6 +31,13 @@ export type Handler<T = unknown> = (event: never) => T | Promise<T>;
 
 /** Hand a stub event to a handler, saying once that it stands in for one. */
 export const handing = <T>(handler: Handler<T>, event: StubEvent): T | Promise<T> =>
+  // The one reconciliation. `satisfies` cannot stand here: it checks the
+  // stub's shape and leaves its type alone, and the type is what has to
+  // change. A predicate cannot either — it would make the same claim in a
+  // function's signature, and there is no runtime check behind it, since
+  // nothing about a plain object makes it the event a server builds. The
+  // parameter is `never` so that any handler may be passed; the cost of
+  // that is this line, and it is paid once.
   handler(event as never);
 
 /** An event carrying nothing, for a handler that refuses before reading. */

@@ -11,7 +11,7 @@
 // default.
 
 import { getApiToken, refreshApiToken } from './apiToken';
-import { membersOf, messageOf, statusOf } from './upstream';
+import { membersOf, messageOf, shapedLike, statusOf } from './upstream';
 import { uidForList, isDefaultList } from '../../utils/publisher-lists';
 import { logger } from './logger';
 import type { DigestPost } from '../../utils/markdown-digest';
@@ -91,7 +91,7 @@ export const fetchDigestPosts = async (opts: {
         throw err;
       }
     }
-    return mapToDigestPosts(membersOf(body) as HydraHighlight[]);
+    return mapToDigestPosts(shapedLike<HydraHighlight>(membersOf(body)));
   } catch (err: unknown) {
     log.warn(
       { day: opts.day, list: opts.list, status: statusOf(err), err: messageOf(err) },
