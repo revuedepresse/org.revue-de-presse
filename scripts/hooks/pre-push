@@ -82,12 +82,28 @@ fi
 # about code nobody is pushing. The container cannot serve it to a browser
 # here, so it is built on this machine as well.
 printf '\n▸ the end-to-end suite, on this machine\n'
+
+# Whoever is serving this checkout is about to be serving a build that no
+# longer exists: the asset names move with every build, so the page they
+# answer with asks for files that are gone. It reads as a frozen site, not
+# as a stale one, and nothing in the page says so.
+served=''
+for pid in $(lsof -ti "tcp:${PORT:-3000}" 2>/dev/null); do
+  at="$(lsof -a -p "${pid}" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)"
+  case "${at}" in "$(pwd)"/*|"$(pwd)") served='yes' ;; esac
+done
+
 if ! ( cd nuxt && pnpm -s build ) > /dev/null 2>&1; then
   failed+=('nuxt · build for the suite')
 # One retry, as the build allows: a gate stricter than the thing it stands in
 # for sends people round the loop it exists to save them.
 elif ! ( cd e2e && pnpm -s test:functional --retries=1 ); then
   failed+=('e2e · functional suite')
+fi
+
+if [ -n "${served}" ]; then
+  printf '\n  note: the build above replaced the one a local server is holding\n'
+  printf '        open. Restart it to serve what was just built.\n'
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then
