@@ -57,6 +57,27 @@ describe('loadEnv', () => {
       .toThrow(/THREADS_MEDIA_BASE_URL/);
   });
 
+  it('takes a minted URL in place of a base URL', () => {
+    const minted = 'https://api.example.org/api/threads/media/BYZ1gHhB7kPqoXr2tN4wUvCdEfGh';
+    const env = load({
+      ...DEPLOYED,
+      THREADS_MEDIA_BASE_URL: undefined,
+      THREADS_VIDEO_URL: minted,
+    });
+    expect(env.videoUrl).toBe(minted);
+    expect(env.mediaBaseUrl).toBeUndefined();
+  });
+
+  it('refuses when neither a minted URL nor a base URL is given', () => {
+    expect(() => load({ ...DEPLOYED, THREADS_MEDIA_BASE_URL: undefined }))
+      .toThrow(/THREADS_VIDEO_URL|THREADS_MEDIA_BASE_URL/);
+  });
+
+  it('refuses a minted URL that is not https', () => {
+    expect(() => load({ ...DEPLOYED, THREADS_VIDEO_URL: 'http://api.example.org/x' }))
+      .toThrow(/THREADS_VIDEO_URL/);
+  });
+
   it('refuses without somewhere to stage the video', () => {
     expect(() => load({ ...DEPLOYED, THREADS_MEDIA_DIR: '' })).toThrow(/THREADS_MEDIA_DIR/);
   });

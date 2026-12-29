@@ -69,7 +69,7 @@ function fakes(overrides: Partial<DailyDeps> = {}) {
       return [{ publisherHandle: 'outlet1.example.org', username: 'outlet_one', evidenceUrl: 'https://example.org' }];
     }),
     refreshToken: vi.fn(async () => 'fresh-token'),
-    createVideoContainer: vi.fn(async () => { calls.push('video'); return `c${++ids}`; }),
+    createVideoContainer: vi.fn(async (_: { userId: string; accessToken: string; videoUrl: string; text?: string; topicTag?: string }) => { calls.push('video'); return `c${++ids}`; }),
     createTextContainer: vi.fn(async (_: { text: string; accessToken: string }) => { calls.push('text'); return `c${++ids}`; }),
     waitForContainer: vi.fn(async () => ({ id: 'c', status: 'FINISHED' as const })),
     publishContainer: vi.fn(async ({ containerId }: { containerId: string }) => `p-${containerId}`),
@@ -88,19 +88,19 @@ const nothingReachedMeta = (deps: ReturnType<typeof fakes>['deps']) => {
 };
 
 describe('postDailyThread', () => {
-  it('stages, probes, asks for Threads accounts, then publishes seven posts', async () => {
+  it('stages, probes, asks for Threads accounts, then publishes the daily post', async () => {
     await render();
     const { deps, calls } = fakes();
 
     expect(await postDailyThread(envFor(), deps)).toBe(EXIT.OK);
-    expect(calls).toEqual(['probe of a staged video', 'accounts', 'video', ...Array(6).fill('text')]);
+    expect(calls).toEqual(['probe of a staged video', 'accounts', 'video']);
     expect(deps.fetch).toHaveBeenCalledWith(
       'https://media.example.org/threads/fr-2026-12-28.mp4',
       expect.objectContaining({ method: 'HEAD', redirect: 'manual' }),
     );
     expect(deps.fetchVettedAccounts).toHaveBeenCalledWith('threads');
-    expect(deps.createTextContainer.mock.calls[0]?.[0].text).toContain('@outlet_one');
-    expect(deps.createTextContainer.mock.calls[0]?.[0].accessToken).toBe('fresh-token');
+    expect(deps.createVideoContainer.mock.calls[0]?.[0].text).toContain('@outlet_one');
+    expect(deps.createVideoContainer.mock.calls[0]?.[0].accessToken).toBe('fresh-token');
     expect(await readFile(join(dir, 'threads-state.json'), 'utf8')).toContain('completedAt');
   });
 
@@ -115,7 +115,7 @@ describe('postDailyThread', () => {
     expect((await readdir(dir)).sort()).toEqual(['2026-12-28.mp4', '2026-12-28.photographed.json']);
     const out = written.join('');
     expect(out).toContain('https://media.example.org/threads/fr-2026-12-28.mp4');
-    expect(out.match(/^--- post \d\/7 .*fits/gm)).toHaveLength(7);
+    expect(out.match(/^--- post \d\/1 .*fits/gm)).toHaveLength(1);
   });
 
   it('refuses a day with no sidecar', async () => {
@@ -173,7 +173,7 @@ describe('postDailyThread', () => {
     const { deps } = fakes({ fetchVettedAccounts: vi.fn(async () => { throw new Error('down'); }) });
 
     expect(await postDailyThread(envFor(), deps)).toBe(EXIT.OK);
-    expect(deps.createTextContainer.mock.calls[0]?.[0].text).not.toContain('@');
+    expect(deps.createVideoContainer.mock.calls[0]?.[0].text).not.toContain('@');
     expect(deps.log.warn).toHaveBeenCalled();
   });
 
@@ -182,7 +182,7 @@ describe('postDailyThread', () => {
     const { deps } = fakes({ refreshToken: vi.fn(async () => { throw new Error('too young'); }) });
 
     expect(await postDailyThread(envFor(), deps)).toBe(EXIT.OK);
-    expect(deps.createTextContainer.mock.calls[0]?.[0].accessToken).toBe('token');
+    expect(deps.createVideoContainer.mock.calls[0]?.[0].accessToken).toBe('token');
   });
 
   it('refuses a short sidecar rather than publish a short thread', async () => {
@@ -216,7 +216,7 @@ describe('postDailyThread', () => {
     const { deps, written } = fakes();
 
     expect(await postDailyThread(envFor({ PUBLISH_MODE: 'dry' }), deps)).toBe(EXIT.OK);
-    expect(written.join('')).toContain('--- post 7/7');
+    expect(written.join('')).toContain('--- post 1/1');
     nothingReachedMeta(deps);
   });
 
