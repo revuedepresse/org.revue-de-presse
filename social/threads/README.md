@@ -37,6 +37,19 @@ Publishing an already-`PUBLISHED` container returns the existing post id rather
 than duplicating it, so a retry is safe. Quota is 250 posts per rolling 24 h,
 readable at `/{threads-user-id}/threads_publishing_limit`.
 
+## When a day's thread needs a person
+
+A run that was killed needs nothing: its lock expires after an hour, and the
+next run for that day resumes the thread.
+
+A day is stuck when Meta refuses to publish a container and the container then
+expires: every run for that day fails on the same container. Nothing replaces
+it automatically, because a wrong guess posts the day twice and a post cannot
+be deleted through the API. Look at the profile first. Only if the post is not
+there, remove its entry (the one with a null `postId`) from the state file and
+run again; if it is there, write its post id in that `postId` instead. Never
+delete the state file itself: every day in it could then be posted again.
+
 ## Getting the credentials
 
 Run `cp .env.local.dist .env.local` and fill it in. The app registration itself

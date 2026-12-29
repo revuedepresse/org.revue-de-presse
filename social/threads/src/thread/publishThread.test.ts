@@ -1,7 +1,9 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { logger } from '@revue-de-presse/social-shared/logger';
 
 import { publishThread, ThreadAlreadyPublished, ThreadLocked, type PublishThreadDeps } from './publishThread.ts';
 import type { ThreadPost } from './renderThread.ts';
@@ -184,13 +186,78 @@ describe('publishThread', () => {
     expect(threads.published.size).toBe(7);
   });
 
-  it('publishes nothing while a lock is left behind, and leaves it in place', async () => {
-    await writeFile(`${path}.lock`, '1');
+  const minutesAgo = (minutes: number): Date => new Date(Date.now() - minutes * 60_000);
+  const lockHeldSince = (at: Date): string => JSON.stringify({ pid: 4242, acquiredAt: at.toISOString() });
+
+  it('respects a fresh lock, and leaves it in place', async () => {
+    const lock = lockHeldSince(minutesAgo(59));
+    await writeFile(`${path}.lock`, lock);
 
     await expect(run()).rejects.toBeInstanceOf(ThreadLocked);
 
     expect(threads.created).toHaveLength(0);
+    await expect(readFile(`${path}.lock`, 'utf8')).resolves.toBe(lock);
     await expect(readdir(dir)).resolves.toEqual(['state.json.lock']);
+  });
+
+  it('reclaims a stale lock and says whose it was', async () => {
+    const warn = vi.spyOn(logger, 'warn');
+    await writeFile(`${path}.lock`, lockHeldSince(minutesAgo(61)));
+
+    await expect(run()).resolves.toEqual(IDS);
+
+    expect(warn).toHaveBeenCalledWith({ holderPid: 4242, ageMinutes: 61 }, expect.stringContaining('reclaim'));
+    await expect(readdir(dir)).resolves.toEqual(['state.json']);
+  });
+
+  it('lets only one of two runs reclaim the same stale lock', async () => {
+    await writeFile(`${path}.lock`, lockHeldSince(minutesAgo(61)));
+
+    const results = await Promise.allSettled([run(), run()]);
+
+    expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(results.find((r) => r.status === 'rejected')?.reason).toBeInstanceOf(ThreadLocked);
+    expect(threads.created).toHaveLength(7);
+    await expect(readdir(dir)).resolves.toEqual(['state.json']);
+  });
+
+  it.each([
+    ['fresh', 0, 'rejected'],
+    ['stale', 61, 'fulfilled'],
+  ])('ages a %s lock it cannot read by its file time', async (_, minutes, status) => {
+    await writeFile(`${path}.lock`, '');
+    await utimes(`${path}.lock`, minutesAgo(minutes), minutesAgo(minutes));
+
+    const [result] = await Promise.allSettled([run()]);
+
+    expect(result?.status).toBe(status);
+  });
+
+  it('clears a reclaim that was itself abandoned, so the next run can proceed', async () => {
+    const lock = lockHeldSince(minutesAgo(180));
+    const claim = `${path}.lock.reclaim-${createHash('sha256').update(lock).digest('hex').slice(0, 12)}`;
+    await writeFile(`${path}.lock`, lock);
+    await writeFile(claim, 'abandoned');
+    await utimes(claim, minutesAgo(120), minutesAgo(120));
+
+    await expect(run()).rejects.toBeInstanceOf(ThreadLocked);
+    await expect(run()).resolves.toEqual(IDS);
+  });
+
+  it('stops before publishing once its lock has been reclaimed, and leaves the new one', async () => {
+    const deps = threads.deps(path);
+    const taken = lockHeldSince(new Date());
+
+    await expect(publishThread(POSTS, {
+      ...deps,
+      waitForContainer: async (params) => {
+        await writeFile(`${path}.lock`, taken);
+        return deps.waitForContainer(params);
+      },
+    })).rejects.toBeInstanceOf(ThreadLocked);
+
+    expect(threads.publishCalls).toHaveLength(0);
+    await expect(readFile(`${path}.lock`, 'utf8')).resolves.toBe(taken);
   });
 
   it('releases its lock when a run fails', async () => {

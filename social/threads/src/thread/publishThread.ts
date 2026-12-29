@@ -1,4 +1,3 @@
-import { unlink, writeFile } from 'node:fs/promises';
 import type { PublisherList } from '@revue-de-presse/social-shared/sidecar';
 
 import type {
@@ -8,19 +7,15 @@ import type {
   waitForContainer,
 } from '../threads/publish.ts';
 import type { ThreadPost } from './renderThread.ts';
+import { withThreadLock } from './threadLock.ts';
 import { readThreadRecord, rememberCompletion, rememberContainer, rememberPost } from './threadState.ts';
+
+export { ThreadLocked } from './threadLock.ts';
 
 export class ThreadAlreadyPublished extends Error {
   constructor(date: string, list: PublisherList) {
     super(`the ${list} thread of ${date} is already published`);
     this.name = 'ThreadAlreadyPublished';
-  }
-}
-
-export class ThreadLocked extends Error {
-  constructor(lockPath: string) {
-    super(`another run holds ${lockPath}; if none is running, one was killed: remove the file to resume`);
-    this.name = 'ThreadLocked';
   }
 }
 
@@ -37,22 +32,6 @@ export type PublishThreadDeps = {
   publishContainer: typeof publishContainer;
 };
 
-// A lock left by a killed run is never taken over: two runs could both take it.
-async function withLock<T>(lockPath: string, work: () => Promise<T>): Promise<T> {
-  try {
-    await writeFile(lockPath, String(process.pid), { flag: 'wx' });
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw new ThreadLocked(lockPath);
-    throw err;
-  }
-
-  try {
-    return await work();
-  } finally {
-    await unlink(lockPath);
-  }
-}
-
 async function createFinishedContainer(
   post: ThreadPost,
   replyToId: string | undefined,
@@ -68,7 +47,11 @@ async function createFinishedContainer(
   return containerId;
 }
 
-async function publishRemaining(posts: readonly ThreadPost[], deps: PublishThreadDeps): Promise<string[]> {
+async function publishRemaining(
+  posts: readonly ThreadPost[],
+  deps: PublishThreadDeps,
+  assertHeld: () => Promise<void>,
+): Promise<string[]> {
   const { statePath, date, list, userId, accessToken } = deps;
   const record = await readThreadRecord(statePath, date, list);
   if (record !== null && record.completedAt !== null) {
@@ -86,9 +69,12 @@ async function publishRemaining(posts: readonly ThreadPost[], deps: PublishThrea
     let containerId = entry?.containerId;
     if (containerId === undefined) {
       containerId = await createFinishedContainer(post, postIds.at(-1), deps);
+      await assertHeld();
       // Deliberately before the publish: republishing this container cannot post twice, a new one can.
       await rememberContainer(statePath, date, list, index, containerId);
     }
+
+    await assertHeld();
 
     const postId = await deps.publishContainer({ userId, accessToken, containerId });
     await rememberPost(statePath, date, list, index, postId);
@@ -102,5 +88,5 @@ async function publishRemaining(posts: readonly ThreadPost[], deps: PublishThrea
 
 /** Publishes the thread, or what remains of it. Returns the post ids, root first. */
 export async function publishThread(posts: readonly ThreadPost[], deps: PublishThreadDeps): Promise<string[]> {
-  return withLock(`${deps.statePath}.lock`, () => publishRemaining(posts, deps));
+  return withThreadLock(`${deps.statePath}.lock`, (assertHeld) => publishRemaining(posts, deps, assertHeld));
 }
