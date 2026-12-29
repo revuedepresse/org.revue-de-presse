@@ -22,7 +22,12 @@ describe('a post states its language when it has one (criterion 8.3)', () => {
   const source = () => read('BlueskyPostCard');
 
   it('the post type can carry a language', () => {
-    expect(source()).toMatch(/lang\?:\s*string;/);
+    // The type is declared in src/types.ts, where plain TypeScript can read
+    // it; the card re-exports it under the name its callers already use.
+    const declared = readFileSync(join(__dirname, '../../src/types.ts'), 'utf8');
+
+    expect(declared).toMatch(/lang\?:\s*string;/);
+    expect(source()).toMatch(/export type \{ BlueskyPost \} from '\.\.\/types';/);
   });
 
   it('the body renders it, and renders nothing when there is none', () => {
