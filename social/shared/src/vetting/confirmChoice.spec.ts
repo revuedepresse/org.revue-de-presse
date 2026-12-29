@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { chosenUsernames, confirmChosenAccount } from '../src/vetting/confirmChoice.ts';
-import type { Evidence } from '../src/vetting/evidence.ts';
-import type { Proposal } from '../src/vetting/judge.ts';
-import type { TikTokAccount } from '../src/tiktokMentions.ts';
-import { THREADS, TIKTOK } from '../src/vetting/platforms.ts';
+import { chosenUsernames, confirmChosenAccount } from './confirmChoice.ts';
+import type { Evidence } from './evidence.ts';
+import type { Proposal } from './judge.ts';
+import type { MentionedAccount } from '../mentionedAccount.ts';
+import { THREADS, TIKTOK } from './platforms.ts';
 
-const CHOSEN: Record<string, TikTokAccount> = {
+const CHOSEN: Record<string, MentionedAccount> = {
   'artefr.bsky.social': {
     username: 'artefr',
     verified: true,

@@ -3,10 +3,10 @@ import {
   pageDeclaresWebsite,
   registrableDomain,
   type Evidence,
-} from '../src/vetting/evidence.ts';
-import { probeProfileBacklink, suffixedUsernames } from '../src/vetting/gather.ts';
-import { proposeVerdict } from '../src/vetting/judge.ts';
-import { THREADS, TIKTOK } from '../src/vetting/platforms.ts';
+} from './evidence.ts';
+import { probeProfileBacklink, suffixedUsernames } from './gather.ts';
+import { proposeVerdict } from './judge.ts';
+import { THREADS, TIKTOK } from './platforms.ts';
 
 const bare = (over: Partial<Evidence> = {}): Evidence => ({
   publisherHandle: 'mediapart.fr',

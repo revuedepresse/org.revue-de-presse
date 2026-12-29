@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { TIKTOK } from '../src/vetting/platforms.ts';
+import { TIKTOK } from '@revue-de-presse/social-shared/vetting';
 import {
   sameAsUsernames,
   usernamesIn,
   type Evidence,
-} from '../src/vetting/evidence.ts';
-import { namesTheSameOutlet, proposeVerdict } from '../src/vetting/judge.ts';
+} from '@revue-de-presse/social-shared/vetting';
+import { namesTheSameOutlet, proposeVerdict } from '@revue-de-presse/social-shared/vetting';
 import { mentionFor, TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 import {
   gatherEvidence,
@@ -13,8 +13,8 @@ import {
   guessedUsername,
   pageNamesPublisher,
   type Fetcher,
-} from '../src/vetting/gather.ts';
-import { accountsFromVetted, loadAccounts } from '../src/vetting/accountStore.ts';
+} from '@revue-de-presse/social-shared/vetting';
+import { accountsFromVetted, loadAccounts } from '@revue-de-presse/social-shared/vetting';
 
 describe('reading a TikTok account off a publisher\u2019s own page', () => {
   it('finds a profile link wherever it sits in the markup', () => {
@@ -172,11 +172,14 @@ describe('turning the API\u2019s answer into the accounts a caption may mention'
 
 describe('reaching the vetted accounts through the API', () => {
   it('prefers what the API serves over the committed map', async () => {
-    const accounts = await loadAccounts({
-      fetchVettedAccounts: async () => [
-        { publisherHandle: 'lemonde.fr', username: 'lemonde-elsewhere', evidenceUrl: 'https://lemonde.fr/', confirmedOn: '2026-12-28' },
-      ],
-    });
+    const accounts = await loadAccounts(
+      {
+        fetchVettedAccounts: async () => [
+          { publisherHandle: 'lemonde.fr', username: 'lemonde-elsewhere', evidenceUrl: 'https://lemonde.fr/', confirmedOn: '2026-12-28' },
+        ],
+      },
+      TIKTOK_ACCOUNTS,
+    );
 
     expect(accounts['lemonde.fr']?.username).toBe('lemonde-elsewhere');
   });
@@ -185,6 +188,7 @@ describe('reaching the vetted accounts through the API', () => {
     const seen: unknown[] = [];
     const accounts = await loadAccounts(
       { fetchVettedAccounts: async () => { throw new Error('upstream down'); } },
+      TIKTOK_ACCOUNTS,
       (error) => seen.push(error),
     );
 
@@ -193,7 +197,7 @@ describe('reaching the vetted accounts through the API', () => {
   });
 
   it('uses the committed map alone when no client is given', async () => {
-    expect(await loadAccounts(undefined)).toBe(TIKTOK_ACCOUNTS);
+    expect(await loadAccounts(undefined, TIKTOK_ACCOUNTS)).toBe(TIKTOK_ACCOUNTS);
   });
 });
 

@@ -1,4 +1,4 @@
-import { TIKTOK_ACCOUNTS, type TikTokAccount } from '../tiktokMentions.ts';
+import type { MentionedAccount } from '../mentionedAccount.ts';
 import type {
   AccountVerdict,
   RevueDePresseClient,
@@ -9,8 +9,8 @@ export type { AccountVerdict };
 
 export function accountsFromVetted(
   vetted: readonly VettedAccount[],
-): Record<string, TikTokAccount> {
-  const accounts: Record<string, TikTokAccount> = {};
+): Record<string, MentionedAccount> {
+  const accounts: Record<string, MentionedAccount> = {};
   for (const account of vetted) {
     accounts[account.publisherHandle] = {
       username: account.username,
@@ -25,17 +25,19 @@ export function accountsFromVetted(
 }
 
 // The committed map is the seed and the fallback: an API that cannot be
-// reached must not silently drop every mention from a caption.
+// reached must not silently drop every mention from a caption. The caller
+// supplies it, so this knows how to vet accounts without knowing whose.
 export async function loadAccounts(
   client: Pick<RevueDePresseClient, 'fetchVettedAccounts'> | undefined,
+  committed: Record<string, MentionedAccount>,
   onFallback?: (error: unknown) => void,
-): Promise<Record<string, TikTokAccount>> {
-  if (client === undefined) return TIKTOK_ACCOUNTS;
+): Promise<Record<string, MentionedAccount>> {
+  if (client === undefined) return committed;
 
   try {
-    return { ...TIKTOK_ACCOUNTS, ...accountsFromVetted(await client.fetchVettedAccounts()) };
+    return { ...committed, ...accountsFromVetted(await client.fetchVettedAccounts()) };
   } catch (error) {
     onFallback?.(error);
-    return TIKTOK_ACCOUNTS;
+    return committed;
   }
 }

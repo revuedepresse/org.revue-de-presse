@@ -1,13 +1,6 @@
-export type TikTokAccount = {
-  username: string | null;
-  verified: boolean;
-  note?: string;
-  evidence?: string;
-  lastPostedOn?: string;
-  // The day the account was last seen to resolve. Stands in for lastPostedOn
-  // where activity cannot be measured; both are recency, not popularity.
-  confirmedOn?: string;
-};
+import type { MentionedAccount } from '@revue-de-presse/social-shared/mentionedAccount';
+
+export type TikTokAccount = MentionedAccount;
 
 export const MAX_DAYS_SINCE_LAST_POST = 30;
 

@@ -1,5 +1,5 @@
-import { PUBLISHER_LISTS } from '../types.ts';
-import type { PublisherList } from '../types.ts';
+import { PUBLISHER_LISTS } from '../sidecar.ts';
+import type { PublisherList } from '../sidecar.ts';
 
 /** A publisher that has not ranked lately is still a publisher. */
 export const DAYS_SURVEYED = 60;

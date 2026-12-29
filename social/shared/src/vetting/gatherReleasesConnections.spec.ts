@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gatherEvidence, resolveUsername } from '../src/vetting/gather.ts';
-import { TIKTOK } from '../src/vetting/platforms.ts';
+import { gatherEvidence, resolveUsername } from './gather.ts';
+import { TIKTOK } from './platforms.ts';
 
 function refusal(status: number): { response: Response; cancelled: () => boolean } {
   let cancelled = false;
