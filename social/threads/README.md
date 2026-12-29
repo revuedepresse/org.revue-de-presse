@@ -25,7 +25,11 @@ The renders already satisfy the video specification: 1080×1920, H.264, 4:2:0,
 
 ## The daily thread
 
-    make post PUBLISHER_LIST=fr
+    PUBLISHER_LIST=fr pnpm --silent post
+
+This exits with the code in the table below. `make post PUBLISHER_LIST=fr` is
+the same run, but `make` exits 2 whatever failed and only prints the code, as
+`Error <n>`: nothing that acts on the code can go through it.
 
 It takes one list (`fr`, `coop-medias` or `us`) and posts yesterday's thread,
 yesterday being counted in the list's own time zone: run `us` only once the
@@ -65,10 +69,6 @@ week. The record of what has been published is `threads-state.json` in
 | 10 | the thread is malformed |
 | 11 | the thread cannot be rendered, for one with too few publications |
 | 12 | the thread's record cannot be read or is inconsistent; needs a person |
-
-`make` answers 2 to any failure and prints the code as `Error <n>`. A schedule
-that acts on the codes runs `pnpm --silent post` in this directory, with
-`PUBLISHER_LIST` in its environment.
 
 The other commands here keep their own codes.
 

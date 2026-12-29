@@ -47,7 +47,7 @@ prepare: ## Transcode a capture made elsewhere: make prepare FROM=~/Desktop/clip
 cut: ## Cut one permission's clip from the master take (NAME FROM AUTH USE)
 	@CROP="$(CROP)" bin/cut-clip.sh "$(NAME)" "$(FROM)" "$(AUTH)" "$(USE)"
 
-# make reports any failure as its own status 2: a schedule that reads exit codes runs `pnpm --silent post`.
+# make exits 2 on any failure and prints the code: to act on it, run `pnpm --silent post`.
 post: ## Post yesterday's thread for one list: make post PUBLISHER_LIST=fr (dry unless PUBLISH_MODE=live)
 	@pnpm --silent post
 
