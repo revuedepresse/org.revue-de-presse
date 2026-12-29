@@ -56,6 +56,15 @@ export type BlueskyPost = {
     likes: number;
   };
   hasMedia?: boolean;
+  // The pictures the post carries. Each states its own proportions, so the
+  // card reserves the room before the picture arrives.
+  illustrations?: {
+    src: string;
+    full: string;
+    alt: string;
+    width: number;
+    height: number;
+  }[];
   // True when the source states the day a post was written and not the hour:
   // the card then says the day alone rather than an hour it does not know.
   dayOnly?: boolean;

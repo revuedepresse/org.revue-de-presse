@@ -10,6 +10,7 @@
 // is the heavy part.
 
 import { bskyPostUrl } from './bluesky-posts';
+import type { PostMedia } from './post-media';
 import { avatarThumbnail } from './bluesky-posts';
 import { PUBLISHER_LIST_IDS, type PublisherListId } from './publisher-lists';
 
@@ -35,6 +36,7 @@ export type PublicationRecord = {
   reposts: number;
   avatar?: string;
   url?: string;
+  media?: PostMedia[];
 };
 
 export type TopicPublicationsList = {

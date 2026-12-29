@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { addressOfOpened, openedInAddress } from '~/utils/opened-in-address';
+import { subjectsHeldBy } from '@design-system/utils/holder-marks';
 import { sameAddressWith } from '~/utils/review-address';
 import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
@@ -71,6 +73,28 @@ const lastAsked = ref<{ key: string; subjects: number[]; cell?: string } | undef
 // Only the request last asked for may write the list or end the wait.
 const asking = latestAsked();
 
+const illustrationsBase = useRuntimeConfig().public.illustrationsBaseUrl;
+
+// What is open belongs in the address: a reading is a thing a reader
+// sends to someone, and until now only the tab and the list survived being
+// copied out of the bar. A keyword travels as its word rather than the
+// number this drawing gave it.
+const labelOfSubject = (id: number): string | undefined =>
+  model.value?.rows.find((row) => row.id === id)?.label;
+
+const writeOpened = (key: string): void => {
+  const label = key.startsWith('sujet-')
+    ? labelOfSubject(Number(key.slice('sujet-'.length)))
+    : undefined;
+
+  if (key.startsWith('sujet-') && label === undefined) return;
+
+  const said = addressOfOpened({ key, label: label ?? '' });
+  const clear = { sujet: undefined, presse: undefined, detenteur: undefined };
+
+  router.push(sameAddressWith(route.path, route.query, { ...clear, ...said }));
+};
+
 const openSubject = async ({
   key,
   subjects,
@@ -93,7 +117,11 @@ const openSubject = async ({
       { query: { liste: variant.value.list, sujets: subjects.join(',') } },
     );
     if (!asking.isLatest(asked)) return;
-    opened.value = { key, posts: publicationCards(answer.posts, only.value) };
+    writeOpened(key);
+    opened.value = {
+      key,
+      posts: publicationCards(answer.posts, only.value, illustrationsBase),
+    };
   } catch {
     if (!asking.isLatest(asked)) return;
     // Not an empty year: a question that got no answer.
@@ -133,6 +161,40 @@ const listChoices = listsOfferedOnReview(chosenList.value).map((id) => ({
 const chooseList = (id: string): void => {
   router.replace(sameAddressWith(route.path, route.query, { liste: id }));
 };
+
+// An address that names something open opens it, once the map it refers to
+// has been drawn: a link to a reading is only a link if it arrives at one.
+const openFromAddress = async (): Promise<void> => {
+  const said = openedInAddress(route.query);
+
+  if (said === undefined || !model.value) return;
+
+  if (said.kind === 'sujet') {
+    const row = model.value.rows.find((one) => one.label === said.name);
+
+    if (row !== undefined) await openSubject({ key: `sujet-${row.id}`, subjects: [row.id] });
+
+    return;
+  }
+
+  if (said.kind === 'presse') {
+    const subjects = model.value.ties
+      .filter((tie) => tie.handle === said.name)
+      .map((tie) => tie.to);
+
+    if (subjects.length > 0) {
+      await openSubject({ key: `presse-${said.name}`, subjects: [...new Set(subjects)] });
+    }
+
+    return;
+  }
+
+  const subjects = subjectsHeldBy(model.value.holders ?? [], model.value.ties, said.name);
+
+  if (subjects.length > 0) await openSubject({ key: `detenteur-${said.name}`, subjects });
+};
+
+watch(model, openFromAddress, { immediate: true });
 
 // The list filters the open keyword's publications too, so what is open is
 // asked for again. The year is a page of its own and needs no such watch.

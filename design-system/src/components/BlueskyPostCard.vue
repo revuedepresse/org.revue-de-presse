@@ -49,7 +49,26 @@
     </a>
   </template>
 
-  <template v-if="!!post.hasMedia">
+  <template v-if="post.illustrations && post.illustrations.length > 0">
+    <ul class="rdp-bsky-post__illustrations" data-test="illustrations">
+      <li
+        v-for="illustration in post.illustrations"
+        :key="illustration.src"
+        class="rdp-bsky-post__illustration"
+        :style="{ aspectRatio: `${illustration.width} / ${illustration.height}` }"
+      >
+        <img
+          :src="illustration.src"
+          :alt="illustration.alt"
+          :width="illustration.width"
+          :height="illustration.height"
+          loading="lazy"
+          decoding="async"
+        />
+      </li>
+    </ul>
+  </template>
+  <template v-else-if="!!post.hasMedia">
     <MediaPlaceholder  :width="270" :height="160"  ></MediaPlaceholder>
   </template>
 

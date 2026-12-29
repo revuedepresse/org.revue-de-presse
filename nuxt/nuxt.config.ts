@@ -135,6 +135,11 @@ export default defineNuxtConfig({
       siteOrigin: SITE_ORIGIN,
       // How often the live view asks for the ranking again, in milliseconds.
       liveRefreshMs: Number(process.env.NUXT_PUBLIC_LIVE_REFRESH_MS ?? 60_000),
+      // Where our own copies of the posts' pictures are served from
+      // (NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL). Empty, a card reads the
+      // addresses the API gave us, which answer today and are nobody's
+      // promise.
+      illustrationsBaseUrl: process.env.NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL ?? '',
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
