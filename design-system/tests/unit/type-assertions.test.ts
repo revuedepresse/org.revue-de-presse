@@ -29,7 +29,7 @@ const THE_CHECK = 'design-system/tests/unit/type-assertions.test.ts';
  * Not counted, because neither takes the checker's word for anything:
  * `as const`, which narrows a literal to itself, and the `as` of an import.
  */
-const BUDGET = { production: 63, specs: 127 };
+const BUDGET = { production: 60, specs: 123 };
 
 const walk = (at: string, found: string[] = []): string[] => {
   for (const entry of readdirSync(at)) {
@@ -49,7 +49,11 @@ const asserted = (): { production: string[]; specs: string[] } => {
       const spec = /\.(spec|test)\.[tj]s$/.test(file);
       readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
         const bare = line.trim();
-        if (bare.startsWith('//') || bare.startsWith('*')) return;
+        // A comment is not an assertion, whichever way it opens. Only `//`
+        // and a continuation `*` were skipped, so the first line of a `/** */`
+        // block was read as code and any prose in it carrying the word `as`
+        // counted against the budget.
+        if (bare.startsWith('//') || bare.startsWith('*') || bare.startsWith('/*')) return;
         if (bare.includes('as const') || /^\s*(import|export)\b.*\bas\b/.test(bare)) return;
         if (!/\bas\s+[A-Za-z_{(]/.test(line)) return;
         found[spec ? 'specs' : 'production'].push(`${file.slice(ROOT.length + 1)}:${i + 1}`);
