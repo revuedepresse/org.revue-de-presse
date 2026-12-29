@@ -13,7 +13,9 @@ test('a post that carried a picture shows it', async ({ page }) => {
 
   // Visible is not loaded: a broken address draws a box of its alt text and
   // satisfies every assertion but this one.
-  const drawn = await picture.evaluate<number, HTMLImageElement>((img) => img.naturalWidth);
+  const drawn = await picture.evaluate((img) =>
+    img instanceof HTMLImageElement ? img.naturalWidth : 0,
+  );
   expect(drawn).toBeGreaterThan(0);
 });
 
