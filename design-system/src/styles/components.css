@@ -4822,6 +4822,23 @@
 /* The edge is widened, never recoloured: the stroke is what says which
    family a subject belongs to, and a ring painted in the surface colour
    took that away from all fifty-five of them at once. */
+.rdp-topic-map__holding-table {
+  width: 100%;
+  max-inline-size: 54rem;
+  margin-inline: auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  /* Fixed, for the reason the keywords table above is: a holder's titles are
+     long enough to push the table past a narrow viewport and carry the whole
+     page sideways with it. */
+  table-layout: fixed;
+}
+
+.rdp-topic-map__holding-table th,
+.rdp-topic-map__holding-table td {
+  overflow-wrap: anywhere;
+}
+
 .rdp-topic-map__plot[data-finish-rings='true'] .rdp-topic-map__dot {
   paint-order: stroke fill;
   stroke-width: 0.45;

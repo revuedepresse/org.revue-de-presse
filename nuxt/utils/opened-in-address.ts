@@ -35,3 +35,7 @@ export const openedInAddress = (
 
   return undefined;
 };
+
+/** Which of the page's two parts an address is speaking to. */
+export const partAddressed = (tab: unknown): 'plot' | 'table' =>
+  tab === 'carte' ? 'plot' : 'table';

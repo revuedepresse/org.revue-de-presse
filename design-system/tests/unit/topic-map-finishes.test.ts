@@ -13,8 +13,10 @@ describe('the finishes a reader may apply to the map', () => {
     expect(FINISHES.length).toBeGreaterThan(1);
   });
 
-  it('starts with every one applied, so the map is at its best unasked', () => {
-    expect([...FINISHES_BY_DEFAULT].toSorted()).toEqual([...FINISHES].toSorted());
+  it('starts with every one applied but the tint that hides a family', () => {
+    expect([...FINISHES_BY_DEFAULT].toSorted()).toEqual(
+      [...FINISHES].filter((one) => one !== 'volume').toSorted(),
+    );
   });
 
   it('writes a choice as text an address can carry', () => {
@@ -36,5 +38,19 @@ describe('the finishes a reader may apply to the map', () => {
 
   it('ignores a name it does not know rather than refusing the rest', () => {
     expect(finishesFromText('liens,inventé')).toEqual(new Set(['ties']));
+  });
+});
+
+describe('what is on before a reader chooses', () => {
+  it('leaves off the one finish that paints over what a colour means', () => {
+    // A circle's wash says which family its subject belongs to, and the
+    // legend beside it says so. Tinting by volume replaces that wash, and
+    // the size already carries the volume, so it is offered, not assumed.
+    expect(FINISHES_BY_DEFAULT.has('volume')).toBe(false);
+  });
+
+  it('still offers every finish, including the one left off', () => {
+    expect(FINISHES).toContain('volume');
+    expect([...FINISHES_BY_DEFAULT].every((one) => FINISHES.includes(one))).toBe(true);
   });
 });
