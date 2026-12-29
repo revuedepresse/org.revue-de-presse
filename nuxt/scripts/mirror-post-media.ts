@@ -25,12 +25,20 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keptAt, type PostMedia } from '../utils/post-media';
+import { withRetries } from '../utils/retrying';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const AT = join(HERE, '../server/assets/revue-de-l-annee/topic-map-publications.json');
 const AGENT = 'RevueDePresseMediaMirror/1.0 (year review; contact via repository)';
 
 type Post = { media?: PostMedia[] };
+
+/** An answer that arrived and said no. */
+class Refused extends Error {
+  constructor(readonly status: number) {
+    super(`answered ${status}`);
+  }
+}
 
 const run = async (): Promise<void> => {
   const write = process.argv.includes('--write');
@@ -67,6 +75,7 @@ const run = async (): Promise<void> => {
   let kept = 0;
   let already = 0;
   let missing = 0;
+  let unreachable = 0;
 
   for (const [name, address] of wanted) {
     const to = join(into, name);
@@ -76,16 +85,31 @@ const run = async (): Promise<void> => {
       continue;
     }
 
-    const said = await fetch(address, { headers: { 'User-Agent': AGENT } });
+    let body: ArrayBuffer;
 
-    if (!said.ok) {
-      missing += 1;
+    try {
+      body = await withRetries(async () => {
+        const said = await fetch(address, { headers: { 'User-Agent': AGENT } });
+
+        // A refusal is the host's answer and asking again will not change
+        // it, so it ends this picture rather than being retried.
+        if (!said.ok) throw new Refused(said.status);
+
+        return said.arrayBuffer();
+      });
+    } catch (refused) {
+      if (refused instanceof Refused) {
+        missing += 1;
+        continue;
+      }
+
+      unreachable += 1;
       continue;
     }
 
     if (write) {
       mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, Buffer.from(await said.arrayBuffer()));
+      writeFileSync(to, Buffer.from(body));
     }
 
     kept += 1;
@@ -95,7 +119,8 @@ const run = async (): Promise<void> => {
 
   process.stdout.write(
     `\r${wanted.size} picture(s) carried by the publications: ${kept} kept, ` +
-      `${already} already there, ${missing} no longer answering` +
+      `${already} already there, ${missing} no longer answering, ` +
+      `${unreachable} unreachable after retrying` +
       `${write ? '' : ' (nothing written: pass --write)'}\n`,
   );
 };
