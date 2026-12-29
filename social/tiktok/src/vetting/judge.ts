@@ -1,4 +1,4 @@
-import { handleToDisplayName } from '../displayNames.ts';
+import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames';
 import type { Evidence, Resolution } from './evidence.ts';
 import type { PlatformDescriptor } from './platforms.ts';
 

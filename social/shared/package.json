@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./cleanText": "./src/cleanText.ts",
+    "./displayNames": "./src/displayNames.ts",
     "./logger": "./src/logger.ts",
     "./revueDePresseClient": "./src/revueDePresseClient.ts",
     "./publisherLocale": "./src/publisherLocale.ts",

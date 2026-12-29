@@ -1,5 +1,5 @@
 import { websiteFor } from '../websiteFor.ts';
-import { handleToDisplayName } from '../displayNames.ts';
+import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames';
 import { PUBLISHER_WEBSITES } from './publisherWebsites.ts';
 import type { PlatformDescriptor } from './platforms.ts';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';

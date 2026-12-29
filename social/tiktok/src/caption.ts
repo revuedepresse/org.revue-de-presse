@@ -1,5 +1,5 @@
 import type { Highlight, PublisherList } from './types.ts';
-import { handleToDisplayName, knownDisplayName } from './displayNames.ts';
+import { handleToDisplayName, knownDisplayName } from '@revue-de-presse/social-shared/displayNames';
 import { handleToHashtag } from './handleToHashtag.ts';
 import { websiteFor } from './websiteFor.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
