@@ -180,7 +180,32 @@ describe('.env.local.dist', () => {
     expect(stated).toEqual([]);
   });
 
-  it('refuses to run as shipped', () => {
-    expect(() => load({ ...template, PUBLISHER_LIST: 'fr' })).toThrow(/THREADS_MEDIA_BASE_URL/);
+  it('refuses to run as shipped, naming a setting it genuinely lacks', () => {
+    expect(() => load({ ...template, PUBLISHER_LIST: 'fr' })).toThrow(/THREADS_MEDIA_DIR/);
+  });
+});
+
+describe('a blank line means unset, for every setting', () => {
+  it('accepts a blank media base URL when a video URL is given', () => {
+    const env = load({
+      ...DEPLOYED,
+      THREADS_MEDIA_BASE_URL: '',
+      THREADS_VIDEO_URL: 'https://api.example.org/offered/abc.mp4',
+    });
+
+    expect(env.mediaBaseUrl).toBeUndefined();
+    expect(env.videoUrl).toBe('https://api.example.org/offered/abc.mp4');
+  });
+
+  it('accepts a blank video URL when a media base URL is given', () => {
+    const env = load({ ...DEPLOYED, THREADS_VIDEO_URL: '' });
+
+    expect(env.videoUrl).toBeUndefined();
+    expect(env.mediaBaseUrl).toBe('https://media.example.org/threads');
+  });
+
+  it('still refuses when both are blank, naming what to set', () => {
+    expect(() => load({ ...DEPLOYED, THREADS_MEDIA_BASE_URL: '', THREADS_VIDEO_URL: '' }))
+      .toThrow(/set THREADS_VIDEO_URL to a minted URL, or THREADS_MEDIA_BASE_URL/);
   });
 });

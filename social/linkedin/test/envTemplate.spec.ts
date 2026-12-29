@@ -1,3 +1,4 @@
+import { zoneForPublisherList } from '@revue-de-presse/social-shared/publisherLocale';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -103,9 +104,12 @@ describe('.env.local.dist', () => {
     expect(cfg.postHashtags['fr-FR']).toBe('');
     expect(cfg.postFooterUrls['en-US']).toBe('');
     expect(cfg.newsletterUrls['us']).toBe('');
-    // A timezone is the one blank that cannot be left blank downstream.
-    expect(() =>
-      new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz }).format(new Date()),
-    ).not.toThrow();
+    // A timezone is the one blank that cannot be left blank downstream, and it
+    // is now the list that answers for it rather than a setting in the file.
+    for (const list of cfg.publishLists) {
+      expect(() =>
+        new Intl.DateTimeFormat('en-CA', { timeZone: zoneForPublisherList(list) }).format(new Date()),
+      ).not.toThrow();
+    }
   });
 });

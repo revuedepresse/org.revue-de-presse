@@ -59,3 +59,40 @@ export function longDateIn(
 
   return written;
 }
+
+/**
+ * The clock a list's readers keep, and so the clock that decides its day.
+ *
+ * A publisher that resolves "yesterday" on one fixed zone gives every list the
+ * same day, which is right only while that zone and the list's own agree. They
+ * part between midnight and dawn in Paris, when New York is still on the day
+ * before, and a run that drifts into those hours would name its work for a day
+ * its readers have not had.
+ */
+export const TIME_ZONE: Record<Locale, string> = {
+  'fr-FR': 'Europe/Paris',
+  'en-US': 'America/New_York',
+};
+
+/** The zone a list's day is counted in. */
+export function zoneForPublisherList(
+  list: PublisherListId | LegacyPublisherListId,
+): string {
+  return TIME_ZONE[localeForPublisherList(list)];
+}
+
+/**
+ * The day before today, as that zone counts days, as YYYY-MM-DD.
+ *
+ * Formatting in the zone and stepping back one calendar day keeps this right
+ * across a daylight-saving change, where subtracting 24 hours does not.
+ */
+export function yesterdayIn(timeZone: string, now: Date = new Date()): string {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  });
+  const [year, month, day] = formatter.format(now).split('-').map(Number);
+  // Stepping back in UTC, not in the zone: formatting the stepped-back day in a
+  // zone behind UTC would land on the day before the one meant.
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
+}

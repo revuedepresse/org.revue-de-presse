@@ -102,8 +102,8 @@ function bed(options: {
   };
 }
 
-function run(at: Bed, args: string[]) {
-  return execa(SCRIPT, args, { env: at.env, reject: false });
+function run(at: Bed, args: string[], extraEnv: Record<string, string> = {}) {
+  return execa(SCRIPT, args, { env: { ...at.env, ...extraEnv }, reject: false });
 }
 
 function bodyOf(message: string): string {
@@ -183,6 +183,41 @@ describe('mail-captions.sh, selecting and composing', () => {
     expect(body).toContain(US.trimEnd());
     expect(body).toContain(FR.trimEnd());
     expect(body).toContain(COOP.trimEnd());
+  });
+
+  it('gathers a list whose own day is the one before, zones having parted', async () => {
+    // The publisher names each list for its readers' day. Between midnight and
+    // dawn in Paris, New York is still on the day before, so one run writes two
+    // days' names and gathering a single day would mail only one of them.
+    // These two zones are 25 hours apart, so their days always differ.
+    const AHEAD = 'Pacific/Kiritimati';
+    const BEHIND = 'Pacific/Niue';
+    const yesterdayIn = (zone: string): string => {
+      const f = new Intl.DateTimeFormat('en-CA', {
+        timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
+      });
+      const [y, m, d] = f.format(new Date()).split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+    };
+    const US = "The 10 most-shared posts from US news outlets on Bluesky.\n";
+    const dayAhead = yesterdayIn(AHEAD);
+    const dayBehind = yesterdayIn(BEHIND);
+    expect(dayAhead).not.toBe(dayBehind);
+
+    const at = bed({
+      captions: {
+        [`${dayAhead}.caption.txt`]: FR,
+        [`${dayBehind}-us.caption.txt`]: US,
+      },
+    });
+    const { exitCode, stdout } = await run(at, ['--print'], {
+      CAPTION_MAIL_ZONES: `${AHEAD} ${BEHIND}`,
+    });
+
+    expect(exitCode).toBe(0);
+    const body = bodyOf(stdout);
+    expect(body).toContain(`fr — ${dayAhead}`);
+    expect(body).toContain(`us — ${dayBehind}`);
   });
 
   it('names the day a caption belongs to, not merely the day it was mailed', async () => {
