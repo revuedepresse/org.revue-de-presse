@@ -4901,6 +4901,15 @@
 /* The edge is widened, never recoloured: the stroke is what says which
    family a subject belongs to, and a ring painted in the surface colour
    took that away from all fifty-five of them at once. */
+/* The blurred stand-in a card carries inline. It is painted on the box
+   rather than given to the picture, so the picture arrives over it and
+   nothing has to be swapped or faded out. */
+.rdp-bsky-post__illustration {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
 /* A picture the source gave no proportions for: the box is the card's own,
    and the picture is fitted into it rather than stretched to it. Bluesky
    withholds the shape for every link-card preview and for some published

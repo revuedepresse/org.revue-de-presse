@@ -17,6 +17,11 @@ export type PostMedia = {
   full: string;
   alt: string;
   kind: 'picture' | 'link';
+  // A few hundred bytes of the picture itself, blurred and carried inline,
+  // for the card to paint on the box while the picture is still arriving.
+  // Absent until the stand-ins are made, and for a picture whose stand-in
+  // strayed too far from it to stand for it.
+  blur?: string;
   width?: number;
   height?: number;
 };

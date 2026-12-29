@@ -79,6 +79,7 @@ const illustrationsOf = (
       full: full === undefined ? picture.full : `${base}/${full}`,
       alt: picture.alt,
       kind: picture.kind,
+      blur: picture.blur,
       width: picture.width,
       height: picture.height,
     };
