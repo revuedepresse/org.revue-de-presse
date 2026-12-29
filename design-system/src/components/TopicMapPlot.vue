@@ -17,6 +17,16 @@
         :choices="arrangements"
         @choose="arrange"
       />
+
+      <ChoiceBar
+        v-if="anyHolder"
+        data-test="holding"
+        class="rdp-topic-map__holding-choice"
+        :legend="t('topic-map.holding', {}, locale)"
+        :chosen="holding"
+        :choices="holdings"
+        @choose="showHolders"
+      />
     </div>
 
     <svg
@@ -118,7 +128,7 @@
       >{{ name.label }}</text>
 
 
-      <g v-if="holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
+      <g v-if="holding === 'shown' && holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
         <line
           v-for="tie in holderTies"
           :key="tie.key"
@@ -167,7 +177,7 @@
         ></circle>
       </g>
 
-      <g v-if="holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
+      <g v-if="holding === 'shown' && holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
         <g
           v-for="holder in holderNodes"
           :key="holder.id"
@@ -185,6 +195,13 @@
             height="3.2"
             rx="0.6"
           />
+          <text
+            data-test="holder-name"
+            class="rdp-topic-map__holder-name"
+            :x="holder.x"
+            :y="holder.y - 2.4"
+            text-anchor="middle"
+          >{{ holder.label }}</text>
           <title>{{ holderSays(holder) }}</title>
         </g>
       </g>
@@ -338,6 +355,24 @@ const holderNodes = computed((): HolderMark[] =>
     laidOutMarks.value.map((mark) => ({ handle: mark.handle, x: mark.cx, y: mark.cy })),
   ),
 );
+
+// Who holds a title is a second reading of the same drawing: it is offered
+// rather than imposed, because it doubles what the map carries.
+const holding = ref<'shown' | 'hidden'>('shown');
+const anyHolder = computed(() => (props.holders ?? []).length > 0);
+
+const holdings = computed(() =>
+  (['shown', 'hidden'] as const).map((key) => ({
+    key,
+    label: t(`topic-map.holding.${key}`, {}, props.locale),
+    hint: t(`topic-map.holding.${key}.hint`, {}, props.locale),
+    short: t(`topic-map.holding.${key}.short`, {}, props.locale),
+  })),
+);
+
+const showHolders = (key: string): void => {
+  holding.value = key === 'hidden' ? 'hidden' : 'shown';
+};
 
 const holderTies = computed(() =>
   holderNodes.value.flatMap((holder) =>

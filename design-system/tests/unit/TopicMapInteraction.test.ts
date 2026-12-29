@@ -1073,3 +1073,55 @@ describe('what a reader opened belongs to the list it was opened in', () => {
     expect(page.find('.rdp-topic-map__publications-row').exists()).toBe(true);
   });
 });
+
+describe('TopicMap — showing and hiding who holds the titles', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  const held = { ...props, holders };
+
+  it('offers no such choice where no holding is recorded', () => {
+    expect(mount(TopicMapPlot, { props }).find('[data-test="holding"]').exists()).toBe(false);
+  });
+
+  it('offers the choice, and draws them, where a holding is recorded', () => {
+    const page = mount(TopicMapPlot, { props: held });
+
+    expect(page.find('[data-test="holding"]').exists()).toBe(true);
+    expect(page.findAll('[data-test="holder"]').length).toBe(1);
+  });
+
+  it('names the holder, so a square is somebody rather than a mark', () => {
+    const page = mount(TopicMapPlot, { props: held });
+
+    expect(page.find('[data-test="holder-name"]').text()).toBe('Someone');
+  });
+
+  it('takes them away when the reader asks, and the lines with them', async () => {
+    const page = mount(TopicMapPlot, { props: held });
+    const radios = page.findAll('[data-test="holding"] input[type="radio"]');
+
+    await radios[1]!.setValue(true);
+
+    expect(page.findAll('[data-test="holder"]').length).toBe(0);
+    expect(page.findAll('.rdp-topic-map__holding').length).toBe(0);
+  });
+
+  it('brings them back', async () => {
+    const page = mount(TopicMapPlot, { props: held });
+    const radios = page.findAll('[data-test="holding"] input[type="radio"]');
+
+    await radios[1]!.setValue(true);
+    await radios[0]!.setValue(true);
+
+    expect(page.findAll('[data-test="holder"]').length).toBe(1);
+  });
+});
