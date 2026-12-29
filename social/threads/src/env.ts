@@ -38,12 +38,14 @@ const Schema = z.object({
   DATE_OVERRIDE:            optionalOf(z.iso.date('must be a day, YYYY-MM-DD')),
   THREADS_ACCESS_TOKEN:     optional,
   THREADS_USER_ID:          optional,
-  THREADS_MEDIA_BASE_URL:   z.url({ protocol: /^https$/, error: 'must be set to a public https URL' })
-                              .optional(),
+  THREADS_MEDIA_BASE_URL:   optionalOf(
+                              z.url({ protocol: /^https$/, error: 'must be set to a public https URL' }),
+                            ),
   // A URL minted elsewhere, used verbatim. The API mints one that expires and
   // cannot be guessed; a base URL serves the same file at a predictable name.
-  THREADS_VIDEO_URL:        z.url({ protocol: /^https$/, error: 'must be a public https URL' })
-                              .optional(),
+  THREADS_VIDEO_URL:        optionalOf(
+                              z.url({ protocol: /^https$/, error: 'must be a public https URL' }),
+                            ),
   THREADS_MEDIA_DIR:        z.string({ error: 'must be set' }).min(1, 'must be set'),
   THREADS_RENDER_DIR:       optional,
   API_BASE_URL:             address,
