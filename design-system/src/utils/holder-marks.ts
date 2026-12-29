@@ -187,3 +187,18 @@ export const holderMarks = (
 
   return marks;
 };
+
+/**
+ * Every subject the titles a holder holds carried, the chain of companies
+ * between walked through. One place, because the drawing and the table must
+ * open the same thing for the same holder.
+ */
+export const subjectsHeldBy = (
+  holders: Holder[],
+  ties: { handle: string; to: number }[],
+  id: string,
+): number[] => {
+  const titles = new Set(heldTitles(holders, id));
+
+  return [...new Set(ties.filter((tie) => titles.has(tie.handle)).map((tie) => tie.to))];
+};

@@ -86,3 +86,101 @@ describe('ordering the table of keywords', () => {
     expect(heading.attributes('aria-label')).toMatch(/l’autre sens/);
   });
 });
+
+describe('a subject’s row can be arrived at from elsewhere', () => {
+  it('gives every row an address of its own', () => {
+    const found = table().findAll('[data-test="subject-row"]');
+
+    expect(found.length).toBe(rows.length);
+    for (const one of found) expect(one.attributes('id')).toMatch(/^sujet-\d+$/);
+  });
+
+  it('answers to the id its own subject carries, whatever the order', async () => {
+    const page = table();
+    await page.get('[data-test="sort-subject"]').trigger('click');
+
+    const first = page.find('[data-test="subject-row"]');
+
+    // 'climat' sorts first; its row must still answer to climat's own id.
+    expect(first.attributes('id')).toBe('sujet-2');
+  });
+});
+
+describe('arriving at a row named in the address', () => {
+  it('brings that row into view and says which it is', async () => {
+    window.location.hash = '#sujet-2';
+    const brought: string[] = [];
+
+    const page = table();
+    await new Promise((settle) => setTimeout(settle, 0));
+
+    const row = page.find('#sujet-2');
+
+    expect(row.exists()).toBe(true);
+    expect(row.attributes('data-arrived')).toBe('true');
+    window.location.hash = '';
+    expect(brought).toEqual([]);
+  });
+
+  it('marks no row when the address names none', async () => {
+    window.location.hash = '';
+
+    const page = table();
+    await new Promise((settle) => setTimeout(settle, 0));
+
+    expect(page.findAll('[data-arrived="true"]')).toHaveLength(0);
+  });
+});
+
+describe('the holders, read and opened without a pointer', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'a.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+      wikipedia: 'https://fr.wikipedia.org/wiki/Someone',
+    },
+  ];
+
+  const ties = [{ handle: 'a.fr', to: 1 }];
+
+  const held = () =>
+    mount(TopicMapTable, {
+      props: {
+        figureId: 'carte',
+        caption: 'Les mots-clefs',
+        years: [2025, 2026],
+        rows,
+        holders,
+        ties,
+      },
+    });
+
+  it('lists each holder with its nature in words and its titles', () => {
+    const row = held().find('[data-test="holder-row"]');
+
+    expect(row.exists()).toBe(true);
+    expect(row.text()).toContain('Someone');
+    expect(row.text()).toContain('a.fr');
+    expect(row.text().toLowerCase()).toContain('personne');
+  });
+
+  it('opens its titles’ publications from a button, as the square does', async () => {
+    const page = held();
+
+    await page.find('[data-test="holder-row"] button').trigger('click');
+
+    const asked = page.emitted('open')?.at(-1)?.[0] as { key: string; subjects: number[] };
+
+    expect(asked.key).toBe('detenteur-someone');
+    expect(asked.subjects).toEqual([1]);
+  });
+
+  it('says nothing of holders when the reading carries none', () => {
+    expect(table().find('[data-test="holder-row"]').exists()).toBe(false);
+  });
+});

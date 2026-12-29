@@ -138,7 +138,11 @@
         <tbody :id="`${figureId}-famille-${section.id}`">
           <template v-if="!shut(section)">
             <template v-for="row in section.rows" :key="row.id">
-              <tr data-test="subject-row">
+              <tr
+                data-test="subject-row"
+                :id="`sujet-${row.id}`"
+                :data-arrived="arrivedAt === row.id ? 'true' : undefined"
+              >
                 <th scope="row" class="rdp-topic-map__subject">
                   <span data-test="subject-name">{{ row.label }}</span>
                   <span
@@ -246,12 +250,73 @@
       </template>
       </table>
     </section>
+
+    <section v-if="holderRows.length > 0" class="rdp-topic-map__holding-section">
+      <h3>{{ t('topic-map.holding.table', {}, locale) }}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ t('topic-map.holding.heading.holder', {}, locale) }}</th>
+            <th scope="col">{{ t('topic-map.holding.heading.kind', {}, locale) }}</th>
+            <th scope="col">{{ t('topic-map.holding.heading.titles', {}, locale) }}</th>
+            <th scope="col">{{ t('topic-map.holding.heading.read', {}, locale) }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-for="holder in holderRows" :key="holder.id">
+          <tr data-test="holder-row">
+            <th scope="row">
+              <a
+                v-if="holder.wikipedia"
+                :href="holder.wikipedia"
+                rel="noreferrer nofollow noopener"
+                target="_blank"
+                >{{ holder.label }}</a
+              >
+              <template v-else>{{ holder.label }}</template>
+            </th>
+            <td>{{ t(`topic-map.holding.kind.${holder.kind}`, {}, locale) }}</td>
+            <td>{{ holder.titles.join(', ') }}</td>
+            <td>
+              <button
+                v-if="holder.subjects.length > 0"
+                type="button"
+                @click="openHolder(holder.id)"
+              >
+                {{ t('topic-map.holding.read', { holder: holder.label }, locale) }}
+              </button>
+              <span v-else>{{ t('topic-map.holding.none', {}, locale) }}</span>
+            </td>
+          </tr>
+          <tr
+            v-if="open?.key === `detenteur-${holder.id}`"
+            class="rdp-topic-map__publications-row"
+            data-test="holder-publications"
+          >
+            <TopicPublicationsCell
+              :list-id="`${figureId}-detenteur-${holder.id}`"
+              :colspan="4"
+              :cards="cardsOf(`detenteur-${holder.id}`)"
+              :presses="holder.titles"
+              :holder="holder.label"
+              :pending="pending"
+              :year="year"
+              :failed="failed"
+              @again="emit('again')"
+              :locale="locale"
+            />
+          </tr>
+          </template>
+        </tbody>
+      </table>
+    </section>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { heldTitles, subjectsHeldBy, type Holder } from '../utils/holder-marks';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
 import { noticedWait } from '../utils/noticed-wait';
@@ -297,6 +362,10 @@ const props = defineProps<{
   caption: string;
   years: [number, number] | number[];
   rows: Row[];
+  /** The holders of the titles, where the reading carries any. */
+  holders?: Holder[];
+  /** Which title carried which subject, for a holder to reach them. */
+  ties?: { handle: string; to: number }[];
   // One of the two years, when the reader asked to read it alone.
   only?: number;
   // The subjects gathered one level up. Without them the table is the flat
@@ -619,5 +688,62 @@ const barOf = (delta: number, share: number): Record<string, string> => {
   return delta < 0
     ? { '--move-width': width, '--move-end': '50%' }
     : { '--move-width': width, '--move-start': '50%' };
+};
+
+// A reader may arrive here from a subject picked on the map, the address
+// naming the row. Bring it into view and mark it, so the jump is visible
+// rather than a silent change of tab.
+const arrivedAt = ref<number | undefined>(undefined);
+
+const subjectNamedInAddress = (): number | undefined => {
+  if (typeof window === 'undefined') return undefined;
+
+  const said = /^#sujet-(\d+)$/.exec(window.location.hash);
+
+  return said === null ? undefined : Number(said[1]);
+};
+
+onMounted(() => {
+  const wanted = subjectNamedInAddress();
+
+  if (wanted === undefined) return;
+
+  arrivedAt.value = wanted;
+
+  requestAnimationFrame(() => {
+    document
+      .getElementById(`sujet-${wanted}`)
+      ?.scrollIntoView({ behavior: stillness() ? 'auto' : 'smooth', block: 'center' });
+  });
+});
+
+const stillness = (): boolean =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The holders, as rows. The drawing offers these at the point of a pointer
+// and is aria-hidden; this is where they are read and opened otherwise.
+const holderRows = computed(() =>
+  (props.holders ?? [])
+    .map((holder) => ({
+      id: holder.id,
+      label: holder.label,
+      kind: holder.kind,
+      wikipedia: holder.wikipedia,
+      titles: heldTitles(props.holders ?? [], holder.id),
+      subjects: subjectsHeldBy(props.holders ?? [], props.ties ?? [], holder.id),
+    }))
+    .filter((holder) => holder.titles.length > 0)
+    .toSorted((a, b) => a.label.localeCompare(b.label)),
+);
+
+const openHolder = (id: string): void => {
+  // Through the same door a subject row uses, so a second press closes it
+  // and the row the publications belong to is the one that asked.
+  // 'total' because the cell names a year or a single handle, and a holder
+  // is neither: it takes every publication the ask returned and the list
+  // then keeps those its own titles published.
+  toggle(`detenteur-${id}`, subjectsHeldBy(props.holders ?? [], props.ties ?? [], id), 'total');
 };
 </script>

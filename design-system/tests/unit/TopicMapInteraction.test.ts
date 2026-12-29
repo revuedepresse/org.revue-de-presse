@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import TopicMapReading from '../../src/components/TopicMapReading.vue';
 import { FINISHES } from '../../src/utils/topic-map-finishes';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -1464,49 +1465,34 @@ describe('TopicMap — the finishes that redraw rather than restyle', () => {
   });
 });
 
-describe('TopicMap — reaching the holders without a pointer', () => {
-  const holders = [
-    {
-      id: 'someone',
-      label: 'Someone',
-      kind: 'person' as const,
-      holds: [{ what: 'mediapart.fr', share: 100 }],
-      source: 'https://github.com/mdiplo/Medias_francais',
-      asOf: '2024-12-17',
-      recorded: '2026-12-29',
-      wikipedia: 'https://fr.wikipedia.org/wiki/Someone',
-    },
-  ];
-
-  it('lists every holder in text, outside the drawing', async () => {
-    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+describe('TopicMap — a picked subject leads to its row in the table', () => {
+  it('links the name to the subjects reading, at that subject', async () => {
+    const page = mount(TopicMapReading, {
+      props: {
+        at: { name: 'loup', articles: 4, keywords: [], about: '' },
+        subjectAt: '?onglet=sujets#sujet-7',
+        cards: [],
+        open: true,
+      },
+    });
     await nextTick();
 
-    const rows = page.findAll('[data-test="holder-row"]');
+    const link = page.find('[data-test="subject-elsewhere"]');
 
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.text()).toContain('Someone');
-    expect(rows[0]?.text()).toContain('mediapart.fr');
+    expect(link.exists()).toBe(true);
+    expect(link.attributes('href')).toBe('?onglet=sujets#sujet-7');
   });
 
-  it('names the kind in words, which the drawing says only in colour', async () => {
-    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+  it('says nothing of a row when none was named', async () => {
+    const page = mount(TopicMapReading, {
+      props: {
+        at: { name: 'loup', articles: 4, keywords: [], about: '' },
+        cards: [],
+        open: true,
+      },
+    });
     await nextTick();
 
-    expect(page.find('[data-test="holder-row"]').text().toLowerCase()).toContain('personne');
-  });
-
-  it('opens a holder’s publications from a button, as the square does', async () => {
-    // The drawing is aria-hidden and takes a pointer; everything it offers
-    // has to be obtainable here, or the drawing is the only way to get it.
-    const page = mount(TopicMapPlot, { props: { ...props, holders } });
-    await nextTick();
-
-    await page.find('[data-test="holder-row"] button').trigger('click');
-
-    const asked = page.emitted('open')?.at(-1)?.[0] as { key: string; subjects: number[] };
-
-    expect(asked.key).toBe('detenteur-someone');
-    expect(asked.subjects.length).toBeGreaterThan(0);
+    expect(page.find('[data-test="subject-elsewhere"]').exists()).toBe(false);
   });
 });

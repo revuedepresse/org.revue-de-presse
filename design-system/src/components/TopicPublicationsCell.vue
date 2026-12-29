@@ -13,6 +13,8 @@
       :failed="failed"
       :attributed="attributed"
       :press="press"
+      :presses="presses"
+      :holder="holder"
       :locale="locale"
       @again="emit('again')"
     />
@@ -38,6 +40,9 @@ defineProps<{
   attributed?: number;
   // Set where a face opened the list: whose publications these are.
   press?: string;
+  // Set where a holder opened the list: all the titles it holds, and its name.
+  presses?: string[];
+  holder?: string;
   locale?: Locale;
 }>();
 

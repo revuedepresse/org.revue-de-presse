@@ -385,6 +385,7 @@
   "topic-map.holding.hidden.hint": "The titles alone, without their holders.",
   "topic-map.holding.credit": "Who holds the titles: after Le Monde diplomatique’s survey of who owns the French media, as it stood in {asOf}.",
   "topic-map.holding.table": "Who holds what",
+  "topic-map.holding.none": "None this year",
   "topic-map.holding.heading.holder": "Holder",
   "topic-map.holding.heading.kind": "Nature",
   "topic-map.holding.heading.titles": "Titles held",

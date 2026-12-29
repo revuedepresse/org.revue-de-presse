@@ -147,6 +147,20 @@ const caption = computed(() => {
   const read = only.value === undefined ? `${data.years[0]} / ${data.years[1]}` : String(only.value);
   return t('topic-map.caption', { read });
 });
+// Where a subject picked on the map is read in full: the subjects reading,
+// with the rest of the address kept so the list and the year survive the move.
+const subjectsAt = computed((): string => {
+  const query = new URLSearchParams(
+    Object.entries(route.query)
+      .filter(([, value]) => typeof value === 'string')
+      .map(([key, value]) => [key, value as string]),
+  );
+
+  query.set('onglet', 'sujets');
+
+  return `${route.path}?${query.toString()}`;
+});
+
 </script>
 
 <template>
@@ -175,6 +189,7 @@ const caption = computed(() => {
     :pending="pending"
     :year="only"
     :failed="failed"
+    :subjects-at="subjectsAt"
     @open="openSubject"
     @again="askAgain"
   />
@@ -190,6 +205,8 @@ const caption = computed(() => {
     :pending="pending"
     :year="only"
     :failed="failed"
+    :holders="model.holders"
+    :ties="model.ties"
     @open="openSubject"
     @again="askAgain"
   />

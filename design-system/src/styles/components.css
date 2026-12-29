@@ -1218,6 +1218,20 @@
           text-underline-offset: 0.25em;
           color: inherit;
         }
+        /* A name that leads somewhere wears a link's underline; one that
+           leads nowhere wears none, rather than a dash promising a link. */
+        span.rdp-topic-map__reading-word {
+          text-decoration: none;
+        }
+        a.rdp-topic-map__reading-word {
+          color: var(--link-fg-on-light);
+          text-decoration: underline solid;
+          text-decoration-thickness: 1px;
+        }
+        a.rdp-topic-map__reading-word:hover,
+        a.rdp-topic-map__reading-word:focus-visible {
+          color: var(--link-fg-on-light-hover);
+        }
         .rdp-topic-map__cell-source {
           margin: 0 0 var(--separation-1);
           font-size: var(--font-size-status-text);
@@ -4998,4 +5012,15 @@
   inline-size: 1.3em;
   border: 0;
   border-block-start: 2px dashed var(--rdp-holder, currentColor);
+}
+
+/* The row a reader was sent to, marked so the jump is visible. */
+[data-test='subject-row'][data-arrived='true'] {
+  outline: 2px solid var(--link-fg-on-light);
+  outline-offset: -2px;
+}
+
+/* Rendu stands apart from the choices above it, on a row of its own. */
+.rdp-topic-map__finishes {
+  margin-block-start: var(--separation-1);
 }
