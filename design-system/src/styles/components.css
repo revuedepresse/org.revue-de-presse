@@ -4901,6 +4901,21 @@
 /* The edge is widened, never recoloured: the stroke is what says which
    family a subject belongs to, and a ring painted in the surface colour
    took that away from all fifty-five of them at once. */
+/* A picture the source gave no proportions for: the box is the card's own,
+   and the picture is fitted into it rather than stretched to it. Bluesky
+   withholds the shape for every link-card preview and for some published
+   pictures, and the alternative to a box of our own is a page that moves
+   as each one loads. */
+.rdp-bsky-post__illustration--unshaped {
+  aspect-ratio: 1.91 / 1;
+}
+
+.rdp-bsky-post__illustration--unshaped img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .rdp-topic-map__holding-table {
   width: 100%;
   max-inline-size: 54rem;

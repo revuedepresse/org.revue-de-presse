@@ -78,6 +78,7 @@ const illustrationsOf = (
       src: thumb === undefined ? picture.thumb : `${base}/${thumb}`,
       full: full === undefined ? picture.full : `${base}/${full}`,
       alt: picture.alt,
+      kind: picture.kind,
       width: picture.width,
       height: picture.height,
     };
