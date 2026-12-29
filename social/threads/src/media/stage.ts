@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { PublisherList } from '@revue-de-presse/social-shared/sidecar';
+import { PUBLISHER_LISTS, type PublisherList } from '@revue-de-presse/social-shared/sidecar';
 
 export class StagingError extends Error {
   constructor(message: string, public readonly cause?: unknown) {
@@ -47,10 +47,23 @@ export async function stageVideo(
   return { path, staged: true };
 }
 
+const LISTS = PUBLISHER_LISTS.join('|');
+// A staged name, and the temporary name a crashed run can leave beside it, both carry their day.
+const STAGED = new RegExp(`^(?:${LISTS})-(\\d{4}-\\d{2}-\\d{2})\\.mp4$`);
+const TEMPORARY = new RegExp(`^\\.(?:${LISTS})-(\\d{4}-\\d{2}-\\d{2})\\.mp4\\.\\d+\\.[0-9a-f]{12}\\.tmp$`);
+
+// The day comes from the name, not the mtime: a file's age is a property of the day it belongs to.
+function dayOf(name: string): number | null {
+  const match = STAGED.exec(name) ?? TEMPORARY.exec(name);
+  if (match === null) return null;
+  const day = Date.parse(`${match[1]}T00:00:00Z`);
+  return Number.isNaN(day) ? null : day;
+}
+
 export async function sweepStaged(mediaDir: string, keepDays: number, now: Date = new Date()): Promise<string[]> {
-  let names: string[];
+  let entries;
   try {
-    names = await readdir(mediaDir);
+    entries = await readdir(mediaDir, { withFileTypes: true });
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw err;
@@ -58,14 +71,14 @@ export async function sweepStaged(mediaDir: string, keepDays: number, now: Date 
 
   const cutoff = now.getTime() - keepDays * 86_400_000;
   const removed: string[] = [];
-  for (const name of names) {
-    if (!name.endsWith('.mp4')) continue;
-    const path = join(mediaDir, name);
-    const { mtimeMs } = await stat(path);
-    if (mtimeMs < cutoff) {
-      await unlink(path);
-      removed.push(path);
-    }
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const day = dayOf(entry.name);
+    // Anything that does not parse as one of ours is not ours to delete.
+    if (day === null || day >= cutoff) continue;
+    const path = join(mediaDir, entry.name);
+    await unlink(path);
+    removed.push(path);
   }
 
   return removed;

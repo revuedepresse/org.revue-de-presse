@@ -106,22 +106,61 @@ describe('stagedNameFor and stagedUrlFor', () => {
 });
 
 describe('sweepStaged', () => {
+  const now = new Date('2026-12-29T06:00:00Z');
+  const longAgo = new Date('2001-01-01T00:00:00Z');
+  const justNow = new Date('2026-12-29T05:00:00Z');
+
   it('sweeps files older than the window and keeps the rest', async () => {
     await mkdir(mediaDir, { recursive: true });
     const old = join(mediaDir, 'fr-2026-12-01.mp4');
     const recent = join(mediaDir, 'fr-2026-12-28.mp4');
     await writeFile(old, 'old');
     await writeFile(recent, 'recent');
-    const now = new Date('2026-12-29T06:00:00Z');
-    const tenDaysAgo = new Date(now.getTime() - 10 * 86_400_000);
-    const yesterday = new Date(now.getTime() - 86_400_000);
-    await utimes(old, tenDaysAgo, tenDaysAgo);
-    await utimes(recent, yesterday, yesterday);
+    // The age comes from the day in the name, so the mtimes are deliberately the wrong way round.
+    await utimes(old, justNow, justNow);
+    await utimes(recent, longAgo, longAgo);
 
     const removed = await sweepStaged(mediaDir, 3, now);
 
     expect(removed).toEqual([old]);
     expect(await readdir(mediaDir)).toEqual(['fr-2026-12-28.mp4']);
     await expect(stat(recent)).resolves.toBeDefined();
+  });
+
+  it('sweeps stale temporary files left by a crashed run, by the same day rule', async () => {
+    await mkdir(mediaDir, { recursive: true });
+    const stale = join(mediaDir, '.us-2026-12-01.mp4.4242.0123456789ab.tmp');
+    const fresh = join(mediaDir, '.us-2026-12-28.mp4.4243.ba9876543210.tmp');
+    await writeFile(stale, 'partial');
+    await writeFile(fresh, 'partial');
+
+    const removed = await sweepStaged(mediaDir, 3, now);
+
+    expect(removed).toEqual([stale]);
+    expect(await readdir(mediaDir)).toEqual(['.us-2026-12-28.mp4.4243.ba9876543210.tmp']);
+  });
+
+  it('leaves a file whose name does not match its pattern untouched', async () => {
+    await mkdir(mediaDir, { recursive: true });
+    const strangers = [
+      'holiday-2001-01-01.mp4', // unknown list
+      'fr-2001-01-01.mp4.bak', // not the staged shape
+      'fr-2001-13-45.mp4', // not a date
+      'notes.txt',
+      'fr-2001-01-01.mp4.old.tmp', // temporary shape without a pid and suffix
+    ];
+    for (const name of strangers) await writeFile(join(mediaDir, name), 'not mine');
+    await mkdir(join(mediaDir, 'fr-2001-01-02.mp4')); // a directory with one of our names
+
+    const removed = await sweepStaged(mediaDir, 3, now);
+
+    expect(removed).toEqual([]);
+    expect((await readdir(mediaDir)).sort()).toEqual(
+      [...strangers, 'fr-2001-01-02.mp4'].sort(),
+    );
+  });
+
+  it('returns an empty list when the directory does not exist', async () => {
+    await expect(sweepStaged(join(work, 'absent'), 3, now)).resolves.toEqual([]);
   });
 });
