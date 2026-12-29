@@ -42,12 +42,35 @@ describe('the holders drawn beside the titles they hold', () => {
     expect(holderMarks(holders, outlets).map((mark) => mark.id)).toEqual(['someone', 'other']);
   });
 
-  it('stands where the titles it holds stand, so the link is short', () => {
+  it('stands near the titles it holds, so the link is short', () => {
     const [someone] = holderMarks(holders, outlets);
 
-    // Between Le Monde and Télérama, which sit at x 10 and x 30.
-    expect(someone!.x).toBeCloseTo(20);
-    expect(someone!.y).toBeCloseTo(10);
+    // Between Le Monde and Télérama, which sit at x 10 and x 30, give or
+    // take the step that keeps it off them.
+    expect(Math.hypot(someone!.x - 20, someone!.y - 10)).toBeLessThan(9);
+  });
+
+  it('stands clear of a title it holds alone, rather than under it', () => {
+    const [other] = holderMarks(
+      holders.filter((holder) => holder.id === 'other'),
+      outlets,
+    );
+
+    // Le Figaro is at 90, 90: a holder drawn there is behind the mark it
+    // explains, which is the same as not being drawn.
+    expect(Math.hypot(other!.x - 90, other!.y - 90)).toBeGreaterThan(4);
+  });
+
+  it('steps away from the middle of the drawing, not across it', () => {
+    const [other] = holderMarks(
+      holders.filter((holder) => holder.id === 'other'),
+      outlets,
+    );
+
+    // The titles sit at 10..90, so their middle is near 43: a holder of the
+    // far one belongs further out, never back over the other marks.
+    expect(other!.x).toBeGreaterThan(90);
+    expect(other!.y).toBeGreaterThan(90);
   });
 
   it('links to every title it holds, however far down the chain', () => {

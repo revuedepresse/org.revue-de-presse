@@ -128,26 +128,6 @@
           :x2="tie.x2"
           :y2="tie.y2"
         />
-
-        <g
-          v-for="holder in holderNodes"
-          :key="holder.id"
-          data-test="holder"
-          :data-kind="holder.kind"
-          class="rdp-topic-map__holder"
-          @mouseenter="point(holder.id)"
-          @mouseleave="over = undefined"
-        >
-          <rect
-            class="rdp-topic-map__holder-mark"
-            :x="holder.x - 1.6"
-            :y="holder.y - 1.6"
-            width="3.2"
-            height="3.2"
-            rx="0.6"
-          />
-          <title>{{ holderSays(holder) }}</title>
-        </g>
       </g>
 
       <g
@@ -185,6 +165,28 @@
           :cy="mark.cy"
           :r="mark.r"
         ></circle>
+      </g>
+
+      <g v-if="holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
+        <g
+          v-for="holder in holderNodes"
+          :key="holder.id"
+          data-test="holder"
+          :data-kind="holder.kind"
+          class="rdp-topic-map__holder"
+          @mouseenter="point(holder.id)"
+          @mouseleave="over = undefined"
+        >
+          <rect
+            class="rdp-topic-map__holder-mark"
+            :x="holder.x - 1.6"
+            :y="holder.y - 1.6"
+            width="3.2"
+            height="3.2"
+            rx="0.6"
+          />
+          <title>{{ holderSays(holder) }}</title>
+        </g>
       </g>
 
     </svg>
