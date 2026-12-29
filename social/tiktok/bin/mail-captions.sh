@@ -4,8 +4,10 @@
 #
 #   bin/mail-captions.sh [--print] [YYYY-MM-DD]
 #
-# The date defaults to yesterday in Europe/Paris, which is how the publisher
-# names what it writes. --print composes the message on stdout and sends
+# With no date, it gathers every day a run may have named its files for: each
+# list is counted on its readers' own clock, so a run spanning zones writes two
+# days' names, and one of them would otherwise go unmailed. A date given
+# explicitly is used as given. --print composes the message on stdout and sends
 # nothing.
 #
 # Encryption is the mail server's: it is configured to re-wrap anything
@@ -33,6 +35,32 @@ caption_mail_setting() {
         | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
 }
 
+# The zones the publisher counts its lists' days in. The module's own locale
+# map is the authority; a POSIX script cannot import it, so it is restated and
+# must be changed with it.
+CAPTION_MAIL_ZONES="${CAPTION_MAIL_ZONES:-Europe/Paris America/New_York}"
+
+#% caption_mail_yesterday_in <zone> -> the day before today, in that zone
+caption_mail_yesterday_in() {
+    TZ="$1" date -d yesterday +%F 2>/dev/null || TZ="$1" date -v-1d +%F
+}
+
+#% caption_mail_days <argument> -> every day a run may have named its files for
+caption_mail_days() {
+    if [ -n "${1:-}" ]; then
+
+        caption_mail_date "$1"
+        return 0
+
+    fi
+
+    for caption_mail_days_zone in ${CAPTION_MAIL_ZONES}; do
+
+        caption_mail_yesterday_in "${caption_mail_days_zone}"
+
+    done | sort -u
+}
+
 #% caption_mail_date <argument> -> the date a run named its files for
 caption_mail_date() {
     if [ -n "${1:-}" ]; then
@@ -48,12 +76,20 @@ caption_mail_date() {
 
     fi
 
-    TZ=Europe/Paris date -d yesterday +%F 2>/dev/null \
-        || TZ=Europe/Paris date -v-1d +%F
+    caption_mail_yesterday_in "${CAPTION_MAIL_ZONES%% *}"
 }
 
-#% caption_mail_files <date> -> the captions it produced, bare list first
+#% caption_mail_files <date>... -> the captions those days produced
 caption_mail_files() {
+    for caption_mail_files_day in "$@"; do
+
+        caption_mail_files_for_day "${caption_mail_files_day}"
+
+    done
+}
+
+#% caption_mail_files_for_day <date> -> that day's captions, bare list first
+caption_mail_files_for_day() {
     caption_mail_files_bare="${CAPTION_MAIL_OUT_DIR}/$1.caption.txt"
 
     if [ -s "${caption_mail_files_bare}" ] \
@@ -80,6 +116,16 @@ caption_mail_list_of() {
     caption_mail_list_name="${caption_mail_list_name#-}"
 
     printf '%s' "${caption_mail_list_name:-fr}"
+}
+
+#% caption_mail_day_of <path> -> the day a caption is named for
+#
+# A mail may carry two days when the zones its lists are counted in have
+# parted, so the day belongs to the file and not to the mail around it.
+caption_mail_day_of() {
+    caption_mail_day_name="$(basename -- "$1" .caption.txt)"
+
+    printf '%s' "${caption_mail_day_name%%[!0-9-]*}" | cut -c1-10
 }
 
 #% caption_mail_assert_encrypting <recipient>
@@ -148,16 +194,13 @@ caption_mail_encode_subject() {
     printf '=?UTF-8?B?%s?=' "$(printf '%s' "$1" | base64 | tr -d '\n')"
 }
 
-#% caption_mail_body <date> <file>... -> the captions, as the reader sees them
+#% caption_mail_body <file>... -> the captions, as the reader sees them
 caption_mail_body() {
-    caption_mail_body_date="$1"
-    shift
-
     for caption_mail_body_file in "$@"; do
 
         printf '%s — %s\n\n' \
             "$(caption_mail_list_of "${caption_mail_body_file}")" \
-            "${caption_mail_body_date}"
+            "$(caption_mail_day_of "${caption_mail_body_file}")"
         cat -- "${caption_mail_body_file}" || return 1
         printf '\n'
 
@@ -182,7 +225,7 @@ caption_mail_compose() {
     printf '\n'
 
     caption_mail_compose_plain="$(mktemp)"
-    if ! caption_mail_body "${caption_mail_compose_date}" "$@" > "${caption_mail_compose_plain}"; then
+    if ! caption_mail_body "$@" > "${caption_mail_compose_plain}"; then
 
         rm -f "${caption_mail_compose_plain}"
         return 1
@@ -222,7 +265,9 @@ for caption_mail_given in "$@"; do
 
 done
 
-caption_mail_for_date="$(caption_mail_date "${caption_mail_argument}")"
+caption_mail_all_days="$(caption_mail_days "${caption_mail_argument}")"
+# The mail is named for the first day it carries; it may carry a second.
+caption_mail_for_date="$(printf '%s\n' "${caption_mail_all_days}" | head -n 1)"
 
 caption_mail_recipient="$(caption_mail_setting CAPTION_MAIL_RECIPIENT)"
 if [ -z "${caption_mail_recipient}" ]; then
@@ -239,20 +284,24 @@ caption_mail_sender="${caption_mail_sender:-${caption_mail_recipient}}"
 caption_mail_prefix="$(caption_mail_setting CAPTION_MAIL_SUBJECT_PREFIX)"
 caption_mail_prefix="${caption_mail_prefix:-Légendes TikTok}"
 
-for caption_mail_candidate in \
-    "${CAPTION_MAIL_OUT_DIR}/${caption_mail_for_date}.caption.txt" \
-    "${CAPTION_MAIL_OUT_DIR}/${caption_mail_for_date}-"*.caption.txt; do
+for caption_mail_day in ${caption_mail_all_days}; do
 
-    [ -e "${caption_mail_candidate}" ] || continue
-    [ -r "${caption_mail_candidate}" ] && continue
+    for caption_mail_candidate in \
+        "${CAPTION_MAIL_OUT_DIR}/${caption_mail_day}.caption.txt" \
+        "${CAPTION_MAIL_OUT_DIR}/${caption_mail_day}-"*.caption.txt; do
 
-    printf '%s: cannot read the caption %s; refusing to mail a partial set.\n' \
-        "$(basename -- "$0")" "${caption_mail_candidate}" 1>&2
-    exit 69
+        [ -e "${caption_mail_candidate}" ] || continue
+        [ -r "${caption_mail_candidate}" ] && continue
+
+        printf '%s: cannot read the caption %s; refusing to mail a partial set.\n' \
+            "$(basename -- "$0")" "${caption_mail_candidate}" 1>&2
+        exit 69
+
+    done
 
 done
 
-caption_mail_selected="$(caption_mail_files "${caption_mail_for_date}")"
+caption_mail_selected="$(caption_mail_files ${caption_mail_all_days})"
 if [ -z "${caption_mail_selected}" ]; then
 
     printf '%s: no caption was produced for %s.\n' \

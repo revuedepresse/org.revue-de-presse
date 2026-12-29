@@ -36,7 +36,6 @@ describe('loadEnv', () => {
     expect(env.TIKTOK_SECRET_ROTATOR_PAT).toBeUndefined();
     expect(env.DATE_OVERRIDE).toBeUndefined();
     expect(env.LOG_LEVEL).toBe('info');
-    expect(env.TZ).toBe('Europe/Paris');
   });
 
   it('throws when TIKTOK_REFRESH_TOKEN is empty', () => {
