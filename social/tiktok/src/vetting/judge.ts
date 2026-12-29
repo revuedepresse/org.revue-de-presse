@@ -1,4 +1,4 @@
-import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames';
+import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
 import type { Evidence, Resolution } from './evidence.ts';
 import type { PlatformDescriptor } from './platforms.ts';
 
@@ -23,7 +23,7 @@ function normalise(text: string): string {
 }
 
 export function namesTheSameOutlet(authorName: string, publisherHandle: string): boolean {
-  const outlet = normalise(handleToDisplayName(publisherHandle));
+  const outlet = normalise(handleToMatchingName(publisherHandle));
   const author = normalise(authorName);
   return outlet !== '' && author !== '' && (author.includes(outlet) || outlet.includes(author));
 }
@@ -104,8 +104,8 @@ export function proposeVerdict(
     (r) =>
       r.exists &&
       r.username !== chosen.username &&
-      normalise(r.authorName ?? '') === normalise(handleToDisplayName(publisherHandle)) &&
-      normalise(chosenName ?? '') !== normalise(handleToDisplayName(publisherHandle)),
+      normalise(r.authorName ?? '') === normalise(handleToMatchingName(publisherHandle)) &&
+      normalise(chosenName ?? '') !== normalise(handleToMatchingName(publisherHandle)),
   );
 
   return {

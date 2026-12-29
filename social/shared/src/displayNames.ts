@@ -1,4 +1,5 @@
-const DISPLAY_NAMES: Record<string, string> = {
+// Vetting matches accounts on these, so an entry here changes which accounts it accepts.
+const MATCHED_NAMES: Record<string, string> = {
   'lemonde.fr':          'Le Monde',
   'mediapart.fr':        'Mediapart',
   'franceculture.fr':    'France Culture',
@@ -59,22 +60,91 @@ const DISPLAY_NAMES: Record<string, string> = {
   'seattletimes.com':     'The Seattle Times',
 };
 
+// Names written for readers only.
+const WRITTEN_NAMES: Record<string, string> = {
+  '20minutes.bsky.social':          '20 Minutes',
+  'afp.com':                        'Agence France-Presse',
+  'factuel.afp.com':                'AFP Factuel',
+  'afrique.lemonde.fr':             'Le Monde Afrique',
+  'challengesfr.bsky.social':       'Challenges',
+  'charliehebdo.fr':                'Charlie Hebdo',
+  'contexte.com':                   'Contexte',
+  'france24.com':                   'FRANCE 24',
+  'france3npdc.bsky.social':        'France 3 Nord Pas-de-Calais',
+  'franceinfo.fr':                  'franceinfo',
+  'franceinter.fr':                 'France Inter',
+  'humanite.fr':                    'L’Humanité',
+  'larevuedesmedias.ina.fr':        'La Revue des médias',
+  'lavoixdunord.fr':                'La Voix du Nord',
+  'lecanardenchaine.fr':            'Le Canard enchaîné',
+  'leparisien.fr':                  'Le Parisien',
+  'lepoint.fr':                     'Le Point',
+  'lesechosfr.bsky.social':         'Les Échos',
+  'lexpress.fr':                    'L’Express',
+  'lvslmedia.bsky.social':          'Le Vent Se Lève',
+  'monde-diplomatique.fr':          'Le Monde diplomatique',
+  'numerama.com':                   'Numerama',
+  'ouest-france.fr':                'Ouest-France',
+  'radiofrance.fr':                 'Radio France',
+  'rfi.fr':                         'RFI',
+  'sudouest.fr':                    'Sud Ouest',
+  'usbeketrica.bsky.social':        'Usbek & Rica',
+  'viastella.bsky.social':          'France 3 Corse ViaStella',
+  'alternatives-economiques.fr':    'Alternatives Économiques',
+  'arrierecourlyon.bsky.social':    'L’Arrière-Cour',
+  'auposte.media':                  'Au Poste',
+  'basta.media':                    'Basta!',
+  'blast-info.fr':                  'Blast, le souffle de l’info',
+  'bonpote.com':                    'Bon Pote',
+  'climaxfanzine.bsky.social':      'Climax',
+  'disclose.ngo':                   'Disclose',
+  'fracasmedia.bsky.social':        'Fracas',
+  'infogm.bsky.social':             'Inf’OGM',
+  'ismee-lencre2mers.bsky.social':  'Ismée',
+  'lecrimedia.bsky.social':         'Le Cri',
+  'lesjours.fr':                    'Les Jours',
+  'lessurligneurs.bsky.social':     'Les Surligneurs',
+  'lezephyrmag.bsky.social':        'Le Zéphyr',
+  'madeinperpignan.com':            'Made in Perpignan',
+  'marsactu.fr':                    'Marsactu',
+  'mediacites.fr':                  'Mediacités',
+  'mob-media.info':                 'MOB',
+  'narvalmedia.bsky.social':        'Narval',
+  'onestpret.bsky.social':          'On Est Prêt',
+  'politis.fr':                     'Politis',
+  'radioparleur.bsky.social':       'Radio Parleur',
+  'rembobine.info':                 'Rembobine',
+  'reporterre.net':                 'Reporterre',
+  'rue89lyon.fr':                   'Rue89 Lyon',
+  'rue89strasbourg.com':            'Rue89 Strasbourg',
+  'socialter.bsky.social':          'Socialter',
+  'splann.org':                     'Splann !',
+  'unboutdesmedias.bsky.social':    'Un Bout Des Médias',
+  'vert.eco':                       'Vert',
+  'vivantlemedia.bsky.social':      'Vivant le média',
+  'voxeurop.bsky.social':           'Voxeurop',
+};
+
 // The name this module holds for a handle, or undefined when it holds none.
 // handleToDisplayName always answers; this says whether the answer was known
 // or derived from the handle.
 export function knownDisplayName(handle: string): string | undefined {
-  return DISPLAY_NAMES[handle];
+  return MATCHED_NAMES[handle] ?? WRITTEN_NAMES[handle];
 }
 
 const LENT_SUFFIXES = ['.bsky.social'];
 
-export function handleToDisplayName(handle: string): string {
-  const known = DISPLAY_NAMES[handle];
-  if (known !== undefined) {
-    return known;
-  }
-
+function nameFromHandle(handle: string): string {
   const lent = LENT_SUFFIXES.find((suffix) => handle.toLowerCase().endsWith(suffix));
 
   return lent ? handle.slice(0, -lent.length) : handle.replace(/\.[a-z]+$/i, '');
+}
+
+export function handleToDisplayName(handle: string): string {
+  return knownDisplayName(handle) ?? nameFromHandle(handle);
+}
+
+/** The name account vetting compares with what a page or profile spells. */
+export function handleToMatchingName(handle: string): string {
+  return MATCHED_NAMES[handle] ?? nameFromHandle(handle);
 }

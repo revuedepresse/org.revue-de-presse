@@ -1,5 +1,5 @@
 import { websiteFor } from '../websiteFor.ts';
-import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames';
+import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
 import { PUBLISHER_WEBSITES } from './publisherWebsites.ts';
 import type { PlatformDescriptor } from './platforms.ts';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
@@ -90,7 +90,7 @@ export function guessedFromHandle(publisherHandle: string): string {
 // what stops a wrong entry in the lookup from vetting another outlet's
 // account.
 export function pageNamesPublisher(html: string, publisherHandle: string): boolean {
-  const name = handleToDisplayName(publisherHandle).toLowerCase();
+  const name = handleToMatchingName(publisherHandle).toLowerCase();
   if (name.length < 4) return false;
 
   const flattened = html.toLowerCase().replace(/[^a-z0-9]+/g, ' ');

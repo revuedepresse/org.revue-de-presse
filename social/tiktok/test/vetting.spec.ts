@@ -5,7 +5,7 @@ import {
   usernamesIn,
   type Evidence,
 } from '../src/vetting/evidence.ts';
-import { proposeVerdict } from '../src/vetting/judge.ts';
+import { namesTheSameOutlet, proposeVerdict } from '../src/vetting/judge.ts';
 import { mentionFor, TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 import {
   gatherEvidence,
@@ -396,5 +396,13 @@ describe('an address looked up rather than read off the handle', () => {
 
     expect(verdict.official).toBe(false);
     expect(verdict.reason).toContain('does not name it');
+  });
+});
+
+describe('an outlet written with accents or articles on a profile', () => {
+  it('is still matched by the name its handle carries', () => {
+    expect(namesTheSameOutlet('Alternatives Economiques', 'alternatives-economiques.fr')).toBe(true);
+    expect(namesTheSameOutlet('lecanardenchaine', 'lecanardenchaine.fr')).toBe(true);
+    expect(pageNamesPublisher('<a href="https://mob-media.info">', 'mob-media.info')).toBe(true);
   });
 });
