@@ -1150,6 +1150,15 @@
           font-size: var(--font-size-status-text);
           opacity: 0.75;
         }
+        .rdp-topic-map__credit {
+          margin: var(--separation-1) 0 0;
+          font-size: var(--font-size-status-text);
+          opacity: 0.75;
+          text-wrap: pretty;
+        }
+        .rdp-topic-map__credit a {
+          color: inherit;
+        }
         .rdp-topic-map__note {
           margin: 0 0 var(--separation-1);
           font-size: var(--font-size-status-text);
@@ -1880,10 +1889,32 @@
           stroke-width: 0.4;
         }
         .rdp-topic-map__holding {
-          stroke: currentColor;
-          stroke-opacity: 0.12;
-          stroke-width: 0.15;
-          stroke-dasharray: 0.6 0.5;
+          stroke: var(--rdp-holder, currentColor);
+          stroke-opacity: 0.75;
+          stroke-width: 0.3;
+          stroke-dasharray: 0.9 0.6;
+          stroke-linecap: round;
+        }
+        [data-test="holding-tie"][data-kind="person"] {
+          --rdp-holder: #8c4a7d;
+        }
+        [data-test="holding-tie"][data-kind="family"] {
+          --rdp-holder: #a8553a;
+        }
+        [data-test="holding-tie"][data-kind="group"] {
+          --rdp-holder: #4a5f8c;
+        }
+        [data-test="holding-tie"][data-kind="public"] {
+          --rdp-holder: #2f7d6b;
+        }
+        [data-test="holding-tie"][data-kind="cooperative"] {
+          --rdp-holder: #6b7d2f;
+        }
+        [data-test="holding-tie"][data-kind="non-profit"] {
+          --rdp-holder: #7d6b2f;
+        }
+        [data-test="holding-tie"][data-kind="employees"] {
+          --rdp-holder: #2f5f7d;
         }
         .rdp-topic-map__holder-name {
           /* Small, and lighter than a subject's name: a holder answers a

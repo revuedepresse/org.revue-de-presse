@@ -14,7 +14,7 @@ const holders = [
     kind: 'person' as const,
     holds: [{ what: 'group', share: 78 }],
     source: 's',
-    recorded: '2026-12-29',
+    asOf: '2024-12-17', recorded: '2026-12-29',
   },
   {
     id: 'group',
@@ -25,7 +25,7 @@ const holders = [
       { what: 'telerama.bsky.social' },
     ],
     source: 's',
-    recorded: '2026-12-29',
+    asOf: '2024-12-17', recorded: '2026-12-29',
   },
   {
     id: 'other',
@@ -33,7 +33,7 @@ const holders = [
     kind: 'family' as const,
     holds: [{ what: 'lefigaro.fr', share: 100 }],
     source: 's',
-    recorded: '2026-12-29',
+    asOf: '2024-12-17', recorded: '2026-12-29',
   },
 ];
 
