@@ -617,14 +617,15 @@ const broken = reactive(new Set<string>());
 
 // SVG reports nothing when a picture fails to arrive, so each face is asked
 // for once and the ones that never come are drawn as plain discs.
-const lost = ref(new Set<string>());
+const lost = reactive(new Set<string>());
 
 watch(
   () => laidOutMarks.value.map((mark) => mark.avatar ?? '').join('|'),
-  async () => {
-    lost.value = await facesLost(
+  () => {
+    void facesLost(
       laidOutMarks.value.map((mark) => mark.avatar ?? ''),
-      lost.value,
+      lost,
+      (url) => lost.add(url),
     );
   },
   { immediate: true },
