@@ -1,5 +1,5 @@
 import type { Ref } from 'vue';
-import { illustrationsOfStatus } from '~/utils/highlight-pictures';
+import { illustrationsOfStatus, type ServedPicture } from '~/utils/highlight-pictures';
 import { isDefaultList, type PublisherListId } from '~/utils/publisher-lists';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { renderPostBody } from '../utils/clean-text';
@@ -32,8 +32,11 @@ type RawStatus = {
   link_url?: string | null;
   link_title?: string | null;
   status?: RawStatus;
-  /** What the post showed, as the API now states it. */
-  illustrations?: unknown;
+  /**
+   * What the post showed. Each field is read as it arrived rather than
+   * trusted, so the members say what the API names, not what it promises.
+   */
+  illustrations?: ServedPicture[];
 };
 
 function deriveAuthorName(handle?: string): string {

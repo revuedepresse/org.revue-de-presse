@@ -51,7 +51,7 @@ const pictureOf = (picture: ServedPicture): CardPicture | undefined => {
 };
 
 export const illustrationsOfStatus = (
-  item: { illustrations?: unknown },
+  item: { illustrations?: ServedPicture[] },
 ): CardPicture[] | undefined => {
   const { illustrations } = item;
 
