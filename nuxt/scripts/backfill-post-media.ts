@@ -84,6 +84,11 @@ const run = async (): Promise<void> => {
       if (pictures.length > 0) pictured += 1;
     }
 
+    // Written as it goes, not at the end: a run that is interrupted keeps
+    // what it has asked for, which is what makes the next one a resumption
+    // rather than a restart.
+    if (write) writeFileSync(AT, `${JSON.stringify(held)}\n`);
+
     process.stdout.write(
       `\r${Math.min(at + BATCH, uris.length)}/${uris.length} asked, ${pictured} carry a picture`,
     );

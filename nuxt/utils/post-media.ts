@@ -67,3 +67,14 @@ export const mediaOf = (post: unknown): PostMedia[] => {
 /** Newest first, so a run stopped early has already done the latest year. */
 export const newestFirst = <T extends { at: string }>(posts: T[]): T[] =>
   [...posts].toSorted((a, b) => b.at.localeCompare(a.at));
+
+/**
+ * Where a picture from the CDN is kept once mirrored: the account that
+ * published it, then the content's own name. Both come from the address,
+ * so the same picture is never kept twice and two never collide.
+ */
+export const keptAt = (url: string): string | undefined => {
+  const said = /\/plain\/(did:[^/]+)\/([^/@]+)@([a-z0-9]+)$/.exec(url);
+
+  return said === null ? undefined : `${said[1]}/${said[2]}.${said[3]}`;
+};
