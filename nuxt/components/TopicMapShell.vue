@@ -164,10 +164,17 @@ const chooseList = (id: string): void => {
 
 // An address that names something open opens it, once the map it refers to
 // has been drawn: a link to a reading is only a link if it arrives at one.
+// Only on arrival. Changing the list draws a new map, and re-reading the
+// address then would open a second reading beside the one the list change
+// is already asking for again.
+const arrived = ref(false);
+
 const openFromAddress = async (): Promise<void> => {
   const said = openedInAddress(route.query);
 
-  if (said === undefined || !model.value) return;
+  if (said === undefined || !model.value || arrived.value) return;
+
+  arrived.value = true;
 
   if (said.kind === 'sujet') {
     const row = model.value.rows.find((one) => one.label === said.name);

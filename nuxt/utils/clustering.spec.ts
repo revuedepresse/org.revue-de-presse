@@ -96,3 +96,34 @@ describe('distinctiveTerms — a document placed nowhere', () => {
     expect(terms[0]).not.toContain('promotion');
   });
 });
+
+describe('words that are grammar rather than subject matter', () => {
+  const words = (text: string): string[] => [...vocabularyOf([text]).keys()];
+
+  it('keeps out the persons of être the list had missed', () => {
+    // « suis » reached the map as a keyword of its own and read as one:
+    // "2 publications contiennent « suis »".
+    expect(words('je suis nous sommes vous êtes tu es il était ils seront')).toEqual([]);
+  });
+
+  it('keeps out the other verbs every piece of prose carries', () => {
+    expect(words('elle avait ils avaient on peut nous devons je veux elle allait')).toEqual([]);
+  });
+
+  it('keeps out a verb carrying its pronoun behind a hyphen', () => {
+    // « adonnez-vous » came from a sign-up line, not from the news.
+    expect(words('adonnez-vous abonnez-vous dites-le allons-y')).toEqual([]);
+  });
+
+  it('keeps out the courtesies of a post that thanks its readers', () => {
+    expect(words('merci bonjour bravo svp')).toEqual([]);
+  });
+
+  it('keeps the subjects that merely look like them', () => {
+    // A rule that reached these would cost more than the noise it removes:
+    // a chain, an average and a drawing are all things the year was about.
+    expect(words('chaîne moyenne dessin élèves')).toEqual(
+      expect.arrayContaining(['chaîne', 'moyenne', 'dessin', 'élèves']),
+    );
+  });
+});

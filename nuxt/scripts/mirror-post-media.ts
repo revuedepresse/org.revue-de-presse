@@ -7,6 +7,10 @@
 //
 //   pnpm exec tsx scripts/mirror-post-media.ts --into <directory> [--write] [--full]
 //
+// --into may be left out where ILLUSTRATIONS_TARGET names the directory,
+// which is how a deployment says where its own copies belong without the
+// place being written into the command that fills it.
+//
 // On the deployment host the directory is the one kept beside the
 // publications and linked into each release, so a deploy does not discard
 // what was fetched. It is named apart from the directory that holds the
@@ -36,10 +40,13 @@ const run = async (): Promise<void> => {
   // twice what the small ones do and nothing displays them. Their addresses
   // stay recorded, so they can be fetched the day something does.
   const full = process.argv.includes('--full');
-  const into = intoAt === -1 ? undefined : process.argv[intoAt + 1];
+  const into =
+    intoAt === -1 ? (process.env.ILLUSTRATIONS_TARGET || undefined) : process.argv[intoAt + 1];
 
   if (into === undefined) {
-    process.stderr.write('say where to keep them: --into <directory>\n');
+    process.stderr.write(
+      'say where to keep them: --into <directory>, or ILLUSTRATIONS_TARGET\n',
+    );
     process.exitCode = 1;
 
     return;

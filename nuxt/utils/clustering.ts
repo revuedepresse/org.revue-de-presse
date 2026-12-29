@@ -112,13 +112,30 @@ const STOP = new Set(
     'notre nos votre vos mon ma mes est sont été être avoir ont eu fait faire ' +
     'tout tous toute toutes se s y n c qu lors après avant depuis entre vers ' +
     'chez si comme quand alors aussi encore déjà très bien peu beaucoup cela ' +
-    'ça ceux celle celles celui plus dit ans').split(' '),
+    'ça ceux celle celles celui plus dit ans ' +
+    // The persons of the verbs every piece of prose carries. Without them
+    // a word like « suis » reaches the map as a subject of its own.
+    'suis es sommes êtes sont étais était étions étiez étaient serai sera ' +
+    'serons serez seront serait seraient soit soient ai as avons avez avait ' +
+    'avais avions aviez avaient aura auront aurait auraient peut peux ' +
+    'pouvons pouvez peuvent pourra pourrait doit dois devons devez doivent ' +
+    'devrait veut veux voulons voulez veulent voudrait va vais allons allez ' +
+    'vont allait allaient ira iront faut fais faisons faites font faisait ' +
+    'disent disait vient viennent venait savoir sait savent voir vu voit ' +
+    'prend prennent donne donnent met mettent ' +
+    // What a post says to its readers rather than about the world.
+    'merci bonjour bonsoir bravo svp stp coucou salut').split(' '),
 );
+
+// A verb wearing its pronoun behind a hyphen — « adonnez-vous », « dites-le »
+// — is an address to the reader, not a subject the year was about.
+const ENCLITIC =
+  /-(?:vous|nous|moi|toi|lui|leur|le|la|les|y|en|je|tu|il|elle|ils|elles|on|ce)$/;
 
 const tokens = (text: string): string[] =>
   (text.toLowerCase().match(/[\p{L}][\p{L}'’-]{2,}/gu) ?? [])
     .map((word) => word.replace(/['’-]+$/, ''))
-    .filter((word) => word.length > 2 && !STOP.has(word));
+    .filter((word) => word.length > 2 && !STOP.has(word) && !ENCLITIC.test(word));
 
 // Class-based TF-IDF: a term scores for a cluster by how much that cluster
 // uses it against how much every cluster does. A word all clusters share —
