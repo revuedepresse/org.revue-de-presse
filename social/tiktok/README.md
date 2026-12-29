@@ -75,8 +75,8 @@ The `.photographed.json` record lists those publications in the order the pan
 reaches them, not in ranking order, each with its link and text, along with the
 day, the list and the ranking the API was asked for. It is written on a dry run
 too. A run removes the record left by an earlier one before it captures
-anything, so a run that fails leaves none rather than one describing another
-video.
+anything, so a run that fails during or after the capture never leaves a
+record describing another video.
 
 Posting publicly is the studio page's job (`/studio/tiktok`), which holds the
 `video.publish` scope and the privacy choice TikTok requires a human to make.

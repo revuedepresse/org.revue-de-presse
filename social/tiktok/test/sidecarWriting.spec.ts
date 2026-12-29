@@ -8,7 +8,13 @@ const source = readFileSync(
   'utf8',
 );
 
-const flat = source.replace(/\s+/g, ' ');
+// Whole-line comments only, so the `//` of a URL survives.
+const liveCode = (text: string): string =>
+  text.replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ');
+
+const flat = liveCode(source);
+
+const REMOVAL = 'await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });';
 
 const argumentsOf = (callee: string): string | undefined =>
   flat.match(new RegExp(`await ${callee}\\( ?(.*?) ?\\);`))?.[1];
@@ -51,11 +57,16 @@ describe('the render entry point', () => {
   });
 
   it('removes the previous run\'s sidecar before anything is captured', () => {
-    const removal = flat.indexOf('await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });');
+    const removal = flat.indexOf(REMOVAL);
     const capture = flat.indexOf('await captureColumn(');
 
     expect(removal, 'an earlier sidecar is left in place').toBeGreaterThan(-1);
     expect(capture).toBeGreaterThan(-1);
     expect(removal).toBeLessThan(capture);
+  });
+
+  it('does not count a statement that is commented out', () => {
+    expect(liveCode(`    // ${REMOVAL}\n`)).not.toContain(REMOVAL);
+    expect(liveCode(`    ${REMOVAL}\n`)).toContain(REMOVAL);
   });
 });
