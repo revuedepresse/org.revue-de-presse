@@ -76,22 +76,29 @@ describe('the order a backfill walks', () => {
 });
 
 describe('where a mirrored picture is kept', () => {
-  it('names it by the account and the content, as the CDN does', () => {
-    expect(
-      keptAt('https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkreixyz@jpeg'),
-    ).toBe('did:plc:abc/bafkreixyz.jpeg');
-  });
+  // Real addresses, copied from the recorded publications: they carry no
+  // extension, and the two sizes of one picture differ only by the segment
+  // that names the size.
+  const thumb =
+    'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:oc4vdaapdvl4rpxg7szifvqv/bafkreicjw6q5upvdinxpgsq6ewwgwyzwklh64vkifnfs7l643mw3gyvc2m';
+  const full =
+    'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:oc4vdaapdvl4rpxg7szifvqv/bafkreicjw6q5upvdinxpgsq6ewwgwyzwklh64vkifnfs7l643mw3gyvc2m';
 
-  it('keeps the kind of picture it is', () => {
-    expect(keptAt('https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkrei@png')).toBe(
-      'did:plc:abc/bafkrei.png',
+  it('names it by its size, the account and the content', () => {
+    expect(keptAt(thumb)).toBe(
+      'thumbnail/did:plc:oc4vdaapdvl4rpxg7szifvqv/bafkreicjw6q5upvdinxpgsq6ewwgwyzwklh64vkifnfs7l643mw3gyvc2m.jpeg',
     );
   });
 
+  it('keeps the two sizes of one picture apart', () => {
+    // They share a content name and differ only in the size asked for, so
+    // a name built from the content alone would file one over the other.
+    expect(keptAt(full)).not.toBe(keptAt(thumb));
+    expect(keptAt(full)).toContain('fullsize/');
+  });
+
   it('refuses an address it cannot name, rather than inventing one', () => {
-    // A guessed name would collide with another picture, so nothing is
-    // mirrored for an address this does not recognise.
     expect(keptAt('https://example.com/a.jpg')).toBeUndefined();
-    expect(keptAt('https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkrei')).toBeUndefined();
+    expect(keptAt('https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc')).toBeUndefined();
   });
 });
