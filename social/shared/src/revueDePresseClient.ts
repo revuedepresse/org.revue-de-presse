@@ -60,10 +60,17 @@ export type AccountVerdict = {
   evidence?: unknown;
 };
 
+// The platforms the API vets accounts for. Omitted, a call means tiktok.
+export type SocialPlatform = 'tiktok' | 'threads';
+
 export type RevueDePresseClient = {
   fetchTop: (isoDate: string, query?: TopQuery) => Promise<Highlight[]>;
-  fetchVettedAccounts: () => Promise<VettedAccount[]>;
-  recordAccountVerdicts: (judgedBy: string, verdicts: readonly AccountVerdict[]) => Promise<number>;
+  fetchVettedAccounts: (platform?: SocialPlatform) => Promise<VettedAccount[]>;
+  recordAccountVerdicts: (
+    judgedBy: string,
+    verdicts: readonly AccountVerdict[],
+    platform?: SocialPlatform,
+  ) => Promise<number>;
 };
 
 type CachedToken = { value: string; expiresAt: number };
@@ -179,8 +186,10 @@ export function createRevueDePresseClient(opts: {
       return adapt((await res.json()) as HydraCollection, query.limit ?? DEFAULT_LIMIT);
     },
 
-    async fetchVettedAccounts(): Promise<VettedAccount[]> {
-      const res = await authorized('/api/vetted-accounts', (token) => ({
+    async fetchVettedAccounts(platform?: SocialPlatform): Promise<VettedAccount[]> {
+      // Absent, the parameter is not sent at all: the API then decides.
+      const query = platform === undefined ? '' : `?${new URLSearchParams({ platform })}`;
+      const res = await authorized(`/api/vetted-accounts${query}`, (token) => ({
         headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
       }));
       if (!res.ok) {
@@ -194,6 +203,7 @@ export function createRevueDePresseClient(opts: {
     async recordAccountVerdicts(
       judgedBy: string,
       verdicts: readonly AccountVerdict[],
+      platform?: SocialPlatform,
     ): Promise<number> {
       if (verdicts.length === 0) {
         return 0;
@@ -206,7 +216,9 @@ export function createRevueDePresseClient(opts: {
           'content-type': 'application/ld+json',
           accept: 'application/ld+json',
         },
-        body: JSON.stringify({ judgedBy, verdicts }),
+        body: JSON.stringify(
+          platform === undefined ? { judgedBy, verdicts } : { judgedBy, verdicts, platform },
+        ),
       }));
       if (!res.ok) {
         throw new UpstreamError(res.status, `Recording verdicts failed: ${res.status}`);
