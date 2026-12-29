@@ -39,7 +39,16 @@ export type HolderMark = {
   share?: number;
 };
 
-export const holderMarks = (holders: Holder[], outlets: PlacedOutlet[]): HolderMark[] => {
+/** How far a holder stands off the titles it holds, in the drawing's units.
+ *  A holder of one title would otherwise sit exactly on it, behind the mark
+ *  it is there to explain. */
+const CLEARANCE = 7;
+
+export const holderMarks = (
+  holders: Holder[],
+  outlets: PlacedOutlet[],
+  clearance = CLEARANCE,
+): HolderMark[] => {
   const byId = new Map(holders.map((holder) => [holder.id, holder]));
   const placed = new Map(outlets.map((outlet) => [outlet.handle, outlet]));
   const under = new Set(
@@ -47,6 +56,16 @@ export const holderMarks = (holders: Holder[], outlets: PlacedOutlet[]): HolderM
       holder.holds.map((one) => one.what).filter((what) => byId.has(what)),
     ),
   );
+
+  // The middle of the drawn titles: a holder steps away from it, so it lands
+  // outside the cluster rather than back across the other marks.
+  const middle =
+    outlets.length === 0
+      ? { x: 0, y: 0 }
+      : {
+          x: outlets.reduce((sum, one) => sum + one.x, 0) / outlets.length,
+          y: outlets.reduce((sum, one) => sum + one.y, 0) / outlets.length,
+        };
 
   const marks: HolderMark[] = [];
 
@@ -79,13 +98,27 @@ export const holderMarks = (holders: Holder[], outlets: PlacedOutlet[]): HolderM
 
     const at = holds.map((handle) => placed.get(handle)!);
     const share = holder.holds[0]?.share;
+    const centre = {
+      x: at.reduce((sum, one) => sum + one.x, 0) / at.length,
+      y: at.reduce((sum, one) => sum + one.y, 0) / at.length,
+    };
+
+    // Away from the middle, or along a settled angle where it sits on the
+    // middle, so two holders in that position do not land on each other.
+    const away = { x: centre.x - middle.x, y: centre.y - middle.y };
+    const far = Math.hypot(away.x, away.y);
+    const turn = (marks.length * 2 * Math.PI) / 7;
+    const step =
+      far < 0.001
+        ? { x: Math.cos(turn), y: Math.sin(turn) }
+        : { x: away.x / far, y: away.y / far };
 
     marks.push({
       id: holder.id,
       label: holder.label,
       kind: holder.kind,
-      x: at.reduce((sum, one) => sum + one.x, 0) / at.length,
-      y: at.reduce((sum, one) => sum + one.y, 0) / at.length,
+      x: centre.x + step.x * clearance,
+      y: centre.y + step.y * clearance,
       holds,
       through,
       ...(share === undefined ? {} : { share }),
