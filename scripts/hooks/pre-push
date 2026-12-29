@@ -35,6 +35,28 @@ failed=()
 # This is not hypothetical. A branch one commit behind passed every check
 # here and failed the build, on a test its base had gained and it had never
 # seen. Nothing was broken; the two were simply reading different trees.
+# A deletion asks the remote to drop a branch: there is no tree to check and
+# no base to be abreast of. git names each ref on stdin, and gives a local
+# sha of nothing but zeroes for one being deleted.
+only_deletions() {
+  local pushing='' local_ref local_sha rest seen=0
+
+  while read -r local_ref local_sha rest; do
+    [ -z "${local_ref}" ] && continue
+    seen=1
+    case "${local_sha}" in
+      *[!0]*) pushing='yes' ;;
+    esac
+  done
+
+  [ "${seen}" -eq 1 ] && [ -z "${pushing}" ]
+}
+
+if only_deletions; then
+  printf '\n▸ a deletion: nothing to check\n'
+  exit 0
+fi
+
 abreast_of_base() {
   local base='main' here
   here="$(git rev-parse --abbrev-ref HEAD)"
