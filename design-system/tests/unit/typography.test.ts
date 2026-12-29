@@ -38,8 +38,11 @@ describe('the typography of the design system', () => {
         /(--font-size-[a-z-]+:\s*[^;]+|font-size:\s*[^;}]+|line-height:\s*[^;}]+)/g,
       )) {
         if (!/\d(\.\d+)?px/.test(declaration)) continue;
-        // Inside the drawing, px is a viewBox user unit, not a screen measure.
-        if (/2\.6px/.test(declaration)) continue;
+        // Inside the drawing, px is a viewBox user unit and not a screen
+        // measure: it scales with the drawing, so it already follows the
+        // reader. These are the sizes the map draws text at; every other px
+        // is still refused.
+        if (/^font-size:\s*(1\.6|2\.6)px$/.test(declaration.trim())) continue;
         fixed.push(`${path}: ${declaration.trim()}`);
       }
     }

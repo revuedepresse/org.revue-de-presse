@@ -1864,6 +1864,24 @@
           stroke-width: 0.15;
           stroke-dasharray: 0.6 0.5;
         }
+        .rdp-topic-map__holder-name {
+          /* Small, and lighter than a subject's name: a holder answers a
+             question about the titles rather than being a subject itself. */
+          font-size: 1.6px;
+          font-weight: 600;
+          fill: var(--rdp-ink, #2b2f36);
+          paint-order: stroke;
+          stroke: var(--rdp-surface, #fff);
+          stroke-width: 0.7px;
+          stroke-linejoin: round;
+          pointer-events: none;
+        }
+        @media (forced-colors: active) {
+          .rdp-topic-map__holder-name {
+            fill: CanvasText;
+            stroke: Canvas;
+          }
+        }
         .rdp-topic-map__holder-mark {
           /* A square among circles: who holds a title is a different kind of
              thing from the title, and the shape says so where colour cannot. */
