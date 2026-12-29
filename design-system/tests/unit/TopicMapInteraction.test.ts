@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import TopicMapReading from '../../src/components/TopicMapReading.vue';
-import { FINISHES_BY_DEFAULT, FINISHES } from '../../src/utils/topic-map-finishes';
+import { finishesFor, FINISHES_BY_DEFAULT, FINISHES } from '../../src/utils/topic-map-finishes';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import TopicMapPlot from '../../src/components/TopicMapPlot.vue';
@@ -1372,46 +1372,42 @@ describe('TopicMap — choosing which refinements apply', () => {
     expect(plot.attributes('data-finish-volume')).toBe('false');
   });
 
-  it('offers a reader a switch for every finish there is', async () => {
-    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
-    await nextTick();
-
-    expect(page.findAll('[data-test="finish"] input[type="checkbox"]')).toHaveLength(
-      FINISHES.length,
-    );
-  });
-
-  it('says which way each switch stands', async () => {
-    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
-    await nextTick();
-
-    const ties = page.find('[data-test="finish"] input[value="ties"]');
-    const rings = page.find('[data-test="finish"] input[value="rings"]');
-
-    expect((ties.element as HTMLInputElement).checked).toBe(true);
-    expect((rings.element as HTMLInputElement).checked).toBe(false);
-  });
-
-  it('tells its reader when one is turned on, naming all that then apply', async () => {
-    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
-    await nextTick();
-
-    await page.find('[data-test="finish"] input[value="rings"]').setValue(true);
-
-    const said = page.emitted('finishes')?.at(-1)?.[0] as string[];
-
-    expect([...said].toSorted()).toEqual(['rings', 'ties']);
-  });
-
-  it('applies the finishes it starts with when told of none', async () => {
+  it('offers no switches at all: the view settles the finishes', async () => {
     const page = mount(TopicMapPlot, { props });
+    await nextTick();
+
+    expect(page.find('[data-test="finish"]').exists()).toBe(false);
+    expect(page.findAll('input[type="checkbox"]')).toHaveLength(0);
+  });
+
+  it('draws no legend, the map being read from the marks themselves', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await nextTick();
+
+    expect(page.find('[data-test="map-legend"]').exists()).toBe(false);
+  });
+
+  it('still lets a caller insist, so a deep link can say something else', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['ties'] } });
     await nextTick();
 
     const plot = page.find('.rdp-topic-map__plot');
 
+    expect(plot.attributes('data-finish-ties')).toBe('true');
+    expect(plot.attributes('data-finish-rings')).toBe('false');
+  });
+
+  it('takes the finishes from the view when told of none', async () => {
+    const page = mount(TopicMapPlot, { props });
+    await nextTick();
+
+    const plot = page.find('.rdp-topic-map__plot');
+    // The plot opens on proximity, with the holders drawn.
+    const asked = finishesFor({ arrangement: 'reading', holding: 'shown' });
+
     for (const finish of FINISHES) {
       expect(plot.attributes(`data-finish-${finish}`)).toBe(
-        FINISHES_BY_DEFAULT.has(finish) ? 'true' : 'false',
+        asked.has(finish) ? 'true' : 'false',
       );
     }
   });
