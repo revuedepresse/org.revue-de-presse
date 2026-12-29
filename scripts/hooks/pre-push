@@ -94,6 +94,22 @@ directly() {
   logs="$(mktemp -d)"
   local pids=() labels=()
 
+  # The image installs each workspace before it checks one. Here the tree is
+  # whatever was left lying about, and a workspace whose links were never
+  # laid down fails on a module it cannot find — an answer about this
+  # checkout's state rather than about the code being pushed. Installing
+  # first is what makes the two paths comparable. Serially, because they
+  # share a store.
+  local workspace
+  for workspace in packages/addresses design-system social nuxt e2e; do
+    if ! ( cd "${workspace}" && pnpm install --frozen-lockfile ) \
+      > "${logs}/install" 2>&1; then
+      failed+=("${workspace} · install")
+      printf '  ✘ %s · install\n' "${workspace}"
+      sed 's/^/      /' "${logs}/install" | tail -20
+    fi
+  done
+
   # The build and the typecheck that reads it share .nuxt, so they go one
   # after the other rather than at once.
   ( cd nuxt && pnpm -s build && pnpm -s typecheck && pnpm -s verify:build ) \
@@ -127,10 +143,10 @@ directly() {
   rm -rf "$logs"
 }
 
-if command -v dagger > /dev/null 2>&1 && docker info > /dev/null 2>&1; then
+if "${root}/scripts/hooks/pre-push-can-contain"; then
   contained
 else
-  printf '\nDagger or its engine is unavailable, so the checks run directly:\n'
+  printf '\nThe build'"'"'s own image is unavailable, so the checks run directly:\n'
   printf 'that answers for this machine and not for the image the build uses.\n'
   directly
 fi
@@ -154,8 +170,31 @@ done
 # and the operating system that answered are then the same in both places,
 # and the app the suite reads is built beside it rather than found lying
 # about. The second pass over only the failures is inside the container too.
-if ! DAGGER_NO_NAG=1 dagger call browser-suite --source=.; then
-  failed+=('e2e · functional suite, in the browser image')
+if "${root}/scripts/hooks/pre-push-can-contain"; then
+  if ! DAGGER_NO_NAG=1 dagger call browser-suite --source=.; then
+    failed+=('e2e · functional suite, in the browser image')
+  fi
+else
+  printf '\nThe browser image is unavailable, so the suite runs on this machine:\n'
+  printf 'this browser and this operating system answered, not the build'"'"'s.\n'
+
+  # The specs are typechecked ahead of the build, as they are in the image: a
+  # type error in a spec is cheaper to surface than after a full Nuxt build,
+  # and it is the whole of what the e2e workspace can be asked on its own.
+  if ( cd e2e && pnpm -s typecheck ); then
+    printf '  ✓ e2e · typecheck\n'
+  else
+    failed+=('e2e · typecheck')
+    printf '  ✘ e2e · typecheck\n'
+  fi
+
+  if ( cd nuxt && pnpm -s build ) > /dev/null 2>&1 \
+    && ( cd e2e && pnpm -s test:functional --retries=1 ); then
+    printf '  ✓ e2e · functional suite, on this machine\n'
+  else
+    failed+=('e2e · functional suite, on this machine')
+    printf '  ✘ e2e · functional suite, on this machine\n'
+  fi
 fi
 
 if [ -n "${served}" ]; then

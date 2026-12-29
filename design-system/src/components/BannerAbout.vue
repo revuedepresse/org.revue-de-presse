@@ -216,49 +216,49 @@ const year = computed(() => {
   return new Date().getFullYear();
 });
 
-function handleLegalClick(event: any) {
+function handleLegalClick(event: MouseEvent) {
   if (props.onLegalNoticeClick) {
     event.preventDefault();
     props.onLegalNoticeClick();
   }
 }
-function handleTermsClick(event: any) {
+function handleTermsClick(event: MouseEvent) {
   if (props.onTermsOfServiceClick) {
     event.preventDefault();
     props.onTermsOfServiceClick();
   }
 }
-function handleContactClick(event: any) {
+function handleContactClick(event: MouseEvent) {
   if (props.onContactClick) {
     event.preventDefault();
     props.onContactClick();
   }
 }
-function handleSupportClick(event: any) {
+function handleSupportClick(event: MouseEvent) {
   if (props.onSupportClick) {
     event.preventDefault();
     props.onSupportClick();
   }
 }
-function handleSourcesClick(event: any) {
+function handleSourcesClick(event: MouseEvent) {
   if (props.onSourcesClick) {
     event.preventDefault();
     props.onSourcesClick();
   }
 }
-function handleAccessibilityClick(event: any) {
+function handleAccessibilityClick(event: MouseEvent) {
   if (props.onAccessibilityClick) {
     event.preventDefault();
     props.onAccessibilityClick();
   }
 }
-function handleSitemapClick(event: any) {
+function handleSitemapClick(event: MouseEvent) {
   if (props.onSitemapClick) {
     event.preventDefault();
     props.onSitemapClick();
   }
 }
-function handleNewsletterClick(event: any) {
+function handleNewsletterClick(event: MouseEvent) {
   if (props.onNewsletterClick) {
     event.preventDefault();
     props.onNewsletterClick();

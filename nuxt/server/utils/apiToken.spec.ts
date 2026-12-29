@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-declare const globalThis: any;
+import { callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent } from '../../test/nitro';
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-05-17T10:00:00Z'));
   vi.resetModules();
-  globalThis.useRuntimeConfig = () => ({
+  serverGlobals.useRuntimeConfig = () => ({
     apiBaseUrl: 'https://api.example.test',
     apiClientSecret: 'shared-secret',
   });
@@ -14,8 +14,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.useRealTimers();
-  delete globalThis.useRuntimeConfig;
-  delete globalThis.$fetch;
+  delete serverGlobals.useRuntimeConfig;
+  delete serverGlobals.$fetch;
   try {
     const mod = await import('./apiToken');
     mod.__resetApiTokenForTesting?.();
@@ -29,7 +29,7 @@ describe('apiToken', () => {
     const fetchMock = vi.fn().mockResolvedValue({
       access_token: 'aaaa', token_type: 'Bearer', expires_in: 900,
     });
-    globalThis.$fetch = fetchMock;
+    serverGlobals.$fetch = fetchMock;
 
     const { getApiToken } = await import('./apiToken');
     const a = await getApiToken();
@@ -44,7 +44,7 @@ describe('apiToken', () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ access_token: 'first',  token_type: 'Bearer', expires_in: 900 })
       .mockResolvedValueOnce({ access_token: 'second', token_type: 'Bearer', expires_in: 900 });
-    globalThis.$fetch = fetchMock;
+    serverGlobals.$fetch = fetchMock;
 
     const { getApiToken, refreshApiToken } = await import('./apiToken');
     expect(await getApiToken()).toBe('first');
@@ -56,7 +56,7 @@ describe('apiToken', () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ access_token: 'first',  token_type: 'Bearer', expires_in: 900 })
       .mockResolvedValueOnce({ access_token: 'second', token_type: 'Bearer', expires_in: 900 });
-    globalThis.$fetch = fetchMock;
+    serverGlobals.$fetch = fetchMock;
 
     const { getApiToken } = await import('./apiToken');
     expect(await getApiToken()).toBe('first');
@@ -68,8 +68,8 @@ describe('apiToken', () => {
   });
 
   it('sends Basic auth header with empty username', async () => {
-    let observedHeaders: any = null;
-    globalThis.$fetch = vi.fn(async (_url: string, opts: any) => {
+    let observedHeaders: Record<string, string> | null = null;
+    serverGlobals.$fetch = vi.fn(async (_url: string, opts: { headers?: Record<string, string> }) => {
       observedHeaders = opts.headers;
       return { access_token: 'a', token_type: 'Bearer', expires_in: 900 };
     });
@@ -83,7 +83,7 @@ describe('apiToken', () => {
   });
 
   it('throws on malformed upstream response', async () => {
-    globalThis.$fetch = vi.fn().mockResolvedValue({ access_token: 'a', token_type: 'NotBearer', expires_in: 900 });
+    serverGlobals.$fetch = vi.fn().mockResolvedValue({ access_token: 'a', token_type: 'NotBearer', expires_in: 900 });
     const { getApiToken } = await import('./apiToken');
 
     await expect(getApiToken()).rejects.toThrow();
@@ -91,7 +91,7 @@ describe('apiToken', () => {
 
   it('hits POST /api/token at the configured base URL', async () => {
     let observedUrl: string = '';
-    globalThis.$fetch = vi.fn(async (url: string) => {
+    serverGlobals.$fetch = vi.fn(async (url: string) => {
       observedUrl = url;
       return { access_token: 'a', token_type: 'Bearer', expires_in: 900 };
     });

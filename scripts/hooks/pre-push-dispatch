@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+# What git runs. It holds no checks of its own: it runs the tracked hook of
+# whichever checkout or worktree is pushing, so this file does not go stale
+# when one of them is removed and does not need reinstalling when the checks
+# themselves change.
+#
+# Install it once, for every checkout and worktree at once:
+#   ln -sf "$(git rev-parse --show-toplevel)/scripts/hooks/pre-push-dispatch" \
+#     "$(git rev-parse --git-common-dir)/hooks/pre-push"
+#
+# Skipping the checks is the author's call: git push can be told to bypass
+# its hooks. It is not this file's call to make on their behalf.
+
+set -uo pipefail
+
+tracked="$(git rev-parse --show-toplevel)/scripts/hooks/pre-push"
+
+if [ ! -x "${tracked}" ]; then
+  printf '\n✘ not pushing — this checkout holds no checks to run:\n' >&2
+  printf '    %s\n' "${tracked}" >&2
+  printf '\nIt is missing or not executable, so nothing here has been checked.\n' >&2
+  printf 'Bypass the hooks if you mean to push unchecked.\n' >&2
+  exit 1
+fi
+
+exec "${tracked}" "$@"

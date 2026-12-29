@@ -124,6 +124,15 @@ export const fixtures: Record<string, HighlightsResponse> = {
         replies: 40 + i * 5,
         date: '2026-05-01T08:00:00Z',
       };
+      // The first curated post carries a face and a picture the mock really
+      // serves, so one day under test draws both rather than describing
+      // them. The rest keep an address that does not resolve, which is how
+      // the fallback initial is covered in one test and left standing in
+      // the others.
+      if (i === 0) {
+        s.avatar_url = `${UPSTREAM_URL}/pictures/own-face.jpg`;
+        s.illustrations = SHOWN[0](handle);
+      }
       s.status = { ...s };
       return s;
     };

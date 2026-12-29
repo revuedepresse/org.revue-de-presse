@@ -1,4 +1,5 @@
 import { TIKTOK_ENDPOINTS, TikTokUpstreamError } from '../../utils/tiktok';
+import { messageOf } from '../../utils/upstream';
 import { logger } from '../../utils/logger';
 import { getTikTokAccessToken, TikTokAuthUnavailable } from '../../utils/tiktokToken';
 
@@ -51,10 +52,10 @@ export default defineEventHandler(async (event): Promise<StatusResult> => {
       body: { publish_id: publishId },
     });
   } catch (error) {
-    log.warn({ err: (error as Error).message, publishId }, 'status fetch failed');
+    log.warn({ err: (messageOf(error) ?? 'unknown error'), publishId }, 'status fetch failed');
     throw createError({
       statusCode: 502,
-      statusMessage: `Statut indisponible pour le moment (${(error as Error).message}).`,
+      statusMessage: `Statut indisponible pour le moment (${(messageOf(error) ?? 'unknown error')}).`,
     });
   }
 

@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-declare const globalThis: any;
+/** What a stubbed pipeline hands back: the calls it will answer. */
+type Pipeline = Record<string, unknown>;
+
+import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 const TIKTOK_PAYLOAD = {
   data: {
@@ -17,23 +20,23 @@ const TIKTOK_PAYLOAD = {
 
 beforeEach(() => {
   vi.resetModules();
-  globalThis.useRuntimeConfig = () => ({
+  serverGlobals.useRuntimeConfig = () => ({
     tiktokClientKey: 'awh4test',
     tiktokClientSecret: 'secret',
     tiktokRefreshToken: 'rft.test',
   });
-  globalThis.defineEventHandler = (handler: any) => handler;
-  globalThis.createError = (e: any) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
+  serverGlobals.defineEventHandler = <T,>(handler: Handler<T>) => handler;
+  serverGlobals.createError = (e: { statusCode?: number; statusMessage?: string }) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
 });
 
 afterEach(() => {
-  delete globalThis.useRuntimeConfig;
-  delete globalThis.defineEventHandler;
-  delete globalThis.createError;
-  delete globalThis.$fetch;
+  delete serverGlobals.useRuntimeConfig;
+  delete serverGlobals.defineEventHandler;
+  delete serverGlobals.createError;
+  delete serverGlobals.$fetch;
 });
 
-function stubFetch(creatorInfoResult: any): any {
+function stubFetch(creatorInfoResult: unknown): Pipeline {
   return vi
     .fn()
     .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
@@ -46,10 +49,10 @@ function stubFetch(creatorInfoResult: any): any {
 
 describe('GET /api/tiktok/creator-info', () => {
   it('maps the TikTok payload onto CreatorInfo', async () => {
-    globalThis.$fetch = stubFetch(TIKTOK_PAYLOAD);
+    serverGlobals.$fetch = stubFetch(TIKTOK_PAYLOAD);
 
     const handler = (await import('./creator-info.get')).default;
-    const info = await handler({} as any);
+    const info = await handingNothing(handler);
 
     expect(info).toEqual({
       nickname: 'Revue de presse',
@@ -64,7 +67,7 @@ describe('GET /api/tiktok/creator-info', () => {
   });
 
   it('passes through only the privacy levels TikTok returned', async () => {
-    globalThis.$fetch = stubFetch({
+    serverGlobals.$fetch = stubFetch({
       data: {
         ...TIKTOK_PAYLOAD.data,
         privacy_level_options: ['FOLLOWER_OF_CREATOR', 'SELF_ONLY'],
@@ -72,14 +75,14 @@ describe('GET /api/tiktok/creator-info', () => {
     });
 
     const handler = (await import('./creator-info.get')).default;
-    const info = await handler({} as any);
+    const info = await handingNothing(handler);
 
     expect(info.privacyLevelOptions).toEqual(['FOLLOWER_OF_CREATOR', 'SELF_ONLY']);
     expect(info.privacyLevelOptions).not.toContain('PUBLIC_TO_EVERYONE');
   });
 
   it('drops a privacy level the app cannot render', async () => {
-    globalThis.$fetch = stubFetch({
+    serverGlobals.$fetch = stubFetch({
       data: {
         ...TIKTOK_PAYLOAD.data,
         privacy_level_options: ['PUBLIC_TO_EVERYONE', 'SOMETHING_NEW'],
@@ -87,42 +90,42 @@ describe('GET /api/tiktok/creator-info', () => {
     });
 
     const handler = (await import('./creator-info.get')).default;
-    const info = await handler({} as any);
+    const info = await handingNothing(handler);
 
     expect(info.privacyLevelOptions).toEqual(['PUBLIC_TO_EVERYONE']);
   });
 
   it('answers 401 when the refresh token is unusable', async () => {
-    globalThis.useRuntimeConfig = () => ({
+    serverGlobals.useRuntimeConfig = () => ({
       tiktokClientKey: 'awh4test',
       tiktokClientSecret: 'secret',
       tiktokRefreshToken: '',
     });
-    globalThis.$fetch = vi.fn();
+    serverGlobals.$fetch = vi.fn();
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as any)).rejects.toMatchObject({
+    await expect(handingNothing(handler)).rejects.toMatchObject({
       statusCode: 401,
       statusMessage: expect.stringContaining('tiktok-bootstrap'),
     });
   });
 
   it('answers 502 when TikTok returns an error object', async () => {
-    globalThis.$fetch = stubFetch({
+    serverGlobals.$fetch = stubFetch({
       data: {},
       error: { code: 'spam_risk_too_many_posts', message: 'too many posts' },
     });
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(handler)).rejects.toMatchObject({ statusCode: 502 });
   });
 });
 
 describe('GET /api/tiktok/creator-info — upstream HTTP failures', () => {
-  function rejectCreatorInfo(status: number): any {
-    const error: any = new Error(`[POST] "creator_info/query": ${status}`);
+  function rejectCreatorInfo(status: number): Pipeline {
+    const error: UpstreamError = new Error(`[POST] "creator_info/query": ${status}`);
     error.statusCode = status;
     return vi
       .fn()
@@ -131,21 +134,21 @@ describe('GET /api/tiktok/creator-info — upstream HTTP failures', () => {
   }
 
   it('answers 401 naming the missing scope when TikTok rejects the token', async () => {
-    globalThis.$fetch = rejectCreatorInfo(401);
+    serverGlobals.$fetch = rejectCreatorInfo(401);
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as any)).rejects.toMatchObject({
+    await expect(handingNothing(handler)).rejects.toMatchObject({
       statusCode: 401,
       statusMessage: expect.stringContaining('video.publish'),
     });
   });
 
   it('answers 502 when TikTok fails for another reason', async () => {
-    globalThis.$fetch = rejectCreatorInfo(503);
+    serverGlobals.$fetch = rejectCreatorInfo(503);
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(handler)).rejects.toMatchObject({ statusCode: 502 });
   });
 });

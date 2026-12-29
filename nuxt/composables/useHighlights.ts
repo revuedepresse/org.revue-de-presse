@@ -32,7 +32,11 @@ type RawStatus = {
   link_url?: string | null;
   link_title?: string | null;
   status?: RawStatus;
-  /** What the post showed, as the API now states it. */
+  /**
+   * What the post showed, as the API states it: read as it arrived rather
+   * than trusted, so the members say what the API names, not what it
+   * promises.
+   */
   illustrations?: unknown;
 };
 
