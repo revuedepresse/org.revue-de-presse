@@ -271,7 +271,7 @@ export const staticPageMeta = (
 // The year review. Its address names a year and a list and nothing else — no
 // ranking, because the review has only one — so these say exactly that much
 // and, like everything above, are a pure function of the address.
-const yearReviewListLabel = (variant: YearReviewVariant): string =>
+export const yearReviewListLabel = (variant: YearReviewVariant): string =>
   PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
 
 export const yearReviewTitleFor = (variant: YearReviewVariant): string => {
