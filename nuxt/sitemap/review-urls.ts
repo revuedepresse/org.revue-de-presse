@@ -1,3 +1,4 @@
+import { usEditionEnabled } from '@revue-de-presse/addresses';
 import type { PublisherListId } from '../utils/publisher-lists';
 import { reviewAddressPath, type ReviewAddress } from '../utils/review-addresses';
 
@@ -71,10 +72,17 @@ export type LastmodOf = (year: number) => string;
 
 const atYearEnd = (year: number): string => new Date(Date.UTC(year, 11, 31, 23)).toISOString();
 
+/**
+ * `enabled` is the edition flag, and it governs the views for the same reason
+ * it governs the prefix: both are written from it, the sitemap at build time
+ * and the canonical at request time. Advertising a view while the prefix is
+ * withheld publishes an address whose page names a different one.
+ */
 export const reviewSitemapAddresses = (
   variants: { year: number; list: string }[],
   sources: ReviewSources,
   lastmodOf: LastmodOf = atYearEnd,
+  enabled: boolean = usEditionEnabled(),
 ): AdvertisedAddress[] => {
   const seen = new Set<string>();
   const advertised: AdvertisedAddress[] = [];
@@ -82,7 +90,11 @@ export const reviewSitemapAddresses = (
   for (const variant of variants) {
     const lastmod = lastmodOf(variant.year);
 
-    for (const view of viewsOf(variant.year, variant.list)(sources)) {
+    const views = enabled
+      ? viewsOf(variant.year, variant.list)(sources)
+      : [{ year: variant.year, list: variant.list as PublisherListId }];
+
+    for (const view of views) {
       const path = reviewAddressPath(view);
       if (seen.has(path)) continue;
       seen.add(path);
