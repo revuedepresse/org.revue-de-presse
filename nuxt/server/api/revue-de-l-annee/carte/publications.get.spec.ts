@@ -1,7 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { TopicPublicationsArtifact } from '../../../../utils/topic-publications';
+import {
+  handing,
+  nothing,
+  refusing,
+  serverGlobals,
+  type Handler,
+  type StubEvent,
+} from '../../../../test/nitro';
 
-declare const globalThis: any;
+/** What this endpoint answers with: the publications under the subjects asked for. */
+type Answered = { posts: TopicPublicationsArtifact['posts'] };
 
 const artifact: TopicPublicationsArtifact = {
   years: [2025, 2026],
@@ -20,31 +29,31 @@ beforeEach(() => {
   vi.doMock('../../../utils/year-review-bundle', () => ({
     readTopicPublications: async () => artifact,
   }));
-  globalThis.defineEventHandler = (handler: any) => handler;
-  globalThis.getQuery = (event: any) => event.__query ?? {};
-  globalThis.setResponseHeader = (_event: any, name: string, value: string) => {
+  serverGlobals.defineEventHandler = (handler) => handler;
+  serverGlobals.getQuery = (event: StubEvent) => event.__query ?? {};
+  serverGlobals.setResponseHeader = (_event: StubEvent, name: string, value: string) => {
     headers[name] = value;
   };
-  globalThis.createError = (e: any) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
+  serverGlobals.createError = (e) => refusing(e.statusMessage ?? 'err', e.statusCode);
 });
 
 afterEach(() => {
-  delete globalThis.defineEventHandler;
-  delete globalThis.getQuery;
-  delete globalThis.setResponseHeader;
-  delete globalThis.createError;
+  delete serverGlobals.defineEventHandler;
+  delete serverGlobals.getQuery;
+  delete serverGlobals.setResponseHeader;
+  delete serverGlobals.createError;
 });
 
-const call = async (query: Record<string, string> = {}) => {
-  const handler = (await import('./publications.get')).default as any;
-  return handler({ __query: query });
+const call = async (query: Record<string, string> = {}): Promise<Answered> => {
+  const handler = (await import('./publications.get')).default as Handler<Answered>;
+  return handing(handler, { ...nothing(), __query: query });
 };
 
 describe('GET /api/revue-de-l-annee/carte/publications', () => {
   it('serves one subject, as it always has', async () => {
     const body = await call({ sujet: '0', liste: 'presse-francaise' });
 
-    expect(body.posts.map((post: { handle: string }) => post.handle)).toEqual(['a.fr']);
+    expect(body.posts.map((post) => post.handle)).toEqual(['a.fr']);
   });
 
   it('serves a family in one answer, so its count opens like a subject’s', async () => {
@@ -56,7 +65,7 @@ describe('GET /api/revue-de-l-annee/carte/publications', () => {
   it('ranks a family’s publications by how far they travelled, across its subjects', async () => {
     const body = await call({ sujets: '0,1,2', liste: 'presse-francaise' });
 
-    expect(body.posts.map((post: { handle: string }) => post.handle)).toEqual([
+    expect(body.posts.map((post) => post.handle)).toEqual([
       'c.fr',
       'a.fr',
       'b.fr',

@@ -1,7 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { PressPeriod } from '../../../utils/two-presses';
+import {
+  handing,
+  nothing,
+  refusing,
+  serverGlobals,
+  type Handler,
+  type StubEvent,
+} from '../../../test/nitro';
 
-declare const globalThis: any;
+/** What this endpoint answers with: the two presses over the year read. */
+type TwoPresses = {
+  span: { from: string; to: string };
+  presses: { list: string; label: string }[];
+  weeks: PressPeriod[];
+  months: PressPeriod[];
+};
 
 const period = (grain: 'week' | 'month', year: number, index: number): PressPeriod => ({
   grain,
@@ -22,7 +36,7 @@ const period = (grain: 'week' | 'month', year: number, index: number): PressPeri
   ],
 });
 
-const whole = {
+const whole: TwoPresses = {
   span: { from: '2025-01-06', to: '2026-12-21' },
   presses: [
     { list: 'presse-francaise', label: 'Médias français' },
@@ -37,24 +51,24 @@ const headers: Record<string, string> = {};
 beforeEach(() => {
   vi.resetModules();
   vi.doMock('../../utils/year-review-bundle', () => ({ readTwoPresses: async () => whole }));
-  globalThis.defineEventHandler = (handler: any) => handler;
-  globalThis.getQuery = (event: any) => event.__query ?? {};
-  globalThis.setResponseHeader = (_event: any, name: string, value: string) => {
+  serverGlobals.defineEventHandler = (handler) => handler;
+  serverGlobals.getQuery = (event: StubEvent) => event.__query ?? {};
+  serverGlobals.setResponseHeader = (_event: StubEvent, name: string, value: string) => {
     headers[name] = value;
   };
-  globalThis.createError = (e: any) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
+  serverGlobals.createError = (e) => refusing(e.statusMessage ?? 'err', e.statusCode);
 });
 
 afterEach(() => {
-  delete globalThis.defineEventHandler;
-  delete globalThis.getQuery;
-  delete globalThis.setResponseHeader;
-  delete globalThis.createError;
+  delete serverGlobals.defineEventHandler;
+  delete serverGlobals.getQuery;
+  delete serverGlobals.setResponseHeader;
+  delete serverGlobals.createError;
 });
 
-const call = async (query: Record<string, string> = {}) => {
-  const handler = (await import('./deux-presses.get')).default as any;
-  return handler({ __query: query });
+const call = async (query: Record<string, string> = {}): Promise<TwoPresses> => {
+  const handler = (await import('./deux-presses.get')).default as Handler<TwoPresses>;
+  return handing(handler, { ...nothing(), __query: query });
 };
 
 describe('GET /api/revue-de-l-annee/deux-presses', () => {
@@ -72,7 +86,7 @@ describe('GET /api/revue-de-l-annee/deux-presses', () => {
 
     expect(body.weeks[0].sides[0].articles).toHaveLength(1);
     expect(body.months[0].sides[0].articles).toHaveLength(1);
-    expect(body.weeks.map((w: PressPeriod) => w.sides[0].articles_count)).toEqual([40, 40]);
+    expect(body.weeks.map((w) => w.sides[0].articles_count)).toEqual([40, 40]);
   });
 
   it('opens on the first week of the year the review reads', async () => {
