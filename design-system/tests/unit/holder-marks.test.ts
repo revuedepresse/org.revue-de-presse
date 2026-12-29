@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { holderMarks } from '../../src/utils/holder-marks';
+import { HOLDER_MARK, holderMarks } from '../../src/utils/holder-marks';
 
 const outlets = [
   { handle: 'lemonde.fr', x: 10, y: 10 },
@@ -89,5 +89,50 @@ describe('the holders drawn beside the titles they hold', () => {
     expect(holderMarks(holders, [{ handle: 'lefigaro.fr', x: 1, y: 1 }]).map((one) => one.id)).toEqual(
       ['other'],
     );
+  });
+});
+
+describe('a holder stands inside the drawing', () => {
+  // A holder steps away from the titles it holds so it does not sit under
+  // one of them. Stepping from a title near the edge took it off the
+  // drawing, where it was drawn outside the frame until the simulation
+  // happened to move the titles back under it.
+  it('keeps the mark within the field it is given', () => {
+    const field = { width: 100, height: 100 };
+    const edge = [
+      { handle: 'a.fr', x: 1, y: 1 },
+      { handle: 'b.fr', x: 99, y: 99 },
+    ];
+    const holders = [
+      {
+        id: 'one',
+        label: 'One',
+        kind: 'person' as const,
+        holds: [{ what: 'a.fr' }],
+        source: 's',
+        asOf: '2024-12-17',
+        recorded: '2026-12-29',
+      },
+      {
+        id: 'two',
+        label: 'Two',
+        kind: 'group' as const,
+        holds: [{ what: 'b.fr' }],
+        source: 's',
+        asOf: '2024-12-17',
+        recorded: '2026-12-29',
+      },
+    ];
+
+    // The square is drawn around the mark, so it is the square's own corners
+    // that have to be inside: a centre on the edge hangs half of it out.
+    const half = HOLDER_MARK / 2;
+
+    for (const mark of holderMarks(holders, edge, undefined, field)) {
+      expect(mark.x - half, `${mark.label} at ${mark.x.toFixed(1)}`).toBeGreaterThanOrEqual(0);
+      expect(mark.y - half, `${mark.label} at ${mark.y.toFixed(1)}`).toBeGreaterThanOrEqual(0);
+      expect(mark.x + half).toBeLessThanOrEqual(field.width);
+      expect(mark.y + half).toBeLessThanOrEqual(field.height);
+    }
   });
 });

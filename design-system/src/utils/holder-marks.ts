@@ -84,10 +84,20 @@ export const heldTitles = (holders: Holder[], id: string): string[] => {
   return titles;
 };
 
+/** The side of the square a holder is drawn as, in the drawing's units. */
+export const HOLDER_MARK = 3.2;
+
+/** The drawing a mark has to stay inside, where one is given. */
+export type Field = { width: number; height: number };
+
+const held = (at: number, low: number, high: number): number =>
+  Math.min(Math.max(at, low), Math.max(low, high));
+
 export const holderMarks = (
   holders: Holder[],
   outlets: PlacedOutlet[],
   clearance = CLEARANCE,
+  field?: Field,
 ): HolderMark[] => {
   const byId = new Map(holders.map((holder) => [holder.id, holder]));
   const placed = new Map(outlets.map((outlet) => [outlet.handle, outlet]));
@@ -157,8 +167,14 @@ export const holderMarks = (
       id: holder.id,
       label: holder.label,
       kind: holder.kind,
-      x: centre.x + step.x * clearance,
-      y: centre.y + step.y * clearance,
+      x:
+        field === undefined
+          ? centre.x + step.x * clearance
+          : held(centre.x + step.x * clearance, HOLDER_MARK / 2, field.width - HOLDER_MARK / 2),
+      y:
+        field === undefined
+          ? centre.y + step.y * clearance
+          : held(centre.y + step.y * clearance, HOLDER_MARK / 2, field.height - HOLDER_MARK / 2),
       holds,
       through,
       ...(share === undefined ? {} : { share }),

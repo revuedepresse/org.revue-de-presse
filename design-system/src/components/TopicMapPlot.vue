@@ -195,10 +195,10 @@
         >
           <rect
             class="rdp-topic-map__holder-mark"
-            :x="holder.x - 1.6"
-            :y="holder.y - 1.6"
-            width="3.2"
-            height="3.2"
+            :x="holder.x - HOLDER_MARK / 2"
+            :y="holder.y - HOLDER_MARK / 2"
+            :width="HOLDER_MARK"
+            :height="HOLDER_MARK"
             rx="0.6"
           />
           <text
@@ -250,7 +250,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { holderMarks, type Holder, type HolderMark } from '../utils/holder-marks';
+import { HOLDER_MARK, holderMarks, type Holder, type HolderMark } from '../utils/holder-marks';
 import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { heatAt, settle, SETTLING, step, type ForceNode } from '../utils/force-layout';
@@ -376,6 +376,8 @@ const holderNodes = computed((): HolderMark[] =>
   holderMarks(
     props.holders ?? [],
     laidOutMarks.value.map((mark) => ({ handle: mark.handle, x: mark.cx, y: mark.cy })),
+    undefined,
+    field.value,
   ),
 );
 
@@ -605,32 +607,13 @@ const build = (): void => {
         )
       : new Map<string, { x: number; y: number }>();
 
-  // A subject stands among the titles that carried it, which is the reverse
-  // of the arrangements that place the subjects first.
-  const among = (id: number, fallback: { cx: number; cy: number }) => {
-    const carriers = (props.ties ?? [])
-      .filter((tie) => tie.to === id)
-      .flatMap((tie) => {
-        const at = byHolder.get(tie.handle);
-
-        return at ? [at] : [];
-      });
-
-    if (carriers.length === 0) return { x: fallback.cx, y: fallback.cy };
-
-    return {
-      x: carriers.reduce((sum, at) => sum + at.x, 0) / carriers.length,
-      y: carriers.reduce((sum, at) => sum + at.y, 0) / carriers.length,
-    };
-  };
-
   bodies = [
     ...spreadDots.value.map((dot) => ({
       id: keyOfDot(dot.id),
       x: dot.cx,
       y: dot.cy,
-      homeX: how.value === 'holders' ? among(dot.id, dot).x : homeOf(dot).x,
-      homeY: how.value === 'holders' ? among(dot.id, dot).y : homeOf(dot).y,
+      homeX: homeOf(dot).x,
+      homeY: homeOf(dot).y,
       r: dot.r,
     })),
     ...spreadMarks.value.map((mark) => ({
