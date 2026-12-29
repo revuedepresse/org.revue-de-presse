@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import TopicMapPlot from '../../src/components/TopicMapPlot.vue';
@@ -1240,5 +1241,67 @@ describe('TopicMap — arranging the map around who holds the titles', () => {
     await chosen.setValue(true);
 
     expect(page.find('svg').attributes('data-arrangement')).toBe('holders');
+  });
+});
+
+describe('TopicMap — reading what a holder’s titles published', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }, { what: 'afp.com' }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  it('asks for every subject its titles carried, and no other', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+
+    await page.find('[data-test="holder"]').trigger('click');
+
+    const asked = page.emitted('open')?.at(-1)?.[0] as { key: string; subjects: number[] };
+    const its = (props.ties ?? [])
+      .filter((tie) => tie.handle === 'mediapart.fr' || tie.handle === 'afp.com')
+      .map((tie) => tie.to);
+
+    expect(asked.subjects.toSorted()).toEqual([...new Set(its)].toSorted());
+  });
+
+  it('asks under a key of its own, so a title and its holder are told apart', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+
+    await page.find('[data-test="holder"]').trigger('click');
+
+    const asked = page.emitted('open')?.at(-1)?.[0] as { key: string };
+
+    expect(asked.key).toBe('detenteur-someone');
+  });
+
+  it('names the holder, not one of its titles, over the list', async () => {
+    const page = mount(TopicMapPlot, {
+      props: {
+        ...props,
+        holders,
+        publications: {
+          key: 'detenteur-someone',
+          posts: [
+            {
+              id: '1',
+              authorName: 'Mediapart',
+              authorHandle: 'mediapart.fr',
+              body: 'un article',
+              publishedAt: new Date('2026-03-02T09:00:00Z'),
+              metrics: { replies: 1, reposts: 2, likes: 3 },
+            },
+          ],
+        },
+      },
+    });
+    await nextTick();
+
+    expect(page.find('[data-test="reading"]').text()).toContain('Someone');
   });
 });

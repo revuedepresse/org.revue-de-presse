@@ -123,6 +123,9 @@ const props = defineProps<{
   // Where a press opened the list, only what that press published is listed,
   // whatever words it used.
   press?: string;
+  // When a holder is opened, every title it holds: the list keeps what any
+  // of them published, rather than one of them.
+  presses?: string[];
   pending?: boolean;
   // The year the review walks, named so an empty panel can say which year.
   year?: number;
@@ -138,6 +141,11 @@ const props = defineProps<{
 const emit = defineEmits<{ again: [] }>();
 
 const shown = computed(() => {
+  if (props.presses && props.presses.length > 0) {
+    const theirs = new Set(props.presses);
+
+    return props.cards.filter((card) => theirs.has(card.authorHandle));
+  }
   if (props.press) return props.cards.filter((card) => card.authorHandle === props.press);
   if ((props.words ?? []).length === 0) return props.cards;
   return partitionByWords(props.cards, props.words ?? []).named;
