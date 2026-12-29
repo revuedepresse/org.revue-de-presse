@@ -28,7 +28,11 @@ import {
   createRevueDePresseClient,
   type Highlight,
 } from '@revue-de-presse/social-shared/revueDePresseClient';
-import { buildSidecar, writeSidecarFile } from '@revue-de-presse/social-shared/sidecar';
+import {
+  buildSidecar,
+  sidecarPathFor,
+  writeSidecarFile,
+} from '@revue-de-presse/social-shared/sidecar';
 import { buildCaption } from '../src/caption.ts';
 import { loadAccounts } from '../src/vetting/accountStore.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
@@ -103,6 +107,9 @@ async function main(): Promise<number> {
     // Before the browser: a list whose page the site does not serve yet has
     // nothing to record, and that is a turn not come rather than a failure.
     await assertEditionPublished(env.NUXT_CAPTURE_URL, date, list);
+
+    // A sidecar must never outlive the video it describes.
+    await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });
 
     column = await captureColumn({
       baseUrl: env.NUXT_CAPTURE_URL,

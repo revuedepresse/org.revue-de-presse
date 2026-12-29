@@ -49,4 +49,13 @@ describe('the render entry point', () => {
     expect(writes?.[1]).toContain('await writeSidecarFile(');
     expect(writes?.[2]).toContain('return 14;');
   });
+
+  it('removes the previous run\'s sidecar before anything is captured', () => {
+    const removal = flat.indexOf('await rm(sidecarPathFor(OUT_DIR, fileBase), { force: true });');
+    const capture = flat.indexOf('await captureColumn(');
+
+    expect(removal, 'an earlier sidecar is left in place').toBeGreaterThan(-1);
+    expect(capture).toBeGreaterThan(-1);
+    expect(removal).toBeLessThan(capture);
+  });
 });
