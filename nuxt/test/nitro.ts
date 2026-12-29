@@ -33,13 +33,32 @@ export type Handler<T = unknown> = (event: never) => T | Promise<T>;
 export const handing = <T>(handler: Handler<T>, event: StubEvent): T | Promise<T> =>
   handler(event as never);
 
+/** An event carrying nothing, for a handler that refuses before reading. */
+export const nothing = (): StubEvent => {
+  const headers: Record<string, string> = {};
+
+  return {
+    __query: {},
+    __cookies: {},
+    __headers: headers,
+    node: {
+      res: {
+        getHeader: (name: string) => headers[name.toLowerCase()],
+        setHeader: (name: string, value: string) => {
+          headers[name.toLowerCase()] = value;
+        },
+      },
+    },
+  };
+};
+
 /**
- * Call a handler that reads nothing off its event. The empty object still
- * has to be reconciled with the event type, and this is the one place that
- * says so, rather than each of the forty-odd calls saying it again.
+ * Call a handler that reads nothing off its event. It is handed a real
+ * stub rather than an empty object, so this needs no reconciliation of its
+ * own: the one above is the only place that makes it.
  */
 export const handingNothing = <T>(handler: Handler<T>): T | Promise<T> =>
-  handler({} as never);
+  handing(handler, nothing());
 
 /** The globals Nitro would have defined, as the specs need them. */
 export type NitroGlobals = {
