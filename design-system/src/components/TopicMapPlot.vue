@@ -611,13 +611,18 @@ const names = computed(() => {
   const taken: NameBox[] = [];
   const written: { id: number; label: string; x: number; y: number }[] = [];
   const byWeight = laidOutDots.value.toSorted((a, b) => b.articles - a.articles);
+  const { width, height } = field.value;
   for (const dot of byWeight) {
     const half = (dot.label.length * NAME_GLYPH) / 2;
-    const y = dot.cy + dot.r + NAME_GAP + NAME_SIZE;
-    const box: NameBox = { x1: dot.cx - half, y1: y - NAME_SIZE, x2: dot.cx + half, y2: y + 1 };
+    const under = dot.cy + dot.r + NAME_GAP + NAME_SIZE;
+    const over = dot.cy - dot.r - NAME_GAP;
+    const y = under + 1 > height && over - NAME_SIZE >= 0 ? over : under;
+    const x = Math.min(Math.max(dot.cx, half), Math.max(half, width - half));
+    const placed = Math.min(Math.max(y, NAME_SIZE), height - 1);
+    const box: NameBox = { x1: x - half, y1: placed - NAME_SIZE, x2: x + half, y2: placed + 1 };
     if (taken.some((other) => clashes(other, box))) continue;
     taken.push(box);
-    written.push({ id: dot.id, label: dot.label, x: dot.cx, y });
+    written.push({ id: dot.id, label: dot.label, x, y: placed });
   }
   return written;
 });

@@ -127,6 +127,56 @@ describe('TopicMap — subjects named on the drawing itself', () => {
     expect(Number(label.attributes('y'))).toBeGreaterThan(below);
   });
 
+  // A node sits where the simulation leaves it, and the ones near an edge
+  // had their names written past it: the name is placed under the node
+  // without ever being measured against the drawing's own bounds, so it
+  // was read over the page below the figure, or cut off by it.
+  describe('a name near the edge of the drawing', () => {
+    // The field is as tall as its box and as wide as the box is wider; with
+    // no box to measure, as here, it is the hundred-unit square.
+    const SIDE = 100;
+    const GLYPH = 1.35;
+
+    const atEdges = {
+      ...props,
+      links: [],
+      marks: [],
+      ties: [],
+      dots: [
+        { ...props.dots[0], id: 0, label: 'gaza', cx: 50, cy: 96, r: 6 },
+        { ...props.dots[1], id: 1, label: 'palestine', cx: 50, cy: 6, r: 5 },
+        { ...props.dots[0], id: 2, label: 'international', cx: 3, cy: 50, r: 2 },
+        { ...props.dots[1], id: 3, label: 'proche-orient', cx: 97, cy: 50, r: 2 },
+      ],
+    };
+
+    it('stays inside the drawing, top and bottom', () => {
+      const page = mount(TopicMapPlot, { props: atEdges });
+      const labels = page.findAll('[data-test="label"]');
+
+      expect(labels.length, 'names written at all').toBeGreaterThan(0);
+      for (const label of labels) {
+        const y = Number(label.attributes('y'));
+
+        expect(y, `${label.text()} above the top`).toBeGreaterThanOrEqual(0);
+        expect(y, `${label.text()} below the bottom`).toBeLessThanOrEqual(SIDE);
+      }
+    });
+
+    it('stays inside the drawing, left and right', () => {
+      const page = mount(TopicMapPlot, { props: atEdges });
+      const labels = page.findAll('[data-test="label"]');
+
+      for (const label of labels) {
+        const x = Number(label.attributes('x'));
+        const half = (label.text().length * GLYPH) / 2;
+
+        expect(x - half, `${label.text()} past the left`).toBeGreaterThanOrEqual(0);
+        expect(x + half, `${label.text()} past the right`).toBeLessThanOrEqual(SIDE);
+      }
+    });
+  });
+
   it('draws the name over the ties, so it is read and not crossed out', () => {
     const page = mount(TopicMapPlot, { props });
     const html = page.html();
