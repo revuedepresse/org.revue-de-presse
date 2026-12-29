@@ -131,7 +131,18 @@ export const fixtures: Record<string, HighlightsResponse> = {
       // the others.
       if (i === 0) {
         s.avatar_url = `${UPSTREAM_URL}/pictures/own-face.jpg`;
-        s.illustrations = SHOWN[0](handle);
+        // The shapes SHOWN holds, written out: it is declared inside the
+        // generated-day builder and is not in scope here.
+        s.illustrations = [
+          {
+            thumb: `${UPSTREAM_URL}/pictures/own-${handle}.jpg`,
+            full: `${UPSTREAM_URL}/pictures/own-full-${handle}.jpg`,
+            alt: 'une photographie',
+            kind: 'picture',
+            width: 1000,
+            height: 666,
+          },
+        ];
       }
       s.status = { ...s };
       return s;
