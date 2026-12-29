@@ -310,6 +310,19 @@ if [ -z "${caption_mail_selected}" ]; then
 
 fi
 
+#% the mail is named for the day its captions belong to, which is not always
+#% the first day asked after: the zones straddle midnight for part of each day
+caption_mail_named_day="$(
+    printf '%s\n' "${caption_mail_selected}" \
+        | head -n 1 \
+        | sed -n 's#.*/\([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\).*#\1#p'
+)"
+if [ -n "${caption_mail_named_day}" ]; then
+
+    caption_mail_for_date="${caption_mail_named_day}"
+
+fi
+
 # Word splitting is the point: the paths are this module's own, named for a
 # date and a publisher list, and hold no whitespace.
 # shellcheck disable=SC2086
