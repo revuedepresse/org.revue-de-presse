@@ -20,7 +20,10 @@ const PNPM_VERSION = '11.20.0';
 // a double of it, as the build's own runner installs it. One image carries it
 // for every workspace: a second image to save one package would be a second
 // thing to cache, pull and keep current.
-const PACKAGES = ['ffmpeg'];
+// make, because a test of the Makefile's own behaviour runs `make` and reads
+// its exit status; the slim image carries no make, and a spawn that cannot
+// find its binary reports no stderr at all rather than a failure to match.
+const PACKAGES = ['ffmpeg', 'make'];
 
 // The browser suite reads a built app through the browser Playwright ships,
 // so it runs in Playwright's own image at the release the lockfile resolves.
