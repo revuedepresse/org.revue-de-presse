@@ -90,12 +90,16 @@ export type TopicFamily = {
   subjects: number[];
 };
 
+import type { MediaHolder } from './media-holders';
+
 export type TopicMap = {
   articles: number;
   regions: TopicRegion[];
   edges: TopicEdge[];
   outlets?: MapOutlet[];
   families?: TopicFamily[];
+  /** Who holds the titles this map draws, attached when the map is read. */
+  holders?: MediaHolder[];
 };
 
 export type TopicMapInput = {

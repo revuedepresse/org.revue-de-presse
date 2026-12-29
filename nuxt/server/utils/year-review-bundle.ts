@@ -19,6 +19,7 @@ import type { YearReviewBundle } from '../../utils/year-review-bundle';
 import type { TwoPressesArtifact } from '../../utils/two-presses-artifact';
 import type { YearThemes } from '../../utils/year-themes-artifact';
 import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
+import type { MediaHolder } from '../../utils/media-holders';
 import type { TopicPublicationsArtifact } from '../../utils/topic-publications';
 import type { ComparisonGrid } from '../../utils/year-review-grid';
 import { apiIdOf, type PublisherListId } from '../../utils/publisher-lists';
@@ -126,11 +127,29 @@ export const readTwoPresses = async (
   return readArtifact<TwoPressesArtifact>(key);
 };
 
-export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> =>
-  mergeTopicMaps(
+// The holdings are recorded for the French press alone: the source covers
+// that press and no other.
+export const MEDIA_HOLDERS_ASSET_KEY = 'revue-de-l-annee/media-holders.json';
+
+export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
+  const merged = mergeTopicMaps(
     await readArtifact<TopicMapArtifact>(TOPIC_MAP_ASSET_KEY),
     await readArtifact<TopicMapArtifact>(US_TOPIC_MAP_ASSET_KEY),
   );
+
+  if (merged === undefined) return merged;
+
+  const holders = await readArtifact<MediaHolder[]>(MEDIA_HOLDERS_ASSET_KEY);
+
+  if (holders === undefined || holders.length === 0) return merged;
+
+  return {
+    ...merged,
+    lists: merged.lists.map((entry) =>
+      entry.list === 'presse-francaise' ? { ...entry, map: { ...entry.map, holders } } : entry,
+    ),
+  };
+};
 
 // The articles behind every subject, in their own asset: seven megabytes no
 // page should ever download whole, read server-side so a route can answer

@@ -118,6 +118,38 @@
       >{{ name.label }}</text>
 
 
+      <g v-if="holderNodes.length > 0" class="rdp-topic-map__holders" data-test="holders">
+        <line
+          v-for="tie in holderTies"
+          :key="tie.key"
+          class="rdp-topic-map__holding"
+          :x1="tie.x1"
+          :y1="tie.y1"
+          :x2="tie.x2"
+          :y2="tie.y2"
+        />
+
+        <g
+          v-for="holder in holderNodes"
+          :key="holder.id"
+          data-test="holder"
+          :data-kind="holder.kind"
+          class="rdp-topic-map__holder"
+          @mouseenter="point(holder.id)"
+          @mouseleave="over = undefined"
+        >
+          <rect
+            class="rdp-topic-map__holder-mark"
+            :x="holder.x - 1.6"
+            :y="holder.y - 1.6"
+            width="3.2"
+            height="3.2"
+            rx="0.6"
+          />
+          <title>{{ holderSays(holder) }}</title>
+        </g>
+      </g>
+
       <g
         v-for="mark in laidOutMarks"
         :key="mark.handle"
@@ -182,6 +214,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { holderMarks, type Holder, type HolderMark } from '../utils/holder-marks';
 import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { heatAt, settle, SETTLING, step, type ForceNode } from '../utils/force-layout';
@@ -238,6 +271,8 @@ const props = defineProps<{
   links: Link[];
   marks?: Mark[];
   ties?: Tie[];
+  // Who holds the titles drawn here, where the record says.
+  holders?: Holder[];
   families?: Family[];
   // The articles the page fetched for the subject whose keyword was opened.
   publications?: { key: string; posts: BlueskyPost[] };
@@ -293,6 +328,44 @@ const laidOutMarks = computed(() =>
     return { ...mark, cx: at.x, cy: at.y };
   }),
 );
+
+
+const holderNodes = computed((): HolderMark[] =>
+  holderMarks(
+    props.holders ?? [],
+    laidOutMarks.value.map((mark) => ({ handle: mark.handle, x: mark.cx, y: mark.cy })),
+  ),
+);
+
+const holderTies = computed(() =>
+  holderNodes.value.flatMap((holder) =>
+    holder.holds.flatMap((handle) => {
+      const outlet = laidOutMarks.value.find((mark) => mark.handle === handle);
+
+      if (outlet === undefined) return [];
+
+      return [
+        {
+          key: `${holder.id}-${handle}`,
+          x1: holder.x,
+          y1: holder.y,
+          x2: outlet.cx,
+          y2: outlet.cy,
+        },
+      ];
+    }),
+  ),
+);
+
+// What a holder holds, and through what, in the reader's own words.
+const holderSays = (holder: HolderMark): string =>
+  holder.holds
+    .map((handle) => {
+      const chain = holder.through[handle] ?? [];
+
+      return chain.length === 0 ? handle : `${handle} (via ${chain.join(' → ')})`;
+    })
+    .join(', ');
 
 const whereDot = (id: number) => laidOutDots.value.find((dot) => dot.id === id);
 

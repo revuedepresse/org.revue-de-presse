@@ -692,3 +692,30 @@ describe('a title that carried nothing is not on the map at all', () => {
     expect(view.ties.every((tie) => tie.handle !== 'ouest-france.fr')).toBe(true);
   });
 });
+
+describe('who holds the titles the map draws', () => {
+  const bare = {
+    articles: 4,
+    regions: [{ id: 1, label: 'grève', articles: 4, x: 0.2, y: 0.2 }],
+    edges: [],
+  };
+
+  it('carries the record through to the drawing, where the map has one', () => {
+    const holders = [
+      {
+        id: 'someone',
+        label: 'Someone',
+        kind: 'person' as const,
+        holds: [{ what: 'lemonde.fr', share: 100 }],
+        source: 'https://github.com/mdiplo/Medias_francais',
+        recorded: '2026-12-29',
+      },
+    ];
+
+    expect(topicMapViewModel({ ...bare, holders }, [2025, 2026]).holders).toEqual(holders);
+  });
+
+  it('carries none where the map records none', () => {
+    expect(topicMapViewModel(bare, [2025, 2026]).holders).toBeUndefined();
+  });
+});

@@ -27,6 +27,8 @@ export type ReadRegion = {
   years?: ReadYear[];
 };
 
+import type { MediaHolder } from './media-holders';
+
 export type ReadEdge = { from: number; to: number; shared: string[] };
 
 export type ReadMap = {
@@ -35,6 +37,7 @@ export type ReadMap = {
   edges: ReadEdge[];
   outlets?: MapOutlet[];
   families?: TopicFamily[];
+  holders?: MediaHolder[];
 };
 
 const yearAsRead = (year: ReadYear): ReadYear => ({
@@ -44,6 +47,7 @@ const yearAsRead = (year: ReadYear): ReadYear => ({
 
 export const asRead = (map: TopicMap): ReadMap => ({
   articles: map.articles,
+  ...(map.holders === undefined ? {} : { holders: map.holders }),
   regions: map.regions.map((region) => ({
     id: region.id,
     label: region.label,

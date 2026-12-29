@@ -169,6 +169,7 @@ const caption = computed(() => {
     :links="model.links"
     :marks="model.marks"
     :ties="model.ties"
+    :holders="model.holders"
     :families="model.groups"
     :publications="opened"
     :pending="pending"
