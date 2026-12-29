@@ -1888,6 +1888,15 @@
   background-size: cover;
 }
 
+/* A picture whose proportions the source gave: the picture keeps them from
+   its own width and height attributes, so the box needs no shape of its own
+   and the space is reserved before the bytes arrive. */
+.rdp-bsky-post__illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* A picture the source gave no proportions for: the box is the card's own,
    and the picture is fitted into it rather than stretched to it. Bluesky
    withholds the shape for every link-card preview and for some published

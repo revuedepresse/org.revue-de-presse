@@ -345,6 +345,67 @@ describe('a client that has not reloaded yet', () => {
     expect(body.statuses[0].link_title).toBe('Magasins Grand Frais : les coûts cachés de la perfection en rayon');
   });
 
+  // The API serves what each post was captured with, the card maps it and the
+  // page draws it — and between them this adapter named eleven fields and
+  // dropped the twelfth, so the pictures never reached the page that knew how
+  // to show them.
+  it('carries the pictures a post was captured with', async () => {
+    const shown = [
+      {
+        thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/bafk@jpeg',
+        full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:a/bafk@jpeg',
+        alt: 'Une du journal',
+        kind: 'picture',
+        width: 1000,
+        height: 666,
+      },
+    ];
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{
+      '@id': '/api/highlights/x',
+      publicationId: 'at://did:plc:a/app.bsky.feed.post/abc',
+      screenName: 'lecanardenchaine.fr',
+      text: 'Une publication illustrée.',
+      reposts: 3,
+      likes: 9,
+      replies: 0,
+      date: '2026-12-28T12:29:00+01:00',
+      url: 'https://bsky.app/p',
+      illustrations: shown,
+    }]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'b'),
+    }));
+
+    const handler = (await import('./highlights.get')).default;
+    const body = await handingBody(handler, makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
+
+    expect(body.statuses[0].illustrations).toEqual(shown);
+  });
+
+  it('says a post carries no picture rather than inventing one', async () => {
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{
+      '@id': '/api/highlights/x',
+      publicationId: 'at://did:plc:a/app.bsky.feed.post/abc',
+      screenName: 'humanite.fr',
+      text: 'Une publication sans image.',
+      reposts: 1,
+      likes: 2,
+      replies: 0,
+      date: '2026-12-28T12:29:00+01:00',
+      url: 'https://bsky.app/p',
+    }]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'b'),
+    }));
+
+    const handler = (await import('./highlights.get')).default;
+    const body = await handingBody(handler, makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
+
+    expect(body.statuses[0].illustrations).toBeNull();
+  });
+
   it('leaves the link fields out for a post that carries no card', async () => {
     serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{
       '@id': '/api/highlights/x',

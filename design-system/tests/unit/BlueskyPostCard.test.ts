@@ -214,13 +214,19 @@ describe('BlueskyPostCard — a picture whose proportions nobody stated', () => 
     expect(html).toContain('rdp-bsky-post__illustration--unshaped');
   });
 
+  // The room is still reserved, by the picture's own width and height rather
+  // than by a shape written onto its box: a browser reserves the space from
+  // those attributes before a byte of the picture arrives, and the box needs
+  // no style attribute, which the page is not allowed to carry.
   it('still reserves the picture’s own room when the shape is known', async () => {
     const html = await render([
       { src: 't.jpg', full: 'f.jpg', alt: 'x', kind: 'picture', width: 1200, height: 800 },
     ]);
 
-    expect(html).toMatch(/aspect-ratio:\s*1200\s*\/\s*800/);
+    expect(html).toMatch(/<img[^>]*width="1200"/);
+    expect(html).toMatch(/<img[^>]*height="800"/);
     expect(html).not.toContain('rdp-bsky-post__illustration--unshaped');
+    expect(html).not.toMatch(/<li[^>]*style=/);
   });
 });
 

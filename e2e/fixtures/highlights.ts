@@ -1,5 +1,19 @@
+// Where the mock upstream serves its pictures. Named here rather than
+// imported, because the fixtures are read by the mock itself.
+const PICTURES_FROM = `http://localhost:${Number(process.env.E2E_UPSTREAM_PORT ?? 4000)}`;
+
 // /api/highlights mock payloads. Shape matches both apps' proxy output:
 // { aggregates: [], statuses: Status[], version: 'v6.x.x' }.
+
+/** What a post was captured with, as the API serves it. */
+export type Picture = {
+  thumb: string;
+  full: string;
+  alt: string;
+  kind: 'picture' | 'link';
+  width?: number;
+  height?: number;
+};
 
 export type Status = {
   screen_name: string;
@@ -11,6 +25,7 @@ export type Status = {
   likes: number;
   replies: number;
   date: string;
+  illustrations?: Picture[];
   status?: unknown;
 };
 
@@ -85,6 +100,25 @@ export const fixtures: Record<string, HighlightsResponse> = {
         replies: 40 + i * 5,
         date: '2026-05-01T08:00:00Z',
       };
+      // The first curated post carries one, so a day under test draws a
+      // picture rather than only describing one. The address is the site's
+      // own asset: a browser really loads it, which a placeholder would not.
+      if (i === 0) {
+        // A face the browser can really fetch. The others keep an address
+        // that does not resolve, which is how the initial letter is covered
+        // in one test and left standing in the rest.
+        s.avatar_url = `${PICTURES_FROM}/pictures/capture.png`;
+        s.illustrations = [
+          {
+            thumb: `${PICTURES_FROM}/pictures/capture.png`,
+            full: `${PICTURES_FROM}/pictures/capture.png`,
+            alt: 'Une illustration de la publication',
+            kind: 'picture',
+            width: 192,
+            height: 192,
+          },
+        ];
+      }
       s.status = { ...s };
       return s;
     };
