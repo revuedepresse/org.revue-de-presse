@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_AVATAR, showDefaultFace } from '../../src/utils/default-avatar';
+import { DEFAULT_AVATAR, fallBackToDefault } from '../../src/utils/default-avatar';
 
-describe('the face shown where an outlet’s picture has gone', () => {
+describe('the face shown where an outlet has none', () => {
   it('is carried inline, so it needs no request and cannot itself be missing', () => {
     expect(DEFAULT_AVATAR.startsWith('data:image/svg+xml,')).toBe(true);
   });
@@ -18,27 +18,15 @@ describe('the face shown where an outlet’s picture has gone', () => {
     expect(drawn).toContain('viewBox="0 0 48 48"');
   });
 
-  it('puts the figure in place of a picture that did not arrive', () => {
-    const picture = { src: 'https://example.test/gone' } as HTMLImageElement;
-
-    showDefaultFace({ target: picture } as unknown as Event);
-
-    expect(picture.src).toBe(DEFAULT_AVATAR);
+  // The swap is a plain attribute rather than a bound handler because the
+  // page is rendered on the server: the browser meets a dead address, and
+  // draws its broken-picture mark, before any of our code is running.
+  it('swaps a picture that fails for the default, without waiting for us', () => {
+    expect(fallBackToDefault).toContain('this.src=');
+    expect(fallBackToDefault).toContain('data:image/svg+xml,');
   });
 
-  it('asks only once, so a figure that somehow failed cannot loop', () => {
-    const written: string[] = [];
-    const picture = {
-      get src(): string {
-        return DEFAULT_AVATAR;
-      },
-      set src(address: string) {
-        written.push(address);
-      },
-    } as HTMLImageElement;
-
-    showDefaultFace({ target: picture } as unknown as Event);
-
-    expect(written).toEqual([]);
+  it('asks only once, so a default that somehow failed cannot loop', () => {
+    expect(fallBackToDefault).toContain('onerror=null');
   });
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fallBackToDefault } from '../../design-system/src/utils/default-avatar';
 defineProps<{
   nickname: string;
   avatarUrl: string | null;
@@ -8,7 +9,13 @@ defineProps<{
 
 <template>
   <div class="creator">
-    <img v-if="avatarUrl" class="creator__avatar" :src="avatarUrl" :alt="''" />
+    <img
+      v-if="avatarUrl"
+      class="creator__avatar"
+      :onerror="fallBackToDefault"
+      :src="avatarUrl"
+      :alt="''"
+    />
     <div v-else class="creator__avatar creator__avatar--empty" aria-hidden="true">
       {{ nickname.slice(0, 1) }}
     </div>

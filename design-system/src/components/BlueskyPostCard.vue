@@ -8,7 +8,7 @@
   <span class="rdp-bsky-post__initial" data-test="post-face-initial" aria-hidden="true"   >{{faceInitial}}</span>
 
   <template v-if="!!post.authorAvatarUrl && !lostFace">
-    <img ref="face" alt="" width="48" height="48" loading="lazy" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
+    <img ref="face" alt="" width="48" height="48" loading="lazy" decoding="async" :onerror="fallBackToDefault" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
   </template>
 
   </a><a class="rdp-bsky-post__author" rel="noreferrer nofollow noopener" target="_blank" :href="profileUrl"  ><strong    >{{post.authorName}}</strong><span class="rdp-bsky-post__handle"   >{{t('bluesky.handle.prefix')}}{{post.authorHandle}}</span></a></header><p class="rdp-bsky-post__body" :lang="post.lang ?? undefined"  ><template :key="index" v-for="(seg, index) in bodySegments">
@@ -91,6 +91,7 @@
 
   import  { displayUrl, isTruncatedUrl, urlHost } from '../utils/display-url';
 import  { refinePostText } from '../utils/post-text';
+import { DEFAULT_AVATAR, fallBackToDefault } from '../utils/default-avatar';
 import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
 import  { t, getLocale } from '../utils/i18n';

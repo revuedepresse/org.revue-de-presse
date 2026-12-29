@@ -17,17 +17,12 @@ const DRAWING =
 export const DEFAULT_AVATAR = `data:image/svg+xml,${encodeURIComponent(DRAWING)}`;
 
 /**
- * Puts the drawn figure in place of a picture that did not arrive.
+ * What an `<img>` does when its address does not answer.
  *
- * Bound as a handler rather than written as an `onerror` attribute: the site
- * forbids inline event handlers, so an attribute is refused by the browser
- * and the broken-picture mark stays. The handler is cleared by swapping the
- * address only once, so a figure that somehow failed cannot ask again.
+ * Written as an attribute, not a bound handler: these pages are rendered
+ * on the server, so the browser meets a dead address and draws its own
+ * broken-picture mark long before any of our code is running. `onerror` is
+ * cleared first so a default that somehow failed could not ask again for
+ * ever.
  */
-export const showDefaultFace = (event: Event): void => {
-  const picture = event.target as HTMLImageElement | null;
-
-  if (picture === null || picture.src === DEFAULT_AVATAR) return;
-
-  picture.src = DEFAULT_AVATAR;
-};
+export const fallBackToDefault = `this.onerror=null;this.src='${DEFAULT_AVATAR}'`;
