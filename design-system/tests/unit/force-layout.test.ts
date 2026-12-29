@@ -169,3 +169,50 @@ describe('the warmth a rearrangement is carried by', () => {
       expect(after[at]!, 'the heat rose again').toBeLessThanOrEqual(after[at - 1]! + 1e-9);
   });
 });
+
+describe('a reader may ask for more room between the marks', () => {
+  const crowd = () =>
+    Array.from({ length: 12 }, (_, at) => ({
+      id: `n${at}`,
+      x: 50 + (at % 4) * 0.4,
+      y: 50 + Math.floor(at / 4) * 0.4,
+      homeX: 50,
+      homeY: 50,
+      r: 2,
+    }));
+
+  const closest = (nodes: { x: number; y: number }[]): number => {
+    let least = Infinity;
+
+    for (let a = 0; a < nodes.length; a += 1) {
+      for (let b = a + 1; b < nodes.length; b += 1) {
+        least = Math.min(least, Math.hypot(nodes[a]!.x - nodes[b]!.x, nodes[a]!.y - nodes[b]!.y));
+      }
+    }
+
+    return least;
+  };
+
+  it('parts them further than it does by default', () => {
+    const tight = crowd();
+    const roomy = crowd();
+
+    settle(tight, [], 300);
+    settle(roomy, [], 300, undefined, 3);
+
+    expect(closest(roomy)).toBeGreaterThan(closest(tight));
+  });
+
+  it('settles them inside the drawing all the same', () => {
+    const nodes = crowd();
+
+    settle(nodes, [], 300, { width: 100, height: 100 }, 3);
+
+    for (const one of nodes) {
+      expect(one.x).toBeGreaterThanOrEqual(one.r - 0.001);
+      expect(one.x).toBeLessThanOrEqual(100 - one.r + 0.001);
+      expect(one.y).toBeGreaterThanOrEqual(one.r - 0.001);
+      expect(one.y).toBeLessThanOrEqual(100 - one.r + 0.001);
+    }
+  });
+});

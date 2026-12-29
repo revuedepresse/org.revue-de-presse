@@ -149,3 +149,38 @@ test.describe('the year review, arranged by who holds the titles', () => {
     ).toBeGreaterThan(before.tall / 2);
   });
 });
+
+test.describe('a holder stands by the titles it holds', () => {
+  test('its ties stay short, in every arrangement', async ({ page }) => {
+    // A holder drawn far from its own titles reads as unrelated to them,
+    // which is the one thing the drawing exists to say.
+    await page.goto('/fr-FR/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.waitForSelector('[data-test="holder"]');
+    await page.waitForTimeout(5000);
+
+    const median = async (): Promise<number> =>
+      page.evaluate(() => {
+        const lengths = [...document.querySelectorAll('[data-test="holding-tie"] line')]
+          .map((line) =>
+            Math.hypot(
+              Number(line.getAttribute('x2')) - Number(line.getAttribute('x1')),
+              Number(line.getAttribute('y2')) - Number(line.getAttribute('y1')),
+            ),
+          )
+          .sort((a, b) => a - b);
+
+        return lengths[Math.floor(lengths.length / 2)] ?? 0;
+      });
+
+    expect(await median()).toBeLessThan(20);
+
+    // By value, not by name: the narrow layout gives each arrangement a
+    // shorter label than the wide one does.
+    await page
+      .locator('[data-test="arrangement"] label:has(input[value="families"])')
+      .click();
+    await page.waitForTimeout(5000);
+
+    expect(await median()).toBeLessThan(20);
+  });
+});

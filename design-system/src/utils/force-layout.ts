@@ -73,6 +73,8 @@ export const step = (
   links: ForceLink[],
   heat: number,
   frame: Frame = FRAME,
+  /** How much of the usual gap to keep between marks; 1 is the usual gap. */
+  breathing = 1,
 ): void => {
   const by = new Map(nodes.map((node) => [node.id, node]));
 
@@ -119,7 +121,7 @@ export const step = (
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const span = Math.hypot(dx, dy);
-      const least = a.r + b.r + BREATHING;
+      const least = a.r + b.r + BREATHING * breathing;
       if (span >= least) continue;
       // Two marks exactly on top of each other have no direction to part in:
       // part them along x, deterministically, rather than at random.
@@ -157,9 +159,11 @@ export const settle = (
   links: ForceLink[],
   ticks: number,
   frame: Frame = FRAME,
+  /** How much of the usual gap to keep between marks; 1 is the usual gap. */
+  breathing = 1,
 ): void => {
   for (let tick = 0; tick < ticks; tick += 1) {
     // Cooling, so the last ticks only polish.
-    step(nodes, links, Math.max(0.05, 1 - tick / ticks), frame);
+    step(nodes, links, Math.max(0.05, 1 - tick / ticks), frame, breathing);
   }
 };
