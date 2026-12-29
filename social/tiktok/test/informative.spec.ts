@@ -16,6 +16,7 @@ function evidence(over: Partial<Evidence> = {}): Evidence {
     pagesRead: ['https://sfchronicle.com/'],
     pagesFailed: [],
     ...over,
+    backlinks: over.backlinks ?? [],
   };
 }
 

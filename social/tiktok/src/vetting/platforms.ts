@@ -9,6 +9,11 @@ export type PlatformDescriptor = {
   readResolution: (body: unknown) => { exists: boolean; authorName?: string };
   resolutionProvesAbsence: boolean;
   corroboratesByName: boolean;
+  /**
+   * Where the profile itself is served, when it may be read as evidence in
+   * its own right. Absent means the platform offers no such page.
+   */
+  profilePageUrlFor?: (username: string) => string;
 };
 
 export const TIKTOK: PlatformDescriptor = {
@@ -34,6 +39,7 @@ export const THREADS: PlatformDescriptor = {
   // A refused profile may well exist.
   resolutionProvesAbsence: false,
   corroboratesByName: false,
+  profilePageUrlFor: (username) => `https://www.threads.com/@${username}`,
 };
 
 export const DESCRIPTORS: readonly PlatformDescriptor[] = [TIKTOK, THREADS];

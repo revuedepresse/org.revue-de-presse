@@ -70,6 +70,21 @@ export function proposeVerdict(
         reason: `links @${linkedButUnnamed.username}, which answers to "${name}" and is not claimed as its own` };
     }
 
+    // The publisher declares nothing, but a profile may declare the
+    // publisher. One side claiming the other is weaker than both, so it is
+    // recorded under its own reason and never merged with a declaration.
+    const confirming = evidence.backlinks.find((backlink) => backlink.declaresWebsite);
+    if (confirming !== undefined) {
+      return {
+        ...base,
+        username: confirming.username,
+        official: true,
+        evidenceUrl: confirming.profileUrl,
+        needsJudgement: false,
+        reason: 'the profile declares the publisher as its own address',
+      };
+    }
+
     const guessed = resolutions.find((r) => r.exists);
     const note = guessed === undefined
       ? descriptor.resolutionProvesAbsence
