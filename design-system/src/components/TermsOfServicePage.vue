@@ -38,6 +38,7 @@
     <p>{{ t("terms.fair-use.body") }}</p>
     <h2>{{ t("terms.ip.heading") }}</h2>
     <p>{{ t("terms.ip.editorial") }}</p>
+    <p>{{ t("terms.ip.pictures") }}</p>
     <p>{{ t("terms.ip.database") }}</p>
     <p>
       <strong>{{ t("terms.ip.tdm.label") }}</strong> {{ t("terms.ip.tdm.body") }}
