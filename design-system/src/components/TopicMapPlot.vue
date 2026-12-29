@@ -237,6 +237,8 @@
       :words="shown?.words"
       :press="shown?.press"
       :presses="shown?.presses"
+      :holder="shown?.holder"
+      :holder-page="shown?.holderPage"
       :open="cards.length > 0"
       :pending="pending"
       :asked="shown !== undefined"
@@ -1029,6 +1031,8 @@ const held = ref<
       words: string[];
       press?: string;
       presses?: string[];
+      holder?: string;
+      holderPage?: string;
     }
   | undefined
 >(undefined);
@@ -1057,13 +1061,26 @@ watch(
   { immediate: true },
 );
 
-const shown = computed(() => {
+// One shape for every reading, so that asking a reading for a field another
+// kind of reading carries is answered rather than refused.
+type Reading = {
+  posts: BlueskyPost[];
+  words: string[];
+  press?: string;
+  presses?: string[];
+  holder?: string;
+  holderPage?: string;
+};
+
+const shown = computed((): Reading | undefined => {
   const holder = readHeld.value;
   if (holder && props.publications?.key === keyOfHeld(holder.id)) {
     return {
       posts: props.publications.posts,
       words: [],
       presses: holder.holds,
+      holder: holder.label,
+      ...(holder.wikipedia === undefined ? {} : { holderPage: holder.wikipedia }),
     };
   }
   const mark = readMark.value;

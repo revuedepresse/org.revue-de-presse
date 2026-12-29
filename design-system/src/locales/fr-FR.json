@@ -443,6 +443,7 @@
   "topic-map.publications.tally": "{count} publications",
   "topic-map.publications.tally-of": "{count} des {held} publications contiennent « {word} ».",
   "topic-map.publications.tally-said": "{count} publications contiennent « {word} ».",
+  "topic-map.publications.tally-held": "{count} publications parues dans les titres que détient {holder}.",
   "topic-map.publications.tally-said.one": "{count} publication contient « {word} ».",
   "topic-map.publications.tally.one": "{count} publication.",
   "topic-map.reading": "Ce que la carte donne à lire",

@@ -1305,3 +1305,55 @@ describe('TopicMap — reading what a holder’s titles published', () => {
     expect(page.find('[data-test="reading"]').text()).toContain('Someone');
   });
 });
+
+describe('TopicMap — the page describing a holder', () => {
+  const withPage = {
+    id: 'someone',
+    label: 'Someone',
+    kind: 'person' as const,
+    holds: [{ what: 'mediapart.fr', share: 100 }],
+    source: 'https://github.com/mdiplo/Medias_francais',
+    asOf: '2024-12-17',
+    recorded: '2026-12-29',
+    wikipedia: 'https://fr.wikipedia.org/wiki/Someone',
+  };
+
+  const posts = [
+    {
+      id: '1',
+      authorName: 'Mediapart',
+      authorHandle: 'mediapart.fr',
+      body: 'un article',
+      publishedAt: new Date('2026-03-02T09:00:00Z'),
+      metrics: { replies: 1, reposts: 2, likes: 3 },
+    },
+  ];
+
+  it('links the holder’s name to the page describing it', async () => {
+    const page = mount(TopicMapPlot, {
+      props: {
+        ...props,
+        holders: [withPage],
+        publications: { key: 'detenteur-someone', posts },
+      },
+    });
+    await nextTick();
+
+    const link = page.find('[data-test="holder-page"]');
+
+    expect(link.exists()).toBe(true);
+    expect(link.attributes('href')).toBe('https://fr.wikipedia.org/wiki/Someone');
+    expect(link.text()).toContain('Someone');
+  });
+
+  it('writes the name plainly where no page was matched', async () => {
+    const { wikipedia: _unused, ...bare } = withPage;
+    const page = mount(TopicMapPlot, {
+      props: { ...props, holders: [bare], publications: { key: 'detenteur-someone', posts } },
+    });
+    await nextTick();
+
+    expect(page.find('[data-test="holder-page"]').exists()).toBe(false);
+    expect(page.find('[data-test="reading"]').text()).toContain('Someone');
+  });
+});
