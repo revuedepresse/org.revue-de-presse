@@ -19,6 +19,13 @@ export class ThreadAlreadyPublished extends Error {
   }
 }
 
+export class InvalidThread extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidThread';
+  }
+}
+
 export type PublishThreadDeps = {
   // Every run for a day and list must be given the same file: another one posts again.
   statePath: string;
@@ -88,5 +95,11 @@ async function publishRemaining(
 
 /** Publishes the thread, or what remains of it. Returns the post ids, root first. */
 export async function publishThread(posts: readonly ThreadPost[], deps: PublishThreadDeps): Promise<string[]> {
+  if (posts.length === 0) throw new InvalidThread('a thread needs at least one post');
+  // A video container takes no reply_to_id: below the root it would publish detached.
+  if (posts.slice(1).some((post) => post.videoUrl !== undefined)) {
+    throw new InvalidThread('only the root may carry a video');
+  }
+
   return withThreadLock(`${deps.statePath}.lock`, (assertHeld) => publishRemaining(posts, deps, assertHeld));
 }

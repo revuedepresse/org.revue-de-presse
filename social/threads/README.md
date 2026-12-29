@@ -39,16 +39,24 @@ readable at `/{threads-user-id}/threads_publishing_limit`.
 
 ## When a day's thread needs a person
 
-A run that was killed needs nothing: its lock expires after an hour, and the
-next run for that day resumes the thread.
+A run that was killed leaves a half-published day, and only a run for that
+same date resumes it. The next morning's run is for a new date and will not
+pick it up, so start one for the missed date by hand, promptly, since an
+unpublished container expires. A killed run's lock is honoured for an hour;
+until then a new run is refused.
 
 A day is stuck when Meta refuses to publish a container and the container then
 expires: every run for that day fails on the same container. Nothing replaces
 it automatically, because a wrong guess posts the day twice and a post cannot
-be deleted through the API. Look at the profile first. Only if the post is not
-there, remove its entry (the one with a null `postId`) from the state file and
-run again; if it is there, write its post id in that `postId` instead. Never
-delete the state file itself: every day in it could then be posted again.
+be deleted through the API. Look at the profile first, and edit the state file
+only while no run is in progress. The entry concerned is the one with a null
+`postId`:
+
+- if its post is not on the profile, remove the entry and run again;
+- if it is, set `postId` to the post's id in the Threads API, not the code in
+  the post's web address, or the next reply targets the wrong thing.
+
+Never delete the state file itself: every day in it could then be posted again.
 
 ## Getting the credentials
 

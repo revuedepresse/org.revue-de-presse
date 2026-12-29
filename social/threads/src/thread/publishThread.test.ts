@@ -5,9 +5,31 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '@revue-de-presse/social-shared/logger';
 
-import { publishThread, ThreadAlreadyPublished, ThreadLocked, type PublishThreadDeps } from './publishThread.ts';
+import { InvalidThread, publishThread, ThreadAlreadyPublished, ThreadLocked, type PublishThreadDeps } from './publishThread.ts';
 import type { ThreadPost } from './renderThread.ts';
 import { readThreadRecord, rememberContainer, rememberPost, type ThreadEntry } from './threadState.ts';
+
+// Runs just before the named file operation, standing in for another run acting at that moment.
+const race = vi.hoisted(() => ({
+  before: null as null | ((op: 'writeFile' | 'stat' | 'unlink', path: string) => Promise<void>),
+}));
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs/promises')>();
+  const raced = <A extends unknown[], R>(op: 'writeFile' | 'stat' | 'unlink', real: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      const hook = race.before;
+      if (hook !== null) await hook(op, String(args[0]));
+      return real(...args);
+    };
+
+  return {
+    ...fs,
+    writeFile: raced('writeFile', fs.writeFile),
+    stat: raced('stat', fs.stat),
+    unlink: raced('unlink', fs.unlink),
+  };
+});
 
 const DATE = '2001-02-03';
 
@@ -60,10 +82,10 @@ function fakeThreads() {
         publishCalls.push(containerId);
         const record = await readThreadRecord(statePath, DATE, 'fr');
         recordedAtPublish.push(record?.entries.find((entry) => entry.containerId === containerId));
-        if (textOf(containerId) === fail.refuse) throw new Error('publish refused');
+        if (fail.refuse !== undefined && textOf(containerId) === fail.refuse) throw new Error('publish refused');
         const postId = published.get(containerId) ?? `post-of-${containerId}`;
         published.set(containerId, postId);
-        if (textOf(containerId) === fail.lose) throw new Error('response lost');
+        if (fail.lose !== undefined && textOf(containerId) === fail.lose) throw new Error('response lost');
         return postId;
       },
     }),
@@ -80,7 +102,10 @@ beforeEach(async () => {
   threads = fakeThreads();
 });
 
-afterEach(() => rm(dir, { recursive: true, force: true }));
+afterEach(async () => {
+  race.before = null;
+  await rm(dir, { recursive: true, force: true });
+});
 
 const run = (): Promise<string[]> => publishThread(POSTS, threads.deps(path));
 
@@ -257,7 +282,88 @@ describe('publishThread', () => {
     })).rejects.toBeInstanceOf(ThreadLocked);
 
     expect(threads.publishCalls).toHaveLength(0);
+    await expect(readThreadRecord(path, DATE, 'fr')).resolves.toBeNull();
     await expect(readFile(`${path}.lock`, 'utf8')).resolves.toBe(taken);
+  });
+
+  it('does not publish a second remembered container once its lock has been reclaimed', async () => {
+    await rememberContainer(path, DATE, 'fr', 0, 'old-0');
+    await rememberContainer(path, DATE, 'fr', 1, 'old-1');
+    const deps = threads.deps(path);
+
+    await expect(publishThread(POSTS, {
+      ...deps,
+      publishContainer: async (params) => {
+        await writeFile(`${path}.lock`, lockHeldSince(new Date()));
+        return deps.publishContainer(params);
+      },
+    })).rejects.toBeInstanceOf(ThreadLocked);
+
+    expect(threads.publishCalls).toEqual(['old-0']);
+  });
+
+  const claimOf = (lock: string): string =>
+    `${path}.lock.reclaim-${createHash('sha256').update(lock).digest('hex').slice(0, 12)}`;
+
+  it('gives up a reclaim when the lock changed after it was read', async () => {
+    await writeFile(`${path}.lock`, lockHeldSince(minutesAgo(61)));
+    const taken = lockHeldSince(new Date());
+    race.before = async (op, target) => {
+      if (op !== 'writeFile' || !target.includes('.reclaim-')) return;
+      race.before = null;
+      await writeFile(`${path}.lock`, taken);
+    };
+
+    await expect(run()).rejects.toBeInstanceOf(ThreadLocked);
+
+    expect(threads.created).toHaveLength(0);
+    await expect(readFile(`${path}.lock`, 'utf8')).resolves.toBe(taken);
+    await expect(readdir(dir)).resolves.toEqual(['state.json.lock']);
+  });
+
+  it.each([
+    ['the other claim is renamed before it is aged', 'stat', 0],
+    ['an abandoned claim is cleared by another run first', 'unlink', 120],
+  ] as const)('reports a run as locked out when %s', async (_, op, claimAge) => {
+    const lock = lockHeldSince(minutesAgo(180));
+    await writeFile(`${path}.lock`, lock);
+    await writeFile(claimOf(lock), 'theirs');
+    await utimes(claimOf(lock), minutesAgo(claimAge), minutesAgo(claimAge));
+    race.before = async (seen, target) => {
+      if (seen !== op || target !== claimOf(lock)) return;
+      race.before = null;
+      await rm(target);
+    };
+
+    await expect(run()).rejects.toBeInstanceOf(ThreadLocked);
+
+    expect(threads.created).toHaveLength(0);
+  });
+
+  it('reports a run as locked out when an unreadable lock is released before it is aged', async () => {
+    await writeFile(`${path}.lock`, '');
+    race.before = async (op, target) => {
+      if (op !== 'stat') return;
+      race.before = null;
+      await rm(target);
+    };
+
+    await expect(run()).rejects.toBeInstanceOf(ThreadLocked);
+  });
+
+  it('refuses a thread with no posts, and records nothing', async () => {
+    await expect(publishThread([], threads.deps(path))).rejects.toBeInstanceOf(InvalidThread);
+
+    await expect(readdir(dir)).resolves.toEqual([]);
+  });
+
+  it('refuses a video below the root before publishing anything', async () => {
+    const posts = POSTS.map((post, index) => (index === 3 ? { ...post, videoUrl: POSTS[0]!.videoUrl } : post));
+
+    await expect(publishThread(posts, threads.deps(path))).rejects.toBeInstanceOf(InvalidThread);
+
+    expect(threads.created).toHaveLength(0);
+    expect(threads.publishCalls).toHaveLength(0);
   });
 
   it('releases its lock when a run fails', async () => {

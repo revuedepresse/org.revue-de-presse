@@ -33,8 +33,26 @@ async function readIfThere(path: string): Promise<string | null> {
   }
 }
 
+// Null once another run has moved or removed the file.
+async function modifiedAt(path: string): Promise<number | null> {
+  try {
+    return (await stat(path)).mtimeMs;
+  } catch (err) {
+    if (isCode(err, 'ENOENT')) return null;
+    throw err;
+  }
+}
+
+async function removeIfThere(path: string): Promise<void> {
+  try {
+    await unlink(path);
+  } catch (err) {
+    if (!isCode(err, 'ENOENT')) throw err;
+  }
+}
+
 // A lock caught between its creation and its write has no content: its file time stands in.
-async function holderOf(path: string, content: string): Promise<{ pid: number | null; ageMs: number }> {
+async function holderOf(path: string, content: string): Promise<{ pid: number | null; ageMs: number } | null> {
   let pid: number | null = null;
   let since = Number.NaN;
   try {
@@ -44,7 +62,11 @@ async function holderOf(path: string, content: string): Promise<{ pid: number | 
   } catch {
     // Unreadable: aged by its file time.
   }
-  if (Number.isNaN(since)) since = (await stat(path)).mtimeMs;
+  if (Number.isNaN(since)) {
+    const modified = await modifiedAt(path);
+    if (modified === null) return null;
+    since = modified;
+  }
 
   return { pid, ageMs: Date.now() - since };
 }
@@ -54,13 +76,14 @@ async function reclaim(lockPath: string, mine: string): Promise<boolean> {
   const stale = await readIfThere(lockPath);
   if (stale === null) return createExclusively(lockPath, mine);
 
-  const { pid, ageMs } = await holderOf(lockPath, stale);
-  if (ageMs <= STALE_AFTER_MS) return false;
+  const holder = await holderOf(lockPath, stale);
+  if (holder === null || holder.ageMs <= STALE_AFTER_MS) return false;
 
   const claim = `${lockPath}.reclaim-${createHash('sha256').update(stale).digest('hex').slice(0, 12)}`;
   if (!await createExclusively(claim, mine)) {
     // A run killed while reclaiming leaves its claim: clear it for the next run.
-    if (Date.now() - (await stat(claim)).mtimeMs > STALE_AFTER_MS) await unlink(claim);
+    const claimed = await modifiedAt(claim);
+    if (claimed !== null && Date.now() - claimed > STALE_AFTER_MS) await removeIfThere(claim);
     return false;
   }
 
@@ -69,7 +92,7 @@ async function reclaim(lockPath: string, mine: string): Promise<boolean> {
     return false;
   }
   await rename(claim, lockPath);
-  logger.warn({ holderPid: pid, ageMinutes: Math.round(ageMs / 60_000) }, 'threadLock: reclaimed a stale lock');
+  logger.warn({ holderPid: holder.pid, ageMinutes: Math.round(holder.ageMs / 60_000) }, 'threadLock: reclaimed a stale lock');
 
   return true;
 }
