@@ -223,3 +223,47 @@ describe('BlueskyPostCard — a picture whose proportions nobody stated', () => 
     expect(html).not.toContain('rdp-bsky-post__illustration--unshaped');
   });
 });
+
+describe('BlueskyPostCard — the blurred stand-in a picture arrives over', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+  const blur = 'data:image/webp;base64,UklGRg==';
+
+  const render = async (illustrations: unknown[]): Promise<string> => {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    const post = {
+      id: 'a-post',
+      authorName: 'Disclose',
+      authorHandle: 'disclose.ngo',
+      body: 'un texte',
+      publishedAt: new Date('2026-12-24T12:38:00Z'),
+      metrics: { replies: 0, reposts: 0, likes: 0 },
+      illustrations,
+    };
+    return renderToString(createSSRApp({ render: () => h(component, { post }) }));
+  };
+
+  it('holds the stand-in behind the picture, so the box is never bare', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link', blur }]);
+
+    expect(html).toContain('UklGRg==');
+    expect(html).toMatch(/background-image:\s*url\(/);
+  });
+
+  it('asks for no background at all when no stand-in was made', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link' }]);
+
+    expect(html).not.toContain('background-image');
+  });
+
+  it('keeps the stand-in out of the picture the reader is given', async () => {
+    const html = await render([
+      { src: 't.jpg', full: 'f.jpg', alt: 'x', kind: 'picture', width: 1200, height: 800, blur },
+    ]);
+
+    expect(html).toMatch(/<img[^>]+src="t\.jpg"/);
+    expect(html).not.toMatch(/<img[^>]+src="data:image\/webp/);
+  });
+});

@@ -70,6 +70,9 @@ export type BlueskyPost = {
     full: string;
     alt: string;
     kind?: 'picture' | 'link';
+    // A few hundred bytes of the picture, blurred, carried inline so the
+    // box shows its colours while the picture itself is still arriving.
+    blur?: string;
     width?: number;
     height?: number;
   }[];

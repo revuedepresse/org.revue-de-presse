@@ -60,11 +60,12 @@
             ? ''
             : 'rdp-bsky-post__illustration--unshaped'
         "
-        :style="
-          illustration.width && illustration.height
+        :style="{
+          ...(illustration.width && illustration.height
             ? { aspectRatio: `${illustration.width} / ${illustration.height}` }
-            : undefined
-        "
+            : {}),
+          ...(illustration.blur ? { backgroundImage: `url(${illustration.blur})` } : {}),
+        }"
       >
         <img
           :src="illustration.src"
