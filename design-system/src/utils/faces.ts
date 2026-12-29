@@ -16,13 +16,17 @@ export const faceLoads = (url: string): Promise<boolean> =>
 export const facesLost = async (
   urls: string[],
   known: Set<string>,
+  named?: (url: string) => void,
 ): Promise<Set<string>> => {
   const lost = new Set(known);
   await Promise.all(
     urls
       .filter((url) => url !== '' && !lost.has(url))
       .map(async (url) => {
-        if (!(await faceLoads(url))) lost.add(url);
+        if (await faceLoads(url)) return;
+
+        lost.add(url);
+        named?.(url);
       }),
   );
   return lost;
