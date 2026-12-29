@@ -202,6 +202,11 @@ if [ -n "${served}" ]; then
   printf '        open. Restart it to serve what was just built.\n'
 fi
 
+if [ -n "${served}" ]; then
+  printf '\n  note: the build above replaced the one a local server is holding\n'
+  printf '        open. Restart it to serve what was just built.\n'
+fi
+
 if [ ${#failed[@]} -gt 0 ]; then
   printf '\n✘ not pushing — %d step(s) failed:\n' "${#failed[@]}"
   printf '    %s\n' "${failed[@]}"
