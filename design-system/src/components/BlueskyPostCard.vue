@@ -55,7 +55,16 @@
         v-for="illustration in post.illustrations"
         :key="illustration.src"
         class="rdp-bsky-post__illustration"
-        :style="{ aspectRatio: `${illustration.width} / ${illustration.height}` }"
+        :class="
+          illustration.width && illustration.height
+            ? ''
+            : 'rdp-bsky-post__illustration--unshaped'
+        "
+        :style="
+          illustration.width && illustration.height
+            ? { aspectRatio: `${illustration.width} / ${illustration.height}` }
+            : undefined
+        "
       >
         <img
           :src="illustration.src"

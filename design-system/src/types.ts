@@ -58,12 +58,20 @@ export type BlueskyPost = {
   hasMedia?: boolean;
   // The pictures the post carries. Each states its own proportions, so the
   // card reserves the room before the picture arrives.
+  // A picture the post shows. `kind` tells the card whether it is the
+  // post's own, shown at its own shape, or the one a link card previews,
+  // shown in the card's. The proportions are optional because the source
+  // does not always state them: stated, the card reserves exactly the room
+  // the picture needs; unstated, it reserves a box of its own and fits the
+  // picture inside, which is its geometry rather than a guess at the
+  // picture's.
   illustrations?: {
     src: string;
     full: string;
     alt: string;
-    width: number;
-    height: number;
+    kind?: 'picture' | 'link';
+    width?: number;
+    height?: number;
   }[];
   // True when the source states the day a post was written and not the hour:
   // the card then says the day alone rather than an hour it does not know.

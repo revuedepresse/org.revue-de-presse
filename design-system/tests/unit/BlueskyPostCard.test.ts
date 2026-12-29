@@ -178,3 +178,48 @@ describe('BlueskyPostCard — the article a post links only through its card', (
     expect(html).toMatch(/rdp-bsky-post__card-link[^>]*rel="noreferrer nofollow noopener"/);
   });
 });
+
+describe('BlueskyPostCard — a picture whose proportions nobody stated', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+
+  const render = async (illustrations: unknown[]): Promise<string> => {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    const post = {
+      id: 'a-post',
+      authorName: 'Disclose',
+      authorHandle: 'disclose.ngo',
+      body: 'un texte',
+      publishedAt: new Date('2026-12-24T12:38:00Z'),
+      metrics: { replies: 0, reposts: 0, likes: 0 },
+      illustrations,
+    };
+    return renderToString(createSSRApp({ render: () => h(component, { post }) }));
+  };
+
+  it('never writes an aspect-ratio out of values it does not have', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link' }]);
+
+    expect(html).not.toContain('undefined');
+    expect(html).not.toMatch(/aspect-ratio:\s*(undefined|NaN)/);
+  });
+
+  // The box is the card's, not a claim about the picture: a reserved box of
+  // the wrong shape crops, while no box at all moves the page as it loads.
+  it('marks it as unshaped, so the card gives it a box of its own', async () => {
+    const html = await render([{ src: 't.jpg', full: 'f.jpg', alt: '', kind: 'link' }]);
+
+    expect(html).toContain('rdp-bsky-post__illustration--unshaped');
+  });
+
+  it('still reserves the picture’s own room when the shape is known', async () => {
+    const html = await render([
+      { src: 't.jpg', full: 'f.jpg', alt: 'x', kind: 'picture', width: 1200, height: 800 },
+    ]);
+
+    expect(html).toMatch(/aspect-ratio:\s*1200\s*\/\s*800/);
+    expect(html).not.toContain('rdp-bsky-post__illustration--unshaped');
+  });
+});

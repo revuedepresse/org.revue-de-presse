@@ -1,10 +1,24 @@
-/** A picture a post carries, with the shape that lets a card reserve its room. */
+/**
+ * A picture a post shows.
+ *
+ * `kind` separates a picture the post published from the one a link card
+ * previews: the first is the post's own and is shown at its own shape, the
+ * second belongs to the card and is shown in the card's.
+ *
+ * The proportions are optional because the API does not always state them —
+ * never for a link card's picture, and not for every published one either.
+ * Stated, a card reserves exactly the right room; unstated, it reserves a
+ * box of its own and fits the picture inside. Dropping those pictures, which
+ * is what happened before, hid about five in six of the pictures this asset
+ * could show.
+ */
 export type PostMedia = {
   thumb: string;
   full: string;
   alt: string;
-  width: number;
-  height: number;
+  kind: 'picture' | 'link';
+  width?: number;
+  height?: number;
 };
 
 /** The record address the API answers to, read out of the address a reader follows. */
@@ -16,29 +30,44 @@ export const atUriOf = (url: string): string | undefined => {
 
 type Seen = { thumb?: unknown; fullsize?: unknown; alt?: unknown; aspectRatio?: unknown };
 
-const pictured = (image: Seen): PostMedia | undefined => {
+const shapeOf = (image: Seen): { width?: number; height?: number } => {
   const shape = image.aspectRatio as { width?: unknown; height?: unknown } | undefined;
 
-  // No shape, no record: a card that guesses a height is the fault being
-  // fixed, so a picture that cannot reserve its room is left out.
   if (
-    typeof image.thumb !== 'string' ||
-    typeof image.fullsize !== 'string' ||
     typeof shape?.width !== 'number' ||
     typeof shape.height !== 'number' ||
     shape.width <= 0 ||
     shape.height <= 0
   ) {
-    return undefined;
+    return {};
   }
+
+  return { width: shape.width, height: shape.height };
+};
+
+const pictured = (image: Seen): PostMedia | undefined => {
+  if (typeof image.thumb !== 'string' || typeof image.fullsize !== 'string') return undefined;
 
   return {
     thumb: image.thumb,
     full: image.fullsize,
     alt: typeof image.alt === 'string' ? image.alt : '',
-    width: shape.width,
-    height: shape.height,
+    kind: 'picture',
+    ...shapeOf(image),
   };
+};
+
+/**
+ * The picture a link card previews. There is one size of it and no alt: the
+ * card's own title and address say what it points at, so the picture is
+ * decoration beside them rather than something to describe twice.
+ */
+const previewed = (embed: Record<string, unknown>): PostMedia | undefined => {
+  const external = embed.external as { thumb?: unknown } | undefined;
+
+  if (typeof external?.thumb !== 'string') return undefined;
+
+  return { thumb: external.thumb, full: external.thumb, alt: '', kind: 'link' };
 };
 
 /**
@@ -54,6 +83,12 @@ export const mediaOf = (post: unknown): PostMedia[] => {
     embed.$type === 'app.bsky.embed.recordWithMedia#view'
       ? (embed.media as Record<string, unknown> | undefined)
       : embed;
+
+  if (String(held?.$type ?? '').startsWith('app.bsky.embed.external')) {
+    const preview = previewed(held as Record<string, unknown>);
+
+    return preview === undefined ? [] : [preview];
+  }
 
   const images = held?.images;
 

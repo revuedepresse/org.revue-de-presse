@@ -35,6 +35,7 @@ describe('the media a post carries', () => {
         thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did/a@jpeg',
         full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did/a@jpeg',
         alt: 'un dessin',
+        kind: 'picture',
         width: 1200,
         height: 1712,
       },
@@ -52,14 +53,21 @@ describe('the media a post carries', () => {
     expect(mediaOf(quoted)).toHaveLength(1);
   });
 
-  it('says a post carries none rather than inventing a shape', () => {
-    // Without a shape nothing can reserve the room, so such a picture is
-    // not recorded: a card that guesses its height is the fault being fixed.
+  it('says a post carries none where there is nothing to show', () => {
+    // A shape is no longer required: the API withholds it for every link
+    // card's picture and for some published ones, and refusing those hid
+    // about five in six of the pictures this asset could show. What is
+    // still refused is an embed with no picture in it.
     expect(mediaOf({ embed: { $type: 'app.bsky.embed.external#view' } })).toEqual([]);
     expect(mediaOf({})).toEqual([]);
-    expect(
-      mediaOf({ embed: { $type: 'app.bsky.embed.images#view', images: [{ thumb: 't', fullsize: 'f' }] } }),
-    ).toEqual([]);
+  });
+
+  it('keeps a picture the API gave no shape for, unshaped', () => {
+    const [picture] = mediaOf({
+      embed: { $type: 'app.bsky.embed.images#view', images: [{ thumb: 't', fullsize: 'f' }] },
+    });
+
+    expect(picture).toEqual({ thumb: 't', full: 'f', alt: '', kind: 'picture' });
   });
 });
 
@@ -100,5 +108,85 @@ describe('where a mirrored picture is kept', () => {
   it('refuses an address it cannot name, rather than inventing one', () => {
     expect(keptAt('https://example.com/a.jpg')).toBeUndefined();
     expect(keptAt('https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc')).toBeUndefined();
+  });
+});
+
+describe('the pictures a post shows that were being left out', () => {
+  // Shapes copied from what the API answered for posts this asset already
+  // holds, not invented: a link card keeps its picture under external.thumb,
+  // states no proportions and offers no alt.
+  const linkCard = {
+    embed: {
+      $type: 'app.bsky.embed.external#view',
+      external: {
+        uri: 'https://www.alternatives-economiques.fr/departs-retraite-decote-plein-boom/00114252',
+        title: 'Les départs en retraite avec décote sont en plein boom',
+        description: 'Le nombre de salariés du privé qui partent avec des pénalités…',
+        thumb:
+          'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:baubqpcuoesmvjiimxlers3v/bafkreieseebcotpoq2kgrmkwlhpk',
+      },
+    },
+  };
+
+  it('reaches the picture a link card shows, which is most of what was missed', () => {
+    const [picture] = mediaOf(linkCard);
+
+    expect(picture?.thumb).toContain('bafkreieseebcotpoq2kgrmkwlhpk');
+    expect(picture?.kind).toBe('link');
+  });
+
+  it('states no proportions for it, rather than inventing some', () => {
+    const [picture] = mediaOf(linkCard);
+
+    expect(picture?.width).toBeUndefined();
+    expect(picture?.height).toBeUndefined();
+  });
+
+  it('keeps an ordinary picture whose proportions the API did not state', () => {
+    const noRatio = {
+      embed: {
+        $type: 'app.bsky.embed.images#view',
+        images: [{ thumb: 'https://cdn.bsky.app/t.jpg', fullsize: 'https://cdn.bsky.app/f.jpg' }],
+      },
+    };
+
+    const [picture] = mediaOf(noRatio);
+
+    expect(picture?.full).toBe('https://cdn.bsky.app/f.jpg');
+    expect(picture?.kind).toBe('picture');
+    expect(picture?.height).toBeUndefined();
+  });
+
+  it('still states them when the API does', () => {
+    const withRatio = {
+      embed: {
+        $type: 'app.bsky.embed.images#view',
+        images: [
+          {
+            thumb: 'https://cdn.bsky.app/t.jpg',
+            fullsize: 'https://cdn.bsky.app/f.jpg',
+            alt: 'une photo',
+            aspectRatio: { width: 1200, height: 800 },
+          },
+        ],
+      },
+    };
+
+    expect(mediaOf(withRatio)[0]).toEqual({
+      thumb: 'https://cdn.bsky.app/t.jpg',
+      full: 'https://cdn.bsky.app/f.jpg',
+      alt: 'une photo',
+      kind: 'picture',
+      width: 1200,
+      height: 800,
+    });
+  });
+
+  it('passes over a link card that carries no picture at all', () => {
+    const bare = {
+      embed: { $type: 'app.bsky.embed.external#view', external: { uri: 'https://x.test', title: 'x' } },
+    };
+
+    expect(mediaOf(bare)).toEqual([]);
   });
 });
