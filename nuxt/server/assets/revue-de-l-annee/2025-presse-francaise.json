@@ -1,1 +1,1243 @@
-{"aggregate":{"year":2025,"list":"presse-francaise","ranking":"end-of-day","coverage":{"collectedDays":303,"appearances":3030,"daysShortOfTen":0},"standings":[{"handle":"afp.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:ffccycfh6c6pmxwkhvq5clkv/bafkreiadcsh7hzzurk5joh7bhxxlyqlvr26mg25f6dnozuwhsz72jz2cme","appearances":378,"daysPresent":299,"shareOfAppearances":0.12475247524752475,"likes":37219,"reposts":16983,"engagement":71185,"meanEngagement":188.32010582010582,"medianEngagement":126,"longestStreak":152,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"liberation.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:uo4didwt5qe4onrscbmqwvwm/bafkreie5puv24c5xxzh2y2ovf3jnjlhtn3w5iprb4lz2scmfxtc2t2eebu@jpeg","appearances":303,"daysPresent":303,"shareOfAppearances":0.1,"likes":29865,"reposts":16642,"engagement":63149,"meanEngagement":208.41254125412541,"medianEngagement":152,"longestStreak":303,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"mediapart.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:2egpzsea27fru2vkrjgdw2ob/bafkreiell2vpjxbrvddt63enj7jd2rwqzl47ivryhyetxbpqxpk3tuppjq@jpeg","appearances":302,"daysPresent":302,"shareOfAppearances":0.09966996699669967,"likes":34525,"reposts":18198,"engagement":70921,"meanEngagement":234.83774834437085,"medianEngagement":186,"longestStreak":218,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"lemonde.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:qqxqxgdu5z3he2piqfbfaku4/bafkreiazagcb2d7ivnvgoqjufff3cbpjyj43jtxvyrqzulk5lrro7cemgm@jpeg","appearances":301,"daysPresent":301,"shareOfAppearances":0.09933993399339934,"likes":22186,"reposts":10547,"engagement":43280,"meanEngagement":143.78737541528238,"medianEngagement":118,"longestStreak":191,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"humanite.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:vaats7pht5zoubxm6zaxq2zd/bafkreic27fcpk46xd5cgwxiqvgljb7lzdcb3rlqklyysq25omum4uy635a@jpeg","appearances":295,"daysPresent":295,"shareOfAppearances":0.09735973597359736,"likes":27385,"reposts":13870,"engagement":55125,"meanEngagement":186.864406779661,"medianEngagement":129,"longestStreak":76,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"lecanardenchaine.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:uj54w5cel35z7qy3hk5zch4h/bafkreiawjxozxdvoarzasmvyiqku7ctsoqbwwpjcqahv5fyurttltmuvne@jpeg","appearances":267,"daysPresent":267,"shareOfAppearances":0.08811881188118811,"likes":20555,"reposts":10364,"engagement":41283,"meanEngagement":154.61797752808988,"medianEngagement":120,"longestStreak":34,"firstDay":"2025-03-05","lastDay":"2025-12-31"},{"handle":"franceculture.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:3qyubes27sne6inqymxi4b4j/bafkreihuf64adii44g3ero2j7mg43kdkvx5bjls4zjhumlmhtqxjnu6yya@jpeg","appearances":258,"daysPresent":258,"shareOfAppearances":0.08514851485148515,"likes":15439,"reposts":7293,"engagement":30025,"meanEngagement":116.37596899224806,"medianEngagement":90,"longestStreak":38,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"artefr.bsky.social","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:6lbh3sx5vzfhzjy2td2lafnq/bafkreifgl6edsha7mx3csltdetr2s5h2zfbdxtgikxl3nhmnvjc7vafziq","appearances":167,"daysPresent":167,"shareOfAppearances":0.055115511551155114,"likes":12200,"reposts":4484,"engagement":21168,"meanEngagement":126.75449101796407,"medianEngagement":107,"longestStreak":11,"firstDay":"2025-03-09","lastDay":"2025-12-30"},{"handle":"france24.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:wkreszch2k4mumsrlkeaflgn/bafkreibi3cdxrcwhr5togn3dtgihmtfmwx5u4fbydp767yxcvmo5jgbq7q@jpeg","appearances":110,"daysPresent":110,"shareOfAppearances":0.036303630363036306,"likes":2756,"reposts":1816,"engagement":6388,"meanEngagement":58.07272727272727,"medianEngagement":48,"longestStreak":6,"firstDay":"2025-03-05","lastDay":"2025-12-29"},{"handle":"leparisien.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:anpfslmr5xhyw7oqzai3dprd/bafkreicj43s3lywac7idfkad2yqnk64hnh73gsnc5wf5zp4lcyf53vqq3m","appearances":86,"daysPresent":86,"shareOfAppearances":0.02838283828382838,"likes":2116,"reposts":1489,"engagement":5094,"meanEngagement":59.23255813953488,"medianEngagement":45,"longestStreak":4,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"rfi.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:vvlpfarso2eojm2xpzc7qrd7/bafkreiblpeqcmcska4t5jux5uiipvsmwci4xvffthimktqbphseggv72v4@jpeg","appearances":82,"daysPresent":82,"shareOfAppearances":0.02706270627062706,"likes":1513,"reposts":1449,"engagement":4411,"meanEngagement":53.792682926829265,"medianEngagement":37,"longestStreak":4,"firstDay":"2025-03-05","lastDay":"2025-12-23"},{"handle":"huffingtonpost.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:3dkkhd6dqiqswrxnitge3axp/bafkreicrm2xdwugzvhf2wttrenmrc6wb4647fjawwbjvc6ejhezy32lpt4","appearances":79,"daysPresent":79,"shareOfAppearances":0.026072607260726074,"likes":2215,"reposts":1359,"engagement":4933,"meanEngagement":62.44303797468354,"medianEngagement":50,"longestStreak":4,"firstDay":"2025-03-04","lastDay":"2025-12-31"},{"handle":"telerama.bsky.social","avatarUrl":"https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:d4mzml4o35ineocvaluv5vss/bafkreibwv7t72coic6z2zrfprda7onuesrw7xcjq2fsbpwagkez57xbvyy","appearances":78,"daysPresent":78,"shareOfAppearances":0.02574257425742574,"likes":6973,"reposts":2625,"engagement":12223,"meanEngagement":156.7051282051282,"medianEngagement":70,"longestStreak":5,"firstDay":"2025-03-11","lastDay":"2025-12-28"},{"handle":"franceinter.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:biwhb222rpid6vfji4j2uj3m/bafkreiblld2pjkq66npe5bj2nuxzphiou2gsdm2ctohimfop55aav5jnsu","appearances":46,"daysPresent":46,"shareOfAppearances":0.015181518151815182,"likes":1589,"reposts":938,"engagement":3465,"meanEngagement":75.32608695652173,"medianEngagement":63,"longestStreak":2,"firstDay":"2025-03-07","lastDay":"2025-12-22"},{"handle":"ouest-france.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:p7gdpofkiswapwrhfos7nqqd/bafkreifq5hzqrfqo7gmhw7x4dtr7qx6hvm3guydiznszhjwerpd3b3z5fa@jpeg","appearances":45,"daysPresent":45,"shareOfAppearances":0.01485148514851485,"likes":1408,"reposts":857,"engagement":3122,"meanEngagement":69.37777777777778,"medianEngagement":64,"longestStreak":4,"firstDay":"2025-03-26","lastDay":"2025-12-22"},{"handle":"monde-diplomatique.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:q4q2hko2prboin62shrck5ix/bafkreidg3zq3cnbnrytsaxoemy6gtapydmpaykzs3symq4z63cbvmk4ggi","appearances":42,"daysPresent":42,"shareOfAppearances":0.013861386138613862,"likes":932,"reposts":689,"engagement":2310,"meanEngagement":55,"medianEngagement":43,"longestStreak":2,"firstDay":"2025-03-30","lastDay":"2025-12-30"},{"handle":"charliehebdo.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:vm2tsoixg7vsygrolxd4rrho/bafkreibtzaftgx54wwclo7ocd6skgozsbx7jq5m7vyetmkpubyijdhzgf4@jpeg","appearances":36,"daysPresent":36,"shareOfAppearances":0.011881188118811881,"likes":1080,"reposts":492,"engagement":2064,"meanEngagement":57.333333333333336,"medianEngagement":49,"longestStreak":2,"firstDay":"2025-03-04","lastDay":"2025-12-30"},{"handle":"pixelsfr.bsky.social","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:ug64elynwv5wsbg6cgr75hc3/bafkreievkg4gk2o65zpv3nb7ioxvifrh4kngwiidew4p7ddx7awtajborq@jpeg","appearances":29,"daysPresent":29,"shareOfAppearances":0.00957095709570957,"likes":772,"reposts":444,"engagement":1660,"meanEngagement":57.241379310344826,"medianEngagement":51,"longestStreak":3,"firstDay":"2025-04-05","lastDay":"2025-12-27"},{"handle":"nouvelobs.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:xhye77kvlv7vddwpapebsljj/bafkreicpzhgen5w56sqx33jsnswsjxdtd7yuivwslmsa7knbcftslegjym@jpeg","appearances":22,"daysPresent":22,"shareOfAppearances":0.007260726072607261,"likes":433,"reposts":302,"engagement":1037,"meanEngagement":47.13636363636363,"medianEngagement":42,"longestStreak":2,"firstDay":"2025-03-10","lastDay":"2025-12-19"},{"handle":"la-croix.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:lv3e3gevfzmjvjcauffv4sjp/bafkreibuj6usfwybcc44gpjs3uxps3ksswdf6uwklm3tqoi3irnkmhq4ue@jpeg","appearances":21,"daysPresent":21,"shareOfAppearances":0.006930693069306931,"likes":674,"reposts":369,"engagement":1412,"meanEngagement":67.23809523809524,"medianEngagement":53,"longestStreak":2,"firstDay":"2025-03-31","lastDay":"2025-11-20"},{"handle":"franceinfo.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:vb7d3zz6khc7zqcg7743eqiq/bafkreiaclqgqttcym2utcynunohawuhc4amnh55zqgizit4cs52ptyjz5q","appearances":20,"daysPresent":20,"shareOfAppearances":0.006600660066006601,"likes":600,"reposts":398,"engagement":1396,"meanEngagement":69.8,"medianEngagement":53,"longestStreak":2,"firstDay":"2025-04-11","lastDay":"2025-12-31"},{"handle":"factuel.afp.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:4ks5wkubjfcbgxvphqkd3wxm/bafkreie6j7nhdhgqnycier7gvhwlmyztch4asibacu3k6rlhowbl4tvhme","appearances":13,"daysPresent":13,"shareOfAppearances":0.0042904290429042905,"likes":385,"reposts":222,"engagement":829,"meanEngagement":63.76923076923077,"medianEngagement":55,"longestStreak":2,"firstDay":"2025-06-06","lastDay":"2025-12-16"},{"handle":"courrierinter.bsky.social","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:kfygevef2pjjsyu7dfd6xpxi/bafkreidtpw344uym7ilh7mghqhjcdcvvzrhjfi2ovdzp4ag44wrd63vwqq@jpeg","appearances":12,"daysPresent":12,"shareOfAppearances":0.0039603960396039604,"likes":266,"reposts":174,"engagement":614,"meanEngagement":51.166666666666664,"medianEngagement":32,"longestStreak":2,"firstDay":"2025-03-08","lastDay":"2025-12-10"},{"handle":"larevuedesmedias.ina.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:g6bs5amikddbqgq2idp5yo5d/bafkreif7dnriwkj6fyfyuuj6ynkpfjhtlk5b5vfupfwttk2tqdfuoqjnxy","appearances":7,"daysPresent":7,"shareOfAppearances":0.0023102310231023103,"likes":331,"reposts":282,"engagement":895,"meanEngagement":127.85714285714286,"medianEngagement":71,"longestStreak":2,"firstDay":"2025-05-12","lastDay":"2025-11-20"},{"handle":"sudouest.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:qtupmmogj72y37n7pl4u736w/bafkreicmucosl2v2lvuetye2p6fccp52roz74wc7xwoaznbpuhuqnjcis4","appearances":7,"daysPresent":7,"shareOfAppearances":0.0023102310231023103,"likes":447,"reposts":161,"engagement":769,"meanEngagement":109.85714285714286,"medianEngagement":73,"longestStreak":1,"firstDay":"2025-05-29","lastDay":"2025-11-06"},{"handle":"lavoixdunord.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:5gboqophxgbh7htucfhyt5gb/bafkreieyml7zf2xpxkqdp5f7y52qhbitpntin7qfg3zxbmqw44snabg35i@jpeg","appearances":7,"daysPresent":7,"shareOfAppearances":0.0023102310231023103,"likes":107,"reposts":92,"engagement":291,"meanEngagement":41.57142857142857,"medianEngagement":39,"longestStreak":1,"firstDay":"2025-04-30","lastDay":"2025-12-21"},{"handle":"lexpress.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:fpambcnvhstbckgv23fh7rem/bafkreifvlmhy6tcv7lehnsm7brbcxgu534oohzyxafc45jcnundpwvwjei","appearances":4,"daysPresent":4,"shareOfAppearances":0.0013201320132013201,"likes":172,"reposts":92,"engagement":356,"meanEngagement":89,"medianEngagement":72,"longestStreak":1,"firstDay":"2025-05-03","lastDay":"2025-11-23"},{"handle":"bfmtv.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:wb4ovhhcrif6cp66oe2pqx7i/bafkreic3fjfw4c2hbqailogxb2nusnspddwczt5bhyib3enp5qxl5bslla@jpeg","appearances":4,"daysPresent":4,"shareOfAppearances":0.0013201320132013201,"likes":74,"reposts":72,"engagement":218,"meanEngagement":54.5,"medianEngagement":42,"longestStreak":1,"firstDay":"2025-09-24","lastDay":"2025-12-05"},{"handle":"lvslmedia.bsky.social","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:6b66t3n65h3v2rdz3yjoombc/bafkreiaifxno4y5765vxlzomzt2p6bkiak67nvnxnu7eaftmn6lvttvnha","appearances":3,"daysPresent":3,"shareOfAppearances":0.0009900990099009901,"likes":232,"reposts":82,"engagement":396,"meanEngagement":132,"medianEngagement":122,"longestStreak":1,"firstDay":"2025-06-25","lastDay":"2025-08-30"},{"handle":"lefigaro.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:znu3bmhx5mx2icucilix5rpa/bafkreibrqh3inyl7cmhttheihnjznawqxo62v2k5x7ukwc3xgkvh72w4aq@jpeg","appearances":3,"daysPresent":3,"shareOfAppearances":0.0009900990099009901,"likes":86,"reposts":26,"engagement":138,"meanEngagement":46,"medianEngagement":38,"longestStreak":1,"firstDay":"2025-03-16","lastDay":"2025-08-31"},{"handle":"usbeketrica.bsky.social","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:n3fbgyh3jyfgheysmd6bftok/bafkreihemxjfeld2bgjctw4flmrlgtrn7ubps2srt7hwo5cggri4aajbh4","appearances":1,"daysPresent":1,"shareOfAppearances":0.00033003300330033004,"likes":30,"reposts":22,"engagement":74,"meanEngagement":74,"medianEngagement":74,"longestStreak":1,"firstDay":"2025-03-15","lastDay":"2025-03-15"},{"handle":"contexte.com","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:2v5gqgdyjqv4xtrg7iax6mwf/bafkreibo3s5u6uhmogno47roaf3j2pc7pmz4375sw7o5eor7mb4demvij4","appearances":1,"daysPresent":1,"shareOfAppearances":0.00033003300330033004,"likes":16,"reposts":16,"engagement":48,"meanEngagement":48,"medianEngagement":48,"longestStreak":1,"firstDay":"2025-07-28","lastDay":"2025-07-28"},{"handle":"lepoint.fr","avatarUrl":"https://cdn.bsky.app/img/avatar/plain/did:plc:aixwsdaeubfrxedelxe7rqwq/bafkreidcnybv5hzc3euw26cpxmodam6y3qsf5w6imxh6asax43a4mgrcoq@jpeg","appearances":1,"daysPresent":1,"shareOfAppearances":0.00033003300330033004,"likes":19,"reposts":13,"engagement":45,"meanEngagement":45,"medianEngagement":45,"longestStreak":1,"firstDay":"2025-07-18","lastDay":"2025-07-18"}],"monthly":[{"month":"2025-03","byHandle":{"afp.com":56,"franceculture.fr":26,"liberation.fr":28,"lemonde.fr":28,"mediapart.fr":28,"humanite.fr":28,"charliehebdo.fr":6,"leparisien.fr":7,"huffingtonpost.fr":4,"lecanardenchaine.fr":25,"france24.com":9,"rfi.fr":5,"franceinter.fr":4,"courrierinter.bsky.social":1,"artefr.bsky.social":11,"nouvelobs.com":1,"telerama.bsky.social":8,"usbeketrica.bsky.social":1,"lefigaro.fr":1,"ouest-france.fr":1,"monde-diplomatique.fr":1,"la-croix.com":1}},{"month":"2025-04","byHandle":{"mediapart.fr":30,"afp.com":55,"humanite.fr":28,"liberation.fr":30,"lecanardenchaine.fr":28,"franceculture.fr":27,"lemonde.fr":30,"monde-diplomatique.fr":3,"leparisien.fr":6,"artefr.bsky.social":18,"telerama.bsky.social":6,"france24.com":8,"charliehebdo.fr":2,"pixelsfr.bsky.social":6,"rfi.fr":6,"huffingtonpost.fr":5,"franceinter.fr":5,"franceinfo.fr":2,"lefigaro.fr":1,"ouest-france.fr":2,"la-croix.com":1,"lavoixdunord.fr":1}},{"month":"2025-05","byHandle":{"lecanardenchaine.fr":27,"liberation.fr":31,"mediapart.fr":30,"humanite.fr":30,"lemonde.fr":30,"huffingtonpost.fr":9,"franceculture.fr":24,"afp.com":55,"artefr.bsky.social":21,"leparisien.fr":8,"pixelsfr.bsky.social":3,"ouest-france.fr":2,"lexpress.fr":3,"nouvelobs.com":2,"rfi.fr":5,"france24.com":5,"franceinter.fr":6,"lavoixdunord.fr":1,"la-croix.com":4,"charliehebdo.fr":3,"telerama.bsky.social":6,"larevuedesmedias.ina.fr":1,"franceinfo.fr":1,"monde-diplomatique.fr":2,"sudouest.fr":1}},{"month":"2025-06","byHandle":{"liberation.fr":30,"humanite.fr":30,"franceculture.fr":27,"mediapart.fr":30,"lemonde.fr":29,"afp.com":29,"lecanardenchaine.fr":23,"monde-diplomatique.fr":5,"rfi.fr":11,"france24.com":14,"artefr.bsky.social":16,"la-croix.com":5,"telerama.bsky.social":9,"ouest-france.fr":8,"charliehebdo.fr":1,"franceinter.fr":4,"nouvelobs.com":6,"sudouest.fr":1,"factuel.afp.com":2,"huffingtonpost.fr":11,"leparisien.fr":5,"pixelsfr.bsky.social":1,"lvslmedia.bsky.social":1,"lavoixdunord.fr":1,"larevuedesmedias.ina.fr":1}},{"month":"2025-07","byHandle":{"mediapart.fr":31,"lemonde.fr":31,"lecanardenchaine.fr":28,"larevuedesmedias.ina.fr":1,"ouest-france.fr":5,"humanite.fr":31,"liberation.fr":31,"afp.com":31,"artefr.bsky.social":17,"france24.com":14,"franceculture.fr":23,"nouvelobs.com":3,"charliehebdo.fr":3,"franceinfo.fr":2,"huffingtonpost.fr":10,"monde-diplomatique.fr":7,"leparisien.fr":6,"rfi.fr":14,"telerama.bsky.social":3,"factuel.afp.com":1,"franceinter.fr":8,"pixelsfr.bsky.social":2,"la-croix.com":1,"sudouest.fr":1,"courrierinter.bsky.social":2,"lepoint.fr":1,"lvslmedia.bsky.social":1,"lavoixdunord.fr":1,"contexte.com":1}},{"month":"2025-08","byHandle":{"liberation.fr":31,"afp.com":31,"lecanardenchaine.fr":27,"mediapart.fr":31,"humanite.fr":29,"france24.com":12,"lemonde.fr":31,"ouest-france.fr":1,"artefr.bsky.social":18,"leparisien.fr":15,"franceculture.fr":30,"rfi.fr":11,"charliehebdo.fr":4,"la-croix.com":3,"franceinter.fr":5,"factuel.afp.com":2,"monde-diplomatique.fr":5,"huffingtonpost.fr":8,"franceinfo.fr":3,"pixelsfr.bsky.social":3,"courrierinter.bsky.social":1,"telerama.bsky.social":6,"nouvelobs.com":1,"lvslmedia.bsky.social":1,"lefigaro.fr":1}},{"month":"2025-09","byHandle":{"franceinter.fr":7,"liberation.fr":30,"humanite.fr":29,"lemonde.fr":30,"mediapart.fr":30,"lecanardenchaine.fr":26,"franceculture.fr":25,"afp.com":30,"rfi.fr":8,"artefr.bsky.social":15,"factuel.afp.com":1,"franceinfo.fr":6,"huffingtonpost.fr":13,"leparisien.fr":8,"france24.com":11,"larevuedesmedias.ina.fr":1,"courrierinter.bsky.social":4,"telerama.bsky.social":6,"pixelsfr.bsky.social":2,"nouvelobs.com":3,"charliehebdo.fr":1,"ouest-france.fr":7,"la-croix.com":3,"monde-diplomatique.fr":2,"sudouest.fr":1,"bfmtv.com":1}},{"month":"2025-10","byHandle":{"afp.com":31,"mediapart.fr":31,"lemonde.fr":31,"lecanardenchaine.fr":31,"humanite.fr":30,"liberation.fr":31,"huffingtonpost.fr":7,"france24.com":12,"telerama.bsky.social":11,"artefr.bsky.social":18,"franceculture.fr":25,"franceinfo.fr":3,"leparisien.fr":11,"sudouest.fr":1,"franceinter.fr":2,"bfmtv.com":1,"ouest-france.fr":7,"rfi.fr":8,"charliehebdo.fr":5,"monde-diplomatique.fr":6,"factuel.afp.com":3,"pixelsfr.bsky.social":2,"larevuedesmedias.ina.fr":1,"courrierinter.bsky.social":1,"la-croix.com":1}},{"month":"2025-11","byHandle":{"afp.com":29,"lecanardenchaine.fr":26,"telerama.bsky.social":15,"mediapart.fr":30,"lemonde.fr":30,"liberation.fr":30,"leparisien.fr":10,"monde-diplomatique.fr":5,"humanite.fr":29,"huffingtonpost.fr":4,"artefr.bsky.social":16,"franceculture.fr":26,"pixelsfr.bsky.social":3,"rfi.fr":8,"nouvelobs.com":3,"sudouest.fr":2,"france24.com":11,"ouest-france.fr":6,"charliehebdo.fr":4,"courrierinter.bsky.social":2,"franceinfo.fr":1,"larevuedesmedias.ina.fr":2,"factuel.afp.com":2,"la-croix.com":2,"lavoixdunord.fr":1,"lexpress.fr":1,"bfmtv.com":1,"franceinter.fr":1}},{"month":"2025-12","byHandle":{"mediapart.fr":31,"afp.com":31,"artefr.bsky.social":17,"franceculture.fr":25,"liberation.fr":31,"humanite.fr":31,"lemonde.fr":31,"ouest-france.fr":6,"franceinter.fr":4,"telerama.bsky.social":8,"lecanardenchaine.fr":26,"nouvelobs.com":3,"factuel.afp.com":2,"monde-diplomatique.fr":6,"france24.com":14,"bfmtv.com":1,"leparisien.fr":10,"rfi.fr":6,"huffingtonpost.fr":8,"franceinfo.fr":2,"pixelsfr.bsky.social":7,"courrierinter.bsky.social":1,"charliehebdo.fr":7,"lavoixdunord.fr":2}}],"distribution":{"likes":{"min":1,"q1":30,"median":53,"q3":89,"max":1541},"reposts":{"min":5,"q1":16,"median":26,"q3":44,"max":1248},"engagement":{"min":14,"q1":65,"median":107,"q3":173,"max":3784}},"concentration":{"top3Share":0.3244224422442244,"top10Share":0.8141914191419142},"clock":{"byHour":[19,15,23,35,128,220,237,218,233,230,263,217,175,157,176,149,160,161,92,55,8,0,37,22],"byWeekday":[428,437,435,441,430,434,425]}},"charts":{"trends":[{"handle":"afp.com","path":"M0,0L6.67,0.21L13.33,0.21L20,5.79L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.79L60,5.36"},{"handle":"liberation.fr","path":"M0,6L6.67,5.57L13.33,5.36L20,5.57L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.57L60,5.36"},{"handle":"mediapart.fr","path":"M0,6L6.67,5.57L13.33,5.57L20,5.57L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.57L60,5.36"},{"handle":"lemonde.fr","path":"M0,6L6.67,5.57L13.33,5.57L20,5.79L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.57L60,5.36"},{"handle":"humanite.fr","path":"M0,6L6.67,6L13.33,5.57L20,5.57L26.67,5.36L33.33,5.79L40,5.79L46.67,5.57L53.33,5.79L60,5.36"},{"handle":"lecanardenchaine.fr","path":"M0,6.64L6.67,6L13.33,6.21L20,7.07L26.67,6L33.33,6.21L40,6.43L46.67,5.36L53.33,6.43L60,6.43"},{"handle":"franceculture.fr","path":"M0,6.43L6.67,6.21L13.33,6.86L20,6.21L26.67,7.07L33.33,5.57L40,6.64L46.67,6.64L53.33,6.43L60,6.64"},{"handle":"artefr.bsky.social","path":"M0,9.64L6.67,8.14L13.33,7.5L20,8.57L26.67,8.36L33.33,8.14L40,8.79L46.67,8.14L53.33,8.57L60,8.36"},{"handle":"france24.com","path":"M0,10.07L6.67,10.29L13.33,10.93L20,9L26.67,9L33.33,9.43L40,9.64L46.67,9.43L53.33,9.64L60,9"},{"handle":"leparisien.fr","path":"M0,10.5L6.67,10.71L13.33,10.29L20,10.93L26.67,10.71L33.33,8.79L40,10.29L46.67,9.64L53.33,9.86L60,9.86"},{"handle":"rfi.fr","path":"M0,10.93L6.67,10.71L13.33,10.93L20,9.64L26.67,9L33.33,9.64L40,10.29L46.67,10.29L53.33,10.29L60,10.71"},{"handle":"huffingtonpost.fr","path":"M0,11.14L6.67,10.93L13.33,10.07L20,9.64L26.67,9.86L33.33,10.29L40,9.21L46.67,10.5L53.33,11.14L60,10.29"},{"handle":"telerama.bsky.social","path":"M0,10.29L6.67,10.71L13.33,10.71L20,10.07L26.67,11.36L33.33,10.71L40,10.71L46.67,9.64L53.33,8.79L60,10.29"},{"handle":"franceinter.fr","path":"M0,11.14L6.67,10.93L13.33,10.71L20,11.14L26.67,10.29L33.33,10.93L40,10.5L46.67,11.57L53.33,11.79L60,11.14"},{"handle":"ouest-france.fr","path":"M0,11.79L6.67,11.57L13.33,11.57L20,10.29L26.67,10.93L33.33,11.79L40,10.5L46.67,10.5L53.33,10.71L60,10.71"},{"handle":"monde-diplomatique.fr","path":"M0,11.79L6.67,11.36L13.33,11.57L20,10.93L26.67,10.5L33.33,10.93L40,11.57L46.67,10.71L53.33,10.93L60,10.71"},{"handle":"charliehebdo.fr","path":"M0,10.71L6.67,11.57L13.33,11.36L20,11.79L26.67,11.36L33.33,11.14L40,11.79L46.67,10.93L53.33,11.14L60,10.5"},{"handle":"pixelsfr.bsky.social","path":"M0,12L6.67,10.71L13.33,11.36L20,11.79L26.67,11.57L33.33,11.36L40,11.57L46.67,11.57L53.33,11.36L60,10.5"},{"handle":"nouvelobs.com","path":"M0,11.79L6.67,12L13.33,11.57L20,10.71L26.67,11.36L33.33,11.79L40,11.36L46.67,12L53.33,11.36L60,11.36"},{"handle":"la-croix.com","path":"M0,11.79L6.67,11.79L13.33,11.14L20,10.93L26.67,11.79L33.33,11.36L40,11.36L46.67,11.79L53.33,11.57L60,12"},{"handle":"franceinfo.fr","path":"M0,12L6.67,11.57L13.33,11.79L20,12L26.67,11.57L33.33,11.36L40,10.71L46.67,11.36L53.33,11.79L60,11.57"},{"handle":"factuel.afp.com","path":"M0,12L6.67,12L13.33,12L20,11.57L26.67,11.79L33.33,11.57L40,11.79L46.67,11.36L53.33,11.57L60,11.57"},{"handle":"courrierinter.bsky.social","path":"M0,11.79L6.67,12L13.33,12L20,12L26.67,11.57L33.33,11.79L40,11.14L46.67,11.79L53.33,11.57L60,11.79"},{"handle":"larevuedesmedias.ina.fr","path":"M0,12L6.67,12L13.33,11.79L20,11.79L26.67,11.79L33.33,12L40,11.79L46.67,11.79L53.33,11.57L60,12"},{"handle":"sudouest.fr","path":"M0,12L6.67,12L13.33,11.79L20,11.79L26.67,11.79L33.33,12L40,11.79L46.67,11.79L53.33,11.57L60,12"},{"handle":"lavoixdunord.fr","path":"M0,12L6.67,11.79L13.33,11.79L20,11.79L26.67,11.79L33.33,12L40,12L46.67,12L53.33,11.79L60,11.57"},{"handle":"lexpress.fr","path":"M0,12L6.67,12L13.33,11.36L20,12L26.67,12L33.33,12L40,12L46.67,12L53.33,11.79L60,12"},{"handle":"bfmtv.com","path":"M0,12L6.67,12L13.33,12L20,12L26.67,12L33.33,12L40,11.79L46.67,11.79L53.33,11.79L60,11.79"},{"handle":"lvslmedia.bsky.social","path":"M0,12L6.67,12L13.33,12L20,11.79L26.67,11.79L33.33,11.79L40,12L46.67,12L53.33,12L60,12"},{"handle":"lefigaro.fr","path":"M0,11.79L6.67,11.79L13.33,12L20,12L26.67,12L33.33,11.79L40,12L46.67,12L53.33,12L60,12"},{"handle":"usbeketrica.bsky.social","path":"M0,11.79L6.67,12L13.33,12L20,12L26.67,12L33.33,12L40,12L46.67,12L53.33,12L60,12"},{"handle":"contexte.com","path":"M0,12L6.67,12L13.33,12L20,12L26.67,11.79L33.33,12L40,12L46.67,12L53.33,12L60,12"},{"handle":"lepoint.fr","path":"M0,12L6.67,12L13.33,12L20,12L26.67,11.79L33.33,12L40,12L46.67,12L53.33,12L60,12"}],"trendMax":56,"clock":{"width":100,"height":50,"bars":[{"label":"00h","value":19,"x":0.83,"y":46.39,"width":3.31,"height":3.61},{"label":"01h","value":15,"x":4.96,"y":47.15,"width":3.31,"height":2.85},{"label":"02h","value":23,"x":9.09,"y":45.63,"width":3.31,"height":4.37},{"label":"03h","value":35,"x":13.22,"y":43.35,"width":3.31,"height":6.65},{"label":"04h","value":128,"x":17.36,"y":25.67,"width":3.31,"height":24.33},{"label":"05h","value":220,"x":21.49,"y":8.17,"width":3.31,"height":41.83},{"label":"06h","value":237,"x":25.62,"y":4.94,"width":3.31,"height":45.06},{"label":"07h","value":218,"x":29.75,"y":8.56,"width":3.31,"height":41.44},{"label":"08h","value":233,"x":33.88,"y":5.7,"width":3.31,"height":44.3},{"label":"09h","value":230,"x":38.02,"y":6.27,"width":3.31,"height":43.73},{"label":"10h","value":263,"x":42.15,"y":0,"width":3.31,"height":50},{"label":"11h","value":217,"x":46.28,"y":8.75,"width":3.31,"height":41.25},{"label":"12h","value":175,"x":50.41,"y":16.73,"width":3.31,"height":33.27},{"label":"13h","value":157,"x":54.55,"y":20.15,"width":3.31,"height":29.85},{"label":"14h","value":176,"x":58.68,"y":16.54,"width":3.31,"height":33.46},{"label":"15h","value":149,"x":62.81,"y":21.67,"width":3.31,"height":28.33},{"label":"16h","value":160,"x":66.94,"y":19.58,"width":3.31,"height":30.42},{"label":"17h","value":161,"x":71.07,"y":19.39,"width":3.31,"height":30.61},{"label":"18h","value":92,"x":75.21,"y":32.51,"width":3.31,"height":17.49},{"label":"19h","value":55,"x":79.34,"y":39.54,"width":3.31,"height":10.46},{"label":"20h","value":8,"x":83.47,"y":48.48,"width":3.31,"height":1.52},{"label":"21h","value":0,"x":87.6,"y":50,"width":3.31,"height":0},{"label":"22h","value":37,"x":91.74,"y":42.97,"width":3.31,"height":7.03},{"label":"23h","value":22,"x":95.87,"y":45.82,"width":3.31,"height":4.18}],"ticks":[{"value":0,"position":50,"label":"0"},{"value":50,"position":40.49,"label":"50"},{"value":100,"position":30.99,"label":"100"},{"value":150,"position":21.48,"label":"150"},{"value":200,"position":11.98,"label":"200"},{"value":250,"position":2.47,"label":"250"}]}}}
+{
+  "aggregate": {
+    "year": 2025,
+    "list": "presse-francaise",
+    "ranking": "end-of-day",
+    "coverage": {
+      "collectedDays": 303,
+      "appearances": 3030,
+      "daysShortOfTen": 0
+    },
+    "standings": [
+      {
+        "handle": "afp.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:ffccycfh6c6pmxwkhvq5clkv/bafkreiadcsh7hzzurk5joh7bhxxlyqlvr26mg25f6dnozuwhsz72jz2cme",
+        "appearances": 378,
+        "daysPresent": 299,
+        "shareOfAppearances": 0.12475247524752475,
+        "likes": 37219,
+        "reposts": 16983,
+        "engagement": 71185,
+        "meanEngagement": 188.32010582010582,
+        "medianEngagement": 126,
+        "longestStreak": 152,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "liberation.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:uo4didwt5qe4onrscbmqwvwm/bafkreie5puv24c5xxzh2y2ovf3jnjlhtn3w5iprb4lz2scmfxtc2t2eebu@jpeg",
+        "appearances": 303,
+        "daysPresent": 303,
+        "shareOfAppearances": 0.1,
+        "likes": 29865,
+        "reposts": 16642,
+        "engagement": 63149,
+        "meanEngagement": 208.41254125412541,
+        "medianEngagement": 152,
+        "longestStreak": 303,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "mediapart.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:2egpzsea27fru2vkrjgdw2ob/bafkreiell2vpjxbrvddt63enj7jd2rwqzl47ivryhyetxbpqxpk3tuppjq@jpeg",
+        "appearances": 302,
+        "daysPresent": 302,
+        "shareOfAppearances": 0.09966996699669967,
+        "likes": 34525,
+        "reposts": 18198,
+        "engagement": 70921,
+        "meanEngagement": 234.83774834437085,
+        "medianEngagement": 186,
+        "longestStreak": 218,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "lemonde.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:qqxqxgdu5z3he2piqfbfaku4/bafkreiazagcb2d7ivnvgoqjufff3cbpjyj43jtxvyrqzulk5lrro7cemgm@jpeg",
+        "appearances": 301,
+        "daysPresent": 301,
+        "shareOfAppearances": 0.09933993399339934,
+        "likes": 22186,
+        "reposts": 10547,
+        "engagement": 43280,
+        "meanEngagement": 143.78737541528238,
+        "medianEngagement": 118,
+        "longestStreak": 191,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "humanite.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:vaats7pht5zoubxm6zaxq2zd/bafkreic27fcpk46xd5cgwxiqvgljb7lzdcb3rlqklyysq25omum4uy635a@jpeg",
+        "appearances": 295,
+        "daysPresent": 295,
+        "shareOfAppearances": 0.09735973597359736,
+        "likes": 27385,
+        "reposts": 13870,
+        "engagement": 55125,
+        "meanEngagement": 186.864406779661,
+        "medianEngagement": 129,
+        "longestStreak": 76,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "lecanardenchaine.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:uj54w5cel35z7qy3hk5zch4h/bafkreiawjxozxdvoarzasmvyiqku7ctsoqbwwpjcqahv5fyurttltmuvne@jpeg",
+        "appearances": 267,
+        "daysPresent": 267,
+        "shareOfAppearances": 0.08811881188118811,
+        "likes": 20555,
+        "reposts": 10364,
+        "engagement": 41283,
+        "meanEngagement": 154.61797752808988,
+        "medianEngagement": 120,
+        "longestStreak": 34,
+        "firstDay": "2025-03-05",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "franceculture.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:3qyubes27sne6inqymxi4b4j/bafkreihuf64adii44g3ero2j7mg43kdkvx5bjls4zjhumlmhtqxjnu6yya@jpeg",
+        "appearances": 258,
+        "daysPresent": 258,
+        "shareOfAppearances": 0.08514851485148515,
+        "likes": 15439,
+        "reposts": 7293,
+        "engagement": 30025,
+        "meanEngagement": 116.37596899224806,
+        "medianEngagement": 90,
+        "longestStreak": 38,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "artefr.bsky.social",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:6lbh3sx5vzfhzjy2td2lafnq/bafkreifgl6edsha7mx3csltdetr2s5h2zfbdxtgikxl3nhmnvjc7vafziq",
+        "appearances": 167,
+        "daysPresent": 167,
+        "shareOfAppearances": 0.055115511551155114,
+        "likes": 12200,
+        "reposts": 4484,
+        "engagement": 21168,
+        "meanEngagement": 126.75449101796407,
+        "medianEngagement": 107,
+        "longestStreak": 11,
+        "firstDay": "2025-03-09",
+        "lastDay": "2025-12-30"
+      },
+      {
+        "handle": "france24.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:wkreszch2k4mumsrlkeaflgn/bafkreibi3cdxrcwhr5togn3dtgihmtfmwx5u4fbydp767yxcvmo5jgbq7q@jpeg",
+        "appearances": 110,
+        "daysPresent": 110,
+        "shareOfAppearances": 0.036303630363036306,
+        "likes": 2756,
+        "reposts": 1816,
+        "engagement": 6388,
+        "meanEngagement": 58.07272727272727,
+        "medianEngagement": 48,
+        "longestStreak": 6,
+        "firstDay": "2025-03-05",
+        "lastDay": "2025-12-29"
+      },
+      {
+        "handle": "leparisien.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:anpfslmr5xhyw7oqzai3dprd/bafkreicj43s3lywac7idfkad2yqnk64hnh73gsnc5wf5zp4lcyf53vqq3m",
+        "appearances": 86,
+        "daysPresent": 86,
+        "shareOfAppearances": 0.02838283828382838,
+        "likes": 2116,
+        "reposts": 1489,
+        "engagement": 5094,
+        "meanEngagement": 59.23255813953488,
+        "medianEngagement": 45,
+        "longestStreak": 4,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "rfi.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:vvlpfarso2eojm2xpzc7qrd7/bafkreiblpeqcmcska4t5jux5uiipvsmwci4xvffthimktqbphseggv72v4@jpeg",
+        "appearances": 82,
+        "daysPresent": 82,
+        "shareOfAppearances": 0.02706270627062706,
+        "likes": 1513,
+        "reposts": 1449,
+        "engagement": 4411,
+        "meanEngagement": 53.792682926829265,
+        "medianEngagement": 37,
+        "longestStreak": 4,
+        "firstDay": "2025-03-05",
+        "lastDay": "2025-12-23"
+      },
+      {
+        "handle": "huffingtonpost.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:3dkkhd6dqiqswrxnitge3axp/bafkreicrm2xdwugzvhf2wttrenmrc6wb4647fjawwbjvc6ejhezy32lpt4",
+        "appearances": 79,
+        "daysPresent": 79,
+        "shareOfAppearances": 0.026072607260726074,
+        "likes": 2215,
+        "reposts": 1359,
+        "engagement": 4933,
+        "meanEngagement": 62.44303797468354,
+        "medianEngagement": 50,
+        "longestStreak": 4,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "telerama.bsky.social",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:d4mzml4o35ineocvaluv5vss/bafkreibwv7t72coic6z2zrfprda7onuesrw7xcjq2fsbpwagkez57xbvyy",
+        "appearances": 78,
+        "daysPresent": 78,
+        "shareOfAppearances": 0.02574257425742574,
+        "likes": 6973,
+        "reposts": 2625,
+        "engagement": 12223,
+        "meanEngagement": 156.7051282051282,
+        "medianEngagement": 70,
+        "longestStreak": 5,
+        "firstDay": "2025-03-11",
+        "lastDay": "2025-12-28"
+      },
+      {
+        "handle": "franceinter.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:biwhb222rpid6vfji4j2uj3m/bafkreiblld2pjkq66npe5bj2nuxzphiou2gsdm2ctohimfop55aav5jnsu",
+        "appearances": 46,
+        "daysPresent": 46,
+        "shareOfAppearances": 0.015181518151815182,
+        "likes": 1589,
+        "reposts": 938,
+        "engagement": 3465,
+        "meanEngagement": 75.32608695652173,
+        "medianEngagement": 63,
+        "longestStreak": 2,
+        "firstDay": "2025-03-07",
+        "lastDay": "2025-12-22"
+      },
+      {
+        "handle": "ouest-france.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:p7gdpofkiswapwrhfos7nqqd/bafkreifq5hzqrfqo7gmhw7x4dtr7qx6hvm3guydiznszhjwerpd3b3z5fa@jpeg",
+        "appearances": 45,
+        "daysPresent": 45,
+        "shareOfAppearances": 0.01485148514851485,
+        "likes": 1408,
+        "reposts": 857,
+        "engagement": 3122,
+        "meanEngagement": 69.37777777777778,
+        "medianEngagement": 64,
+        "longestStreak": 4,
+        "firstDay": "2025-03-26",
+        "lastDay": "2025-12-22"
+      },
+      {
+        "handle": "monde-diplomatique.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:q4q2hko2prboin62shrck5ix/bafkreidg3zq3cnbnrytsaxoemy6gtapydmpaykzs3symq4z63cbvmk4ggi",
+        "appearances": 42,
+        "daysPresent": 42,
+        "shareOfAppearances": 0.013861386138613862,
+        "likes": 932,
+        "reposts": 689,
+        "engagement": 2310,
+        "meanEngagement": 55,
+        "medianEngagement": 43,
+        "longestStreak": 2,
+        "firstDay": "2025-03-30",
+        "lastDay": "2025-12-30"
+      },
+      {
+        "handle": "charliehebdo.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:vm2tsoixg7vsygrolxd4rrho/bafkreibtzaftgx54wwclo7ocd6skgozsbx7jq5m7vyetmkpubyijdhzgf4@jpeg",
+        "appearances": 36,
+        "daysPresent": 36,
+        "shareOfAppearances": 0.011881188118811881,
+        "likes": 1080,
+        "reposts": 492,
+        "engagement": 2064,
+        "meanEngagement": 57.333333333333336,
+        "medianEngagement": 49,
+        "longestStreak": 2,
+        "firstDay": "2025-03-04",
+        "lastDay": "2025-12-30"
+      },
+      {
+        "handle": "pixelsfr.bsky.social",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:ug64elynwv5wsbg6cgr75hc3/bafkreievkg4gk2o65zpv3nb7ioxvifrh4kngwiidew4p7ddx7awtajborq@jpeg",
+        "appearances": 29,
+        "daysPresent": 29,
+        "shareOfAppearances": 0.00957095709570957,
+        "likes": 772,
+        "reposts": 444,
+        "engagement": 1660,
+        "meanEngagement": 57.241379310344826,
+        "medianEngagement": 51,
+        "longestStreak": 3,
+        "firstDay": "2025-04-05",
+        "lastDay": "2025-12-27"
+      },
+      {
+        "handle": "nouvelobs.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:xhye77kvlv7vddwpapebsljj/bafkreicpzhgen5w56sqx33jsnswsjxdtd7yuivwslmsa7knbcftslegjym@jpeg",
+        "appearances": 22,
+        "daysPresent": 22,
+        "shareOfAppearances": 0.007260726072607261,
+        "likes": 433,
+        "reposts": 302,
+        "engagement": 1037,
+        "meanEngagement": 47.13636363636363,
+        "medianEngagement": 42,
+        "longestStreak": 2,
+        "firstDay": "2025-03-10",
+        "lastDay": "2025-12-19"
+      },
+      {
+        "handle": "la-croix.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:lv3e3gevfzmjvjcauffv4sjp/bafkreibuj6usfwybcc44gpjs3uxps3ksswdf6uwklm3tqoi3irnkmhq4ue@jpeg",
+        "appearances": 21,
+        "daysPresent": 21,
+        "shareOfAppearances": 0.006930693069306931,
+        "likes": 674,
+        "reposts": 369,
+        "engagement": 1412,
+        "meanEngagement": 67.23809523809524,
+        "medianEngagement": 53,
+        "longestStreak": 2,
+        "firstDay": "2025-03-31",
+        "lastDay": "2025-11-20"
+      },
+      {
+        "handle": "franceinfo.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:vb7d3zz6khc7zqcg7743eqiq/bafkreiaclqgqttcym2utcynunohawuhc4amnh55zqgizit4cs52ptyjz5q",
+        "appearances": 20,
+        "daysPresent": 20,
+        "shareOfAppearances": 0.006600660066006601,
+        "likes": 600,
+        "reposts": 398,
+        "engagement": 1396,
+        "meanEngagement": 69.8,
+        "medianEngagement": 53,
+        "longestStreak": 2,
+        "firstDay": "2025-04-11",
+        "lastDay": "2025-12-31"
+      },
+      {
+        "handle": "factuel.afp.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:4ks5wkubjfcbgxvphqkd3wxm/bafkreie6j7nhdhgqnycier7gvhwlmyztch4asibacu3k6rlhowbl4tvhme",
+        "appearances": 13,
+        "daysPresent": 13,
+        "shareOfAppearances": 0.0042904290429042905,
+        "likes": 385,
+        "reposts": 222,
+        "engagement": 829,
+        "meanEngagement": 63.76923076923077,
+        "medianEngagement": 55,
+        "longestStreak": 2,
+        "firstDay": "2025-06-06",
+        "lastDay": "2025-12-16"
+      },
+      {
+        "handle": "courrierinter.bsky.social",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:kfygevef2pjjsyu7dfd6xpxi/bafkreidtpw344uym7ilh7mghqhjcdcvvzrhjfi2ovdzp4ag44wrd63vwqq@jpeg",
+        "appearances": 12,
+        "daysPresent": 12,
+        "shareOfAppearances": 0.0039603960396039604,
+        "likes": 266,
+        "reposts": 174,
+        "engagement": 614,
+        "meanEngagement": 51.166666666666664,
+        "medianEngagement": 32,
+        "longestStreak": 2,
+        "firstDay": "2025-03-08",
+        "lastDay": "2025-12-10"
+      },
+      {
+        "handle": "larevuedesmedias.ina.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:g6bs5amikddbqgq2idp5yo5d/bafkreif7dnriwkj6fyfyuuj6ynkpfjhtlk5b5vfupfwttk2tqdfuoqjnxy",
+        "appearances": 7,
+        "daysPresent": 7,
+        "shareOfAppearances": 0.0023102310231023103,
+        "likes": 331,
+        "reposts": 282,
+        "engagement": 895,
+        "meanEngagement": 127.85714285714286,
+        "medianEngagement": 71,
+        "longestStreak": 2,
+        "firstDay": "2025-05-12",
+        "lastDay": "2025-11-20"
+      },
+      {
+        "handle": "sudouest.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:qtupmmogj72y37n7pl4u736w/bafkreicmucosl2v2lvuetye2p6fccp52roz74wc7xwoaznbpuhuqnjcis4",
+        "appearances": 7,
+        "daysPresent": 7,
+        "shareOfAppearances": 0.0023102310231023103,
+        "likes": 447,
+        "reposts": 161,
+        "engagement": 769,
+        "meanEngagement": 109.85714285714286,
+        "medianEngagement": 73,
+        "longestStreak": 1,
+        "firstDay": "2025-05-29",
+        "lastDay": "2025-11-06"
+      },
+      {
+        "handle": "lavoixdunord.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:5gboqophxgbh7htucfhyt5gb/bafkreihzviidt3sw6du4gs3c2jasyys244xo45uiqjsjywahc44tp3lfnm",
+        "appearances": 7,
+        "daysPresent": 7,
+        "shareOfAppearances": 0.0023102310231023103,
+        "likes": 107,
+        "reposts": 92,
+        "engagement": 291,
+        "meanEngagement": 41.57142857142857,
+        "medianEngagement": 39,
+        "longestStreak": 1,
+        "firstDay": "2025-04-30",
+        "lastDay": "2025-12-21"
+      },
+      {
+        "handle": "lexpress.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:fpambcnvhstbckgv23fh7rem/bafkreifvlmhy6tcv7lehnsm7brbcxgu534oohzyxafc45jcnundpwvwjei",
+        "appearances": 4,
+        "daysPresent": 4,
+        "shareOfAppearances": 0.0013201320132013201,
+        "likes": 172,
+        "reposts": 92,
+        "engagement": 356,
+        "meanEngagement": 89,
+        "medianEngagement": 72,
+        "longestStreak": 1,
+        "firstDay": "2025-05-03",
+        "lastDay": "2025-11-23"
+      },
+      {
+        "handle": "bfmtv.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:wb4ovhhcrif6cp66oe2pqx7i/bafkreic3fjfw4c2hbqailogxb2nusnspddwczt5bhyib3enp5qxl5bslla@jpeg",
+        "appearances": 4,
+        "daysPresent": 4,
+        "shareOfAppearances": 0.0013201320132013201,
+        "likes": 74,
+        "reposts": 72,
+        "engagement": 218,
+        "meanEngagement": 54.5,
+        "medianEngagement": 42,
+        "longestStreak": 1,
+        "firstDay": "2025-09-24",
+        "lastDay": "2025-12-05"
+      },
+      {
+        "handle": "lvslmedia.bsky.social",
+        "avatarUrl": "",
+        "appearances": 3,
+        "daysPresent": 3,
+        "shareOfAppearances": 0.0009900990099009901,
+        "likes": 232,
+        "reposts": 82,
+        "engagement": 396,
+        "meanEngagement": 132,
+        "medianEngagement": 122,
+        "longestStreak": 1,
+        "firstDay": "2025-06-25",
+        "lastDay": "2025-08-30"
+      },
+      {
+        "handle": "lefigaro.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:znu3bmhx5mx2icucilix5rpa/bafkreibrqh3inyl7cmhttheihnjznawqxo62v2k5x7ukwc3xgkvh72w4aq@jpeg",
+        "appearances": 3,
+        "daysPresent": 3,
+        "shareOfAppearances": 0.0009900990099009901,
+        "likes": 86,
+        "reposts": 26,
+        "engagement": 138,
+        "meanEngagement": 46,
+        "medianEngagement": 38,
+        "longestStreak": 1,
+        "firstDay": "2025-03-16",
+        "lastDay": "2025-08-31"
+      },
+      {
+        "handle": "usbeketrica.bsky.social",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:n3fbgyh3jyfgheysmd6bftok/bafkreihemxjfeld2bgjctw4flmrlgtrn7ubps2srt7hwo5cggri4aajbh4",
+        "appearances": 1,
+        "daysPresent": 1,
+        "shareOfAppearances": 0.00033003300330033004,
+        "likes": 30,
+        "reposts": 22,
+        "engagement": 74,
+        "meanEngagement": 74,
+        "medianEngagement": 74,
+        "longestStreak": 1,
+        "firstDay": "2025-03-15",
+        "lastDay": "2025-03-15"
+      },
+      {
+        "handle": "contexte.com",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:2v5gqgdyjqv4xtrg7iax6mwf/bafkreibo3s5u6uhmogno47roaf3j2pc7pmz4375sw7o5eor7mb4demvij4",
+        "appearances": 1,
+        "daysPresent": 1,
+        "shareOfAppearances": 0.00033003300330033004,
+        "likes": 16,
+        "reposts": 16,
+        "engagement": 48,
+        "meanEngagement": 48,
+        "medianEngagement": 48,
+        "longestStreak": 1,
+        "firstDay": "2025-07-28",
+        "lastDay": "2025-07-28"
+      },
+      {
+        "handle": "lepoint.fr",
+        "avatarUrl": "https://cdn.bsky.app/img/avatar/plain/did:plc:aixwsdaeubfrxedelxe7rqwq/bafkreidcnybv5hzc3euw26cpxmodam6y3qsf5w6imxh6asax43a4mgrcoq@jpeg",
+        "appearances": 1,
+        "daysPresent": 1,
+        "shareOfAppearances": 0.00033003300330033004,
+        "likes": 19,
+        "reposts": 13,
+        "engagement": 45,
+        "meanEngagement": 45,
+        "medianEngagement": 45,
+        "longestStreak": 1,
+        "firstDay": "2025-07-18",
+        "lastDay": "2025-07-18"
+      }
+    ],
+    "monthly": [
+      {
+        "month": "2025-03",
+        "byHandle": {
+          "afp.com": 56,
+          "franceculture.fr": 26,
+          "liberation.fr": 28,
+          "lemonde.fr": 28,
+          "mediapart.fr": 28,
+          "humanite.fr": 28,
+          "charliehebdo.fr": 6,
+          "leparisien.fr": 7,
+          "huffingtonpost.fr": 4,
+          "lecanardenchaine.fr": 25,
+          "france24.com": 9,
+          "rfi.fr": 5,
+          "franceinter.fr": 4,
+          "courrierinter.bsky.social": 1,
+          "artefr.bsky.social": 11,
+          "nouvelobs.com": 1,
+          "telerama.bsky.social": 8,
+          "usbeketrica.bsky.social": 1,
+          "lefigaro.fr": 1,
+          "ouest-france.fr": 1,
+          "monde-diplomatique.fr": 1,
+          "la-croix.com": 1
+        }
+      },
+      {
+        "month": "2025-04",
+        "byHandle": {
+          "mediapart.fr": 30,
+          "afp.com": 55,
+          "humanite.fr": 28,
+          "liberation.fr": 30,
+          "lecanardenchaine.fr": 28,
+          "franceculture.fr": 27,
+          "lemonde.fr": 30,
+          "monde-diplomatique.fr": 3,
+          "leparisien.fr": 6,
+          "artefr.bsky.social": 18,
+          "telerama.bsky.social": 6,
+          "france24.com": 8,
+          "charliehebdo.fr": 2,
+          "pixelsfr.bsky.social": 6,
+          "rfi.fr": 6,
+          "huffingtonpost.fr": 5,
+          "franceinter.fr": 5,
+          "franceinfo.fr": 2,
+          "lefigaro.fr": 1,
+          "ouest-france.fr": 2,
+          "la-croix.com": 1,
+          "lavoixdunord.fr": 1
+        }
+      },
+      {
+        "month": "2025-05",
+        "byHandle": {
+          "lecanardenchaine.fr": 27,
+          "liberation.fr": 31,
+          "mediapart.fr": 30,
+          "humanite.fr": 30,
+          "lemonde.fr": 30,
+          "huffingtonpost.fr": 9,
+          "franceculture.fr": 24,
+          "afp.com": 55,
+          "artefr.bsky.social": 21,
+          "leparisien.fr": 8,
+          "pixelsfr.bsky.social": 3,
+          "ouest-france.fr": 2,
+          "lexpress.fr": 3,
+          "nouvelobs.com": 2,
+          "rfi.fr": 5,
+          "france24.com": 5,
+          "franceinter.fr": 6,
+          "lavoixdunord.fr": 1,
+          "la-croix.com": 4,
+          "charliehebdo.fr": 3,
+          "telerama.bsky.social": 6,
+          "larevuedesmedias.ina.fr": 1,
+          "franceinfo.fr": 1,
+          "monde-diplomatique.fr": 2,
+          "sudouest.fr": 1
+        }
+      },
+      {
+        "month": "2025-06",
+        "byHandle": {
+          "liberation.fr": 30,
+          "humanite.fr": 30,
+          "franceculture.fr": 27,
+          "mediapart.fr": 30,
+          "lemonde.fr": 29,
+          "afp.com": 29,
+          "lecanardenchaine.fr": 23,
+          "monde-diplomatique.fr": 5,
+          "rfi.fr": 11,
+          "france24.com": 14,
+          "artefr.bsky.social": 16,
+          "la-croix.com": 5,
+          "telerama.bsky.social": 9,
+          "ouest-france.fr": 8,
+          "charliehebdo.fr": 1,
+          "franceinter.fr": 4,
+          "nouvelobs.com": 6,
+          "sudouest.fr": 1,
+          "factuel.afp.com": 2,
+          "huffingtonpost.fr": 11,
+          "leparisien.fr": 5,
+          "pixelsfr.bsky.social": 1,
+          "lvslmedia.bsky.social": 1,
+          "lavoixdunord.fr": 1,
+          "larevuedesmedias.ina.fr": 1
+        }
+      },
+      {
+        "month": "2025-07",
+        "byHandle": {
+          "mediapart.fr": 31,
+          "lemonde.fr": 31,
+          "lecanardenchaine.fr": 28,
+          "larevuedesmedias.ina.fr": 1,
+          "ouest-france.fr": 5,
+          "humanite.fr": 31,
+          "liberation.fr": 31,
+          "afp.com": 31,
+          "artefr.bsky.social": 17,
+          "france24.com": 14,
+          "franceculture.fr": 23,
+          "nouvelobs.com": 3,
+          "charliehebdo.fr": 3,
+          "franceinfo.fr": 2,
+          "huffingtonpost.fr": 10,
+          "monde-diplomatique.fr": 7,
+          "leparisien.fr": 6,
+          "rfi.fr": 14,
+          "telerama.bsky.social": 3,
+          "factuel.afp.com": 1,
+          "franceinter.fr": 8,
+          "pixelsfr.bsky.social": 2,
+          "la-croix.com": 1,
+          "sudouest.fr": 1,
+          "courrierinter.bsky.social": 2,
+          "lepoint.fr": 1,
+          "lvslmedia.bsky.social": 1,
+          "lavoixdunord.fr": 1,
+          "contexte.com": 1
+        }
+      },
+      {
+        "month": "2025-08",
+        "byHandle": {
+          "liberation.fr": 31,
+          "afp.com": 31,
+          "lecanardenchaine.fr": 27,
+          "mediapart.fr": 31,
+          "humanite.fr": 29,
+          "france24.com": 12,
+          "lemonde.fr": 31,
+          "ouest-france.fr": 1,
+          "artefr.bsky.social": 18,
+          "leparisien.fr": 15,
+          "franceculture.fr": 30,
+          "rfi.fr": 11,
+          "charliehebdo.fr": 4,
+          "la-croix.com": 3,
+          "franceinter.fr": 5,
+          "factuel.afp.com": 2,
+          "monde-diplomatique.fr": 5,
+          "huffingtonpost.fr": 8,
+          "franceinfo.fr": 3,
+          "pixelsfr.bsky.social": 3,
+          "courrierinter.bsky.social": 1,
+          "telerama.bsky.social": 6,
+          "nouvelobs.com": 1,
+          "lvslmedia.bsky.social": 1,
+          "lefigaro.fr": 1
+        }
+      },
+      {
+        "month": "2025-09",
+        "byHandle": {
+          "franceinter.fr": 7,
+          "liberation.fr": 30,
+          "humanite.fr": 29,
+          "lemonde.fr": 30,
+          "mediapart.fr": 30,
+          "lecanardenchaine.fr": 26,
+          "franceculture.fr": 25,
+          "afp.com": 30,
+          "rfi.fr": 8,
+          "artefr.bsky.social": 15,
+          "factuel.afp.com": 1,
+          "franceinfo.fr": 6,
+          "huffingtonpost.fr": 13,
+          "leparisien.fr": 8,
+          "france24.com": 11,
+          "larevuedesmedias.ina.fr": 1,
+          "courrierinter.bsky.social": 4,
+          "telerama.bsky.social": 6,
+          "pixelsfr.bsky.social": 2,
+          "nouvelobs.com": 3,
+          "charliehebdo.fr": 1,
+          "ouest-france.fr": 7,
+          "la-croix.com": 3,
+          "monde-diplomatique.fr": 2,
+          "sudouest.fr": 1,
+          "bfmtv.com": 1
+        }
+      },
+      {
+        "month": "2025-10",
+        "byHandle": {
+          "afp.com": 31,
+          "mediapart.fr": 31,
+          "lemonde.fr": 31,
+          "lecanardenchaine.fr": 31,
+          "humanite.fr": 30,
+          "liberation.fr": 31,
+          "huffingtonpost.fr": 7,
+          "france24.com": 12,
+          "telerama.bsky.social": 11,
+          "artefr.bsky.social": 18,
+          "franceculture.fr": 25,
+          "franceinfo.fr": 3,
+          "leparisien.fr": 11,
+          "sudouest.fr": 1,
+          "franceinter.fr": 2,
+          "bfmtv.com": 1,
+          "ouest-france.fr": 7,
+          "rfi.fr": 8,
+          "charliehebdo.fr": 5,
+          "monde-diplomatique.fr": 6,
+          "factuel.afp.com": 3,
+          "pixelsfr.bsky.social": 2,
+          "larevuedesmedias.ina.fr": 1,
+          "courrierinter.bsky.social": 1,
+          "la-croix.com": 1
+        }
+      },
+      {
+        "month": "2025-11",
+        "byHandle": {
+          "afp.com": 29,
+          "lecanardenchaine.fr": 26,
+          "telerama.bsky.social": 15,
+          "mediapart.fr": 30,
+          "lemonde.fr": 30,
+          "liberation.fr": 30,
+          "leparisien.fr": 10,
+          "monde-diplomatique.fr": 5,
+          "humanite.fr": 29,
+          "huffingtonpost.fr": 4,
+          "artefr.bsky.social": 16,
+          "franceculture.fr": 26,
+          "pixelsfr.bsky.social": 3,
+          "rfi.fr": 8,
+          "nouvelobs.com": 3,
+          "sudouest.fr": 2,
+          "france24.com": 11,
+          "ouest-france.fr": 6,
+          "charliehebdo.fr": 4,
+          "courrierinter.bsky.social": 2,
+          "franceinfo.fr": 1,
+          "larevuedesmedias.ina.fr": 2,
+          "factuel.afp.com": 2,
+          "la-croix.com": 2,
+          "lavoixdunord.fr": 1,
+          "lexpress.fr": 1,
+          "bfmtv.com": 1,
+          "franceinter.fr": 1
+        }
+      },
+      {
+        "month": "2025-12",
+        "byHandle": {
+          "mediapart.fr": 31,
+          "afp.com": 31,
+          "artefr.bsky.social": 17,
+          "franceculture.fr": 25,
+          "liberation.fr": 31,
+          "humanite.fr": 31,
+          "lemonde.fr": 31,
+          "ouest-france.fr": 6,
+          "franceinter.fr": 4,
+          "telerama.bsky.social": 8,
+          "lecanardenchaine.fr": 26,
+          "nouvelobs.com": 3,
+          "factuel.afp.com": 2,
+          "monde-diplomatique.fr": 6,
+          "france24.com": 14,
+          "bfmtv.com": 1,
+          "leparisien.fr": 10,
+          "rfi.fr": 6,
+          "huffingtonpost.fr": 8,
+          "franceinfo.fr": 2,
+          "pixelsfr.bsky.social": 7,
+          "courrierinter.bsky.social": 1,
+          "charliehebdo.fr": 7,
+          "lavoixdunord.fr": 2
+        }
+      }
+    ],
+    "distribution": {
+      "likes": {
+        "min": 1,
+        "q1": 30,
+        "median": 53,
+        "q3": 89,
+        "max": 1541
+      },
+      "reposts": {
+        "min": 5,
+        "q1": 16,
+        "median": 26,
+        "q3": 44,
+        "max": 1248
+      },
+      "engagement": {
+        "min": 14,
+        "q1": 65,
+        "median": 107,
+        "q3": 173,
+        "max": 3784
+      }
+    },
+    "concentration": {
+      "top3Share": 0.3244224422442244,
+      "top10Share": 0.8141914191419142
+    },
+    "clock": {
+      "byHour": [
+        19,
+        15,
+        23,
+        35,
+        128,
+        220,
+        237,
+        218,
+        233,
+        230,
+        263,
+        217,
+        175,
+        157,
+        176,
+        149,
+        160,
+        161,
+        92,
+        55,
+        8,
+        0,
+        37,
+        22
+      ],
+      "byWeekday": [
+        428,
+        437,
+        435,
+        441,
+        430,
+        434,
+        425
+      ]
+    }
+  },
+  "charts": {
+    "trends": [
+      {
+        "handle": "afp.com",
+        "path": "M0,0L6.67,0.21L13.33,0.21L20,5.79L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.79L60,5.36"
+      },
+      {
+        "handle": "liberation.fr",
+        "path": "M0,6L6.67,5.57L13.33,5.36L20,5.57L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.57L60,5.36"
+      },
+      {
+        "handle": "mediapart.fr",
+        "path": "M0,6L6.67,5.57L13.33,5.57L20,5.57L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.57L60,5.36"
+      },
+      {
+        "handle": "lemonde.fr",
+        "path": "M0,6L6.67,5.57L13.33,5.57L20,5.79L26.67,5.36L33.33,5.36L40,5.57L46.67,5.36L53.33,5.57L60,5.36"
+      },
+      {
+        "handle": "humanite.fr",
+        "path": "M0,6L6.67,6L13.33,5.57L20,5.57L26.67,5.36L33.33,5.79L40,5.79L46.67,5.57L53.33,5.79L60,5.36"
+      },
+      {
+        "handle": "lecanardenchaine.fr",
+        "path": "M0,6.64L6.67,6L13.33,6.21L20,7.07L26.67,6L33.33,6.21L40,6.43L46.67,5.36L53.33,6.43L60,6.43"
+      },
+      {
+        "handle": "franceculture.fr",
+        "path": "M0,6.43L6.67,6.21L13.33,6.86L20,6.21L26.67,7.07L33.33,5.57L40,6.64L46.67,6.64L53.33,6.43L60,6.64"
+      },
+      {
+        "handle": "artefr.bsky.social",
+        "path": "M0,9.64L6.67,8.14L13.33,7.5L20,8.57L26.67,8.36L33.33,8.14L40,8.79L46.67,8.14L53.33,8.57L60,8.36"
+      },
+      {
+        "handle": "france24.com",
+        "path": "M0,10.07L6.67,10.29L13.33,10.93L20,9L26.67,9L33.33,9.43L40,9.64L46.67,9.43L53.33,9.64L60,9"
+      },
+      {
+        "handle": "leparisien.fr",
+        "path": "M0,10.5L6.67,10.71L13.33,10.29L20,10.93L26.67,10.71L33.33,8.79L40,10.29L46.67,9.64L53.33,9.86L60,9.86"
+      },
+      {
+        "handle": "rfi.fr",
+        "path": "M0,10.93L6.67,10.71L13.33,10.93L20,9.64L26.67,9L33.33,9.64L40,10.29L46.67,10.29L53.33,10.29L60,10.71"
+      },
+      {
+        "handle": "huffingtonpost.fr",
+        "path": "M0,11.14L6.67,10.93L13.33,10.07L20,9.64L26.67,9.86L33.33,10.29L40,9.21L46.67,10.5L53.33,11.14L60,10.29"
+      },
+      {
+        "handle": "telerama.bsky.social",
+        "path": "M0,10.29L6.67,10.71L13.33,10.71L20,10.07L26.67,11.36L33.33,10.71L40,10.71L46.67,9.64L53.33,8.79L60,10.29"
+      },
+      {
+        "handle": "franceinter.fr",
+        "path": "M0,11.14L6.67,10.93L13.33,10.71L20,11.14L26.67,10.29L33.33,10.93L40,10.5L46.67,11.57L53.33,11.79L60,11.14"
+      },
+      {
+        "handle": "ouest-france.fr",
+        "path": "M0,11.79L6.67,11.57L13.33,11.57L20,10.29L26.67,10.93L33.33,11.79L40,10.5L46.67,10.5L53.33,10.71L60,10.71"
+      },
+      {
+        "handle": "monde-diplomatique.fr",
+        "path": "M0,11.79L6.67,11.36L13.33,11.57L20,10.93L26.67,10.5L33.33,10.93L40,11.57L46.67,10.71L53.33,10.93L60,10.71"
+      },
+      {
+        "handle": "charliehebdo.fr",
+        "path": "M0,10.71L6.67,11.57L13.33,11.36L20,11.79L26.67,11.36L33.33,11.14L40,11.79L46.67,10.93L53.33,11.14L60,10.5"
+      },
+      {
+        "handle": "pixelsfr.bsky.social",
+        "path": "M0,12L6.67,10.71L13.33,11.36L20,11.79L26.67,11.57L33.33,11.36L40,11.57L46.67,11.57L53.33,11.36L60,10.5"
+      },
+      {
+        "handle": "nouvelobs.com",
+        "path": "M0,11.79L6.67,12L13.33,11.57L20,10.71L26.67,11.36L33.33,11.79L40,11.36L46.67,12L53.33,11.36L60,11.36"
+      },
+      {
+        "handle": "la-croix.com",
+        "path": "M0,11.79L6.67,11.79L13.33,11.14L20,10.93L26.67,11.79L33.33,11.36L40,11.36L46.67,11.79L53.33,11.57L60,12"
+      },
+      {
+        "handle": "franceinfo.fr",
+        "path": "M0,12L6.67,11.57L13.33,11.79L20,12L26.67,11.57L33.33,11.36L40,10.71L46.67,11.36L53.33,11.79L60,11.57"
+      },
+      {
+        "handle": "factuel.afp.com",
+        "path": "M0,12L6.67,12L13.33,12L20,11.57L26.67,11.79L33.33,11.57L40,11.79L46.67,11.36L53.33,11.57L60,11.57"
+      },
+      {
+        "handle": "courrierinter.bsky.social",
+        "path": "M0,11.79L6.67,12L13.33,12L20,12L26.67,11.57L33.33,11.79L40,11.14L46.67,11.79L53.33,11.57L60,11.79"
+      },
+      {
+        "handle": "larevuedesmedias.ina.fr",
+        "path": "M0,12L6.67,12L13.33,11.79L20,11.79L26.67,11.79L33.33,12L40,11.79L46.67,11.79L53.33,11.57L60,12"
+      },
+      {
+        "handle": "sudouest.fr",
+        "path": "M0,12L6.67,12L13.33,11.79L20,11.79L26.67,11.79L33.33,12L40,11.79L46.67,11.79L53.33,11.57L60,12"
+      },
+      {
+        "handle": "lavoixdunord.fr",
+        "path": "M0,12L6.67,11.79L13.33,11.79L20,11.79L26.67,11.79L33.33,12L40,12L46.67,12L53.33,11.79L60,11.57"
+      },
+      {
+        "handle": "lexpress.fr",
+        "path": "M0,12L6.67,12L13.33,11.36L20,12L26.67,12L33.33,12L40,12L46.67,12L53.33,11.79L60,12"
+      },
+      {
+        "handle": "bfmtv.com",
+        "path": "M0,12L6.67,12L13.33,12L20,12L26.67,12L33.33,12L40,11.79L46.67,11.79L53.33,11.79L60,11.79"
+      },
+      {
+        "handle": "lvslmedia.bsky.social",
+        "path": "M0,12L6.67,12L13.33,12L20,11.79L26.67,11.79L33.33,11.79L40,12L46.67,12L53.33,12L60,12"
+      },
+      {
+        "handle": "lefigaro.fr",
+        "path": "M0,11.79L6.67,11.79L13.33,12L20,12L26.67,12L33.33,11.79L40,12L46.67,12L53.33,12L60,12"
+      },
+      {
+        "handle": "usbeketrica.bsky.social",
+        "path": "M0,11.79L6.67,12L13.33,12L20,12L26.67,12L33.33,12L40,12L46.67,12L53.33,12L60,12"
+      },
+      {
+        "handle": "contexte.com",
+        "path": "M0,12L6.67,12L13.33,12L20,12L26.67,11.79L33.33,12L40,12L46.67,12L53.33,12L60,12"
+      },
+      {
+        "handle": "lepoint.fr",
+        "path": "M0,12L6.67,12L13.33,12L20,12L26.67,11.79L33.33,12L40,12L46.67,12L53.33,12L60,12"
+      }
+    ],
+    "trendMax": 56,
+    "clock": {
+      "width": 100,
+      "height": 50,
+      "bars": [
+        {
+          "label": "00h",
+          "value": 19,
+          "x": 0.83,
+          "y": 46.39,
+          "width": 3.31,
+          "height": 3.61
+        },
+        {
+          "label": "01h",
+          "value": 15,
+          "x": 4.96,
+          "y": 47.15,
+          "width": 3.31,
+          "height": 2.85
+        },
+        {
+          "label": "02h",
+          "value": 23,
+          "x": 9.09,
+          "y": 45.63,
+          "width": 3.31,
+          "height": 4.37
+        },
+        {
+          "label": "03h",
+          "value": 35,
+          "x": 13.22,
+          "y": 43.35,
+          "width": 3.31,
+          "height": 6.65
+        },
+        {
+          "label": "04h",
+          "value": 128,
+          "x": 17.36,
+          "y": 25.67,
+          "width": 3.31,
+          "height": 24.33
+        },
+        {
+          "label": "05h",
+          "value": 220,
+          "x": 21.49,
+          "y": 8.17,
+          "width": 3.31,
+          "height": 41.83
+        },
+        {
+          "label": "06h",
+          "value": 237,
+          "x": 25.62,
+          "y": 4.94,
+          "width": 3.31,
+          "height": 45.06
+        },
+        {
+          "label": "07h",
+          "value": 218,
+          "x": 29.75,
+          "y": 8.56,
+          "width": 3.31,
+          "height": 41.44
+        },
+        {
+          "label": "08h",
+          "value": 233,
+          "x": 33.88,
+          "y": 5.7,
+          "width": 3.31,
+          "height": 44.3
+        },
+        {
+          "label": "09h",
+          "value": 230,
+          "x": 38.02,
+          "y": 6.27,
+          "width": 3.31,
+          "height": 43.73
+        },
+        {
+          "label": "10h",
+          "value": 263,
+          "x": 42.15,
+          "y": 0,
+          "width": 3.31,
+          "height": 50
+        },
+        {
+          "label": "11h",
+          "value": 217,
+          "x": 46.28,
+          "y": 8.75,
+          "width": 3.31,
+          "height": 41.25
+        },
+        {
+          "label": "12h",
+          "value": 175,
+          "x": 50.41,
+          "y": 16.73,
+          "width": 3.31,
+          "height": 33.27
+        },
+        {
+          "label": "13h",
+          "value": 157,
+          "x": 54.55,
+          "y": 20.15,
+          "width": 3.31,
+          "height": 29.85
+        },
+        {
+          "label": "14h",
+          "value": 176,
+          "x": 58.68,
+          "y": 16.54,
+          "width": 3.31,
+          "height": 33.46
+        },
+        {
+          "label": "15h",
+          "value": 149,
+          "x": 62.81,
+          "y": 21.67,
+          "width": 3.31,
+          "height": 28.33
+        },
+        {
+          "label": "16h",
+          "value": 160,
+          "x": 66.94,
+          "y": 19.58,
+          "width": 3.31,
+          "height": 30.42
+        },
+        {
+          "label": "17h",
+          "value": 161,
+          "x": 71.07,
+          "y": 19.39,
+          "width": 3.31,
+          "height": 30.61
+        },
+        {
+          "label": "18h",
+          "value": 92,
+          "x": 75.21,
+          "y": 32.51,
+          "width": 3.31,
+          "height": 17.49
+        },
+        {
+          "label": "19h",
+          "value": 55,
+          "x": 79.34,
+          "y": 39.54,
+          "width": 3.31,
+          "height": 10.46
+        },
+        {
+          "label": "20h",
+          "value": 8,
+          "x": 83.47,
+          "y": 48.48,
+          "width": 3.31,
+          "height": 1.52
+        },
+        {
+          "label": "21h",
+          "value": 0,
+          "x": 87.6,
+          "y": 50,
+          "width": 3.31,
+          "height": 0
+        },
+        {
+          "label": "22h",
+          "value": 37,
+          "x": 91.74,
+          "y": 42.97,
+          "width": 3.31,
+          "height": 7.03
+        },
+        {
+          "label": "23h",
+          "value": 22,
+          "x": 95.87,
+          "y": 45.82,
+          "width": 3.31,
+          "height": 4.18
+        }
+      ],
+      "ticks": [
+        {
+          "value": 0,
+          "position": 50,
+          "label": "0"
+        },
+        {
+          "value": 50,
+          "position": 40.49,
+          "label": "50"
+        },
+        {
+          "value": 100,
+          "position": 30.99,
+          "label": "100"
+        },
+        {
+          "value": 150,
+          "position": 21.48,
+          "label": "150"
+        },
+        {
+          "value": 200,
+          "position": 11.98,
+          "label": "200"
+        },
+        {
+          "value": 250,
+          "position": 2.47,
+          "label": "250"
+        }
+      ]
+    }
+  }
+}

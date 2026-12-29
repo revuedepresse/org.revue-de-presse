@@ -9,6 +9,7 @@
 //
 // Without --write it reports and changes nothing.
 
+import { avatarsIn } from '../utils/avatar-fields';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,6 @@ import { join } from 'node:path';
 const ASSETS = 'server/assets/revue-de-l-annee';
 const PROFILE = 'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile';
 
-type Node = Record<string, unknown> | unknown[] | unknown;
 
 const answers = async (url: string): Promise<boolean> => {
   try {
@@ -43,23 +43,6 @@ const avatarOf = async (handle: string): Promise<string | undefined> => {
   return profile.avatar === undefined ? undefined : asThumbnail(profile.avatar);
 };
 
-const walk = (node: Node, seen: (handle: string, avatar: string) => void): void => {
-  if (Array.isArray(node)) {
-    for (const one of node) walk(one, seen);
-
-    return;
-  }
-
-  if (node === null || typeof node !== 'object') return;
-
-  const entry = node as Record<string, unknown>;
-
-  if (typeof entry.handle === 'string' && typeof entry.avatar === 'string' && entry.avatar !== '') {
-    seen(entry.handle, entry.avatar);
-  }
-
-  for (const one of Object.values(entry)) walk(one, seen);
-};
 
 const run = async (): Promise<void> => {
   const write = process.argv.includes('--write');
@@ -67,7 +50,7 @@ const run = async (): Promise<void> => {
   const stored = new Map<string, Set<string>>();
 
   for (const name of files) {
-    walk(JSON.parse(readFileSync(join(ASSETS, name), 'utf8')), (handle, avatar) => {
+    avatarsIn(JSON.parse(readFileSync(join(ASSETS, name), 'utf8')), (handle, avatar) => {
       stored.set(handle, (stored.get(handle) ?? new Set()).add(avatar));
     });
   }
