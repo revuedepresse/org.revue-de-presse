@@ -1,4 +1,4 @@
-import { handleToDisplayName } from './displayNames.ts';
+import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames';
 
 export function handleToHashtag(handle: string): string {
   const display = handleToDisplayName(handle);

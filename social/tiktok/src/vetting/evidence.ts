@@ -1,4 +1,4 @@
-export const OEMBED_ENDPOINT = 'https://www.tiktok.com/oembed';
+import type { PlatformDescriptor } from './platforms.ts';
 
 // Pages an outlet is likely to declare its accounts on, tried in this order.
 export const DECLARATION_PATHS = ['/', '/about', '/about-us', '/contact'];
@@ -30,11 +30,9 @@ export type Evidence = {
   pagesFailed: string[];
 };
 
-const PROFILE_LINK = /tiktok\.com\/@([A-Za-z0-9_.]{1,24})/g;
-
-export function usernamesIn(html: string): string[] {
+export function usernamesIn(html: string, descriptor: PlatformDescriptor): string[] {
   const found = new Set<string>();
-  for (const [, username] of html.matchAll(PROFILE_LINK)) {
+  for (const [, username] of html.matchAll(descriptor.profileLink)) {
     if (username !== undefined) found.add(username.replace(/\.$/, '').toLowerCase());
   }
   return [...found];
@@ -42,14 +40,10 @@ export function usernamesIn(html: string): string[] {
 
 // schema.org puts an organisation's own profiles in sameAs, which is a
 // stronger claim than a link anywhere on the page.
-export function sameAsUsernames(html: string): string[] {
+export function sameAsUsernames(html: string, descriptor: PlatformDescriptor): string[] {
   const found = new Set<string>();
   for (const [, block] of html.matchAll(/"sameAs"\s*:\s*(\[[^\]]*\])/g)) {
-    for (const username of usernamesIn(block ?? '')) found.add(username);
+    for (const username of usernamesIn(block ?? '', descriptor)) found.add(username);
   }
   return [...found];
-}
-
-export function oembedUrlFor(username: string): string {
-  return `${OEMBED_ENDPOINT}?url=${encodeURIComponent(`https://www.tiktok.com/@${username}`)}`;
 }

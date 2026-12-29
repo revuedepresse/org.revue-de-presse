@@ -3,6 +3,7 @@ import { chosenUsernames, confirmChosenAccount } from '../src/vetting/confirmCho
 import type { Evidence } from '../src/vetting/evidence.ts';
 import type { Proposal } from '../src/vetting/judge.ts';
 import type { TikTokAccount } from '../src/tiktokMentions.ts';
+import { THREADS, TIKTOK } from '../src/vetting/platforms.ts';
 
 const CHOSEN: Record<string, TikTokAccount> = {
   'artefr.bsky.social': {
@@ -41,7 +42,7 @@ describe('confirming the account a person chose', () => {
     const confirmed = confirmChosenAccount(
       undecided,
       evidenceWith([{ username: 'artefr', exists: true, authorName: 'ARTE' }]),
-      CHOSEN,
+      CHOSEN, TIKTOK,
     );
 
     expect(confirmed?.username).toBe('artefr');
@@ -56,9 +57,22 @@ describe('confirming the account a person chose', () => {
       confirmChosenAccount(
         undecided,
         evidenceWith([{ username: 'artefr', exists: false }]),
-        CHOSEN,
+        CHOSEN, TIKTOK,
       ),
     ).toBeNull();
+  });
+
+  it('keeps a choice the platform refuses to show, claiming no answer', () => {
+    const confirmed = confirmChosenAccount(
+      undecided,
+      evidenceWith([{ username: 'artefr', exists: false }]),
+      CHOSEN,
+      THREADS,
+    );
+
+    expect(confirmed).toMatchObject({ username: 'artefr', official: true, needsJudgement: false });
+    expect(confirmed?.reason).toContain('a person chose @artefr');
+    expect(confirmed?.reason).not.toContain('answers');
   });
 
   it('confirms nothing for a publisher nobody chose for', () => {
@@ -66,7 +80,7 @@ describe('confirming the account a person chose', () => {
       confirmChosenAccount(
         { ...undecided, publisherHandle: 'unknown.bsky.social' },
         evidenceWith([{ username: 'artefr', exists: true }]),
-        CHOSEN,
+        CHOSEN, TIKTOK,
       ),
     ).toBeNull();
   });
@@ -76,7 +90,7 @@ describe('confirming the account a person chose', () => {
       confirmChosenAccount(
         { ...undecided, needsJudgement: false },
         evidenceWith([{ username: 'artefr', exists: true }]),
-        CHOSEN,
+        CHOSEN, TIKTOK,
       ),
     ).toBeNull();
   });

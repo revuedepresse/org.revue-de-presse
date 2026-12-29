@@ -1,6 +1,6 @@
 # @revue-de-presse/social-threads
 
-Groundwork for posting the daily 9:16 scroll capture to Threads.
+Posts the daily 9:16 scroll capture to Threads as a seven-post thread.
 
 Authorization, publishing and the App Review test calls all run from here;
 `make help` lists the targets. The package is registered in
@@ -23,6 +23,60 @@ so a publisher must be told to post in so many words.
 The renders already satisfy the video specification: 1080×1920, H.264, 4:2:0,
 `+faststart`, 30 fps, AAC, inside the 5-minute and 1 GB ceilings.
 
+## The daily thread
+
+    PUBLISHER_LIST=fr pnpm --silent post
+
+This exits with the code in the table below. `make post PUBLISHER_LIST=fr` is
+the same run, but `make` exits 2 whatever failed and only prints the code, as
+`Error <n>`: nothing that acts on the code can go through it.
+
+It takes one list (`fr`, `coop-medias` or `us`) and posts yesterday's thread,
+yesterday being counted in the list's own time zone: run `us` only once the
+day has ended in New York. `DATE_OVERRIDE=YYYY-MM-DD` picks another day.
+
+Only `PUBLISH_MODE=live` publishes. Otherwise the run reads the day's sidecar
+and render, prints the seven posts and the address the video would have, and
+stages, records and publishes nothing.
+
+A live run, each step refusing without the one before it:
+
+1. reads the sidecar the TikTok publisher wrote for that day and list;
+2. finds the render beside it;
+3. copies it into `THREADS_MEDIA_DIR`;
+4. checks that its address under `THREADS_MEDIA_BASE_URL` answers 200 with a
+   video content type, without following redirects;
+5. asks the API for the vetted Threads accounts, and goes on without mentions
+   if it cannot;
+6. renders and publishes the thread.
+
+It also refreshes the access token, and removes staged videos older than a
+week. The record of what has been published is `threads-state.json` in
+`THREADS_RENDER_DIR`: run as an account that can rewrite it.
+
+That account must also be able to rewrite `.env.local`, which the token
+refresh replaces through a temporary file beside it, so this directory has to
+be writable too. If it cannot, the run only warns, and the token expires weeks
+later.
+
+| Code | Meaning |
+|---|---|
+| 0 | published, or dry run printed |
+| 1 | publishing failed, or an unexpected error |
+| 2 | the environment or the list is invalid; nothing was done |
+| 3 | Meta had not finished a container in time; run again |
+| 4 | no sidecar for the day and list, or one that cannot be read or describes another |
+| 5 | the render is missing or empty |
+| 6 | the video could not be staged |
+| 7 | the staged address did not answer 200 with a video |
+| 8 | the thread is already published |
+| 9 | another run holds the thread |
+| 10 | the thread is malformed |
+| 11 | the thread cannot be rendered, for one with too few publications |
+| 12 | the thread's record cannot be read or is inconsistent; needs a person |
+
+The other commands here keep their own codes.
+
 ## Publishing flow
 
 ```
@@ -36,6 +90,27 @@ POST /{threads-user-id}/threads_publish   creation_id=<container id>
 Publishing an already-`PUBLISHED` container returns the existing post id rather
 than duplicating it, so a retry is safe. Quota is 250 posts per rolling 24 h,
 readable at `/{threads-user-id}/threads_publishing_limit`.
+
+## When a day's thread needs a person
+
+A run that was killed leaves a half-published day, and only a run for that
+same date resumes it. The next morning's run is for a new date and will not
+pick it up, so start one for the missed date by hand, promptly, since an
+unpublished container expires. A killed run's lock is honoured for an hour;
+until then a new run is refused.
+
+A day is stuck when Meta refuses to publish a container and the container then
+expires: every run for that day fails on the same container. Nothing replaces
+it automatically, because a wrong guess posts the day twice and a post cannot
+be deleted through the API. Look at the profile first, and edit the state file
+only while no run is in progress. The entry concerned is the one with a null
+`postId`:
+
+- if its post is not on the profile, remove the entry and run again;
+- if it is, set `postId` to the post's id in the Threads API, not the code in
+  the post's web address, or the next reply targets the wrong thing.
+
+Never delete the state file itself: every day in it could then be posted again.
 
 ## Getting the credentials
 

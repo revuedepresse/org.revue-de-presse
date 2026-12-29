@@ -48,6 +48,7 @@ export async function createVideoContainer(params: {
   accessToken: string;
   videoUrl: string;
   text?: string;
+  topicTag?: string;
 }): Promise<string> {
   const body = new URLSearchParams({
     media_type:   'VIDEO',
@@ -56,6 +57,9 @@ export async function createVideoContainer(params: {
   });
   if (params.text !== undefined && params.text !== '') {
     body.set('text', params.text);
+  }
+  if (params.topicTag !== undefined) {
+    body.set('topic_tag', params.topicTag);
   }
 
   const res = await fetch(containerUrl(params.userId), {
@@ -72,12 +76,21 @@ export async function createTextContainer(params: {
   userId: string;
   accessToken: string;
   text: string;
+  topicTag?: string;
+  /** The id of the published post replied to, not of its container. */
+  replyToId?: string;
 }): Promise<string> {
   const body = new URLSearchParams({
     media_type:   'TEXT',
     text:         params.text,
     access_token: params.accessToken,
   });
+  if (params.topicTag !== undefined) {
+    body.set('topic_tag', params.topicTag);
+  }
+  if (params.replyToId !== undefined) {
+    body.set('reply_to_id', params.replyToId);
+  }
 
   const res = await fetch(containerUrl(params.userId), {
     method:  'POST',
