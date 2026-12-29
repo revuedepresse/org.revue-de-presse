@@ -314,9 +314,12 @@ describe('the platform a vetted-accounts call names', () => {
   });
 
   it('lets an unknown-platform refusal reach the caller, not an empty list', async () => {
-    stub(new Response('', { status: 400 }));
+    const fetchMock = stub(new Response('', { status: 400 }));
 
-    await expect(client().fetchVettedAccounts('tikctok' as never))
-      .rejects.toBeInstanceOf(UpstreamError);
+    const failure = await client().fetchVettedAccounts('tikctok' as never).catch((e: unknown) => e);
+
+    expect(new URL(fetchMock.mock.calls[1][0] as string).searchParams.get('platform')).toBe('tikctok');
+    expect(failure).toBeInstanceOf(UpstreamError);
+    expect((failure as UpstreamError).statusCode).toBe(400);
   });
 });
