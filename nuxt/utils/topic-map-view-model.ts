@@ -6,6 +6,7 @@
 // with edge cases — a dot must stay inside the frame whatever its radius — and
 // arithmetic is cheaper to test than a rendering.
 
+import type { MediaHolder } from './media-holders';
 import type { ReadEdge, ReadMap, ReadRegion, ReadYear } from './topic-map-as-read';
 
 // A square, so the projection's two axes keep the same scale: a region twice as
@@ -122,6 +123,8 @@ export type TopicMapView = {
   ties: TopicMapTie[];
   rows: TopicMapRow[];
   groups: TopicMapGroup[];
+  // Who holds the titles drawn here, where the record says.
+  holders?: MediaHolder[];
 };
 
 // What a subject is matched on: the three words it was clustered on, or the
@@ -429,5 +432,6 @@ export const topicMapViewModel = (
     ties,
     rows,
     groups,
+    ...(map.holders === undefined ? {} : { holders: map.holders }),
   };
 };
