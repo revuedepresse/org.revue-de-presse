@@ -309,4 +309,54 @@ describe('a client that has not reloaded yet', () => {
   it('is still refused when it asks for a list that never existed', async () => {
     await expect(ask('medias-belges')).rejects.toMatchObject({ statusCode: 400 });
   });
+
+  it('carries the link card through, so a post that names no address still leads somewhere', async () => {
+    globalThis.$fetch = vi.fn(async () => makeHydraBody([{
+      '@id': '/api/highlights/x',
+      publicationId: 'at://did:plc:alter/app.bsky.feed.post/abc',
+      screenName: 'alternatives-economiques.fr',
+      text: 'L\u2019enseigne Grand Frais affiche une croissance inédite.',
+      reposts: 21,
+      likes: 28,
+      replies: 0,
+      date: '2026-12-28T08:31:00+01:00',
+      url: 'https://bsky.app/p',
+      linkUrl: 'https://www.altereco.media/izo',
+      linkTitle: 'Magasins Grand Frais : les coûts cachés de la perfection en rayon',
+    }]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'b'),
+    }));
+
+    const handler = (await import('./highlights.get')).default;
+    const body: any = await handler(makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
+
+    expect(body.statuses[0].link_url).toBe('https://www.altereco.media/izo');
+    expect(body.statuses[0].link_title).toBe('Magasins Grand Frais : les coûts cachés de la perfection en rayon');
+  });
+
+  it('leaves the link fields out for a post that carries no card', async () => {
+    globalThis.$fetch = vi.fn(async () => makeHydraBody([{
+      '@id': '/api/highlights/x',
+      publicationId: 'pub-1',
+      screenName: 'humanite.fr',
+      text: 'Un titre',
+      reposts: 1,
+      likes: 2,
+      replies: 0,
+      date: '2026-12-28T08:31:00+01:00',
+      url: 'https://bsky.app/p',
+    }]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'b'),
+    }));
+
+    const handler = (await import('./highlights.get')).default;
+    const body: any = await handler(makeEvent({ startDate: '2026-12-28', endDate: '2026-12-28' }));
+
+    expect(body.statuses[0].link_url).toBeNull();
+    expect(body.statuses[0].link_title).toBeNull();
+  });
 });

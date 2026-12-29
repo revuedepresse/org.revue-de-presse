@@ -34,6 +34,8 @@ export type RawStatus = {
   avatar_url?: string;
   text?: string;
   date?: string;
+  link_url?: string | null;
+  link_title?: string | null;
   status?: RawStatus;
 };
 
@@ -132,9 +134,23 @@ export const mapStatusToFeedItem = (raw: RawStatus): FeedItem => {
     id: s.publication_id ?? s.url ?? '',
     link: s.url ?? '',
     description: text,
-    content: img + linkifyForFeed(text),
+    content: img + linkifyForFeed(text) + cardAnchor(s),
     date: s.date ? new Date(s.date) : new Date(),
   };
+};
+
+// The article a post attaches as a link card. The item still points at the
+// post — that is what it is — so the article is offered inside the content,
+// on a line of its own, the way the card sits under the body on Bluesky.
+const cardAnchor = (s: RawStatus): string => {
+  const url = cleanForFeed(s.link_url ?? '');
+  if (url === '') {
+    return '';
+  }
+
+  const label = cleanForFeed(s.link_title ?? '') || url;
+
+  return `<p><a href="${htmlEscape(url)}">${htmlEscape(label)}</a></p>`;
 };
 
 // The upstream call a feed makes for one day. The list is named only when it
@@ -235,6 +251,8 @@ export default defineNitroPlugin((nitroApp) => {
           avatar_url: h.avatarUrl ?? null,
           text: h.text,
           date: h.date,
+          link_url: h.linkUrl ?? null,
+          link_title: h.linkTitle ?? null,
         }))
       : (upstream?.statuses ?? []);
 
