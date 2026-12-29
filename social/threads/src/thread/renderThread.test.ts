@@ -194,6 +194,38 @@ describe('renderThread', () => {
     expect(post.split('\n')[0].split(' — ')[1]).toBe('bbc co');
   });
 
+  const snippetOf = (text: string, extra: object = {}): string =>
+    renderThread(sidecar('fr', [text, 'b', 'c']), { ...opts, ...extra })[1].text.split('\n\n')[1];
+
+  it('takes www. for a link only where a word starts', () => {
+    expect(snippetOf('Awww... non')).toBe('Awww... non');
+    expect(snippetOf('Www... non')).toBe('Www... non');
+  });
+
+  it('leaves no trailing separator or doubled ellipsis where it trims', () => {
+    for (const tail of [' —', ' –', ' |', ' :', ' (', ' «', '…', ' …']) {
+      expect(snippetOf(`Voir a.fr, b.fr, c.fr, d.fr${tail} e.fr ensuite`)).toBe('Voir a.fr, b.fr, c.fr, d.fr…');
+    }
+  });
+
+  it.each([
+    ['Un scandale (https://a.example/x)', 'Un scandale'],
+    ['Un scandale [https://a.example/x].', 'Un scandale'],
+    ['Un scandale (voir https://a.example/x) ici', 'Un scandale (voir) ici'],
+    ['Un scandale (https://a.example/A_(b)) ici', 'Un scandale ici'],
+    ['« Lire » → https://a.example/x', '« Lire »'],
+    ['« Lire https://a.example/x » ici', '« Lire » ici'],
+    ['Lire 👉 https://a.example/x', 'Lire'],
+  ])('leaves no orphan bracket or arrow where a link was (%s)', (text, expected) => {
+    expect(snippetOf(text)).toBe(expected);
+  });
+
+  it('counts a dotted username among the post\'s five links', () => {
+    const dotted = { accounts: [{ publisherHandle: 'lemonde.fr', username: 'le.monde' }] };
+
+    expect(snippetOf('Voir a.fr b.fr c.fr puis d.fr ensuite', dotted)).toBe('Voir a.fr b.fr c.fr puis…');
+  });
+
   it('passes the topic tag as a parameter, never inside the text', () => {
     for (const [list, tag] of [['fr', 'RevueDePresse'], ['coop-medias', 'RevueDePresse'], ['us', 'PressReview']] as const) {
       const posts = renderThread(sidecar(list, ['#Une', '#Deux', '#Trois']), { ...opts, membersUrl });

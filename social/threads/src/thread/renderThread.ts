@@ -71,15 +71,28 @@ const SUBSCRIBE: Record<PublisherList, (url: string) => string> = {
     `To get the day's 10 most-shared posts by email every morning, subscribe to the US media newsletter: ${url}`,
 };
 
-const LINK = /(?:https?:\/\/|www\.)\S+|(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}\/\S*/giu;
+const LINK = /(?:https?:\/\/|(?<![\p{L}\p{N}])www\.(?=[\p{L}\p{N}]))\S+|(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}\/\S*/giu;
+
+const EMPTY_BRACKETS = /\(\s*\)|\[\s*\]|«\s*»/g;
+const DANGLING = /[\s:|—–\-(\[«→➡👉]+$/u;
+const DANGLING_BEFORE_ELLIPSIS = /[\s,;:.!?…|—–\-(\[«→➡👉]+$/u;
+
+// The closing brackets a removed link took with it, whose openers stay in the text.
+function closersOwedBy(link: string): string {
+  return ['()', '[]', '«»']
+    .map(([open, close]) => close.repeat(Math.max(0, link.split(close).length - link.split(open).length)))
+    .join('');
+}
 
 // On Threads a link, `#` or `@` in publication text acts as a preview, a topic tag or a mention.
 function snippetFrom(text: string): string {
   return cleanText(text)
-    .replace(LINK, ' ')
+    .replace(LINK, (link) => ` ${closersOwedBy(link)}`)
     .replace(/#|(?<![\p{L}\p{N}])@/gu, '')
+    .replace(EMPTY_BRACKETS, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/[\s:|—–-]+$/u, '')
+    .replace(/(?<=[^\s«]) (?=[)\]])/g, '')
+    .replace(DANGLING, '')
     .trim();
 }
 
@@ -87,9 +100,9 @@ function snippetFrom(text: string): string {
 const BARE_DOMAIN = /(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}(?![\p{L}\p{N}])/gu;
 const MAX_LINKS = 5;
 
-// Ends the snippet before the domain that, with the item's URL, would exceed MAX_LINKS.
-function withinLinkLimit(snippet: string): string {
-  const domains = new Set<string>();
+// Ends the snippet before the domain that, with the name's and the item's URL, would exceed MAX_LINKS.
+function withinLinkLimit(snippet: string, name: string): string {
+  const domains = new Set(Array.from(name.matchAll(BARE_DOMAIN), (match) => match[0].toLowerCase()));
   for (const match of snippet.matchAll(BARE_DOMAIN)) {
     domains.add(match[0].toLowerCase());
     if (domains.size > MAX_LINKS - 1) {
@@ -114,14 +127,14 @@ function itemText(item: PhotographedPublication, name: string, locale: Locale): 
   const join = '\n\n';
   const snippet = snippetFrom(item.text);
 
-  const linkable = withinLinkLimit(snippet);
+  const linkable = withinLinkLimit(snippet, name);
 
   const full = trimToFit(fixed, linkable, join);
   if (full.trimmed === 0 && linkable === snippet) return full.text;
 
   // Cut again with room for the ellipsis.
   const cut = trimToFit(`${fixed}…`, linkable, join);
-  const kept = cut.text.slice(`${fixed}…${join}`.length).replace(/[\s,;:.!?-]+$/u, '');
+  const kept = cut.text.slice(`${fixed}…${join}`.length).replace(DANGLING_BEFORE_ELLIPSIS, '');
   const trimmed = cut.trimmed + postLength(snippet).chars - postLength(linkable).chars;
   logger.info({ rank: item.rank, trimmed }, 'renderThread: snippet trimmed');
 
