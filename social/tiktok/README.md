@@ -103,6 +103,12 @@ public oEmbed endpoint, and keeps the one the publisher claims as its own
 evidence admits two readings equally well, nothing is stored and the pair is
 logged for a person to settle.
 
+The same crawl vets Threads accounts, from `threads.net/@…` and
+`threads.com/@…` links, and stores them under their own platform. Threads'
+oEmbed carries no name and refuses some profiles that exist, so there the
+declaration alone vets an account, and two equally declared ones are left to a
+person.
+
 TikTok's API cannot help here: `is_verified` is exposed only through the
 Research API, which is restricted to approved academic access. oEmbed proves
 a handle exists and gives its canonical spelling; it says nothing about who

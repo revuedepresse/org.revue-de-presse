@@ -1,5 +1,6 @@
 import { handleToDisplayName } from '../displayNames.ts';
 import type { Evidence, Resolution } from './evidence.ts';
+import { TIKTOK, type PlatformDescriptor } from './platforms.ts';
 
 // TikTok gives an unclaimed account a numbered display name. A handle whose
 // only name is one of those has nobody behind it.
@@ -31,7 +32,10 @@ export function isUnclaimed(resolution: Resolution | undefined): boolean {
   return resolution?.authorName !== undefined && UNCLAIMED_NAME.test(resolution.authorName);
 }
 
-export function proposeVerdict(evidence: Evidence): Proposal {
+export function proposeVerdict(
+  evidence: Evidence,
+  descriptor: PlatformDescriptor = TIKTOK,
+): Proposal {
   const { publisherHandle, declarations, resolutions } = evidence;
   const resolutionOf = new Map(resolutions.map((r) => [r.username, r]));
   const base = { publisherHandle, alternatives: [] as string[] };
@@ -50,12 +54,13 @@ export function proposeVerdict(evidence: Evidence): Proposal {
   }
 
   // A link on a page is not yet a claim: a publisher embeds other people's
-  // videos and lists its staff. It counts only where the publisher says the
-  // profile is its own, or the profile answers to the publisher's name.
+  // videos and lists its staff. Where a profile carries a name, the link counts
+  // only if the publisher says it is its own, or the name is the publisher's.
   const usable = declarations.filter((d) => {
     const resolution = resolutionOf.get(d.username);
-    if (resolution?.exists !== true) return false;
-    return d.inSameAs || namesTheSameOutlet(resolution.authorName ?? '', publisherHandle);
+    if (descriptor.resolutionProvesAbsence && resolution?.exists !== true) return false;
+    if (!descriptor.corroboratesByName) return true;
+    return d.inSameAs || namesTheSameOutlet(resolution?.authorName ?? '', publisherHandle);
   });
   if (usable.length === 0) {
     const linkedButUnnamed = declarations.find((d) => resolutionOf.get(d.username)?.exists === true);
@@ -67,7 +72,9 @@ export function proposeVerdict(evidence: Evidence): Proposal {
 
     const guessed = resolutions.find((r) => r.exists);
     const note = guessed === undefined
-      ? 'declares no account, and no handle of its name exists'
+      ? descriptor.resolutionProvesAbsence
+        ? 'declares no account, and no handle of its name exists'
+        : 'declares no account'
       : isUnclaimed(guessed)
         ? `declares no account; @${guessed.username} exists but is unclaimed`
         : `declares no account; @${guessed.username} exists but is unproven`;

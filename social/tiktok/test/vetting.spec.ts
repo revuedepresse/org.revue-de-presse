@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { TIKTOK } from '../src/vetting/platforms.ts';
 import {
-  oembedUrlFor,
   sameAsUsernames,
   usernamesIn,
   type Evidence,
@@ -43,7 +43,7 @@ describe('reading a TikTok account off a publisher\u2019s own page', () => {
   });
 
   it('asks oEmbed about a profile, not a video', () => {
-    expect(oembedUrlFor('npr')).toBe(
+    expect(TIKTOK.oembedUrlFor('npr')).toBe(
       'https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40npr',
     );
   });
@@ -55,6 +55,9 @@ describe('reading a TikTok account off a publisher\u2019s own page', () => {
 });
 
 describe('gathering the evidence a judgement is made from', () => {
+  const tiktokEvidence = async (publisherHandle: string, web: Fetcher) =>
+    (await gatherEvidence(publisherHandle, [TIKTOK], web)).get('tiktok') as Evidence;
+
   const page = (body: string) => new Response(body, { status: 200 });
 
   function fakeWeb(pages: Record<string, string>, resolving: readonly string[]): Fetcher {
@@ -71,7 +74,7 @@ describe('gathering the evidence a judgement is made from', () => {
   }
 
   it('records which page declared the account, and whether it was a sameAs claim', async () => {
-    const evidence = await gatherEvidence(
+    const evidence = await tiktokEvidence(
       'wired.com',
       fakeWeb(
         { 'https://wired.com/about': '{"sameAs":["https://www.tiktok.com/@wired"]}' },
@@ -91,34 +94,34 @@ describe('gathering the evidence a judgement is made from', () => {
   });
 
   it('offers the guessed handle as a candidate when no page declares one', async () => {
-    const evidence = await gatherEvidence('npr.org', fakeWeb({ 'https://npr.org/': '<p/>' }, ['npr']));
+    const evidence = await tiktokEvidence('npr.org', fakeWeb({ 'https://npr.org/': '<p/>' }, ['npr']));
 
     expect(evidence.declarations).toEqual([]);
     expect(evidence.resolutions).toEqual([{ username: 'npr', exists: true, authorName: 'npr' }]);
   });
 
   it('reports a handle that resolves to nothing rather than omitting it', async () => {
-    const evidence = await gatherEvidence('nosuch.org', fakeWeb({ 'https://nosuch.org/': '<p/>' }, []));
+    const evidence = await tiktokEvidence('nosuch.org', fakeWeb({ 'https://nosuch.org/': '<p/>' }, []));
 
     expect(evidence.resolutions).toEqual([{ username: 'nosuch', exists: false }]);
   });
 
   it('notes the pages it could not read, so a thin bundle is not read as an absence', async () => {
-    const evidence = await gatherEvidence('blocked.org', fakeWeb({}, []));
+    const evidence = await tiktokEvidence('blocked.org', fakeWeb({}, []));
 
     expect(evidence.pagesRead).toEqual([]);
     expect(evidence.pagesFailed).toHaveLength(4);
   });
 
   it('checks nothing for a publisher with no address, read or looked up', async () => {
-    const evidence = await gatherEvidence('nobody-knows-this.bsky.social', fakeWeb({}, []));
+    const evidence = await tiktokEvidence('nobody-knows-this.bsky.social', fakeWeb({}, []));
 
     expect(evidence.website).toBeNull();
     expect(evidence.pagesFailed).toEqual([]);
   });
 
   it('falls back to the address held for a publisher the handle cannot give one', async () => {
-    const evidence = await gatherEvidence(
+    const evidence = await tiktokEvidence(
       'telerama.bsky.social',
       fakeWeb({ 'https://telerama.fr/': '<title>Télérama</title>' }, []),
     );
