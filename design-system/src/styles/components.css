@@ -1900,25 +1900,32 @@
           stroke-dasharray: 0.9 0.6;
           stroke-linecap: round;
         }
-        [data-test="holding-tie"][data-kind="person"] {
+        [data-test="holding-tie"][data-kind="person"],
+        .rdp-topic-map__legend-entry[data-kind="person"] {
           --rdp-holder: #8c4a7d;
         }
-        [data-test="holding-tie"][data-kind="family"] {
+        [data-test="holding-tie"][data-kind="family"],
+        .rdp-topic-map__legend-entry[data-kind="family"] {
           --rdp-holder: #a8553a;
         }
-        [data-test="holding-tie"][data-kind="group"] {
+        [data-test="holding-tie"][data-kind="group"],
+        .rdp-topic-map__legend-entry[data-kind="group"] {
           --rdp-holder: #4a5f8c;
         }
-        [data-test="holding-tie"][data-kind="public"] {
+        [data-test="holding-tie"][data-kind="public"],
+        .rdp-topic-map__legend-entry[data-kind="public"] {
           --rdp-holder: #2f7d6b;
         }
-        [data-test="holding-tie"][data-kind="cooperative"] {
+        [data-test="holding-tie"][data-kind="cooperative"],
+        .rdp-topic-map__legend-entry[data-kind="cooperative"] {
           --rdp-holder: #6b7d2f;
         }
-        [data-test="holding-tie"][data-kind="non-profit"] {
+        [data-test="holding-tie"][data-kind="non-profit"],
+        .rdp-topic-map__legend-entry[data-kind="non-profit"] {
           --rdp-holder: #7d6b2f;
         }
-        [data-test="holding-tie"][data-kind="employees"] {
+        [data-test="holding-tie"][data-kind="employees"],
+        .rdp-topic-map__legend-entry[data-kind="employees"] {
           --rdp-holder: #2f5f7d;
         }
         .rdp-topic-map__holder-name {
@@ -4784,7 +4791,6 @@
    subject withdraws every tie that does not touch it. */
 .rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie {
   stroke-opacity: 0.18;
-  transition: stroke-opacity 140ms ease-out;
 }
 
 .rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie--lit {
@@ -4814,14 +4820,14 @@
 /* Selective labels: a name on every subject is why they collide, so the
    quiet ones give theirs up until they are pointed at. */
 .rdp-topic-map__plot[data-finish-labels='true'] .rdp-topic-map__label--aside {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 140ms ease-out;
+  opacity: 0.7;
 }
 
-.rdp-topic-map__plot[data-finish-labels='true']:not(:hover)
-  .rdp-topic-map__label--aside {
-  opacity: 0.25;
+.rdp-topic-map__plot[data-finish-labels='true'] .rdp-topic-map__label:not(.rdp-topic-map__label--aside) {
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: var(--rdp-topic-map-surface, #fff);
+  stroke-width: 0.6;
 }
 
 /* Faded regions: the hulls overlap one another, so they mark nothing until
@@ -4834,10 +4840,9 @@
   opacity: 0.4;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie,
-  .rdp-topic-map__plot[data-finish-labels='true'] .rdp-topic-map__label--aside {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .rdp-topic-map__plot[data-finish-ties='true'] .rdp-topic-map__tie {
+    transition: stroke-opacity 140ms ease-out;
   }
 }
 
@@ -4846,4 +4851,72 @@
   .rdp-topic-map__plot[data-finish-rings='true'] [data-test='holder'] rect {
     stroke: Canvas;
   }
+}
+
+/* Shaded by volume: five steps of one hue, so the shade says how much a
+   subject carried where before only its width did. */
+.rdp-topic-map__plot[data-finish-volume='true'] .rdp-topic-map__dot[data-volume='1'] {
+  fill: #edf5ef;
+}
+
+.rdp-topic-map__plot[data-finish-volume='true'] .rdp-topic-map__dot[data-volume='2'] {
+  fill: #b2d3ba;
+}
+
+.rdp-topic-map__plot[data-finish-volume='true'] .rdp-topic-map__dot[data-volume='3'] {
+  fill: #8bbd97;
+}
+
+.rdp-topic-map__plot[data-finish-volume='true'] .rdp-topic-map__dot[data-volume='4'] {
+  fill: #4f9263;
+}
+
+.rdp-topic-map__plot[data-finish-volume='true'] .rdp-topic-map__dot[data-volume='5'] {
+  fill: #1f5f38;
+}
+
+.rdp-topic-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--separation-1) var(--separation-2);
+  margin: var(--separation-1) 0 0;
+  font-size: var(--font-size-status-text);
+}
+
+.rdp-topic-map__legend-entry {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+}
+
+.rdp-topic-map__legend dd {
+  margin: 0;
+}
+
+.rdp-topic-map__legend-mark {
+  flex: none;
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  border: 1px solid currentColor;
+}
+
+.rdp-topic-map__legend-mark--dot {
+  border-radius: 50%;
+}
+
+.rdp-topic-map__legend-mark--size {
+  inline-size: 1.2em;
+  border: 0;
+  background: linear-gradient(90deg, #edf5ef, #1f5f38);
+}
+
+.rdp-topic-map__legend-mark--holder {
+  border-radius: 2px;
+}
+
+.rdp-topic-map__legend-mark--tie {
+  block-size: 0;
+  inline-size: 1.3em;
+  border: 0;
+  border-block-start: 2px dashed var(--rdp-holder, currentColor);
 }

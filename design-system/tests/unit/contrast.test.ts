@@ -211,3 +211,60 @@ describe('borders carry a measured colour (RGAA 5 criterion 3.3)', () => {
     expect(tinted, 'these borders have no measured contrast').toEqual([]);
   });
 });
+
+// The holders' hues and the volume ramp are declared where they are used,
+// like the family inks above, so the token sweep never sees them either. A
+// tie and a shaded node both carry meaning, which puts them under criterion
+// 3.3 at 3:1 against the ground they are drawn on.
+describe('the holders and the volume ramp (RGAA 5 criterion 3.3)', () => {
+  const vars = parseCssVars(readFileSync(tokensCssPath, 'utf8'));
+  const components = readFileSync(componentsCssPath, 'utf8');
+
+  const holders = [...components.matchAll(/--rdp-holder:\s*(#[0-9a-f]{3,6})/gi)].map((m) => m[1]!);
+  const ramp = [
+    ...components.matchAll(/data-volume='\d'\]\s*\{\s*fill:\s*(#[0-9a-f]{3,6})/gi),
+  ].map((m) => m[1]!);
+
+  const grounds: [string, string][] = [
+    ['the review’s ground', resolve(vars, '--color-review-background')],
+    ['white', resolve(vars, '--color-white')],
+  ];
+
+  it('declares one hue per kind of holder the data holds', () => {
+    expect(holders.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('declares five steps of volume', () => {
+    expect(ramp.length).toBe(5);
+  });
+
+  for (const [where, ground] of grounds) {
+    for (const hue of holders) {
+      it(`the holder hue ${hue} clears 3:1 on ${where}`, () => {
+        const ratio = contrastRatio(hue, ground);
+
+        expect(
+          Number(ratio.toFixed(2)),
+          `${hue} on ${ground} is ${ratio.toFixed(2)}:1`,
+        ).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
+
+  // The ramp's pale steps cannot clear 3:1 against a pale ground and are not
+  // asked to: each node is ringed, and it is the ring that must be seen.
+  it('keeps its darkest step legible enough to carry a name', () => {
+    expect(contrastRatio(ramp.at(-1)!, resolve(vars, '--color-white'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('separates each step from the next, so five shades read as five', () => {
+    for (let step = 1; step < ramp.length; step += 1) {
+      const ratio = contrastRatio(ramp[step]!, ramp[step - 1]!);
+
+      expect(
+        Number(ratio.toFixed(2)),
+        `${ramp[step - 1]} and ${ramp[step]} differ by only ${ratio.toFixed(2)}:1`,
+      ).toBeGreaterThanOrEqual(1.3);
+    }
+  });
+});

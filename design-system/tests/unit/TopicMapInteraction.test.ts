@@ -1411,3 +1411,102 @@ describe('TopicMap — choosing which refinements apply', () => {
     for (const finish of FINISHES) expect(plot.attributes(`data-finish-${finish}`)).toBe('true');
   });
 });
+
+describe('TopicMap — the finishes that redraw rather than restyle', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+    },
+  ];
+
+  it('ranks each subject by volume so a shade can say how much', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: ['volume'] } });
+    await nextTick();
+
+    const steps = page.findAll('[data-test="dot"]').map((dot) => dot.attributes('data-volume'));
+
+    expect(steps.every((step) => step !== undefined)).toBe(true);
+    expect(new Set(steps).size).toBeGreaterThan(1);
+  });
+
+  it('says nothing of volume when that finish is withheld', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, finishes: [] } });
+    await nextTick();
+
+    expect(page.find('[data-test="dot"]').attributes('data-volume')).toBeUndefined();
+  });
+
+  it('explains its marks in a legend, naming each kind of holder it drew', async () => {
+    const page = mount(TopicMapPlot, {
+      props: { ...props, holders, holding: 'shown', finishes: ['legend'] },
+    });
+    await nextTick();
+
+    const legend = page.find('[data-test="map-legend"]');
+
+    expect(legend.exists()).toBe(true);
+    // The kind of holder is painted on the tie; told in words it stops
+    // being something only colour says.
+    expect(legend.text().toLowerCase()).toContain('personne');
+  });
+
+  it('withholds the legend when it is not asked for', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders, finishes: [] } });
+    await nextTick();
+
+    expect(page.find('[data-test="map-legend"]').exists()).toBe(false);
+  });
+});
+
+describe('TopicMap — reaching the holders without a pointer', () => {
+  const holders = [
+    {
+      id: 'someone',
+      label: 'Someone',
+      kind: 'person' as const,
+      holds: [{ what: 'mediapart.fr', share: 100 }],
+      source: 'https://github.com/mdiplo/Medias_francais',
+      asOf: '2024-12-17',
+      recorded: '2026-12-29',
+      wikipedia: 'https://fr.wikipedia.org/wiki/Someone',
+    },
+  ];
+
+  it('lists every holder in text, outside the drawing', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+    await nextTick();
+
+    const rows = page.findAll('[data-test="holder-row"]');
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.text()).toContain('Someone');
+    expect(rows[0]?.text()).toContain('mediapart.fr');
+  });
+
+  it('names the kind in words, which the drawing says only in colour', async () => {
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+    await nextTick();
+
+    expect(page.find('[data-test="holder-row"]').text().toLowerCase()).toContain('personne');
+  });
+
+  it('opens a holder’s publications from a button, as the square does', async () => {
+    // The drawing is aria-hidden and takes a pointer; everything it offers
+    // has to be obtainable here, or the drawing is the only way to get it.
+    const page = mount(TopicMapPlot, { props: { ...props, holders } });
+    await nextTick();
+
+    await page.find('[data-test="holder-row"] button').trigger('click');
+
+    const asked = page.emitted('open')?.at(-1)?.[0] as { key: string; subjects: number[] };
+
+    expect(asked.key).toBe('detenteur-someone');
+    expect(asked.subjects.length).toBeGreaterThan(0);
+  });
+});
