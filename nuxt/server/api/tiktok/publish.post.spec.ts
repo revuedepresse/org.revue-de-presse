@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 /** What a stubbed pipeline hands back: the calls it will answer. */
 type Pipeline = Record<string, unknown>;
 
-import { callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
+import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 vi.mock('node:fs/promises', () => ({
   stat: vi.fn(),
@@ -97,7 +97,7 @@ describe('POST /api/tiktok/publish', () => {
     setBody({ ...VALID_BODY, privacyLevel: undefined });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 400 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 400 });
     expect(serverGlobals.$fetch).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe('POST /api/tiktok/publish', () => {
     setBody({ ...VALID_BODY, date: '../../etc/passwd' });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 400 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 400 });
     expect(serverGlobals.$fetch).not.toHaveBeenCalled();
   });
 
@@ -113,7 +113,7 @@ describe('POST /api/tiktok/publish', () => {
     setBody({ ...VALID_BODY, privacyLevel: 'MUTUAL_FOLLOW_FRIENDS' });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 400 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 400 });
     expect(serverGlobals.$fetch).toHaveBeenCalledTimes(2); // token + creator info, never init
   });
 
@@ -126,7 +126,7 @@ describe('POST /api/tiktok/publish', () => {
     });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
       statusCode: 400,
       statusMessage: expect.stringMatching(/branded|marque|sponsoris/i),
     });
@@ -136,7 +136,7 @@ describe('POST /api/tiktok/publish', () => {
     vi.mocked(stat).mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }));
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
       statusCode: 404,
       statusMessage: expect.stringContaining('2026-12-15'),
     });
@@ -152,7 +152,7 @@ describe('POST /api/tiktok/publish', () => {
       creatorInfo: { data: { ...CREATOR_INFO.data, comment_disabled: true } },
     });
 
-    await (await handler())({} as never);
+    await handingNothing(await handler());
 
     const init = callsOf(serverGlobals.$fetch).find((c: FetchCall) =>
       String(c[0]).includes('/post/publish/video/init/'),
@@ -171,7 +171,7 @@ describe('POST /api/tiktok/publish', () => {
     });
     serverGlobals.$fetch = stubPipeline();
 
-    await (await handler())({} as never);
+    await handingNothing(await handler());
 
     const init = callsOf(serverGlobals.$fetch).find((c: FetchCall) =>
       String(c[0]).includes('/post/publish/video/init/'),
@@ -189,7 +189,7 @@ describe('POST /api/tiktok/publish', () => {
   it('returns the publish_id from init', async () => {
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).resolves.toEqual({
+    await expect(handingNothing(await handler())).resolves.toEqual({
       publishId: 'v_pub_id.123',
       mode: 'direct',
     });
@@ -220,13 +220,13 @@ describe('POST /api/tiktok/publish — upstream HTTP failures', () => {
   it('answers 502 when TikTok refuses the init over HTTP', async () => {
     serverGlobals.$fetch = failingAt('init');
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 502 });
   });
 
   it('answers 502 when the video upload fails', async () => {
     serverGlobals.$fetch = failingAt('upload');
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
       statusCode: 502,
       statusMessage: expect.stringMatching(/téléversement|envoi/i),
     });
@@ -238,7 +238,7 @@ describe('POST /api/tiktok/publish — who is allowed to ask', () => {
     setHeaders({ 'content-type': 'application/x-www-form-urlencoded' });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 415 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 415 });
     expect(serverGlobals.$fetch).not.toHaveBeenCalled();
     expect(serverGlobals.readBody).not.toHaveBeenCalled();
   });
@@ -247,7 +247,7 @@ describe('POST /api/tiktok/publish — who is allowed to ask', () => {
     setHeaders({ 'sec-fetch-site': 'cross-site' });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 403 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 403 });
     expect(serverGlobals.$fetch).not.toHaveBeenCalled();
   });
 
@@ -255,7 +255,7 @@ describe('POST /api/tiktok/publish — who is allowed to ask', () => {
     setHeaders();
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).resolves.toEqual({
+    await expect(handingNothing(await handler())).resolves.toEqual({
       publishId: 'v_pub_id.123',
       mode: 'direct',
     });
@@ -267,7 +267,7 @@ describe('POST /api/tiktok/publish — every page rule enforced again', () => {
     setBody({ ...VALID_BODY, commercialContent: true, yourBrand: false, brandedContent: false });
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
       statusCode: 400,
       statusMessage: expect.stringMatching(/marque|sponsoris/i),
     });
@@ -283,7 +283,7 @@ describe('POST /api/tiktok/publish — the scope hint travels', () => {
       .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
       .mockRejectedValueOnce(upstream);
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
       statusCode: 401,
       statusMessage: expect.stringContaining('video.publish'),
     });
@@ -303,7 +303,7 @@ describe('POST /api/tiktok/publish — what TikTok actually said', () => {
       .mockResolvedValueOnce(CREATOR_INFO)
       .mockRejectedValueOnce(upstream);
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
       statusCode: 502,
       statusMessage: expect.stringContaining('spam_risk_too_many_posts'),
     });
@@ -332,7 +332,7 @@ describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', (
   it('delivers the video to the inbox and says that is what it did', async () => {
     serverGlobals.$fetch = unaudited();
 
-    await expect((await handler())({} as never)).resolves.toEqual({
+    await expect(handingNothing(await handler())).resolves.toEqual({
       publishId: 'v_inbox.9',
       mode: 'inbox',
     });
@@ -341,7 +341,7 @@ describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', (
   it('sends no post_info to the inbox, which has nowhere to put it', async () => {
     serverGlobals.$fetch = unaudited();
 
-    await (await handler())({} as never);
+    await handingNothing(await handler());
 
     const inbox = callsOf(serverGlobals.$fetch).find((c: FetchCall) =>
       String(c[0]).includes('/inbox/video/init/'),
@@ -353,7 +353,7 @@ describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', (
   it('reports a real Direct Post as a direct one', async () => {
     serverGlobals.$fetch = stubPipeline();
 
-    await expect((await handler())({} as never)).resolves.toEqual({
+    await expect(handingNothing(await handler())).resolves.toEqual({
       publishId: 'v_pub_id.123',
       mode: 'direct',
     });
@@ -369,6 +369,6 @@ describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', (
       .mockResolvedValueOnce(CREATOR_INFO)
       .mockRejectedValueOnce(other);
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 502 });
   });
 });

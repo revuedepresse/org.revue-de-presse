@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
+import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 const SIZE = 9_092_699;
 
@@ -57,7 +57,7 @@ async function handler() {
 
 describe('GET /api/tiktok/render', () => {
   it('advertises range support, so a video element can start before the file ends', async () => {
-    await (await handler())({} as never);
+    await handingNothing(await handler());
 
     expect(setHeaders['accept-ranges']).toBe('bytes');
     expect(setHeaders['content-type']).toBe('video/mp4');
@@ -66,7 +66,7 @@ describe('GET /api/tiktok/render', () => {
   it('serves just the bytes asked for, as a 206', async () => {
     headers.range = 'bytes=0-1023';
 
-    const body = await (await handler())({} as never);
+    const body = await handingNothing(await handler());
 
     expect(serverGlobals.setResponseStatus).toHaveBeenCalledWith(expect.anything(), 206);
     expect(setHeaders['content-range']).toBe(`bytes 0-1023/${SIZE}`);
@@ -77,7 +77,7 @@ describe('GET /api/tiktok/render', () => {
   it('serves an open-ended range to the end of the file', async () => {
     headers.range = `bytes=${SIZE - 10}-`;
 
-    await (await handler())({} as never);
+    await handingNothing(await handler());
 
     expect(setHeaders['content-range']).toBe(`bytes ${SIZE - 10}-${SIZE - 1}/${SIZE}`);
     expect(setHeaders['content-length']).toBe('10');
@@ -86,11 +86,11 @@ describe('GET /api/tiktok/render', () => {
   it('refuses a range that starts past the end', async () => {
     headers.range = `bytes=${SIZE + 5}-`;
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 416 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 416 });
   });
 
   it('still serves the whole file when nothing asks for a range', async () => {
-    const body = await (await handler())({} as never);
+    const body = await handingNothing(await handler());
 
     expect(serverGlobals.setResponseStatus).not.toHaveBeenCalled();
     expect((body as Buffer).length).toBe(SIZE);
@@ -99,20 +99,20 @@ describe('GET /api/tiktok/render', () => {
   it('refuses a date that is not a plain calendar date', async () => {
     serverGlobals.getQuery = () => ({ date: '../../etc/passwd' });
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 400 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 400 });
     expect(open).not.toHaveBeenCalled();
   });
 
   it('answers 404 when no render exists for that date', async () => {
     vi.mocked(stat).mockRejectedValue(new Error('ENOENT'));
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 404 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 404 });
   });
 
   it('closes the file even when reading fails', async () => {
     read.mockRejectedValue(new Error('disk gone'));
 
-    await expect((await handler())({} as never)).rejects.toThrow();
+    await expect(handingNothing(await handler())).rejects.toThrow();
     expect(close).toHaveBeenCalled();
   });
 });

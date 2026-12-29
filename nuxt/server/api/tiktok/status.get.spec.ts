@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 /** What a stubbed pipeline hands back: the calls it will answer. */
 type Pipeline = Record<string, unknown>;
 
-import { callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
+import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 function stubFetch(statusPayload: unknown): Pipeline {
   return vi
@@ -45,14 +45,14 @@ describe('GET /api/tiktok/status', () => {
     setQuery({});
     serverGlobals.$fetch = stubFetch({ data: { status: 'PROCESSING_UPLOAD' } });
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 400 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 400 });
     expect(serverGlobals.$fetch).not.toHaveBeenCalled();
   });
 
   it('returns the status TikTok reports', async () => {
     serverGlobals.$fetch = stubFetch({ data: { status: 'PROCESSING_UPLOAD' } });
 
-    await expect((await handler())({} as never)).resolves.toEqual({ status: 'PROCESSING_UPLOAD' });
+    await expect(handingNothing(await handler())).resolves.toEqual({ status: 'PROCESSING_UPLOAD' });
   });
 
   it('surfaces fail_reason when publishing failed', async () => {
@@ -60,7 +60,7 @@ describe('GET /api/tiktok/status', () => {
       data: { status: 'FAILED', fail_reason: 'video_pull_failed' },
     });
 
-    await expect((await handler())({} as never)).resolves.toMatchObject({
+    await expect(handingNothing(await handler())).resolves.toMatchObject({
       status: 'FAILED',
       failReason: 'video_pull_failed',
     });
@@ -74,7 +74,7 @@ describe('GET /api/tiktok/status', () => {
       },
     });
 
-    await expect((await handler())({} as never)).resolves.toMatchObject({
+    await expect(handingNothing(await handler())).resolves.toMatchObject({
       status: 'PUBLISH_COMPLETE',
       postIds: ['7301234567890123456'],
     });
@@ -90,7 +90,7 @@ describe('GET /api/tiktok/status — upstream HTTP failures', () => {
       .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
       .mockRejectedValueOnce(upstream);
 
-    await expect((await handler())({} as never)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 502 });
   });
 });
 
@@ -103,7 +103,7 @@ describe('GET /api/tiktok/status — enough to tell a stall from a failure', () 
         data: { status: 'PROCESSING_UPLOAD', uploaded_bytes: 9092699 },
       });
 
-    const result = await (await handler())({} as never);
+    const result = await handingNothing(await handler());
 
     expect(result).toMatchObject({ status: 'PROCESSING_UPLOAD', uploadedBytes: 9092699 });
   });

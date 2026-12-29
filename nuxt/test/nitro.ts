@@ -33,6 +33,14 @@ export type Handler<T = unknown> = (event: never) => T | Promise<T>;
 export const handing = <T>(handler: Handler<T>, event: StubEvent): T | Promise<T> =>
   handler(event as never);
 
+/**
+ * Call a handler that reads nothing off its event. The empty object still
+ * has to be reconciled with the event type, and this is the one place that
+ * says so, rather than each of the forty-odd calls saying it again.
+ */
+export const handingNothing = <T>(handler: Handler<T>): T | Promise<T> =>
+  handler({} as never);
+
 /** The globals Nitro would have defined, as the specs need them. */
 export type NitroGlobals = {
   useRuntimeConfig?: () => Record<string, unknown>;

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
+import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 vi.mock('node:fs/promises', () => ({ readdir: vi.fn() }));
 
@@ -26,7 +26,7 @@ describe('GET /api/tiktok/renders', () => {
   it('lists the days that have a render, newest first', async () => {
     vi.mocked(readdir).mockResolvedValue(['2026-12-10.mp4', '2026-12-12.mp4'] as unknown as Awaited<ReturnType<typeof readdir>>);
 
-    await expect((await handler())({} as never)).resolves.toEqual({
+    await expect(handingNothing(await handler())).resolves.toEqual({
       dates: ['2026-12-12', '2026-12-10'],
     });
   });
@@ -40,12 +40,12 @@ describe('GET /api/tiktok/renders', () => {
       'audit',
     ] as unknown as Awaited<ReturnType<typeof readdir>>);
 
-    await expect((await handler())({} as never)).resolves.toEqual({ dates: ['2026-12-12'] });
+    await expect(handingNothing(await handler())).resolves.toEqual({ dates: ['2026-12-12'] });
   });
 
   it('reports no days rather than failing when the directory is absent', async () => {
     vi.mocked(readdir).mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }));
 
-    await expect((await handler())({} as never)).resolves.toEqual({ dates: [] });
+    await expect(handingNothing(await handler())).resolves.toEqual({ dates: [] });
   });
 });

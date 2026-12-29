@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 /** What a stubbed pipeline hands back: the calls it will answer. */
 type Pipeline = Record<string, unknown>;
 
-import { callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
+import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 const TIKTOK_PAYLOAD = {
   data: {
@@ -52,7 +52,7 @@ describe('GET /api/tiktok/creator-info', () => {
     serverGlobals.$fetch = stubFetch(TIKTOK_PAYLOAD);
 
     const handler = (await import('./creator-info.get')).default;
-    const info = await handler({} as never);
+    const info = await handingNothing(handler);
 
     expect(info).toEqual({
       nickname: 'Revue de presse',
@@ -75,7 +75,7 @@ describe('GET /api/tiktok/creator-info', () => {
     });
 
     const handler = (await import('./creator-info.get')).default;
-    const info = await handler({} as never);
+    const info = await handingNothing(handler);
 
     expect(info.privacyLevelOptions).toEqual(['FOLLOWER_OF_CREATOR', 'SELF_ONLY']);
     expect(info.privacyLevelOptions).not.toContain('PUBLIC_TO_EVERYONE');
@@ -90,7 +90,7 @@ describe('GET /api/tiktok/creator-info', () => {
     });
 
     const handler = (await import('./creator-info.get')).default;
-    const info = await handler({} as never);
+    const info = await handingNothing(handler);
 
     expect(info.privacyLevelOptions).toEqual(['PUBLIC_TO_EVERYONE']);
   });
@@ -105,7 +105,7 @@ describe('GET /api/tiktok/creator-info', () => {
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(handler)).rejects.toMatchObject({
       statusCode: 401,
       statusMessage: expect.stringContaining('tiktok-bootstrap'),
     });
@@ -119,7 +119,7 @@ describe('GET /api/tiktok/creator-info', () => {
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as never)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(handler)).rejects.toMatchObject({ statusCode: 502 });
   });
 });
 
@@ -138,7 +138,7 @@ describe('GET /api/tiktok/creator-info — upstream HTTP failures', () => {
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as never)).rejects.toMatchObject({
+    await expect(handingNothing(handler)).rejects.toMatchObject({
       statusCode: 401,
       statusMessage: expect.stringContaining('video.publish'),
     });
@@ -149,6 +149,6 @@ describe('GET /api/tiktok/creator-info — upstream HTTP failures', () => {
 
     const handler = (await import('./creator-info.get')).default;
 
-    await expect(handler({} as never)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(handingNothing(handler)).rejects.toMatchObject({ statusCode: 502 });
   });
 });

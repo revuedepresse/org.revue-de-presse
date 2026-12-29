@@ -30,6 +30,10 @@ const declaration = computed(() => {
 
   return 'Indiquez de quel type de contenu commercial il s’agit.';
 });
+
+/** Whether the box a change came from is ticked, proved rather than promised. */
+const checkedIn = (event: Event): boolean =>
+  event.target instanceof HTMLInputElement && event.target.checked;
 </script>
 
 <template>
@@ -41,7 +45,7 @@ const declaration = computed(() => {
         type="checkbox"
         class="disclosure__input"
         :checked="enabled"
-        @change="$emit('update:enabled', ($event.target as HTMLInputElement).checked)"
+        @change="$emit('update:enabled', checkedIn($event))"
       />
       <span>Cette publication fait la promotion d'un produit ou d'une marque.</span>
     </label>
@@ -52,7 +56,7 @@ const declaration = computed(() => {
           type="checkbox"
           class="disclosure__input"
           :checked="yourBrand"
-          @change="$emit('update:yourBrand', ($event.target as HTMLInputElement).checked)"
+          @change="$emit('update:yourBrand', checkedIn($event))"
         />
         <span>Votre marque</span>
       </label>
@@ -66,7 +70,7 @@ const declaration = computed(() => {
           class="disclosure__input"
           :checked="brandedContent"
           :disabled="blockedReason !== null"
-          @change="$emit('update:brandedContent', ($event.target as HTMLInputElement).checked)"
+          @change="$emit('update:brandedContent', checkedIn($event))"
         />
         <span>Contenu sponsorisé</span>
       </label>
