@@ -41,6 +41,14 @@
 
 
     </template></p>
+  <template v-if="!!post.linkUrl">
+    <a class="rdp-bsky-post__card-link" rel="noreferrer nofollow noopener" target="_blank" :href="post.linkUrl"  ><span class="rdp-bsky-post__card-title"   >{{cardTitle}}</span>
+    <template v-if="!!cardHost">
+      <span class="rdp-bsky-post__card-host"   >{{cardHost}}</span>
+    </template>
+    </a>
+  </template>
+
   <template v-if="!!post.hasMedia">
     <MediaPlaceholder  :width="270" :height="160"  ></MediaPlaceholder>
   </template>
@@ -53,7 +61,7 @@
     import { computed, onMounted, ref, watch } from "vue"
 
 
-  import  { displayUrl, isTruncatedUrl } from '../utils/display-url';
+  import  { displayUrl, isTruncatedUrl, urlHost } from '../utils/display-url';
 import  { refinePostText } from '../utils/post-text';
 import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
@@ -133,6 +141,16 @@ return `https://bsky.app/profile/${props.post.authorHandle}`;
 const publicationUrl = computed(() =>
   postPermalink(props.post.publicationUrl, props.post.authorHandle),
 );
+const cardHost = computed(() =>
+  props.post.linkUrl === undefined ? '' : urlHost(props.post.linkUrl),
+);
+const cardTitle = computed(() => {
+  const title = props.post.linkTitle;
+
+  if (title !== undefined && title !== '') return title;
+
+  return props.post.linkUrl === undefined ? '' : displayUrl(props.post.linkUrl);
+});
 const bodySegments = computed(() => {
 const text = props.post.body ?? '';
 const out: Segment[] = [];

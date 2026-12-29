@@ -324,3 +324,44 @@ describe('buildUpstreamUrl', () => {
     );
   });
 });
+
+// Most posts name no address in their text and attach the article as a link
+// card instead. A feed reader shows the body and nothing else, so without the
+// card the item is a paragraph with no way out.
+describe('mapStatusToFeedItem — the article a post links only through its card', () => {
+  it('appends the card as an anchor to the rendered content', () => {
+    const item = mapStatusToFeedItem({
+      screen_name: 'alternatives-economiques.fr',
+      publication_id: 'at://did:plc:alter/app.bsky.feed.post/abc',
+      url: 'https://bsky.app/profile/alternatives-economiques.fr/post/abc',
+      text: 'L’enseigne Grand Frais affiche une croissance inédite.',
+      date: '2026-12-28T07:31:00Z',
+      link_url: 'https://www.altereco.media/izo',
+      link_title: 'Magasins Grand Frais : les coûts cachés de la perfection en rayon',
+    });
+
+    expect(item.content).toContain('<a href="https://www.altereco.media/izo">');
+    expect(item.content).toContain('Magasins Grand Frais');
+  });
+
+  it('keeps the item pointing at the post itself, not at the article', () => {
+    const item = mapStatusToFeedItem({
+      screen_name: 'alternatives-economiques.fr',
+      url: 'https://bsky.app/profile/alternatives-economiques.fr/post/abc',
+      text: 'Un titre',
+      link_url: 'https://www.altereco.media/izo',
+    });
+
+    expect(item.link).toBe('https://bsky.app/profile/alternatives-economiques.fr/post/abc');
+  });
+
+  it('adds nothing to a post that carries no card', () => {
+    const item = mapStatusToFeedItem({
+      screen_name: 'humanite.fr',
+      text: 'Un titre',
+      url: 'https://bsky.app/x',
+    });
+
+    expect(item.content).toBe('Un titre');
+  });
+});

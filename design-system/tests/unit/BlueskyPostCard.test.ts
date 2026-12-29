@@ -109,3 +109,72 @@ describe('BlueskyPostCard — the author link names the handle a reader of the p
     expect(html).not.toContain('href="https://bsky.app/profile/@artefr.bsky.social"');
   });
 });
+
+// Two posts in three carry no address in their text: the publisher attaches
+// the article as a link card instead, and Bluesky draws it under the body.
+// Without it the card shows a paragraph and sends the reader nowhere.
+describe('BlueskyPostCard — the article a post links only through its card', () => {
+  const componentPath = join(root, 'src/components/BlueskyPostCard.vue');
+
+  async function renderCard(extra: Record<string, unknown>): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+
+    return renderToString(
+      createSSRApp({
+        render: () =>
+          h(component, {
+            post: {
+              id: 'a-post',
+              authorName: 'Alternatives Economiques',
+              authorHandle: 'alternatives-economiques.fr',
+              body: 'L’enseigne Grand Frais affiche une croissance inédite.',
+              publishedAt: new Date('2026-12-28T07:31:00Z'),
+              metrics: { replies: 0, reposts: 21, likes: 28 },
+              ...extra,
+            },
+          }),
+      }),
+    );
+  }
+
+  it('anchors the headline the card carries to the article', async () => {
+    const html = await renderCard({
+      linkUrl: 'https://www.altereco.media/izo',
+      linkTitle: 'Magasins Grand Frais : les coûts cachés de la perfection en rayon',
+    });
+
+    expect(html).toContain('href="https://www.altereco.media/izo"');
+    expect(html).toContain('Magasins Grand Frais');
+  });
+
+  it('names the site under the headline, so the destination is visible', async () => {
+    const html = await renderCard({
+      linkUrl: 'https://www.altereco.media/izo',
+      linkTitle: 'Magasins Grand Frais : les coûts cachés de la perfection en rayon',
+    });
+
+    expect(html).toContain('altereco.media');
+    expect(html).not.toContain('www.altereco.media<');
+  });
+
+  it('falls back to the address itself when the card has no headline', async () => {
+    const html = await renderCard({ linkUrl: 'https://www.altereco.media/izo' });
+
+    expect(html).toContain('href="https://www.altereco.media/izo"');
+    expect(html).toContain('altereco.media/izo');
+  });
+
+  it('leaves no stray link on a post that carries no card', async () => {
+    const html = await renderCard({});
+
+    expect(html).not.toContain('rdp-bsky-post__card-link');
+  });
+
+  it('opens the article away from the page, as every other outward link does', async () => {
+    const html = await renderCard({ linkUrl: 'https://www.altereco.media/izo' });
+
+    expect(html).toMatch(/rdp-bsky-post__card-link[^>]*rel="noreferrer nofollow noopener"/);
+  });
+});

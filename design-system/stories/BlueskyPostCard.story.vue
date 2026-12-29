@@ -20,5 +20,16 @@ const post = {
     <Variant title="text only">
       <BlueskyPostCard :post="{ ...post, hasMedia: false }" locale="fr-FR" />
     </Variant>
+    <Variant title="link card">
+      <BlueskyPostCard
+        :post="{
+          ...post,
+          hasMedia: false,
+          linkUrl: 'https://www.example.org/un-article',
+          linkTitle: 'Le titre de l’article tel que l’éditeur l’a écrit',
+        }"
+        locale="fr-FR"
+      />
+    </Variant>
   </Story>
 </template>

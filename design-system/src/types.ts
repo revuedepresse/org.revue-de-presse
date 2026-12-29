@@ -60,6 +60,11 @@ export type BlueskyPost = {
   // the card then says the day alone rather than an hour it does not know.
   dayOnly?: boolean;
   publicationUrl?: string;
+  // The article the post attaches as a link card — Bluesky's
+  // `app.bsky.embed.external`. Most posts name no address in their text and
+  // carry it here instead, so without these the card leads nowhere.
+  linkUrl?: string;
+  linkTitle?: string;
   // The language of the post text, when the source states one, as a BCP 47
   // tag. Left undefined the body declares nothing and inherits the page's
   // French: a lang="" is invalid, and defaulting to "fr" would assert a

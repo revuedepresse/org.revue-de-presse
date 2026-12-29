@@ -27,6 +27,10 @@ type HydraHighlight = {
   replies?: number;
   date: string;
   url: string;
+  // Where the post's link card points, and the headline it shows. Most
+  // posts name no address in their text and carry the article here.
+  linkUrl?: string | null;
+  linkTitle?: string | null;
 };
 
 type HydraCollection<T> = {
@@ -152,6 +156,8 @@ function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>): {
         likes: h.likes,
         replies: h.replies ?? 0,
         date: h.date,
+        link_url: h.linkUrl ?? null,
+        link_title: h.linkTitle ?? null,
       };
       // Legacy parity: client code may access status.status (self-reference).
       return { ...status, status };
