@@ -39,15 +39,28 @@
 # would otherwise take two hops to arrive.
 [[redirects]]
   from = "http://2025.revue-de-presse.org/*"
-  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025?onglet=chronologie"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://2025.revue-de-presse.org/*"
-  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025?onglet=chronologie"
   status = 301
   force = true
+
+[[redirects]]
+  from = "http://2026.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026?onglet=chronologie"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://2026.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026?onglet=chronologie"
+  status = 301
+  force = true
+
 
 [[redirects]]
   from = "/.well-known/assetlinks.json"

@@ -16,23 +16,31 @@ const rules = (): Rule[] =>
     return { from: read('from'), to: read('to'), status: read('status'), force: read('force') };
   });
 
-describe('the year 2025 under its own domain', () => {
-  for (const scheme of ['http', 'https']) {
-    it(`sends ${scheme} to the French review of 2025, in one hop`, () => {
-      const rule = rules().find((one) => one.from.startsWith(`${scheme}://2025.revue-de-presse.org`));
+describe('a year of the review under its own domain', () => {
+  for (const year of ['2025', '2026']) {
+    for (const scheme of ['http', 'https']) {
+      it(`sends ${scheme} to the French review of ${year}, on its first reading, in one hop`, () => {
+        const rule = rules().find((one) =>
+          one.from.startsWith(`${scheme}://${year}.revue-de-presse.org`),
+        );
 
-      expect(rule, `no rule for ${scheme}`).toBeDefined();
-      expect(rule!.to).toBe('https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025');
-      expect(rule!.status).toBe('301');
-      // Without force, a path that the site happens to serve wins over the
-      // rule and the domain stops being a pure signpost.
-      expect(rule!.force).toBe('true');
+        expect(rule, `no rule for ${scheme} ${year}`).toBeDefined();
+        expect(rule!.to).toBe(
+          `https://revue-de-presse.org/fr-FR/revue-de-l-annee-${year}?onglet=chronologie`,
+        );
+        expect(rule!.status).toBe('301');
+        // Without force, a path that the site happens to serve wins over the
+        // rule and the domain stops being a pure signpost.
+        expect(rule!.force).toBe('true');
+      });
+    }
+
+    it(`catches every path under ${year}, not only its root`, () => {
+      const under = rules().filter((one) => one.from.includes(`${year}.revue-de-presse.org`));
+
+      expect(under.length, `no rules for ${year}`).toBe(2);
+
+      for (const rule of under) expect(rule.from.endsWith('/*'), rule.from).toBe(true);
     });
   }
-
-  it('catches every path under the name, not only its root', () => {
-    for (const rule of rules().filter((one) => one.from.includes('2025.revue-de-presse.org'))) {
-      expect(rule.from.endsWith('/*'), rule.from).toBe(true);
-    }
-  });
 });
