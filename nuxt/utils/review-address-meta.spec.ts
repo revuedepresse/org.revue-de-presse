@@ -5,6 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { reviewAddressDescription, reviewAddressTitle } from './review-address-meta';
 import type { ReviewAddress } from './review-addresses';
+import type { PublicationRecord } from './topic-publications';
+
+const post = (handle: string, text: string, reposts = 1): PublicationRecord => ({
+  handle,
+  text,
+  at: '2026-03-02T09:00:00.000Z',
+  likes: 0,
+  reposts,
+});
 
 const fr = (over: Partial<ReviewAddress> = {}): ReviewAddress => ({
   year: 2026,
@@ -118,5 +127,42 @@ describe('an investor addressed by id', () => {
         fr({ tab: 'carte', opened: { kind: 'detenteur', name: 'alain-weill' } }),
       ),
     ).toContain('Alain Weill');
+  });
+});
+
+describe('an advertised address led by what it shows', () => {
+  const week = { grain: 'semaine', key: '2026-03-02' } as const;
+
+  it('leads a period with the words of the publication it is named after', () => {
+    const lead = post('mediapart.fr', 'Le budget rejeté en commission', 9);
+    const title = reviewAddressTitle(fr({ period: week }), lead);
+
+    expect(title.startsWith('Le budget rejeté en commission')).toBe(true);
+    expect(title).toContain('2 mars 2026');
+    expect(title).toContain('Revue de presse — l’année 2026');
+  });
+
+  it('leads a keyword with the publication, keeping the keyword in the title', () => {
+    const lead = post('lemonde.fr', 'La sécheresse gagne le bassin', 4);
+    const title = reviewAddressTitle(
+      fr({ tab: 'sujets', opened: { kind: 'sujet', name: 'eau' } }),
+      lead,
+    );
+
+    expect(title.startsWith('La sécheresse gagne le bassin')).toBe(true);
+    expect(title).toContain('eau');
+  });
+
+  it('says in the description which publication the view is led by', () => {
+    const lead = post('mediapart.fr', 'Le budget rejeté en commission', 9);
+    const description = reviewAddressDescription(fr({ period: week }), lead);
+
+    expect(description).toContain('Le budget rejeté en commission');
+  });
+
+  it('says exactly what it said before when nothing is shown', () => {
+    expect(reviewAddressTitle(fr({ period: week }), undefined)).toBe(
+      reviewAddressTitle(fr({ period: week })),
+    );
   });
 });
