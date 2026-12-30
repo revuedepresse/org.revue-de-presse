@@ -6,6 +6,8 @@ import {
   yearReviewTitleFor,
 } from './page-meta-text';
 import { holderNameOf } from './holder-names';
+import { excerptOf } from './leading-publication';
+import type { PublicationRecord } from './topic-publications';
 import type { Opened, Period, ReviewAddress } from './review-addresses';
 
 const dayInWords = (ymd: string, locale: string): string =>
@@ -76,29 +78,46 @@ const subjectOf = (
  * belongs to. A result that runs out of width drops the tail, and the tail is
  * what every other address repeats.
  */
-export const reviewAddressTitle = (address: ReviewAddress): string => {
+export const reviewAddressTitle = (
+  address: ReviewAddress,
+  led?: PublicationRecord,
+): string => {
   const variant = { year: address.year, list: address.list };
   const locale = localeForList(address.list);
   const base = yearReviewTitleFor(variant);
   const about = subjectOf(address, locale);
-  if (about === undefined) return base;
+  const said = led === undefined ? undefined : excerptOf(led);
+  if (about === undefined) return said === undefined ? base : `${said} — ${base}`;
 
-  return `${t(`year-review.meta.lead.${about.part}`, about.values, locale)} — ${base}`;
+  const lead = t(`year-review.meta.lead.${about.part}`, about.values, locale);
+
+  // The publication's own words first, the view it was read in after: a
+  // result cut for width keeps what tells this address apart from every
+  // other address of the same review.
+  return said === undefined ? `${lead} — ${base}` : `${said} — ${lead} — ${base}`;
 };
 
-export const reviewAddressDescription = (address: ReviewAddress): string => {
+export const reviewAddressDescription = (
+  address: ReviewAddress,
+  led?: PublicationRecord,
+): string => {
   const variant = { year: address.year, list: address.list };
   const locale = localeForList(address.list);
   const about = subjectOf(address, locale);
-  if (about === undefined) return yearReviewDescriptionFor(variant);
+  const said = led === undefined ? undefined : excerptOf(led);
+  const withWords = (sentence: string): string =>
+    said === undefined ? sentence : `${sentence} ${said}`;
+  if (about === undefined) return withWords(yearReviewDescriptionFor(variant));
 
-  return t(
+  return withWords(
+    t(
     `year-review.meta.description.${about.part}`,
     {
       ...about.values,
       year: String(address.year),
-      list: yearReviewListLabel(variant),
-    },
-    locale,
+        list: yearReviewListLabel(variant),
+      },
+      locale,
+    ),
   );
 };
