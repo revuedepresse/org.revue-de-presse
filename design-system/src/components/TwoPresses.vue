@@ -68,6 +68,9 @@ const emit = defineEmits<{
 // so leaving the map hands the room back.
 const spread = ref(false);
 
+// Closed on arrival: the method is read once, the review many times.
+const aboutOpen = ref(false);
+
 watch(
   () => props.reading,
   (now) => {
@@ -408,10 +411,29 @@ const onKey = (event: KeyboardEvent): void => {
     </dialog>
 
     <section class="rdp-presses__about" data-test="about" aria-labelledby="revue-a-propos">
-      <h2 id="revue-a-propos" class="rdp-presses__about-title">{{ t('year-review.about') }}</h2>
-      <p>{{ t('year-review.about.source') }}</p>
-      <p>{{ t('year-review.about.limit') }}</p>
-      <p>{{ t('year-review.about.clusters') }}</p>
+      <h2 id="revue-a-propos" class="rdp-presses__about-title">
+        <button
+          type="button"
+          class="rdp-presses__about-toggle"
+          data-test="about-toggle"
+          :aria-expanded="aboutOpen ? 'true' : 'false'"
+          aria-controls="revue-a-propos-note"
+          @click="aboutOpen = !aboutOpen"
+        >
+          {{ t('year-review.about') }}
+        </button>
+      </h2>
+      <div
+        id="revue-a-propos-note"
+        class="rdp-presses__about-note"
+        data-test="about-fold"
+        :hidden.attr="aboutOpen ? undefined : 'until-found'"
+        @beforematch="aboutOpen = true"
+      >
+        <p>{{ t('year-review.about.source') }}</p>
+        <p>{{ t('year-review.about.limit') }}</p>
+        <p>{{ t('year-review.about.clusters') }}</p>
+      </div>
     </section>
 
     <slot name="after" />

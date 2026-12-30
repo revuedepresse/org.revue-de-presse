@@ -4881,6 +4881,84 @@
 .rdp-topic-map__holding-table th,
 .rdp-topic-map__holding-table td {
   overflow-wrap: anywhere;
+  text-align: start;
+  vertical-align: baseline;
+  padding: var(--separation-1);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.rdp-topic-map__holding-table thead th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rdp-topic-map__holding-table tbody th {
+  font-weight: 400;
+}
+
+.rdp-topic-map__holding-table tbody tr:last-of-type th,
+.rdp-topic-map__holding-table tbody tr:last-of-type td {
+  border-block-end: 0;
+}
+
+/* The button names its holder in full, which is a sentence rather than a
+   word: left it reads as a line of the row, centred it reads as a block. */
+.rdp-topic-map__holding-read {
+  inline-size: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  font-size: var(--font-size-small, 0.875rem);
+  padding: var(--separation-1);
+}
+
+.rdp-topic-map__holding-title {
+  margin-block-end: var(--separation-1);
+}
+
+/* The heading keeps its own weight and size; the control inside it carries
+   the press, so the heading stays a heading for anyone navigating by them. */
+.rdp-topic-map__holding-title button,
+.rdp-presses__about-title button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75ch;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.rdp-topic-map__holding-title button::before,
+.rdp-presses__about-title button::before {
+  content: '';
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  flex-shrink: 0;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: -45deg;
+  translate: 0 -0.15em;
+}
+
+.rdp-topic-map__holding-title button[aria-expanded='true']::before,
+.rdp-presses__about-title button[aria-expanded='true']::before {
+  rotate: 45deg;
+  translate: 0 -0.1em;
+}
+
+.rdp-topic-map__holding-title button:focus-visible,
+.rdp-presses__about-title button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rdp-topic-map__holding-title button::before,
+  .rdp-presses__about-title button::before {
+    transition: rotate 180ms ease-in-out;
+  }
 }
 
 .rdp-topic-map__plot[data-finish-rings='true'] .rdp-topic-map__dot {

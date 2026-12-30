@@ -253,7 +253,25 @@
     </section>
 
     <section v-if="holderRows.length > 0" class="rdp-topic-map__holding-section">
-      <h3>{{ t('topic-map.holding.table', {}, locale) }}</h3>
+      <h3 class="rdp-topic-map__holding-title">
+        <button
+          type="button"
+          class="rdp-topic-map__holding-toggle"
+          data-test="holding-toggle"
+          :aria-expanded="holdingOpen ? 'true' : 'false'"
+          :aria-controls="`${figureId}-qui-detient-quoi`"
+          @click="holdingOpen = !holdingOpen"
+        >
+          {{ t('topic-map.holding.table', {}, locale) }}
+        </button>
+      </h3>
+      <div
+        :id="`${figureId}-qui-detient-quoi`"
+        class="rdp-topic-map__holding-fold"
+        data-test="holding-fold"
+        :hidden.attr="holdingOpen ? undefined : 'until-found'"
+        @beforematch="holdingOpen = true"
+      >
       <table class="rdp-topic-map__holding-table" data-test="holding-table">
         <thead>
           <tr>
@@ -269,6 +287,7 @@
             <th scope="row">
               <a
                 v-if="holder.wikipedia"
+                class="rdp-link rdp-link--underline"
                 :href="holder.wikipedia"
                 rel="noreferrer nofollow noopener"
                 target="_blank"
@@ -282,6 +301,7 @@
               <button
                 v-if="holder.subjects.length > 0"
                 type="button"
+                class="rdp-button rdp-button--secondary rdp-topic-map__holding-read"
                 @click="openHolder(holder.id)"
               >
                 {{ t('topic-map.holding.read', { holder: holder.label }, locale) }}
@@ -310,6 +330,7 @@
           </template>
         </tbody>
       </table>
+      </div>
     </section>
     </div>
   </div>
@@ -695,6 +716,10 @@ const barOf = (delta: number, share: number): Record<string, string> => {
 // naming the row. Bring it into view and mark it, so the jump is visible
 // rather than a silent change of tab.
 const arrivedAt = ref<number | undefined>(undefined);
+
+// Closed on arrival: four columns of shareholders are reference, and they
+// pushed the keywords themselves below the fold.
+const holdingOpen = ref(false);
 
 const subjectNamedInAddress = (): number | undefined => {
   if (typeof window === 'undefined') return undefined;
