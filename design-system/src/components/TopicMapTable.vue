@@ -729,8 +729,32 @@ const goToSubjectInAddress = (): void => {
   bringIntoView(wanted);
 };
 
+// What the address names arrives as the publications of the row it opened,
+// not as a hash: the shell resolves the word to a row, asks for its
+// publications and hands them here. Following that covers both ways in —
+// a keyword pressed on the map and a keyword written in the address — and
+// is the only one of the two the address itself ever takes.
+const goToSubjectOpened = (key: string | undefined): void => {
+  if (key === undefined) return;
+
+  const said = /^sujet-(\d+)$/.exec(key);
+  if (said === null) return;
+
+  const wanted = Number(said[1]);
+  if (!props.rows.some((row) => row.id === wanted)) return;
+
+  arrivedAt.value = wanted;
+  bringIntoView(wanted);
+};
+
+watch(
+  () => props.publications?.key,
+  (key) => goToSubjectOpened(key),
+);
+
 onMounted(() => {
   goToSubjectInAddress();
+  goToSubjectOpened(props.publications?.key);
   // The readings are all rendered at once, so arriving at a second keyword
   // never mounts this again. Without listening, only the first arrival of
   // a visit was ever acted on and every later one left the reader where

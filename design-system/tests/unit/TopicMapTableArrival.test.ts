@@ -75,3 +75,50 @@ describe('arriving at a keyword from the map', () => {
     expect(page.find('[data-arrived="true"]').exists()).toBe(true);
   });
 });
+
+// The address names a keyword by its word, in a query the shell reads: it
+// resolves the word to a row, asks for that row's publications and hands
+// them back here. No hash is ever written, so a scroll that waits for one
+// waits for ever — which is what reaching a keyword by its address did.
+describe('arriving at a keyword the address opened', () => {
+  beforeEach(() => {
+    window.location.hash = '';
+    vi.restoreAllMocks();
+  });
+
+  it('brings into view the keyword whose publications arrive, with no hash set', async () => {
+    const asked = watchScrolling();
+    const page = table([1, 2, 3]);
+    await page.vm.$nextTick();
+
+    await page.setProps({ publications: { key: 'sujet-3', posts: [] } });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(window.location.hash).toBe('');
+    expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0);
+  });
+
+  it('follows the reader to the next keyword they open', async () => {
+    const asked = watchScrolling();
+    const page = table([1, 2, 3]);
+    await page.vm.$nextTick();
+
+    await page.setProps({ publications: { key: 'sujet-1', posts: [] } });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await page.setProps({ publications: { key: 'sujet-3', posts: [] } });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0);
+  });
+
+  it('asks for nothing when what opened is not a keyword of this table', async () => {
+    const asked = watchScrolling();
+    const page = table([1, 2, 3]);
+    await page.vm.$nextTick();
+
+    await page.setProps({ publications: { key: 'presse-lemonde.fr', posts: [] } });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect([...asked.keys()]).toEqual([]);
+  });
+});
