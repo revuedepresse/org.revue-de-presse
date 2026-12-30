@@ -12,9 +12,30 @@ import {
   MIN_SCROLL_MS,
   MAX_SCROLL_MS,
   MS_PER_POST,
+  SCROLL_SPEED_PX_PER_SEC,
 } from '../src/render/scrollChoreo.ts';
 
 describe('buildSteps', () => {
+
+  // Halved pace: the same column takes twice as long to cross, so a reader
+  // can follow it. Each number here is twice what it was.
+  it('crosses a column at half the former pace', () => {
+    expect(SCROLL_SPEED_PX_PER_SEC).toBe(140);
+    expect(MS_PER_POST).toBe(3_440);
+    expect(MIN_SCROLL_MS).toBe(6_000);
+  });
+
+  it('gives a full column the time the halved pace asks for', () => {
+    // Ten posts want 34.4s to read; a cap left at the old 20s would clamp
+    // that away and the video would run exactly as fast as before.
+    expect(scrollMsFor(1_000, 10)).toBe(34_400);
+    expect(MAX_SCROLL_MS).toBeGreaterThanOrEqual(34_400);
+  });
+
+  it('takes twice as long over a distance as it did', () => {
+    // 2800px: at 280px/s that was 10s, at 140px/s it is 20s.
+    expect(scrollMsFor(2_800, 1)).toBe(20_000);
+  });
   const targetY = 3000;
   const steps = buildSteps(targetY);
 
@@ -24,7 +45,7 @@ describe('buildSteps', () => {
 
   it('caps the longest day a capture can run', () => {
     expect(CHOREO_TOTAL_MS).toBe(HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS);
-    expect(CHOREO_TOTAL_MS).toBe(22_800);
+    expect(CHOREO_TOTAL_MS).toBe(42_800);
   });
 
   it('ends when its own scroll is over, at scrollY = targetY', () => {
@@ -134,11 +155,11 @@ describe('a top-3 video should move', () => {
   const TYPICAL_POSTS = 3;
 
   it('runs lively rather than crawling', () => {
-    expect(totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS)).toBeLessThanOrEqual(9_000);
+    expect(totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS)).toBeLessThanOrEqual(18_000);
   });
 
   it('still leaves each post long enough to read', () => {
-    expect(totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS)).toBeGreaterThanOrEqual(7_000);
+    expect(totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS)).toBeGreaterThanOrEqual(13_000);
   });
 
   it('spends most of its time moving, not held still', () => {

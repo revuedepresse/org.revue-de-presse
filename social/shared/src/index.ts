@@ -1,3 +1,11 @@
+export { ALREADY_OUT, publishOnce, type PublishOnceOutcome } from './publishOnce.ts';
+export {
+  PublicationRecordError,
+  alreadyPublished,
+  publicationReference,
+  recordPublication,
+  type Publication,
+} from './publicationRecord.ts';
 export { cleanText, repairMojibake } from './cleanText.ts';
 export { createLogger, logger, type LoggerOptions } from './logger.ts';
 export {

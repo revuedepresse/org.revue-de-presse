@@ -12,7 +12,9 @@
     "./sidecar": "./src/sidecar.ts",
     "./mentionedAccount": "./src/mentionedAccount.ts",
     "./websiteFor": "./src/websiteFor.ts",
-    "./vetting": "./src/vetting/index.ts"
+    "./vetting": "./src/vetting/index.ts",
+    "./publishOnce": "./src/publishOnce.ts",
+    "./publicationRecord": "./src/publicationRecord.ts"
   },
   "scripts": {
     "test": "vitest",

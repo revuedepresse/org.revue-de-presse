@@ -2,7 +2,7 @@
 # Mail the captions a daily run produced, for a human to publish with the
 # videos waiting in the TikTok inbox.
 #
-#   bin/mail-captions.sh [--print] [YYYY-MM-DD]
+#   bin/mail-captions.sh [--print] [--again] [YYYY-MM-DD]
 #
 # With no date, it gathers every day a run may have named its files for: each
 # list is counted on its readers' own clock, so a run spanning zones writes two
@@ -25,6 +25,8 @@ caption_mail_module="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 CAPTION_MAIL_ENV_FILE="${CAPTION_MAIL_ENV_FILE:-${caption_mail_module}/.env.local}"
 CAPTION_MAIL_OUT_DIR="${CAPTION_MAIL_OUT_DIR:-${caption_mail_module}/out}"
 CAPTION_MAIL_SENDMAIL="${CAPTION_MAIL_SENDMAIL:-/usr/sbin/sendmail}"
+# One file per day that went out, so a second run of the same day mails nothing.
+CAPTION_MAIL_RECEIPTS="${CAPTION_MAIL_RECEIPTS:-${CAPTION_MAIL_OUT_DIR}/mailed}"
 
 #% caption_mail_setting <KEY> -> its value, or nothing
 caption_mail_setting() {
@@ -243,18 +245,22 @@ caption_mail_argument=''
 for caption_mail_given in "$@"; do
 
     case "${caption_mail_given}" in
+        --again)
+            caption_mail_again='yes'
+            shift
+            ;;
         --print)
             caption_mail_print_only='yes'
             ;;
         -*)
-            printf '%s: unknown option %s; usage: %s [--print] [YYYY-MM-DD]\n' \
+            printf '%s: unknown option %s; usage: %s [--print] [--again] [YYYY-MM-DD]\n' \
                 "$(basename -- "$0")" "${caption_mail_given}" "$(basename -- "$0")" 1>&2
             exit 64
             ;;
         *)
             if [ -n "${caption_mail_argument}" ]; then
 
-                printf '%s: unexpected argument %s; usage: %s [--print] [YYYY-MM-DD]\n' \
+                printf '%s: unexpected argument %s; usage: %s [--print] [--again] [YYYY-MM-DD]\n' \
                     "$(basename -- "$0")" "${caption_mail_given}" "$(basename -- "$0")" 1>&2
                 exit 64
 
@@ -341,6 +347,16 @@ if [ 'yes' = "${caption_mail_print_only}" ]; then
 
 fi
 
+caption_mail_receipt="${CAPTION_MAIL_RECEIPTS%/}/${caption_mail_for_date}"
+
+if [ 'yes' != "${caption_mail_again:-no}" ] && [ -f "${caption_mail_receipt}" ]; then
+
+    printf '%s: the captions for %s were already mailed on %s; nothing was sent.\n' \
+        "$(basename -- "$0")" "${caption_mail_for_date}" "$(cat "${caption_mail_receipt}")"
+    exit 0
+
+fi
+
 caption_mail_assert_encrypting "${caption_mail_recipient}"
 
 caption_mail_covered=''
@@ -375,6 +391,9 @@ if ! "${CAPTION_MAIL_SENDMAIL}" -t -i < "${caption_mail_message}"; then
     exit 68
 
 fi
+
+mkdir -p "${CAPTION_MAIL_RECEIPTS%/}"
+date -u '+%Y-%m-%dT%H:%M:%SZ' > "${caption_mail_receipt}"
 
 printf 'Captions for %s mailed, covering %s.\n' \
     "${caption_mail_for_date}" "${caption_mail_covered}"

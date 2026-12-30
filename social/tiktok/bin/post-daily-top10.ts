@@ -43,6 +43,8 @@ import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';
 import { persistRefreshToken } from '../src/tiktok/rotateSecret.ts';
 import { publishVideo } from '../src/tiktok/publish.ts';
+import { alreadyPublished } from '@revue-de-presse/social-shared/publicationRecord';
+import { ALREADY_OUT, publishOnce } from '@revue-de-presse/social-shared/publishOnce';
 import {
   TikTokAuthError,
   TikTokClientCredentialsError,
@@ -56,6 +58,8 @@ import {
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
 const OUT_DIR = resolve(HERE, 'out');
+const RECORD_PATH = process.env.PUBLICATION_RECORD_PATH ?? resolve(OUT_DIR, 'published.json');
+const CHANNEL = 'tiktok';
 
 
 async function main(): Promise<number> {
@@ -80,6 +84,11 @@ async function main(): Promise<number> {
   // The day a list calls yesterday is counted on its readers' clock.
   const date = env.DATE_OVERRIDE ?? yesterdayIn(zoneForPublisherList(list));
   logger.info({ date, list, mode: env.PUBLISH_MODE, dryRun: env.DRY_RUN }, 'starting tiktok post');
+
+  if (!env.PUBLISH_AGAIN && (await alreadyPublished(RECORD_PATH, { channel: CHANNEL, list, date }))) {
+    logger.info({ date, list }, 'already out, nothing to do');
+    return ALREADY_OUT;
+  }
 
   await mkdir(OUT_DIR, { recursive: true });
 
@@ -237,16 +246,31 @@ async function main(): Promise<number> {
   }
 
   try {
-    const r = await publishVideo({
-      accessToken: access,
-      mp4Path,
-      caption: '',
-      mode: env.PUBLISH_MODE,
+    const outcome = await publishOnce({
+      path: RECORD_PATH,
+      what: { channel: CHANNEL, list, date },
+      again: env.PUBLISH_AGAIN,
+      publish: async () => {
+        const r = await publishVideo({
+          accessToken: access,
+          mp4Path,
+          caption: '',
+          mode: env.PUBLISH_MODE,
+        });
+        logger.info(
+          { publishId: r.publishId, finalStatus: r.finalStatus, postUrls: r.postUrls },
+          'tiktok publish complete',
+        );
+
+        return r.publishId;
+      },
     });
-    logger.info(
-      { publishId: r.publishId, finalStatus: r.finalStatus, postUrls: r.postUrls },
-      'tiktok publish complete',
-    );
+
+    if (outcome.state === 'already-out') {
+      logger.info({ date, list, reference: outcome.reference }, 'already out, nothing to do');
+      return ALREADY_OUT;
+    }
+
     return 0;
   } catch (e) {
     if (e instanceof EditionNotPublishedError) {
