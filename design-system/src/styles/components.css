@@ -420,6 +420,7 @@
 
 /* AppHeader */
 .rdp-app-header {
+          container: rdp-app-header / inline-size;
           display: flex;
           align-items: center;
           gap: var(--separation-2);
@@ -1108,8 +1109,7 @@
           display: inline-flex;
           align-items: center;
           gap: var(--separation-1);
-          /* Same reason as the home button around it: the shrink has to reach
-             the wordmark for its ellipsis to do anything. */
+          /* The box may shrink; what it holds no longer does. */
           min-width: 0;
         }
         .rdp-logo > svg {
@@ -1118,14 +1118,20 @@
           flex: none;
         }
         .rdp-logo__wordmark {
-          /* The brand never breaks across lines. On a screen too narrow for
-             the whole header it is cut short rather than wrapped. */
+          /* The brand is a name, so it is drawn whole or not at all. Where
+             the header cannot hold it the mark stands for the site alone. */
           white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          flex: none;
           font-family: Signika, 'Signika Fallback', sans-serif;
           font-size: 24px;
           color: var(--color-brand);
+        }
+        /* The room the brand has is the header's own, which a crowded row
+           squeezes far below the width of the window. */
+        @container rdp-app-header (max-width: 230px) {
+          .rdp-logo__wordmark {
+            display: none;
+          }
         }
 
 /* MediaPlaceholder */
