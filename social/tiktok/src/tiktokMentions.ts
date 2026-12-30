@@ -179,10 +179,24 @@ export const TIKTOK_ACCOUNTS: Record<string, TikTokAccount> = {
     verified: false,
     note: 'bio links soutenir.disclose.ngo; nothing on their own site, YouTube or Bluesky links it. Newly launched, posting steadily',
   },
+  'npr.org': {
+    username: 'npr',
+    verified: true,
+    evidence: 'https://www.tiktok.com/@npr',
+    confirmedOn: '2026-12-30',
+  },
+  'nytimes.com': {
+    username: 'nytimes',
+    verified: true,
+    evidence: 'https://www.tiktok.com/@nytimes',
+    confirmedOn: '2026-12-30',
+  },
   'reporterre.net': {
     username: 'reporterre_media',
-    verified: false,
-    note: 'handle matches the Instagram their own site links; site lists no TikTok',
+    verified: true,
+    confirmedOn: '2026-12-30',
+    evidence: 'https://www.tiktok.com/@reporterre_media',
+    note: 'the maintainer confirmed the handle; their own site still lists no TikTok, so the evidence is the profile rather than a page of theirs declaring it',
   },
   'bonpote.com': {
     username: 'bonpoteofficiel',
