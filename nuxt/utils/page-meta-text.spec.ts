@@ -245,7 +245,6 @@ describe('the title the Markdown variant is offered under', () => {
     expect(markdownAlternateTitle('en-US')).toBe('Revue de presse — Markdown source');
   });
 });
-
 describe('the year review', () => {
   it('names the year, and the list only when it is not the default', () => {
     expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).toBe(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fallBackToDefault } from '../../design-system/src/utils/default-avatar';
+import { showDefaultFace } from '../../design-system/src/utils/default-avatar';
 defineProps<{
   nickname: string;
   avatarUrl: string | null;
@@ -12,7 +12,7 @@ defineProps<{
     <img
       v-if="avatarUrl"
       class="creator__avatar"
-      :onerror="fallBackToDefault"
+      @error="showDefaultFace"
       :src="avatarUrl"
       :alt="''"
     />

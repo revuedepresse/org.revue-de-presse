@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { sameAddressWith } from '~/utils/review-address';
+import { yearReviewHtmlPathFor } from '~/utils/addresses';
 import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
