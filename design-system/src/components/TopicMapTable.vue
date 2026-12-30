@@ -317,7 +317,7 @@
 
 <script setup lang="ts">
 import { heldTitles, subjectsHeldBy, type Holder } from '../utils/holder-marks';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch, onBeforeUnmount } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
 import { noticedWait } from '../utils/noticed-wait';
@@ -704,18 +704,42 @@ const subjectNamedInAddress = (): number | undefined => {
   return said === null ? undefined : Number(said[1]);
 };
 
-onMounted(() => {
+// Two frames, not one: the row is in the document on the first, but the
+// rows under it may still be laying out, and a document shorter than it
+// will be cannot scroll far enough to centre a row near its end. The
+// browser clamps to the scroll range as it stands and lands short, which
+// is why a keyword low in the list arrived off screen while one near the
+// top looked right.
+const bringIntoView = (id: number): void => {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document
+        .getElementById(`sujet-${id}`)
+        ?.scrollIntoView({ behavior: stillness() ? 'auto' : 'smooth', block: 'center' });
+    });
+  });
+};
+
+const goToSubjectInAddress = (): void => {
   const wanted = subjectNamedInAddress();
 
   if (wanted === undefined) return;
 
   arrivedAt.value = wanted;
+  bringIntoView(wanted);
+};
 
-  requestAnimationFrame(() => {
-    document
-      .getElementById(`sujet-${wanted}`)
-      ?.scrollIntoView({ behavior: stillness() ? 'auto' : 'smooth', block: 'center' });
-  });
+onMounted(() => {
+  goToSubjectInAddress();
+  // The readings are all rendered at once, so arriving at a second keyword
+  // never mounts this again. Without listening, only the first arrival of
+  // a visit was ever acted on and every later one left the reader where
+  // they stood, the row marked but off screen.
+  window.addEventListener('hashchange', goToSubjectInAddress);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', goToSubjectInAddress);
 });
 
 const stillness = (): boolean =>
