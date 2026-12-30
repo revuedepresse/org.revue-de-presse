@@ -72,6 +72,10 @@ const EnvSchema = z.object({
     .max(60, 'VIDEO_FPS must not exceed 60')
     .default(60),
   LOG_LEVEL:                  z.string().default('info'),
+  VETTING_HTML_READER:        z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.enum(['custom', 'cheerio'], { error: 'accepts custom or cheerio only' }).default('custom'),
+  ),
   OUT_VARIANT:                z
     .string()
     .regex(/^[a-z0-9][a-z0-9-]*$/, 'OUT_VARIANT must match [a-z0-9][a-z0-9-]*')

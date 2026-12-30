@@ -1,3 +1,5 @@
+import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
+
 import type { PlatformDescriptor } from './platforms.ts';
 
 // Pages an outlet is likely to declare its accounts on, tried in this order.
@@ -77,4 +79,15 @@ export function sameAsUsernames(html: string, descriptor: PlatformDescriptor): s
     for (const username of usernamesIn(block ?? '', descriptor)) found.add(username);
   }
   return [...found];
+}
+
+// A page confirms an address when it prints the publisher's name, which is
+// what stops a wrong entry in the lookup from vetting another outlet's
+// account.
+export function pageNamesPublisher(html: string, publisherHandle: string): boolean {
+  const name = handleToMatchingName(publisherHandle).toLowerCase();
+  if (name.length < 4) return false;
+
+  const flattened = html.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+  return flattened.includes(name.replace(/[^a-z0-9]+/g, ' ').trim());
 }

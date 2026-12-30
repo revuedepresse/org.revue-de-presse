@@ -7,6 +7,8 @@ import { fileBaseFor, type Env } from '../env.ts';
 import { stageVideo, stagedUrlFor, sweepStaged } from '../media/stage.ts';
 import { ThreadsContainerTimeout } from '../threads/publish.ts';
 import { postLength, fits } from './fit.ts';
+import type { Lock } from './lock.ts';
+import { defaultLock } from './locks.ts';
 import {
   InvalidThread,
   ThreadAlreadyPublished,
@@ -15,7 +17,8 @@ import {
   type PublishThreadDeps,
 } from './publishThread.ts';
 import { renderDailyPost, type ThreadPost } from './renderThread.ts';
-import { ThreadStateError, readThreadRecord } from './threadState.ts';
+import { ThreadStateError, type StateStore } from './stateStore.ts';
+import { defaultStateStore } from './stateStores.ts';
 
 export const EXIT = {
   OK: 0,
@@ -47,6 +50,8 @@ export type DailyDeps = Pick<
   refreshToken: (accessToken: string) => Promise<string>;
   write: (text: string) => void;
   log: Log;
+  lock?: Lock;
+  stateStore?: StateStore;
 };
 
 class Refusal extends Error {
@@ -169,8 +174,8 @@ export function exitCodeFor(err: unknown): number {
 }
 
 // Asked first, so that a rerun answers "published" whatever else has changed since.
-async function refuseIfPublished(env: Env): Promise<void> {
-  const record = await readThreadRecord(env.statePath, env.date, env.list);
+async function refuseIfPublished(env: Env, store: StateStore): Promise<void> {
+  const record = await store.readThreadRecord(env.statePath, env.date, env.list);
   if (record !== null && record.completedAt !== null) {
     throw new ThreadAlreadyPublished(env.date, env.list);
   }
@@ -178,7 +183,8 @@ async function refuseIfPublished(env: Env): Promise<void> {
 
 async function run(env: Env, deps: DailyDeps): Promise<void> {
   const live = env.publishMode === 'live';
-  if (live) await refuseIfPublished(env);
+  const store = deps.stateStore ?? defaultStateStore;
+  if (live) await refuseIfPublished(env, store);
 
   const sidecar = await readDay(env);
   const renderPath = await findRender(env);
@@ -204,6 +210,8 @@ async function run(env: Env, deps: DailyDeps): Promise<void> {
     createTextContainer: deps.createTextContainer,
     waitForContainer: deps.waitForContainer,
     publishContainer: deps.publishContainer,
+    lock: deps.lock ?? defaultLock,
+    stateStore: store,
   });
   deps.log.info({ postIds }, 'thread published');
 

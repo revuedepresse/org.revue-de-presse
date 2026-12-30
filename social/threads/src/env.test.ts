@@ -144,6 +144,27 @@ describe('loadEnv', () => {
     expect(relative.mediaDir).toBe(resolve(MODULE_DIR, 'media'));
   });
 
+  it('selects optional adapters without changing the state path', () => {
+    const custom = load(DEPLOYED);
+    expect(custom.lockAdapter).toBe('custom');
+    expect(custom.stateStoreAdapter).toBe('custom');
+
+    const selected = load({
+      ...DEPLOYED,
+      THREADS_LOCK_ADAPTER: 'proper-lockfile',
+      THREADS_STATE_STORE_ADAPTER: 'sqlite',
+    });
+    expect(selected.lockAdapter).toBe('proper-lockfile');
+    expect(selected.stateStoreAdapter).toBe('sqlite');
+    expect(selected.statePath).toBe(custom.statePath);
+
+    const blank = load({ ...DEPLOYED, THREADS_LOCK_ADAPTER: '', THREADS_STATE_STORE_ADAPTER: '' });
+    expect(blank.lockAdapter).toBe('custom');
+    expect(blank.stateStoreAdapter).toBe('custom');
+    expect(() => load({ ...DEPLOYED, THREADS_LOCK_ADAPTER: 'other' })).toThrow(/THREADS_LOCK_ADAPTER/);
+    expect(() => load({ ...DEPLOYED, THREADS_STATE_STORE_ADAPTER: 'other' })).toThrow(/THREADS_STATE_STORE_ADAPTER/);
+  });
+
   it('addresses each list\'s own day page and newsletter unless told otherwise', () => {
     const us = load({ ...DEPLOYED, PUBLISHER_LIST: 'us', DATE_OVERRIDE: '2026-12-28' });
     expect(us.dayUrl).toMatch(/\/en-US\/2026-12-28\//);

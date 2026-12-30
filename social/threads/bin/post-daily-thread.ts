@@ -7,6 +7,8 @@ import { createRevueDePresseClient } from '@revue-de-presse/social-shared/revueD
 
 import { loadEnv, type Env } from '../src/env.ts';
 import { EXIT, postDailyThread } from '../src/thread/postDailyThread.ts';
+import { lockFor } from '../src/thread/locks.ts';
+import { stateStoreFor } from '../src/thread/stateStores.ts';
 import { refresh } from '../src/threads/oauth.ts';
 import {
   createTextContainer,
@@ -32,6 +34,10 @@ async function main(): Promise<number> {
   }
 
   const client = createRevueDePresseClient({ baseUrl: env.apiBaseUrl, clientSecret: env.apiClientSecret });
+  const [lock, stateStore] = await Promise.all([
+    lockFor(env.lockAdapter),
+    stateStoreFor(env.stateStoreAdapter),
+  ]);
 
   return postDailyThread(env, {
     fetch,
@@ -46,6 +52,8 @@ async function main(): Promise<number> {
     createTextContainer,
     waitForContainer,
     publishContainer,
+    lock,
+    stateStore,
     write: (text) => process.stdout.write(text),
     log: createLogger({ level: env.logLevel }),
   });

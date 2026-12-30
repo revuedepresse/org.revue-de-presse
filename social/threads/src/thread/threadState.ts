@@ -1,33 +1,14 @@
 import { open, readFile, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { z } from 'zod';
-import { PUBLISHER_LISTS, type PublisherList } from '@revue-de-presse/social-shared/sidecar';
+import type { PublisherList } from '@revue-de-presse/social-shared/sidecar';
+import { RecordSchema, ThreadStateError, type ThreadRecord } from './stateStore.ts';
 
-export class ThreadStateError extends Error {
-  constructor(message: string, options?: { cause?: unknown }) {
-    super(message, options);
-    this.name = 'ThreadStateError';
-  }
-}
-
-const EntrySchema = z.object({
-  index: z.number().int().nonnegative(),
-  containerId: z.string().min(1),
-  postId: z.string().min(1).nullable(),
-});
-
-const RecordSchema = z.object({
-  date: z.string().min(1),
-  list: z.enum(PUBLISHER_LISTS as [PublisherList, ...PublisherList[]]),
-  entries: z.array(EntrySchema),
-  completedAt: z.string().nullable(),
-});
+export { RecordSchema, ThreadStateError } from './stateStore.ts';
+export type { ThreadEntry, ThreadRecord } from './stateStore.ts';
 
 // Never pruned: a day without a record is a day that may be published again.
 const StateSchema = z.object({ version: z.literal(1), threads: z.array(RecordSchema) });
-
-export type ThreadEntry = z.infer<typeof EntrySchema>;
-export type ThreadRecord = z.infer<typeof RecordSchema>;
 type State = z.infer<typeof StateSchema>;
 
 // Only a missing file is an empty history.

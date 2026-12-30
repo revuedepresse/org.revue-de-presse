@@ -1,16 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { logger } from '@revue-de-presse/social-shared/logger';
+import { ThreadLocked } from './lock.ts';
+
+export { ThreadLocked } from './lock.ts';
 
 // Far longer than a thread takes to publish.
 const STALE_AFTER_MS = 60 * 60_000;
-
-export class ThreadLocked extends Error {
-  constructor(lockPath: string) {
-    super(`another run holds ${lockPath}`);
-    this.name = 'ThreadLocked';
-  }
-}
 
 const isCode = (err: unknown, code: string): boolean => (err as NodeJS.ErrnoException).code === code;
 
@@ -73,7 +69,14 @@ async function holderOf(path: string, content: string): Promise<{ pid: number | 
 
 // Only one run can claim a given stale lock, so two cannot both replace it.
 async function reclaim(lockPath: string, mine: string): Promise<boolean> {
-  const stale = await readIfThere(lockPath);
+  let stale: string | null;
+  try {
+    stale = await readIfThere(lockPath);
+  } catch (err) {
+    // A directory at the lock path is another adapter's held lock.
+    if (isCode(err, 'EISDIR')) return false;
+    throw err;
+  }
   if (stale === null) return createExclusively(lockPath, mine);
 
   const holder = await holderOf(lockPath, stale);
