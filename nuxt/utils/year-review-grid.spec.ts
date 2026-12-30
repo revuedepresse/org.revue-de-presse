@@ -3,6 +3,7 @@ import { buildComparisonGrid, collectedCells, type GridCellInput } from './year-
 import { aggregateYear, type YearReviewAggregate } from './year-review';
 import type { PublisherListId } from './publisher-lists';
 import type { Ranking } from './rankings';
+import { customChartGeometry } from './adapters/custom/geometry';
 
 // An aggregate whose standings are exactly these handles, in this order.
 const aggregateWith = (
@@ -35,7 +36,7 @@ const filled = (before: string[], after: string[]): GridCellInput[] =>
 
 describe('the comparison grid', () => {
   it('lays out every list-and-ranking pair, the uncollected one included', () => {
-    const grid = buildComparisonGrid({ years: [2025, 2026], cells: filled(['a', 'b'], ['b', 'a']) });
+    const grid = buildComparisonGrid({ geometry: customChartGeometry, years: [2025, 2026], cells: filled(['a', 'b'], ['b', 'a']) });
 
     expect(grid.cells).toHaveLength(6);
     expect(grid.cells.map((cell) => `${cell.list}/${cell.ranking}/${cell.status}`)).toEqual([
@@ -49,12 +50,12 @@ describe('the comparison grid', () => {
   });
 
   it('carries the years it compared', () => {
-    const grid = buildComparisonGrid({ years: [2025, 2026], cells: filled(['a'], ['a']) });
+    const grid = buildComparisonGrid({ geometry: customChartGeometry, years: [2025, 2026], cells: filled(['a'], ['a']) });
     expect(grid.years).toEqual([2025, 2026]);
   });
 
   it('draws a slopegraph from the cell´s own movements', () => {
-    const grid = buildComparisonGrid({ years: [2025, 2026], cells: filled(['a', 'b'], ['b', 'a']) });
+    const grid = buildComparisonGrid({ geometry: customChartGeometry, years: [2025, 2026], cells: filled(['a', 'b'], ['b', 'a']) });
     const cell = grid.cells.find((c) => c.status === 'collected')!;
 
     if (cell.status !== 'collected') throw new Error('unreachable');
@@ -68,6 +69,7 @@ describe('the comparison grid', () => {
     // 'a' holds, 'b' leaves, 'c' enters: one in, one out, and a held outlet
     // that did not move.
     const grid = buildComparisonGrid({
+      geometry: customChartGeometry,
       years: [2025, 2026],
       cells: filled(['a', 'b'], ['a', 'c']),
     });
@@ -84,6 +86,7 @@ describe('the comparison grid', () => {
     // 'a' 1->3 and 'c' 3->1 move two ranks each; 'b' holds 2. Mean |movement|
     // over the three held outlets is 4/3, and never over the whole grid.
     const grid = buildComparisonGrid({
+      geometry: customChartGeometry,
       years: [2025, 2026],
       cells: filled(['a', 'b', 'c'], ['c', 'b', 'a']),
     });
@@ -100,6 +103,7 @@ describe('the comparison grid', () => {
     // about the collection.
     expect(() =>
       buildComparisonGrid({
+        geometry: customChartGeometry,
         years: [2025, 2026],
         cells: filled(['a'], ['a']).filter((cell) => cell.list !== 'medias-societaires-coop-medias'),
       }),
@@ -116,6 +120,7 @@ describe('the comparison grid', () => {
       after: aggregateWith(['a'], 2026),
     };
     const grid = buildComparisonGrid({
+      geometry: customChartGeometry,
       years: [2025, 2026],
       cells: [...filled(['a'], ['a']), stray],
     });

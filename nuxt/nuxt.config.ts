@@ -129,6 +129,8 @@ export default defineNuxtConfig({
       // on the API side, end-of-day in production); the ranking picker shows
       // it as selected.
       defaultRanking: DEFAULT_RANKING,
+      // Topic-map layout adapter: custom (default) or d3.
+      layoutEngine: process.env.NUXT_PUBLIC_LAYOUT_ENGINE ?? 'custom',
       // The origin absolute addresses are built from (NUXT_PUBLIC_SITE_ORIGIN),
       // so a local or preview deployment links to itself rather than to
       // production.

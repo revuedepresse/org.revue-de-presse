@@ -16,9 +16,14 @@ import { publicationCards } from '~/utils/topic-publications-view-model';
 import { latestAsked } from '~/utils/latest-answer';
 import type { PublicationRecord } from '~/utils/topic-publications';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
+import { resolveLayoutEngine } from '~/utils/composition/layout';
 
 const props = defineProps<{ part: 'plot' | 'table' }>();
 
+const layoutEngine =
+  props.part === 'plot'
+    ? await resolveLayoutEngine(useRuntimeConfig().public.layoutEngine)
+    : undefined;
 const route = useRoute();
 const router = useRouter();
 
@@ -248,6 +253,7 @@ const subjectsAt = computed((): string => {
   </div>
   <TopicMapPlot
     v-if="!!model && props.part === 'plot'"
+    :engine="layoutEngine"
     figure-id="carte-des-sujets"
     :caption="caption"
     :articles="model.articles"

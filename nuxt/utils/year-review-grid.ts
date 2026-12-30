@@ -19,7 +19,7 @@ import type { Ranking } from './rankings';
 import { YEAR_REVIEW_CELLS } from './year-reviews';
 import type { YearReviewAggregate } from './year-review';
 import { compareYears, type YearComparison } from './year-review-comparison';
-import { slopegraphGeometry, type SlopegraphGeometry } from './year-review-geometry';
+import type { ChartGeometry, SlopegraphGeometry } from './ports/geometry';
 
 // The same nominal box the other figures use: a viewBox, not pixels.
 const BOX = { width: 100, height: 50 } as const;
@@ -81,6 +81,7 @@ const churnOf = (comparison: YearComparison): CellChurn => {
 export const buildComparisonGrid = (opts: {
   years: [number, number];
   cells: GridCellInput[];
+  geometry: ChartGeometry;
 }): ComparisonGrid => {
   const supplied = new Map(
     opts.cells.map((cell) => [`${cell.list}/${cell.ranking}`, cell] as const),
@@ -107,7 +108,10 @@ export const buildComparisonGrid = (opts: {
       ranking,
       status: 'collected',
       comparison,
-      slopegraph: slopegraphGeometry({ movements: comparison.movements, ...BOX }),
+      slopegraph: opts.geometry.slopegraphGeometry({
+        movements: comparison.movements,
+        ...BOX,
+      }),
       churn: churnOf(comparison),
     };
   });

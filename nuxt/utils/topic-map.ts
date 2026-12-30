@@ -11,7 +11,7 @@
 import { datedPath } from './addresses';
 import type { PublisherListId } from './publisher-lists';
 import { canonicalise } from './entity-canon';
-import { entitiesOf, entityIndex } from './entities';
+import type { EntityRecognizer } from './ports/entities';
 import { avatarThumbnail, bskyPostUrl } from './bluesky-posts';
 import { cleanQuote } from './quotes';
 
@@ -104,6 +104,7 @@ export type TopicMap = {
 
 export type TopicMapInput = {
   articles: MapArticle[];
+  recognizer: EntityRecognizer;
   assignment: number[];
   terms: string[][];
   positions: [number, number][];
@@ -172,14 +173,17 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
   // of its own to vouch for it.
   const vocabulary = new Set<string>();
   for (const article of input.articles) {
-    for (const name of entitiesOf(cleanQuote(article.text))) vocabulary.add(name);
+    for (const name of input.recognizer.recognize(cleanQuote(article.text))) vocabulary.add(name);
   }
 
   const entitiesPerRegion = members.map((indexes) => {
     const texts = indexes.map((index) => cleanQuote(input.articles[index]?.text ?? ''));
-    const found = canonicalise(entityIndex(texts, { floor: ENTITY_FLOOR, known: vocabulary }), {
-      outlets: indexes.map((index) => input.articles[index]?.handle ?? ''),
-    });
+    const found = canonicalise(
+      input.recognizer.index(texts, { floor: ENTITY_FLOOR, known: vocabulary }),
+      {
+        outlets: indexes.map((index) => input.articles[index]?.handle ?? ''),
+      },
+    );
     return found.slice(0, 6).map((row) => row.name);
   });
 
@@ -396,5 +400,3 @@ export const buildTopicMap = (input: TopicMapInput): TopicMap => {
 
   return { articles: placed, regions, edges, outlets, ...(families ? { families } : {}) };
 };
-
-export { entitiesOf };

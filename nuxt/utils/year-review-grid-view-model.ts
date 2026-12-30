@@ -13,7 +13,7 @@
 import { PUBLISHER_LISTS, type PublisherListId } from './publisher-lists';
 import { RANKING_CHOICES, type Ranking } from './rankings';
 import type { ComparisonGrid, ComparisonGridCell } from './year-review-grid';
-import type { SlopeLine } from './year-review-geometry';
+import type { SlopeLine } from './ports/geometry';
 
 export type GridSlope = {
   label: string;

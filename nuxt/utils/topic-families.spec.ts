@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { familyLabels, familyOfRegion, regionCentres } from './topic-families';
+import { customClusterer } from './adapters/custom/clustering';
 
 describe('regionCentres', () => {
   it('places a region at the middle of its own articles, on a unit square', () => {
@@ -43,7 +44,7 @@ describe('familyOfRegion', () => {
   ];
 
   it('gathers the subjects that sit together', () => {
-    const of = familyOfRegion(places, 2);
+    const of = familyOfRegion(places, 2, customClusterer);
     expect(of[0]).toBe(of[1]);
     expect(of[1]).toBe(of[2]);
     expect(of[3]).toBe(of[4]);
@@ -52,11 +53,11 @@ describe('familyOfRegion', () => {
   });
 
   it('gives the same answer on every build', () => {
-    expect(familyOfRegion(places, 2)).toEqual(familyOfRegion(places, 2));
+    expect(familyOfRegion(places, 2, customClusterer)).toEqual(familyOfRegion(places, 2, customClusterer));
   });
 
   it('asks for no more families than there are subjects', () => {
-    expect(new Set(familyOfRegion(places.slice(0, 2), 5)).size).toBeLessThanOrEqual(2);
+    expect(new Set(familyOfRegion(places.slice(0, 2), 5, customClusterer)).size).toBeLessThanOrEqual(2);
   });
 });
 

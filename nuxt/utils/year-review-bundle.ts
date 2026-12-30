@@ -13,11 +13,7 @@ import {
   type YearReviewAggregate,
 } from './year-review';
 import { compareYears, withinSharedWindow, type YearComparison } from './year-review-comparison';
-import {
-  barChartGeometry,
-  sparklineGeometry,
-  type BarChartGeometry,
-} from './year-review-geometry';
+import type { BarChartGeometry, ChartGeometry } from './ports/geometry';
 
 export type YearReviewBundle = {
   aggregate: YearReviewAggregate;
@@ -68,6 +64,7 @@ const BOX = { width: 100, height: 50 } as const;
 export const buildBundle = (opts: {
   year: number;
   list: PublisherListId;
+  geometry: ChartGeometry;
   days: { day: string; records: SnapshotRecord[] }[];
   // The previous year restricted to the shared window — not its whole year.
   // The generator holds each year's days and windows them on the way in.
@@ -102,7 +99,7 @@ export const buildBundle = (opts: {
 
   const trends = aggregate.standings.map((outlet) => ({
     handle: outlet.handle,
-    path: sparklineGeometry({
+    path: opts.geometry.sparklineGeometry({
       values: monthsByHandle(outlet.handle),
       max: trendMax,
       ...SPARK_BOX,
@@ -125,7 +122,7 @@ export const buildBundle = (opts: {
     charts: {
       trends,
       trendMax,
-      clock: barChartGeometry({ points: clockPoints, ...BOX }),
+      clock: opts.geometry.barChartGeometry({ points: clockPoints, ...BOX }),
     },
   };
 };
