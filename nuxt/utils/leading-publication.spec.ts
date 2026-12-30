@@ -19,18 +19,18 @@ describe('the publication a view is named after', () => {
     expect(leadingPublicationOf(posts, { list: 'us' })?.handle).toBe('npr.org');
   });
 
-  it('takes the most re-shared of the leading three, for the French reading', () => {
+  it('takes the most re-shared of the leading three, where two feeds are merged', () => {
     // Two feeds are counted together there, so position alone says little:
     // among the three at the head, the one carried furthest is the subject.
     const posts = [post('lemonde.fr', 4), post('mediapart.fr', 11), post('humanite.fr', 7), post('vert.eco', 400)];
 
-    expect(leadingPublicationOf(posts, { list: 'presse-francaise' })?.handle).toBe('mediapart.fr');
+    expect(leadingPublicationOf(posts, { list: 'presse-francaise-et-medias-societaires-coop-medias' })?.handle).toBe('mediapart.fr');
   });
 
   it('settles a tie by position, so the same view is named the same way twice', () => {
     const posts = [post('lemonde.fr', 11), post('mediapart.fr', 11)];
 
-    expect(leadingPublicationOf(posts, { list: 'presse-francaise' })?.handle).toBe('lemonde.fr');
+    expect(leadingPublicationOf(posts, { list: 'presse-francaise-et-medias-societaires-coop-medias' })?.handle).toBe('lemonde.fr');
   });
 
   it('names nothing when the view shows nothing', () => {
@@ -54,5 +54,29 @@ describe('the excerpt a title carries', () => {
 
   it('reads as one line, whatever the post did with its own', () => {
     expect(excerptOf(post('npr.org', 1, 'One line\n\nand another'))).toBe('One line and another');
+  });
+});
+
+describe('which reading is weighed rather than read off the top', () => {
+  const posts = [
+    { handle: 'first', text: 'a first post', at: '2026-03-02T08:00:00', likes: 1, reposts: 4 },
+    { handle: 'loudest', text: 'the loudest', at: '2026-03-02T08:01:00', likes: 1, reposts: 99 },
+    { handle: 'third', text: 'a third', at: '2026-03-02T08:02:00', likes: 1, reposts: 7 },
+  ];
+
+  it('weighs the list that merges two feeds, where position reflects neither', () => {
+    expect(
+      leadingPublicationOf(posts, {
+        list: 'presse-francaise-et-medias-societaires-coop-medias',
+      })?.handle,
+    ).toBe('loudest');
+  });
+
+  it('reads the head off a list that counts one feed, French or American', () => {
+    expect(leadingPublicationOf(posts, { list: 'presse-francaise' })?.handle).toBe('first');
+    expect(leadingPublicationOf(posts, { list: 'medias-societaires-coop-medias' })?.handle).toBe(
+      'first',
+    );
+    expect(leadingPublicationOf(posts, { list: 'us' })?.handle).toBe('first');
   });
 });

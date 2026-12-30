@@ -5,6 +5,7 @@
 // everything here is exercised from fixtures rather than from a directory that
 // only exists on a machine with the snapshots synced.
 
+import type { YearReviewLeads } from './year-review-leads';
 import { apiIdOf, type PublisherListId } from './publisher-lists';
 import { DEFAULT_RANKING, type Ranking } from './rankings';
 import {
@@ -28,6 +29,9 @@ export type YearReviewBundle = {
     trendMax: number;
     clock: BarChartGeometry;
   };
+  // The publication each advertised address is named after. Absent on a
+  // bundle built before the leads were gathered, so a page asks and copes.
+  leads?: YearReviewLeads;
 };
 
 export type YearReviewIndex = {

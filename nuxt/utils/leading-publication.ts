@@ -1,6 +1,18 @@
 import type { PublicationRecord } from './topic-publications';
 import type { PublisherListId } from '@revue-de-presse/addresses';
-import { isDefaultList } from '@revue-de-presse/addresses';
+
+
+/**
+ * The one reading that merges two feeds. Named rather than derived: the lists
+ * carry no count of what they draw on, and asking which list a bare address
+ * means answers a different question than how many feeds it ranks.
+ */
+const TWO_FEED_LISTS: readonly string[] = [
+  'presse-francaise-et-medias-societaires-coop-medias',
+];
+
+const countsTwoFeeds = (list: PublisherListId): boolean =>
+  TWO_FEED_LISTS.includes(list);
 
 /** How many of the leading publications are weighed against each other. */
 export const LEADING_CONSIDERED = 3;
@@ -21,7 +33,7 @@ export const leadingPublicationOf = (
   { list }: { list: PublisherListId },
 ): PublicationRecord | undefined => {
   if (posts.length === 0) return undefined;
-  if (!isDefaultList(list)) return posts[0];
+  if (!countsTwoFeeds(list)) return posts[0];
 
   return posts
     .slice(0, LEADING_CONSIDERED)
