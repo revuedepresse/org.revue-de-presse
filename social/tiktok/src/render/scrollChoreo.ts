@@ -1,12 +1,12 @@
 export const HOLD_TOP_MS = 1_000;
-export const SCROLL_MS = 20_000;
+export const SCROLL_MS = 40_000;
 export const HOLD_END_MS = 1_800;
-export const CHOREO_TOTAL_MS = HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS; // 23_500
+export const CHOREO_TOTAL_MS = HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS; // 42_800
 const TICK_MS = 16;
 
-export const SCROLL_SPEED_PX_PER_SEC = 280;
-export const MIN_SCROLL_MS = 3_000;
-export const MS_PER_POST = 1_720;
+export const SCROLL_SPEED_PX_PER_SEC = 140;
+export const MIN_SCROLL_MS = 6_000;
+export const MS_PER_POST = 3_440;
 export const MAX_SCROLL_MS = SCROLL_MS;
 
 export function scrollMsFor(targetY: number, itemsShown = 1): number {
