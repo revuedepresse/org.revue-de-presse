@@ -32,8 +32,8 @@ importers:
         specifier: ^1.2.3
         version: 1.2.3(supports-color@8.1.1)
       html-validate:
-        specifier: ^11.29.0
-        version: 11.29.0
+        specifier: ^11.30.0
+        version: 11.30.0
       lighthouse:
         specifier: ^13.9.1
         version: 13.9.1(supports-color@8.1.1)(yauzl@2.10.0)
@@ -224,8 +224,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  ajv@8.20.0:
-    resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+  ajv@8.21.0:
+    resolution: {integrity: sha512-Eyl0v5TPG03C86vR1zCZ0FWzVkgnLBKhjRcw9UgatB4nKgQtjdyJkfz2ZZtELcr8Mi/8hYgaHs8dDN5vRkwgTA==}
 
   ansi-colors@4.1.3:
     resolution: {integrity: sha512-/6w/C21Pm1A7aZitlI5Ni/2J6FFQN8i1Cvz3kHABAAbw93v/NlvKdVOqz7CCWz/3iv/JplRSEEZ83XION15ovw==}
@@ -324,8 +324,8 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+  fast-deep-equal@3.1.5:
+    resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
   fast-uri@3.1.9:
     resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
@@ -348,8 +348,8 @@ packages:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
     engines: {node: '>=8'}
 
-  html-validate@11.29.0:
-    resolution: {integrity: sha512-5rSDIABzf72W8MmfMdZJy/B4PjVFJHESH7IzrWc42tHbo9P7VibNXHDH7i1cWlAXkepHG8hLIx0Qn4NPcU5eEQ==}
+  html-validate@11.30.0:
+    resolution: {integrity: sha512-tlzzEV32nrWk5r6jPgVLKi2+1U+PRzxicQi8SDf3JvIh5I5kZ7UgxlV3oCvTLhj7QcMPyp1pBfTfdOkAkbcopQ==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -623,9 +623,9 @@ snapshots:
     optionalDependencies:
       yauzl: 2.10.0
 
-  '@sidvind/better-ajv-errors@7.0.0(ajv@8.20.0)':
+  '@sidvind/better-ajv-errors@7.0.0(ajv@8.21.0)':
     dependencies:
-      ajv: 8.20.0
+      ajv: 8.21.0
 
   '@types/node@26.6.12':
     dependencies:
@@ -694,9 +694,9 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  ajv@8.20.0:
+  ajv@8.21.0:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
@@ -790,7 +790,7 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  fast-deep-equal@3.1.3: {}
+  fast-deep-equal@3.1.5: {}
 
   fast-uri@3.1.9: {}
 
@@ -807,11 +807,11 @@ snapshots:
 
   has-flag@4.0.0: {}
 
-  html-validate@11.29.0:
+  html-validate@11.30.0:
     dependencies:
       '@html-validate/stylish': 6.2.0
-      '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
-      ajv: 8.20.0
+      '@sidvind/better-ajv-errors': 7.0.0(ajv@8.21.0)
+      ajv: 8.21.0
       prompts: 2.4.2
       semver: 7.8.6
 
