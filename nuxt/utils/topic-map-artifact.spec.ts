@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildTopicMapArtifact } from './topic-map-artifact';
 import type { MapArticle } from './topic-map';
+import { customEntityRecognizer } from './adapters/custom/entities';
 
 const article = (
   text: string,
@@ -11,6 +12,7 @@ const article = (
 ): MapArticle => ({ text, handle, day, engagement, lists });
 
 const input = {
+  recognizer: customEntityRecognizer,
   articles: [
     article('Gaza : le Hamas annonce un cessez-le-feu', 'lemonde.fr', '2025-03-02', 100, ['presse-francaise']),
     article('Bombardements sur Gaza, Israël poursuit', 'afp.com', '2026-03-03', 900, ['presse-francaise']),

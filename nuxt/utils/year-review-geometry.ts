@@ -13,34 +13,35 @@
 
 import { scaleBand, scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
-import type { OutletMovement } from './year-review-comparison';
+import type {
+  AxisTick,
+  Bar,
+  BarChartGeometry,
+  BarChartInput,
+  LineChartGeometry,
+  LineChartInput,
+  SlopeLine,
+  SlopegraphGeometry,
+  SlopegraphInput,
+  SparklineGeometry,
+  SparklineInput,
+} from './ports/geometry';
 
-export type AxisTick = { value: number; position: number; label: string };
-
-export type Bar = {
-  label: string;
-  value: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-export type BarChartGeometry = {
-  width: number;
-  height: number;
-  bars: Bar[];
-  ticks: AxisTick[];
-};
-
-export type LineSeries = { label: string; path: string };
-
-export type LineChartGeometry = {
-  width: number;
-  height: number;
-  series: LineSeries[];
-  ticks: AxisTick[];
-};
+export type {
+  AxisTick,
+  Bar,
+  BarChartGeometry,
+  BarChartInput,
+  LineSeries,
+  LineChartGeometry,
+  LineChartInput,
+  SlopeEndpoint,
+  SlopeLine,
+  SlopegraphGeometry,
+  SlopegraphInput,
+  SparklineGeometry,
+  SparklineInput,
+} from './ports/geometry';
 
 // Two decimals is plenty for a coordinate and keeps the committed JSON stable:
 // a regenerated aggregate then diffs where the data moved, not where a float
@@ -66,11 +67,7 @@ const ticksFor = (max: number, height: number, count = 4): AxisTick[] => {
   }));
 };
 
-export const barChartGeometry = (opts: {
-  points: { label: string; value: number }[];
-  width: number;
-  height: number;
-}): BarChartGeometry => {
+export const barChartGeometry = (opts: BarChartInput): BarChartGeometry => {
   const { points, width, height } = opts;
   if (points.length === 0) {
     return { width, height, bars: [], ticks: ticksFor(0, height) };
@@ -99,11 +96,7 @@ export const barChartGeometry = (opts: {
   return { width, height, bars, ticks: ticksFor(max, height) };
 };
 
-export const lineChartGeometry = (opts: {
-  series: { label: string; values: number[] }[];
-  width: number;
-  height: number;
-}): LineChartGeometry => {
+export const lineChartGeometry = (opts: LineChartInput): LineChartGeometry => {
   const { series, width, height } = opts;
   if (series.length === 0) {
     return { width, height, series: [], ticks: ticksFor(0, height) };
@@ -138,35 +131,10 @@ export const lineChartGeometry = (opts: {
 // the rank it did not hold would read as a movement between two ranks, which
 // is precisely the thing that did not happen.
 
-export type SlopeEndpoint = { rank: number; x: number; y: number };
-
-export type SlopeLine = {
-  label: string;
-  status: OutletMovement['status'];
-  // Only for an outlet present in both years: the sign of its movement, which
-  // is what the figure colours by.
-  direction?: 'climbed' | 'fell' | 'flat';
-  movement?: number;
-  before?: SlopeEndpoint;
-  after?: SlopeEndpoint;
-};
-
-export type SlopegraphGeometry = {
-  width: number;
-  height: number;
-  lines: SlopeLine[];
-  // The deepest rank either year reaches, and so the axis both are drawn on.
-  maxRank: number;
-};
-
 const directionOf = (movement: number): SlopeLine['direction'] =>
   movement > 0 ? 'climbed' : movement < 0 ? 'fell' : 'flat';
 
-export const slopegraphGeometry = (opts: {
-  movements: OutletMovement[];
-  width: number;
-  height: number;
-}): SlopegraphGeometry => {
+export const slopegraphGeometry = (opts: SlopegraphInput): SlopegraphGeometry => {
   const { movements, width, height } = opts;
 
   const ranks = movements.flatMap((m) =>
@@ -210,14 +178,7 @@ export const slopegraphGeometry = (opts: {
 // each to its own would make a quiet outlet's year the same shape as the
 // busiest one's, which is the lie small multiples exist to avoid.
 
-export type SparklineGeometry = { path: string; width: number; height: number };
-
-export const sparklineGeometry = (opts: {
-  values: number[];
-  max: number;
-  width: number;
-  height: number;
-}): SparklineGeometry => {
+export const sparklineGeometry = (opts: SparklineInput): SparklineGeometry => {
   const { values, max, width, height } = opts;
   if (values.length === 0) return { path: '', width, height };
 

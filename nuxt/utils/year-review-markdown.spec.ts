@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderYearReviewMarkdown } from './year-review-markdown';
 import { buildBundle } from './year-review-bundle';
 import { aggregateYear, type SnapshotRecord } from './year-review';
+import { customChartGeometry } from './adapters/custom/geometry';
 
 const daysOf = (year: number, count: number, handles: string[]) =>
   // From 4 March, so the days fall inside the window the comparison uses.
@@ -27,6 +28,7 @@ const previous = aggregateYear({
 });
 
 const bundle = buildBundle({
+  geometry: customChartGeometry,
   year: 2026,
   list: 'presse-francaise',
   days: daysOf(2026, 352, ['afp.com', 'lemonde.fr', 'mediapart.fr']),
@@ -67,6 +69,7 @@ describe('renderYearReviewMarkdown', () => {
 
   it('omits the comparison section when there is none', () => {
     const alone = buildBundle({
+      geometry: customChartGeometry,
       year: 2025,
       list: 'presse-francaise',
       days: daysOf(2025, 10, ['afp.com']),

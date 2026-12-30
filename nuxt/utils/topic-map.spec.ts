@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildTopicMap, type MapArticle } from './topic-map';
+import { customEntityRecognizer } from './adapters/custom/entities';
 
 const article = (
   text: string,
@@ -9,6 +10,7 @@ const article = (
 ): MapArticle => ({ text, handle, day, engagement, lists: ['presse-francaise'] });
 
 const input = {
+  recognizer: customEntityRecognizer,
   articles: [
     article('Bombardements sur Gaza, Israël poursuit', 'afp.com', '2026-03-02', 500),
     article('Gaza : le Hamas annonce un cessez-le-feu', 'lemonde.fr', '2026-03-03', 900),
@@ -106,6 +108,7 @@ describe('buildTopicMap', () => {
     const subject = (n: number) =>
       `Gaza, Israël, Cisjordanie, Liban et le sujet ${n} selon l'ONU`;
     const many = buildTopicMap({
+      recognizer: customEntityRecognizer,
       articles: Array.from({ length: 12 }, (_, i) =>
         article(subject(i % 6), `o${i}.fr`, '2026-03-02', 10),
       ),
@@ -133,6 +136,7 @@ describe('buildTopicMap', () => {
 
 describe('buildTopicMap across two years', () => {
   const twoYears = {
+    recognizer: customEntityRecognizer,
     articles: [
       article('Gaza : le Hamas annonce un cessez-le-feu', 'lemonde.fr', '2025-03-02', 100),
       article('Bombardements sur Gaza, Israël poursuit', 'afp.com', '2026-03-03', 900),
@@ -180,6 +184,7 @@ describe('buildTopicMap across two years', () => {
 
 describe('buildTopicMap reconnects the subjects with the outlets that carried them', () => {
   const press = {
+    recognizer: customEntityRecognizer,
     articles: [
       article('Gaza : une trêve fragile', 'mediapart.fr', '2025-03-05', 700),
       article('Gaza : les hôpitaux à bout', 'mediapart.fr', '2025-03-06', 300),
@@ -219,6 +224,7 @@ describe('buildTopicMap reconnects the subjects with the outlets that carried th
 
   it('stands an outlet where it weighs most, not at the average of its work', () => {
     const spread = {
+      recognizer: customEntityRecognizer,
       articles: [
         article('Gaza : une trêve', 'mediapart.fr', '2025-03-05', 700),
         article('Gaza : les hôpitaux', 'lemonde.fr', '2025-03-06', 300),
@@ -272,6 +278,7 @@ describe('buildTopicMap reconnects the subjects with the outlets that carried th
 describe('buildTopicMap ties an outlet only where it carried the subject', () => {
   // One outlet writes once on a subject another outlet wrote five times on.
   const lopsided = {
+    recognizer: customEntityRecognizer,
     articles: [
       ...Array.from({ length: 5 }, (_, i) =>
         article(`Gaza ${i}`, 'mediapart.fr', `2025-03-0${i + 1}`, 100),
@@ -311,6 +318,7 @@ describe('buildTopicMap ties an outlet only where it carried the subject', () =>
 
 describe('buildTopicMap gives each outlet its face', () => {
   const withFaces = {
+    recognizer: customEntityRecognizer,
     articles: [
       {
         ...article('Gaza : une trêve', 'mediapart.fr', '2025-03-05', 700),
@@ -342,6 +350,7 @@ describe('buildTopicMap gives each outlet its face', () => {
 describe('buildTopicMap counts what it placed', () => {
   it('states the articles it put in a subject, not the ones it was handed', () => {
     const map = buildTopicMap({
+      recognizer: customEntityRecognizer,
       articles: [
         article('Gaza : une trêve', 'mediapart.fr', '2025-03-05', 700),
         article('Promotion de la semaine', 'lemonde.fr', '2025-03-06', 10),

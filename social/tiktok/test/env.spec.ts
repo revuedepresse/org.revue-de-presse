@@ -38,6 +38,17 @@ describe('loadEnv', () => {
     expect(env.LOG_LEVEL).toBe('info');
   });
 
+  it('defaults the vetting reader and accepts only known adapters', () => {
+    stubAll();
+    expect(loadEnv().VETTING_HTML_READER).toBe('custom');
+    stubAll({ VETTING_HTML_READER: 'cheerio' });
+    expect(loadEnv().VETTING_HTML_READER).toBe('cheerio');
+    stubAll({ VETTING_HTML_READER: '' });
+    expect(loadEnv().VETTING_HTML_READER).toBe('custom');
+    stubAll({ VETTING_HTML_READER: 'other' });
+    expect(() => loadEnv()).toThrow(/VETTING_HTML_READER/);
+  });
+
   it('throws when TIKTOK_REFRESH_TOKEN is empty', () => {
     stubAll({ TIKTOK_REFRESH_TOKEN: '' });
     expect(() => loadEnv()).toThrow(/TIKTOK_REFRESH_TOKEN/);

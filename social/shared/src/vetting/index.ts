@@ -2,6 +2,8 @@ export * from './accountStore.ts';
 export * from './confirmChoice.ts';
 export * from './evidence.ts';
 export * from './gather.ts';
+export * from './htmlReader.ts';
+export * from './htmlReaders.ts';
 export * from './informative.ts';
 export * from './judge.ts';
 export * from './platforms.ts';

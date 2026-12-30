@@ -7,6 +7,8 @@ import { localeForPublisherList } from '@revue-de-presse/social-shared/publisher
 import { PUBLISHER_LISTS, type PublisherList } from '@revue-de-presse/social-shared/sidecar';
 
 import { TIME_ZONE, yesterdayIn } from '@revue-de-presse/social-shared/publisherLocale';
+import type { LockAdapter } from './thread/locks.ts';
+import type { StateStoreAdapter } from './thread/stateStores.ts';
 
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -48,6 +50,12 @@ const Schema = z.object({
                             ),
   THREADS_MEDIA_DIR:        z.string({ error: 'must be set' }).min(1, 'must be set'),
   THREADS_RENDER_DIR:       optional,
+  THREADS_LOCK_ADAPTER:     optionalOf(z.enum(['custom', 'proper-lockfile'], {
+    error: 'accepts custom or proper-lockfile only',
+  })),
+  THREADS_STATE_STORE_ADAPTER: optionalOf(z.enum(['custom', 'sqlite'], {
+    error: 'accepts custom or sqlite only',
+  })),
   API_BASE_URL:             address,
   API_CLIENT_SECRET:        optional,
   NUXT_PUBLIC_SITE_ORIGIN:  address,
@@ -74,6 +82,8 @@ export type Env = {
   date: string;
   renderDir: string;
   statePath: string;
+  lockAdapter: LockAdapter;
+  stateStoreAdapter: StateStoreAdapter;
   mediaDir: string;
   mediaBaseUrl: string | undefined;
   /** Used verbatim when present, in place of one built from mediaBaseUrl. */
@@ -92,6 +102,7 @@ export type Env = {
 export { fileBaseFor } from '@revue-de-presse/social-shared/sidecar';
 
 // The only place the record's address is derived: a second one could post a day twice.
+// A shared path makes a different store format fail closed rather than start an empty history.
 export function statePathFor(renderDir: string): string {
   return join(renderDir, 'threads-state.json');
 }
@@ -126,6 +137,8 @@ export function loadEnv(
   const locale = localeForPublisherList(list);
   const date = env.DATE_OVERRIDE ?? yesterdayIn(TIME_ZONE[locale], now);
   const renderDir = resolve(moduleDir, env.THREADS_RENDER_DIR ?? '../tiktok/out');
+  const lockAdapter = env.THREADS_LOCK_ADAPTER ?? 'custom';
+  const stateStoreAdapter = env.THREADS_STATE_STORE_ADAPTER ?? 'custom';
   const origin = normalizeOrigin(env.NUXT_PUBLIC_SITE_ORIGIN ?? PRODUCTION_ORIGIN);
   const newsletters: Record<PublisherList, string | undefined> = {
     fr: env.NEWSLETTER_URL,
@@ -142,6 +155,8 @@ export function loadEnv(
     date,
     renderDir,
     statePath: statePathFor(renderDir),
+    lockAdapter,
+    stateStoreAdapter,
     mediaDir: resolve(moduleDir, env.THREADS_MEDIA_DIR),
     mediaBaseUrl: env.THREADS_MEDIA_BASE_URL,
     videoUrl: env.THREADS_VIDEO_URL,

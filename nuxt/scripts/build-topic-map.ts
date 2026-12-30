@@ -11,12 +11,15 @@
 //
 // NAMES is a JSON array of region names, one per cluster, from the labelling
 // pass. Without it a region is named by its distinctive terms.
+//
+// Adapters default to custom: TOPIC_MAP_CLUSTERER=ml,
+// TOPIC_MAP_TERM_SCORER=natural, TOPIC_MAP_ENTITY_RECOGNIZER=compromise.
 
 import { createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kmeans, distinctiveTerms, vocabularyOf } from '../utils/clustering';
+import { resolveTopicMapAdapters, topicMapAdapterKinds } from '../utils/composition/build-time';
 import {
   FAMILY_COUNT,
   familyLabels,
@@ -45,6 +48,10 @@ const flag = (name: string): string | undefined => {
 const vectorsPath = flag('vectors') ?? process.env.TOPIC_MAP_VECTORS;
 const positionsPath = flag('positions') ?? process.env.TOPIC_MAP_POSITIONS;
 const clusters = Number(flag('clusters') ?? process.env.TOPIC_MAP_CLUSTERS ?? 60);
+if (!Number.isInteger(clusters) || clusters <= 0) {
+  console.error('✗ clusters must be a positive integer');
+  process.exit(1);
+}
 const namesPath = flag('names') ?? process.env.TOPIC_MAP_NAMES;
 // Which lists this run is of, and what to call what it writes. One run per
 // edition: a map's subjects are clustered and named from the articles of the
@@ -59,6 +66,12 @@ if (!vectorsPath || !positionsPath) {
   console.error('usage: build-topic-map.ts --vectors <file.jsonl> --positions <file.json>');
   process.exit(1);
 }
+
+const { clusterer, termScorer, recognizer } = await resolveTopicMapAdapters();
+const kinds = topicMapAdapterKinds();
+console.log(
+  `adapters: clusterer=${kinds.clusterer}, terms=${kinds.termScorer}, entities=${kinds.recognizer}`,
+);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const assets = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
@@ -144,14 +157,14 @@ if (first === undefined || second === undefined) {
   process.exit(1);
 }
 
-const { assignment: clustered } = kmeans(vectors, { k: clusters, seed: 1 });
+const { assignment: clustered } = clusterer.cluster(vectors, { k: clusters, seed: 1 });
 
 // Naming comes before the map is built, because it changes what the regions
 // are: two clusters that land on one word are one subject the clustering
 // split, and a cluster no word can name holds no subject at all.
-const vocabulary = vocabularyOf(texts);
+const vocabulary = termScorer.vocabulary(texts);
 const handles = [...new Set(articles.map((article) => article.handle))];
-const rawTerms = distinctiveTerms(texts, clustered, clusters, { take: 25 });
+const rawTerms = termScorer.score(texts, clustered, clusters, { take: 25 });
 const sizes = Array.from(
   { length: clusters },
   (_, id) => clustered.filter((entry) => entry === id).length,
@@ -162,7 +175,7 @@ const named = labelRegions(
   fallbackTerms(rawTerms, { handles, vocabulary }),
 );
 const { assignment } = regroupByLabel(clustered, named.group);
-const terms = distinctiveTerms(texts, assignment, named.labels.length, { take: 5 });
+const terms = termScorer.score(texts, assignment, named.labels.length, { take: 5 });
 const properNames = namesOf(texts);
 const names = namesPath
   ? (JSON.parse(readFileSync(namesPath, 'utf-8')) as (string | undefined)[])
@@ -177,12 +190,16 @@ console.log(
 // The level above a subject, grouped by where the subjects landed and named
 // with a word none of them carries.
 const regions = named.labels.length;
-const familyOf = familyOfRegion(regionCentres(positions, assignment, regions), FAMILY_COUNT);
+const familyOf = familyOfRegion(
+  regionCentres(positions, assignment, regions),
+  FAMILY_COUNT,
+  clusterer,
+);
 const familyAssignment = assignment.map((region) =>
   region < 0 ? -1 : (familyOf[region] ?? -1),
 );
 const families = Math.max(0, ...familyOf) + 1;
-const familyRaw = distinctiveTerms(texts, familyAssignment, families, { take: 25 });
+const familyRaw = termScorer.score(texts, familyAssignment, families, { take: 25 });
 const widestOf = Array.from({ length: families }, (_, id) => {
   const held = named.labels
     .map((label, region) => ({ label, region }))
@@ -207,6 +224,7 @@ console.log(`grouped ${regions} subjects into ${families} families: ${familyName
 
 const whole = buildTopicMapArtifact({
   articles,
+  recognizer,
   assignment,
   terms,
   positions,

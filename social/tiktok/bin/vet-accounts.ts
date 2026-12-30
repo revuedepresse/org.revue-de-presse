@@ -12,6 +12,7 @@ import {
 import { createLogger } from '@revue-de-presse/social-shared/logger';
 import {
   gatherEvidence,
+  htmlReaderFor,
   guessedFromHandle,
   guessedUsername,
   offerCandidate,
@@ -53,6 +54,7 @@ function declaredRoster(): string[] {
 async function main(): Promise<number> {
   dotenvConfig({ path: resolve(import.meta.dirname, '..', '.env.local') });
   const env = loadEnv();
+  const reader = await htmlReaderFor(env.VETTING_HTML_READER);
   const logger = createLogger({ level: env.LOG_LEVEL, pretty: process.stdout.isTTY, colorize: false });
   const client = createRevueDePresseClient({
     baseUrl: env.API_BASE_URL,
@@ -79,6 +81,7 @@ async function main(): Promise<number> {
           DESCRIPTORS,
           fetch,
           chosenUsernames(handle, TIKTOK_ACCOUNTS),
+          reader,
         );
 
         const tiktokEvidence = gathered.get(TIKTOK.platform) as Evidence;
@@ -96,7 +99,7 @@ async function main(): Promise<number> {
         let proposedThreads = proposeVerdict(threadsEvidence, THREADS);
         if (!proposedThreads.official) {
           for (const candidate of candidatesFor(handle, threadsEvidence)) {
-            await probeProfileBacklink(threadsEvidence, candidate, THREADS);
+            await probeProfileBacklink(threadsEvidence, candidate, THREADS, fetch, reader);
           }
           proposedThreads = proposeVerdict(threadsEvidence, THREADS);
         }

@@ -3,6 +3,7 @@ import { yearReviewGridViewModel } from './year-review-grid-view-model';
 import { buildComparisonGrid, collectedCells, type GridCellInput } from './year-review-grid';
 import { aggregateYear, type YearReviewAggregate } from './year-review';
 import type { PublisherListId } from './publisher-lists';
+import { customChartGeometry } from './adapters/custom/geometry';
 
 const aggregateWith = (
   handles: string[],
@@ -25,6 +26,7 @@ const aggregateWith = (
 
 const gridOf = (before: string[], after: string[]) =>
   buildComparisonGrid({
+    geometry: customChartGeometry,
     years: [2025, 2026],
     cells: collectedCells().map(
       ({ list, ranking }): GridCellInput => ({

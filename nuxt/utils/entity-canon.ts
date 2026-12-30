@@ -5,7 +5,7 @@
 // by surname alone and in full. Left apart they split one node into four and
 // make the graph look busier and thinner than it is.
 
-import type { EntityRow } from './entities';
+import type { EntityRow } from './ports/entities';
 
 const DETERMINERS = /^(?:l[ae]s?|l['’])\s*/iu;
 

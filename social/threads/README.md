@@ -54,6 +54,16 @@ It also refreshes the access token, and removes staged videos older than a
 week. The record of what has been published is `threads-state.json` in
 `THREADS_RENDER_DIR`: run as an account that can rewrite it.
 
+`THREADS_LOCK_ADAPTER` and `THREADS_STATE_STORE_ADAPTER` select optional
+evaluation adapters; empty keeps the custom implementations. Both state
+stores use the same record path, so switching formats refuses an unreadable
+record instead of starting an empty history. Migrate the record first.
+
+The proper-lockfile adapter retains that library's mtime-based reclaim and
+compromise notification timing; a lock left by a killed run can require manual
+removal. It is an evaluation adapter, not a drop-in replacement for the custom
+lock.
+
 That account must also be able to rewrite `.env.local`, which the token
 refresh replaces through a temporary file beside it, so this directory has to
 be writable too. If it cannot, the run only warns, and the token expires weeks

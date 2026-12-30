@@ -11,6 +11,8 @@
 // not this repository's business to record.
 //
 //   make year-review SNAPSHOTS=/path/to/a/local/copy
+//
+// Chart geometry defaults to custom; YEAR_REVIEW_GEOMETRY=d3 selects the d3 adapter.
 
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,11 +40,14 @@ import {
   snapshotFilename,
   type YearReviewIndex,
 } from '../utils/year-review-bundle';
+import { chartGeometryKind, resolveChartGeometry } from '../utils/composition/build-time';
 
 import { PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outputDir = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
+const geometry = await resolveChartGeometry(process.env.YEAR_REVIEW_GEOMETRY);
+console.log(`adapters: geometry=${chartGeometryKind(process.env.YEAR_REVIEW_GEOMETRY)}`);
 
 const fail = (message: string): never => {
   process.stderr.write(`build-year-review: ${message}\n`);
@@ -151,6 +156,7 @@ const main = (): void => {
       const bundle = buildBundle({
         year,
         list,
+        geometry,
         days: readDays,
         previousWindowed: previousByList.get(list),
       });
@@ -224,7 +230,7 @@ const writeComparisonGrid = (dir: string): void => {
     );
   }
 
-  const grid = buildComparisonGrid({ years: [before, after], cells });
+  const grid = buildComparisonGrid({ years: [before, after], cells, geometry });
   writeFileSync(join(outputDir, 'comparison-grid.json'), JSON.stringify(grid));
 
   const drawn = grid.cells.filter((cell) => cell.status === 'collected').length;

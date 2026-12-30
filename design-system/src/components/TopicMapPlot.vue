@@ -294,7 +294,8 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { HOLDER_MARK, holderMarks, type Holder, type HolderMark } from '../utils/holder-marks';
 import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
-import { heatAt, settle, SETTLING, step, type ForceNode } from '../utils/force-layout';
+import { heatAt, SETTLING, type ForceNode, type LayoutEngine } from '../utils/ports/layout';
+import { customLayoutEngine } from '../utils/adapters/custom/layout';
 import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
 import { wordsOfLabel } from '../utils/publications-by-words';
@@ -352,6 +353,8 @@ type Mark = {
 type Tie = { handle: string; to: number; x1: number; y1: number; x2: number; y2: number };
 
 const props = defineProps<{
+  /** The simulation to use; the custom engine when absent. */
+  engine?: LayoutEngine;
   /** Which refinements to apply; every one of them when not said. */
   finishes?: Finish[];
   /** The address of the subjects reading, for a picked subject to lead to. */
@@ -381,6 +384,8 @@ const emit = defineEmits<{
   again: [];
   finishes: [Finish[]];
 }>();
+
+const engine = computed<LayoutEngine>(() => props.engine ?? customLayoutEngine);
 
 // Held here as well as announced, so the switches work on their own and a
 // page that wants to remember the choice may still take it from the event.
@@ -799,7 +804,7 @@ const run = (): void => {
     const elapsed = now() - began;
     heat = heatAt(elapsed, SETTLING);
     reseat();
-    step(bodies, springs, heat, field.value, breathing.value);
+    engine.value.step(bodies, springs, heat, field.value, breathing.value);
     publish();
     if (elapsed < SETTLING) frame = requestAnimationFrame(tick);
     else heat = 0;
@@ -810,10 +815,10 @@ const run = (): void => {
 const warm = (): void => {
   if (stillness()) {
     // No animation for a reader who asked for less movement: the layout
-    // arrives already settled.
+    // arrives already settled. reseat() must interleave, so this drives step.
     for (let tick = 0; tick < 160; tick += 1) {
       reseat();
-      step(bodies, springs, Math.max(0.05, 1 - tick / 160), field.value, breathing.value);
+      engine.value.step(bodies, springs, Math.max(0.05, 1 - tick / 160), field.value, breathing.value);
     }
     publish();
     heat = 0;
@@ -882,7 +887,7 @@ watch(field, () => {
 });
 
 watch(
-  () => [props.dots, props.marks, props.ties, props.links],
+  () => [props.dots, props.marks, props.ties, props.links, props.engine],
   () => {
     build();
     warm();

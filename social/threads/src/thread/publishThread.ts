@@ -6,11 +6,13 @@ import type {
   publishContainer,
   waitForContainer,
 } from '../threads/publish.ts';
+import type { Lock } from './lock.ts';
+import { defaultLock } from './locks.ts';
 import type { ThreadPost } from './renderThread.ts';
-import { withThreadLock } from './threadLock.ts';
-import { readThreadRecord, rememberCompletion, rememberContainer, rememberPost } from './threadState.ts';
+import type { StateStore } from './stateStore.ts';
+import { defaultStateStore } from './stateStores.ts';
 
-export { ThreadLocked } from './threadLock.ts';
+export { ThreadLocked } from './lock.ts';
 
 export class ThreadAlreadyPublished extends Error {
   constructor(date: string, list: PublisherList) {
@@ -37,6 +39,8 @@ export type PublishThreadDeps = {
   createTextContainer: typeof createTextContainer;
   waitForContainer: typeof waitForContainer;
   publishContainer: typeof publishContainer;
+  lock?: Lock;
+  stateStore?: StateStore;
 };
 
 async function createFinishedContainer(
@@ -60,7 +64,8 @@ async function publishRemaining(
   assertHeld: () => Promise<void>,
 ): Promise<string[]> {
   const { statePath, date, list, userId, accessToken } = deps;
-  const record = await readThreadRecord(statePath, date, list);
+  const store = deps.stateStore ?? defaultStateStore;
+  const record = await store.readThreadRecord(statePath, date, list);
   if (record !== null && record.completedAt !== null) {
     throw new ThreadAlreadyPublished(date, list);
   }
@@ -78,17 +83,17 @@ async function publishRemaining(
       containerId = await createFinishedContainer(post, postIds.at(-1), deps);
       await assertHeld();
       // Deliberately before the publish: republishing this container cannot post twice, a new one can.
-      await rememberContainer(statePath, date, list, index, containerId);
+      await store.rememberContainer(statePath, date, list, index, containerId);
     }
 
     await assertHeld();
 
     const postId = await deps.publishContainer({ userId, accessToken, containerId });
-    await rememberPost(statePath, date, list, index, postId);
+    await store.rememberPost(statePath, date, list, index, postId);
     postIds.push(postId);
   }
 
-  await rememberCompletion(statePath, date, list);
+  await store.rememberCompletion(statePath, date, list);
 
   return postIds;
 }
@@ -101,5 +106,6 @@ export async function publishThread(posts: readonly ThreadPost[], deps: PublishT
     throw new InvalidThread('only the root may carry a video');
   }
 
-  return withThreadLock(`${deps.statePath}.lock`, (assertHeld) => publishRemaining(posts, deps, assertHeld));
+  const lock = deps.lock ?? defaultLock;
+  return lock.withLock(`${deps.statePath}.lock`, (assertHeld) => publishRemaining(posts, deps, assertHeld));
 }

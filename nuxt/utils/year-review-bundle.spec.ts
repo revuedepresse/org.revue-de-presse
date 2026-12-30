@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBundle, snapshotFilename } from './year-review-bundle';
 import { aggregateYear, type SnapshotRecord } from './year-review';
+import { customChartGeometry } from './adapters/custom/geometry';
 
 const oneDay = [
   {
@@ -49,14 +50,14 @@ const rec = (handle: string, day = '2026-01-01'): SnapshotRecord => ({
 
 describe('buildBundle', () => {
   it('carries a comparison only when a previous year was given', () => {
-    expect(buildBundle({ year: 2025, list: 'presse-francaise', days: oneDay }).comparison).toBeUndefined();
+    expect(buildBundle({ geometry: customChartGeometry, year: 2025, list: 'presse-francaise', days: oneDay }).comparison).toBeUndefined();
     expect(
-      buildBundle({ year: 2026, list: 'presse-francaise', days: oneDay, previousWindowed: agg2025 }).comparison,
+      buildBundle({ geometry: customChartGeometry, year: 2026, list: 'presse-francaise', days: oneDay, previousWindowed: agg2025 }).comparison,
     ).toBeDefined();
   });
 
   it('emits chart geometry ready to render', () => {
-    const b = buildBundle({ year: 2026, list: 'presse-francaise', days: oneDay });
+    const b = buildBundle({ geometry: customChartGeometry, year: 2026, list: 'presse-francaise', days: oneDay });
     expect(b.charts.clock.bars).toHaveLength(24);
   });
 
@@ -64,6 +65,7 @@ describe('buildBundle', () => {
     // The twelve-same-coloured-lines chart is gone. Each outlet's year now
     // sits in its own table row, beside the name it belongs to.
     const b = buildBundle({
+      geometry: customChartGeometry,
       year: 2026,
       list: 'presse-francaise',
       days: [
@@ -82,6 +84,7 @@ describe('buildBundle', () => {
     // Stated rather than implied: the page tells the reader what a full-height
     // sparkline means, and the number has to come from the same place.
     const b = buildBundle({
+      geometry: customChartGeometry,
       year: 2026,
       list: 'presse-francaise',
       days: [
@@ -95,13 +98,14 @@ describe('buildBundle', () => {
   });
 
   it('no longer emits the twelve-line monthly chart', () => {
-    const b = buildBundle({ year: 2026, list: 'presse-francaise', days: oneDay });
+    const b = buildBundle({ geometry: customChartGeometry, year: 2026, list: 'presse-francaise', days: oneDay });
     expect(b.charts).not.toHaveProperty('monthly');
     expect(b.charts).not.toHaveProperty('topOutlets');
   });
 
   it('ships no post text or publication id', () => {
     const b = buildBundle({
+      geometry: customChartGeometry,
       year: 2026,
       list: 'presse-francaise',
       days: [
@@ -126,6 +130,7 @@ describe('buildBundle', () => {
 
   it('keeps the clock at 24 bars however thin the data', () => {
     const b = buildBundle({
+      geometry: customChartGeometry,
       year: 2026,
       list: 'presse-francaise',
       days: [{ day: '2026-01-01', records: [] }],

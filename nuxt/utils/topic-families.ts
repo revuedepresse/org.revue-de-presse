@@ -9,7 +9,7 @@
 // embedding instead could scatter its members across the drawing, and a ring
 // drawn round them would cover everything.
 
-import { kmeans } from './clustering';
+import type { Clusterer } from './ports/clustering';
 import { stemOf } from './topic-labels';
 
 // Twelve over about fifty subjects: four or five each, fine enough that a
@@ -53,9 +53,16 @@ export const regionCentres = (
 };
 
 // Which family each region belongs to, grouped by where the regions sit.
-export const familyOfRegion = (places: [number, number][], count: number): number[] => {
+export const familyOfRegion = (
+  places: [number, number][],
+  count: number,
+  clusterer: Clusterer,
+): number[] => {
   if (places.length === 0) return [];
-  const { assignment } = kmeans(places, { k: Math.min(count, places.length), seed: 1 });
+  const { assignment } = clusterer.cluster(places, {
+    k: Math.min(count, places.length),
+    seed: 1,
+  });
   return assignment;
 };
 
