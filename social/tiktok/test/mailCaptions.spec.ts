@@ -3,6 +3,7 @@ import {
   appendFileSync,
   chmodSync,
   existsSync,
+  rmSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -304,6 +305,51 @@ describe('mail-captions.sh, selecting and composing', () => {
 
     expect(exitCode).toBe(0);
     expect(stdout).toMatch(new RegExp(`^From: ${RECIPIENT}$`, 'm'));
+  });
+});
+
+describe('mail-captions.sh, sending a day once', () => {
+  it('mails the captions the first time it is asked', async () => {
+    const at = bed(BOTH_LISTS);
+
+    const { exitCode, stdout } = await run(at, ['2026-12-19']);
+
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain('mailed');
+    expect(existsSync(at.sent)).toBe(true);
+  });
+
+  it('does not mail the same day twice', async () => {
+    const at = bed(BOTH_LISTS);
+    await run(at, ['2026-12-19']);
+    rmSync(at.sent, { force: true });
+
+    const { exitCode, stdout } = await run(at, ['2026-12-19']);
+
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain('already mailed');
+    expect(existsSync(at.sent)).toBe(false);
+  });
+
+  it('mails a day again when a person asks for it by name', async () => {
+    const at = bed(BOTH_LISTS);
+    await run(at, ['2026-12-19']);
+    rmSync(at.sent, { force: true });
+
+    const { exitCode } = await run(at, ['--again', '2026-12-19']);
+
+    expect(exitCode).toBe(0);
+    expect(existsSync(at.sent)).toBe(true);
+  });
+
+  it('leaves the day unmailed when the mail server refused it', async () => {
+    const at = bed({ ...BOTH_LISTS, sendmailExit: 1 });
+
+    const first = await run(at, ['2026-12-19']);
+    expect(first.exitCode).toBe(68);
+
+    const second = await run(at, ['2026-12-19']);
+    expect(second.stdout).not.toContain('already mailed');
   });
 });
 
