@@ -1112,6 +1112,11 @@
              the wordmark for its ellipsis to do anything. */
           min-width: 0;
         }
+        .rdp-logo > svg {
+          /* The mark is drawn at the size it asks for. Only the wordmark
+             beside it gives way. */
+          flex: none;
+        }
         .rdp-logo__wordmark {
           /* The brand never breaks across lines. On a screen too narrow for
              the whole header it is cut short rather than wrapped. */
