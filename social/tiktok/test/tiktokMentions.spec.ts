@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { MAX_DAYS_SINCE_LAST_POST, TIKTOK_ACCOUNTS, mentionFor } from '../src/tiktokMentions.ts';
 
 describe('mentionFor', () => {
+  it('credits Reporterre at the handle they confirmed', () => {
+    expect(mentionFor('reporterre.net', TIKTOK_ACCOUNTS, new Date('2026-12-30'))).toBe(
+      '@reporterre_media',
+    );
+  });
+
+  it('stops crediting them once the confirmation has gone stale', () => {
+    expect(mentionFor('reporterre.net', TIKTOK_ACCOUNTS, new Date('2027-03-01'))).toBeNull();
+  });
+
   it('mentions an outlet whose TikTok account was confirmed', () => {
     const account = { username: 'example', verified: true, lastPostedOn: '2026-12-17' };
 
@@ -23,9 +33,12 @@ describe('mentionFor', () => {
       .filter(([, a]) => a.verified)
       .map(([handle]) => handle);
 
-    expect(tagged).toHaveLength(24);
+    expect(tagged).toHaveLength(27);
     expect(tagged).toContain('mediapart.fr');
     expect(tagged).toContain('vert.eco');
+    expect(tagged).toContain('npr.org');
+    expect(tagged).toContain('nytimes.com');
+    expect(tagged).toContain('reporterre.net');
   });
 
   it('keeps the outlets nobody could find, so the gap is not re-searched', () => {
@@ -50,9 +63,9 @@ describe('TIKTOK_ACCOUNTS — a verified claim must be checkable', () => {
     expect(unevidenced).toEqual([]);
   });
 
-  it('records when every verified account last posted', () => {
+  it('dates every verified account, by its last post or its last confirmation', () => {
     const undated = Object.entries(TIKTOK_ACCOUNTS)
-      .filter(([, account]) => account.verified && !account.lastPostedOn)
+      .filter(([, account]) => account.verified && !account.lastPostedOn && !account.confirmedOn)
       .map(([handle]) => handle);
 
     expect(undated).toEqual([]);
