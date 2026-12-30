@@ -9,26 +9,10 @@
 // to the place the projection gave it. Let go of a dragged mark and it walks
 // home.
 
-export type ForceNode = {
-  id: string;
-  x: number;
-  y: number;
-  // Where the projection put it; the spring that outlasts every other force.
-  homeX: number;
-  homeY: number;
-  r: number;
-  // True while a reader is holding it: no force moves it.
-  held?: boolean;
-  // Where a reader left it, if they left it somewhere.
-  pinned?: boolean;
-};
+import type { ForceLink, ForceNode, Frame } from './ports/layout';
 
-export type ForceLink = { a: string; b: string };
-
-// The field the bodies are held in. The drawing is laid across whatever room
-// the page gives it, so the walls are told to the simulation rather than
-// assumed square: assumed, they pile a wide drawing into its left third.
-export type Frame = { width: number; height: number };
+export { SETTLING, heatAt } from './ports/layout';
+export type { ForceLink, ForceNode, Frame } from './ports/layout';
 
 const FRAME: Frame = { width: 100, height: 100 };
 
@@ -45,28 +29,6 @@ const TIE_REST = 14;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(Math.max(value, low), high);
-
-// How long a rearrangement takes to come to rest, and how hard it is pushed
-// along the way. Time, not frames: a per-frame decay runs twice as fast on a
-// 120Hz screen as on a 60Hz one.
-export const SETTLING = 5000;
-
-const RISE = 0.12;
-
-const smooth = (edge: number, value: number): number => {
-  const at = clamp(value / edge, 0, 1);
-  return at * at * (3 - 2 * at);
-};
-
-// Nothing at the start, nothing at the end, and most of its strength early,
-// where a mark has furthest to travel.
-export const heatAt = (elapsed: number, over: number = SETTLING): number => {
-  if (!(over > 0)) return 0;
-  const at = elapsed / over;
-  if (at <= 0 || at >= 1) return 0;
-  const fade = (1 - at) * (1 - at);
-  return smooth(RISE, at) * fade;
-};
 
 export const step = (
   nodes: ForceNode[],
