@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { customLayoutEngine } from '@design-system/utils/adapters/custom/layout';
 import type { ForceLink, ForceNode } from '@design-system/utils/ports/layout';
-import { resolveLayoutEngine } from './layout';
+import { resolveLayoutEngine, selectLayoutEngineKind } from './layout';
 
 const NO_LINKS: ForceLink[] = [];
 
@@ -15,6 +15,24 @@ const apart = (nodes: ForceNode[]): number =>
 
 const positions = (nodes: ForceNode[]): number[][] =>
   nodes.map((node) => [node.x, node.y]);
+
+describe('selectLayoutEngineKind', () => {
+  it('uses the configured engine when the query is absent', () => {
+    expect(selectLayoutEngineKind(undefined, undefined)).toBe('custom');
+    expect(selectLayoutEngineKind(undefined, 'd3')).toBe('d3');
+  });
+
+  it('lets the query override the configured engine', () => {
+    expect(selectLayoutEngineKind('d3', 'custom')).toBe('d3');
+    expect(selectLayoutEngineKind('custom', 'd3')).toBe('custom');
+  });
+
+  it('fails closed to custom for an invalid query', () => {
+    expect(selectLayoutEngineKind('unknown', 'd3')).toBe('custom');
+    expect(selectLayoutEngineKind(['d3'], 'd3')).toBe('custom');
+    expect(selectLayoutEngineKind('', 'd3')).toBe('custom');
+  });
+});
 
 describe('resolveLayoutEngine', () => {
   it('uses the custom engine unless d3 is explicitly selected', async () => {

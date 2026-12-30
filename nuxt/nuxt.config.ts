@@ -130,6 +130,8 @@ export default defineNuxtConfig({
       // it as selected.
       defaultRanking: DEFAULT_RANKING,
       // Topic-map layout adapter: custom (default) or d3.
+      // The layoutEngine URL search query overrides this per request; an
+      // absent query uses this setting, and an invalid one selects custom.
       layoutEngine: process.env.NUXT_PUBLIC_LAYOUT_ENGINE ?? 'custom',
       // The origin absolute addresses are built from (NUXT_PUBLIC_SITE_ORIGIN),
       // so a local or preview deployment links to itself rather than to

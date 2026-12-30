@@ -16,16 +16,35 @@ import { publicationCards } from '~/utils/topic-publications-view-model';
 import { latestAsked } from '~/utils/latest-answer';
 import type { PublicationRecord } from '~/utils/topic-publications';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
-import { resolveLayoutEngine } from '~/utils/composition/layout';
+import { resolveLayoutEngine, selectLayoutEngineKind } from '~/utils/composition/layout';
+import type { LayoutEngine } from '@design-system/utils/ports/layout';
 
 const props = defineProps<{ part: 'plot' | 'table' }>();
 
-const layoutEngine =
-  props.part === 'plot'
-    ? await resolveLayoutEngine(useRuntimeConfig().public.layoutEngine)
-    : undefined;
 const route = useRoute();
 const router = useRouter();
+const runtimeConfig = useRuntimeConfig();
+// The engine keeps its identity; only the latest query selection may install it.
+const layoutEngine = shallowRef<LayoutEngine | undefined>(undefined);
+const layoutAsked = latestAsked();
+
+const selectLayoutEngine = async (): Promise<void> => {
+  const asked = layoutAsked.ask();
+  if (props.part !== 'plot') {
+    layoutEngine.value = undefined;
+    return;
+  }
+
+  const kind = selectLayoutEngineKind(
+    route.query.layoutEngine,
+    runtimeConfig.public.layoutEngine,
+  );
+  const selected = await resolveLayoutEngine(kind);
+  if (layoutAsked.isLatest(asked)) layoutEngine.value = selected;
+};
+
+await selectLayoutEngine();
+watch(() => [props.part, route.query.layoutEngine], selectLayoutEngine);
 
 const variant = computed(() => {
   const year = yearReviewFromParam(route.params.year);
