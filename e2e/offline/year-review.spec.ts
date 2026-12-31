@@ -33,7 +33,7 @@ test.describe('the year review with the network gone', () => {
     await context.setOffline(false);
   });
 
-  test('is still read at the address a reader was sent, reading and list included', async ({
+  test('is still read at the address a reader was sent, on the list that was kept', async ({
     page,
     context,
   }) => {
@@ -49,6 +49,11 @@ test.describe('the year review with the network gone', () => {
 
     expect(await page.title()).not.toMatch(/Hors connexion/);
     await expect(page.locator('#contenu-principal')).toBeVisible();
+    // The list was never fetched: the page opens on the one it holds, and the
+    // address says so rather than naming a list that is not on screen.
+    await expect(page).toHaveURL(/onglet=sujets/);
+    await expect(page).not.toHaveURL(/liste=/);
+    await expect(page.locator('.rdp-offline-notice')).toBeVisible();
     await context.setOffline(false);
   });
 
