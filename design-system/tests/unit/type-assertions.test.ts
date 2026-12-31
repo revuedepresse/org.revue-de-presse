@@ -29,7 +29,7 @@ const THE_CHECK = 'design-system/tests/unit/type-assertions.test.ts';
  * Not counted, because neither takes the checker's word for anything:
  * `as const`, which narrows a literal to itself, and the `as` of an import.
  */
-const BUDGET = { production: 112, specs: 160 };
+const BUDGET = { production: 106, specs: 158 };
 
 /**
  * Whether one line takes the checker's word for a type.

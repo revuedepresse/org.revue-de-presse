@@ -9,7 +9,7 @@
 //
 // Without --write it reports and changes nothing.
 
-import { avatarsIn } from '../utils/avatar-fields';
+import { avatarAddress, avatarsIn, repointed } from '../utils/avatar-fields';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +20,7 @@ const PROFILE = 'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile';
 
 const answers = async (url: string): Promise<boolean> => {
   try {
-    const said = await fetch(url, { method: 'GET' });
+    const said = await fetch(url, { method: 'GET', redirect: 'error' });
 
     return said.ok;
   } catch {
@@ -38,9 +38,10 @@ const avatarOf = async (handle: string): Promise<string | undefined> => {
 
   if (!said.ok) return undefined;
 
-  const profile = (await said.json()) as { avatar?: string };
+  const profile = (await said.json()) as { avatar?: unknown };
+  const avatar = avatarAddress(profile.avatar);
 
-  return profile.avatar === undefined ? undefined : asThumbnail(profile.avatar);
+  return avatar === undefined ? undefined : asThumbnail(avatar);
 };
 
 
@@ -51,6 +52,7 @@ const run = async (): Promise<void> => {
 
   for (const name of files) {
     avatarsIn(JSON.parse(readFileSync(join(ASSETS, name), 'utf8')), (handle, avatar) => {
+      if (avatarAddress(avatar) === undefined) return;
       stored.set(handle, (stored.get(handle) ?? new Set()).add(avatar));
     });
   }
@@ -89,9 +91,7 @@ const run = async (): Promise<void> => {
   for (const name of files) {
     const at = join(ASSETS, name);
     const was = readFileSync(at, 'utf8');
-    let now = was;
-
-    for (const [from, to] of swap) now = now.split(from).join(to);
+    const now = repointed(was, swap);
 
     if (now !== was && write) writeFileSync(at, now);
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { URL_DISPLAY_MAX, displayUrl, isTruncatedUrl } from '../../src/utils/display-url';
+import { URL_DISPLAY_MAX, displayUrl, isTruncatedUrl, urlHost } from '../../src/utils/display-url';
 
 describe('displayUrl', () => {
   it('shows a short address whole, without scheme or www', () => {
@@ -68,5 +68,27 @@ describe('isTruncatedUrl', () => {
 
   it('only counts an ellipsis that ends the address', () => {
     expect(isTruncatedUrl('https://example.org/a...b')).toBe(false);
+  });
+});
+
+describe('the host an address shows', () => {
+  it('is the one it leads to, not a name written before it', () => {
+    expect(displayUrl('https://www.lemonde.fr@evil.example/article')).toBe('evil.example/article');
+    expect(displayUrl('https://www.lemonde.fr\\@evil.example/')).toMatch(/^lemonde\.fr/);
+    expect(urlHost('https://www.lemonde.fr:x@evil.example/article')).toBe('evil.example');
+  });
+
+  it('is shown whole however long it is', () => {
+    const host = `www-lemonde-fr.${'a'.repeat(40)}.evil.example`;
+    expect(displayUrl(`https://${host}/article/of/the/day`)).toBe(`${host}…`);
+  });
+
+  it('is read from an address written without its scheme', () => {
+    expect(displayUrl('disclose.ngo/fr/article')).toBe('disclose.ngo/fr/article');
+    expect(displayUrl('lemonde.fr@evil.example/article')).toBe('evil.example/article');
+  });
+
+  it('leaves the accents of a path as they were written', () => {
+    expect(displayUrl('https://vert.eco/été?q=à#là')).toBe('vert.eco/été?q=à#là');
   });
 });

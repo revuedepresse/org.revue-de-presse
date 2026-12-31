@@ -24,7 +24,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { keptAt, type PostMedia } from '../utils/post-media';
+import { PictureRefused, keptAt, pictureAt, type PostMedia } from '../utils/post-media';
 import { withRetries } from '../utils/retrying';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -32,13 +32,6 @@ const AT = join(HERE, '../server/assets/revue-de-l-annee/topic-map-publications.
 const AGENT = 'RevueDePresseMediaMirror/1.0 (year review; contact via repository)';
 
 type Post = { media?: PostMedia[] };
-
-/** An answer that arrived and said no. */
-class Refused extends Error {
-  constructor(readonly status: number) {
-    super(`answered ${status}`);
-  }
-}
 
 const run = async (): Promise<void> => {
   const write = process.argv.includes('--write');
@@ -85,31 +78,30 @@ const run = async (): Promise<void> => {
       continue;
     }
 
-    let body: ArrayBuffer;
+    let picture: Uint8Array | undefined;
 
     try {
-      body = await withRetries(async () => {
-        const said = await fetch(address, { headers: { 'User-Agent': AGENT } });
-
-        // A refusal is the host's answer and asking again will not change
-        // it, so it ends this picture rather than being retried.
-        if (!said.ok) throw new Refused(said.status);
-
-        return said.arrayBuffer();
-      });
-    } catch (refused) {
-      if (refused instanceof Refused) {
-        missing += 1;
-        continue;
-      }
-
+      picture = await withRetries(() =>
+        pictureAt(address, { 'User-Agent': AGENT }).catch((refused: unknown) => {
+          // A refusal is the host's answer and asking again will not change
+          // it, so it ends this picture rather than being retried.
+          if (refused instanceof PictureRefused) return undefined;
+          throw refused;
+        }),
+      );
+    } catch {
       unreachable += 1;
+      continue;
+    }
+
+    if (picture === undefined) {
+      missing += 1;
       continue;
     }
 
     if (write) {
       mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, Buffer.from(body));
+      writeFileSync(to, picture);
     }
 
     kept += 1;

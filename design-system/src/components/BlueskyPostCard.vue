@@ -41,8 +41,8 @@
 
 
     </template></p>
-  <template v-if="!!post.linkUrl">
-    <a class="rdp-bsky-post__card-link" rel="noreferrer nofollow noopener" target="_blank" :href="post.linkUrl"  ><span class="rdp-bsky-post__card-title"   >{{cardTitle}}</span>
+  <template v-if="!!cardAddress">
+    <a class="rdp-bsky-post__card-link" rel="noreferrer nofollow noopener" target="_blank" :href="cardAddress"  ><span class="rdp-bsky-post__card-title"   >{{cardTitle}}</span>
     <template v-if="!!cardHost">
       <span class="rdp-bsky-post__card-host"   >{{cardHost}}</span>
     </template>
@@ -90,6 +90,7 @@
 
 
   import  { displayUrl, isTruncatedUrl, urlHost } from '../utils/display-url';
+import  { httpAddress } from '../utils/http-address';
 import  { refinePostText } from '../utils/post-text';
 import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
@@ -169,15 +170,16 @@ return `https://bsky.app/profile/${props.post.authorHandle}`;
 const publicationUrl = computed(() =>
   postPermalink(props.post.publicationUrl, props.post.authorHandle),
 );
+const cardAddress = computed(() => httpAddress(props.post.linkUrl));
 const cardHost = computed(() =>
-  props.post.linkUrl === undefined ? '' : urlHost(props.post.linkUrl),
+  cardAddress.value === undefined ? '' : urlHost(cardAddress.value),
 );
 const cardTitle = computed(() => {
   const title = props.post.linkTitle;
 
   if (title !== undefined && title !== '') return title;
 
-  return props.post.linkUrl === undefined ? '' : displayUrl(props.post.linkUrl);
+  return cardAddress.value === undefined ? '' : displayUrl(cardAddress.value);
 });
 const bodySegments = computed(() => {
 const text = props.post.body ?? '';
