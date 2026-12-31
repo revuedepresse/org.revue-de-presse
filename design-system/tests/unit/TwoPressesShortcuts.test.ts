@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { readFileSync } from 'node:fs';
@@ -121,7 +122,7 @@ describe('the review answers the keys its own help lists', () => {
 });
 
 describe('the shortcuts sheet is opaque and the page behind it is still', () => {
-  const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+  const css = styleSheet();
   const rule = (selector: string): string =>
     new RegExp(`\\${selector}\\s*\\{[^}]*\\}`).exec(css)?.[0] ?? '';
 
@@ -164,7 +165,7 @@ describe('the shortcuts sheet is opaque and the page behind it is still', () => 
 
 describe('the widened map keeps its controls off the edge', () => {
   it('holds the back link the same short way inside the reading, at either width', () => {
-    const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const css = styleSheet();
     const rule = /\.rdp-topic-map__back\s*\{[^}]*\}/.exec(css)?.[0] ?? '';
 
     expect(rule, 'no .rdp-topic-map__back rule').not.toBe('');
@@ -198,7 +199,7 @@ describe('the way back on a phone', () => {
   // was not, so the reset changed nothing: the link stayed pinned to the
   // foot of the window, over the first card a reader was trying to read.
   it('comes out of the fixed position with its wrapper', () => {
-    const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const css = styleSheet();
     const narrow = /@media \(max-width: 560px\) \{([\s\S]*?)\n        \}/.exec(css)?.[1] ?? '';
 
     expect(narrow, 'no 560px block found').not.toBe('');

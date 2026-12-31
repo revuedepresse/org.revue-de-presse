@@ -3,10 +3,11 @@
 // bar that keeps its height whether or not it holds choices yet cannot do
 // that, whatever order the page arrives in.
 
+import { styleSheet } from './_styles';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const components = readFileSync(new URL('../../src/styles/components.css', import.meta.url), 'utf8');
+const components = styleSheet();
 
 const ruleFor = (selector: string): string => {
   const at = components.indexOf(`${selector} {`);

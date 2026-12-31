@@ -205,6 +205,7 @@ export default defineNuxtConfig({
   alias: {
     '@design-system': fileURLToPath(new URL('../design-system/src', import.meta.url)),
     '@design-system-css': fileURLToPath(new URL('../design-system/src/styles/components.css', import.meta.url)),
+    '@year-review-css': fileURLToPath(new URL('../design-system/src/styles/year-review.css', import.meta.url)),
     '@tokens': fileURLToPath(new URL('../design-system/src/tokens', import.meta.url)),
     '@icons': fileURLToPath(new URL('../design-system/src/icons', import.meta.url)),
   },

@@ -1,9 +1,10 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(__dirname, '../..');
-const sheet = readFileSync(join(root, 'src/styles/components.css'), 'utf8');
+const sheet = styleSheet();
 const tokens = readFileSync(join(root, 'src/tokens/tokens.css'), 'utf8');
 const fr = JSON.parse(readFileSync(join(root, 'src/locales/fr-FR.json'), 'utf8'));
 

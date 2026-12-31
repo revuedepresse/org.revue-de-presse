@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const sheetPath = join(__dirname, '../../src/styles/components.css');
+const sheets = ['components.css', 'year-review.css'].map((name) => join(__dirname, '../../src/styles', name));
 
-/** The one stylesheet every component's rules live in. */
-export const styleSheet = (): string => readFileSync(sheetPath, 'utf8');
+/** Every component's rules: the shared sheet, then the year review's own. */
+export const styleSheet = (): string => sheets.map((path) => readFileSync(path, 'utf8')).join('\n');
 
 /**
  * The slice of the stylesheet belonging to one component, delimited by the

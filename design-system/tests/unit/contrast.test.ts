@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,6 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const tokensCssPath = join(__dirname, '../../src/tokens/tokens.css');
-const componentsCssPath = join(__dirname, '../../src/styles/components.css');
 
 function parseCssVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -153,7 +153,7 @@ describe('palette contrast (RGAA 5 criteria 3.2 and 3.3)', () => {
 // it is drawn on, and the map is drawn on both the review's ground and white.
 describe('the topic map families (RGAA 5 criterion 3.3)', () => {
   const vars = parseCssVars(readFileSync(tokensCssPath, 'utf8'));
-  const components = readFileSync(componentsCssPath, 'utf8');
+  const components = styleSheet();
   const inks = [...components.matchAll(/--family-ink:\s*(#[0-9a-f]{3,6})/gi)].map((m) => m[1]!);
 
   const grounds: [string, string][] = [
@@ -202,7 +202,7 @@ describe('contrastRatio', () => {
 // nobody measured: color-mix(currentColor 20–30%, transparent) came out
 // near 1.3:1 on every ground. The token is measured above; these are not.
 describe('borders carry a measured colour (RGAA 5 criterion 3.3)', () => {
-  const components = readFileSync(componentsCssPath, 'utf8');
+  const components = styleSheet();
 
   it('paints no border as a faint tint of the text colour', () => {
     const tinted = [...components.matchAll(/border[a-z-]*:[^;]*color-mix\([^;]*transparent[^;]*;/g)]
@@ -218,7 +218,7 @@ describe('borders carry a measured colour (RGAA 5 criterion 3.3)', () => {
 // 3.3 at 3:1 against the ground they are drawn on.
 describe('the holders and the volume ramp (RGAA 5 criterion 3.3)', () => {
   const vars = parseCssVars(readFileSync(tokensCssPath, 'utf8'));
-  const components = readFileSync(componentsCssPath, 'utf8');
+  const components = styleSheet();
 
   const holders = [...components.matchAll(/--rdp-holder:\s*(#[0-9a-f]{3,6})/gi)].map((m) => m[1]!);
   const ramp = [
