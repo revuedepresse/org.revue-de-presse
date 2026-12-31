@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#
+# checks-cover <base> <check>
+#
+# Answers 0 when a push already ran this check on the very tree that stands
+# here, and says so under a key the base holds. Anything else answers 1, which
+# only ever means the check runs.
+#
+# The word is a signed tag naming the tree, kept at refs/checks/<tree>. The key
+# is read from the base: a branch cannot bring the key it is judged by.
+set -uo pipefail
+
+base="$1"
+wanted="$2"
+
+not_covered() {
+  printf 'not covered: %s\n' "$1"
+  exit 1
+}
+
+tree="$(git rev-parse 'HEAD^{tree}')" || not_covered 'no tree here'
+ref="refs/checks/${tree}"
+
+git fetch --quiet --no-tags --depth=1 origin "+${ref}:${ref}" 2> /dev/null \
+  || not_covered 'no push checked this tree'
+
+keys="$(mktemp -d /tmp/checksXXXXXX)"
+trap 'GNUPGHOME="${keys}" gpgconf --kill gpg-agent 2> /dev/null; rm -rf "${keys}"' EXIT
+
+git show "${base}:scripts/hooks/checks-pubkey.asc" > "${keys}/key" 2> /dev/null \
+  || not_covered 'the base holds no key'
+GNUPGHOME="${keys}" gpg --batch --quiet --import "${keys}/key" 2> /dev/null \
+  || not_covered 'the key of the base cannot be read'
+
+GNUPGHOME="${keys}" git verify-tag "${ref}" 2> /dev/null \
+  || not_covered 'the signature is not from the key of the base'
+
+word="$(git cat-file tag "${ref}")"
+[ "$(printf '%s\n' "${word}" | sed -n '1p')" = "object ${tree}" ] \
+  || not_covered 'the word is about another tree'
+[ "$(printf '%s\n' "${word}" | sed -n '3p')" = "tag checks/${tree}" ] \
+  || not_covered 'the word is not one about checks'
+printf '%s\n' "${word}" | sed '1,/^$/d' | grep -qxF "passed: ${wanted}" \
+  || not_covered 'the word does not name this check'
+
+printf 'covered: %s passed on this tree before the push\n' "${wanted}"
