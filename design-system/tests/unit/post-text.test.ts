@@ -130,3 +130,19 @@ describe('refinePostText keeps the space before a mention', () => {
     expect(textOf('one   \ntwo\t\nthree')).toBe('one\ntwo\nthree');
   });
 });
+
+describe('a quotation mark that is never closed', () => {
+  it('costs no more than the text is long', () => {
+    const value = `«${'\n'.repeat(2_000)}`;
+    const from = performance.now();
+
+    expect(refinePostText(value)).toEqual([{ kind: 'text', value }]);
+    expect(performance.now() - from).toBeLessThan(200);
+  });
+
+  it('still lifts a quotation out of the room left inside its marks', () => {
+    expect(refinePostText('« \n la nuit a été longue \n »')).toEqual([
+      { kind: 'quote', value: 'la nuit a été longue' },
+    ]);
+  });
+});

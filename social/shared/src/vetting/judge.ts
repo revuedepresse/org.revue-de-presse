@@ -1,5 +1,5 @@
 import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
-import type { Evidence, Resolution } from './evidence.ts';
+import type { Declaration, Evidence, Resolution } from './evidence.ts';
 import type { PlatformDescriptor } from './platforms.ts';
 
 // TikTok gives an unclaimed account a numbered display name. A handle whose
@@ -41,6 +41,20 @@ function bareName(name: string): string {
 export function namesTheSameOutlet(authorName: string, publisherHandle: string): boolean {
   const outlet = bareName(handleToMatchingName(publisherHandle));
   return outlet !== '' && bareName(authorName) === outlet;
+}
+
+// Whether anything besides a link ties a linked profile to the publisher, on
+// a platform whose profiles state no name to compare.
+function isAnswered({ username, inSameAs }: Declaration, evidence: Evidence): boolean {
+  const { publisherHandle, website, backlinks, siblingHandles } = evidence;
+  const ownNames = [handleToMatchingName(publisherHandle), publisherHandle, website ?? ''].map(normalise);
+
+  return (
+    inSameAs ||
+    ownNames.includes(normalise(username)) ||
+    backlinks.some((backlink) => backlink.username === username && backlink.declaresWebsite) ||
+    (siblingHandles?.some((sibling) => sibling.username === username) ?? false)
+  );
 }
 
 export function isUnclaimed(resolution: Resolution | undefined): boolean {
@@ -161,7 +175,10 @@ export function proposeVerdict(
     official: true,
     evidenceUrl: chosen.declaredOn,
     needsJudgement:
-      tied || isUnclaimed(resolutionOf.get(chosen.username)) || exactElsewhere !== undefined,
+      tied ||
+      isUnclaimed(resolutionOf.get(chosen.username)) ||
+      exactElsewhere !== undefined ||
+      (!descriptor.corroboratesByName && !isAnswered(chosen, evidence)),
     alternatives: [
       ...ranked.slice(1).map((d) => d.username),
       ...(exactElsewhere === undefined ? [] : [exactElsewhere.username]),
