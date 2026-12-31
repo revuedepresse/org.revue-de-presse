@@ -26,6 +26,7 @@ try {
   process.stdout.write(`targetSdkVersion=${facts.targetSdkVersion ?? ''}\n`);
   process.stdout.write(`versionCode=${facts.versionCode ?? ''}\n`);
   process.stdout.write(`r8Optimised=${facts.r8Optimised ?? ''}\n`);
+  process.stdout.write(`resourcesOptimised=${facts.resourcesOptimised ?? ''}\n`);
 } catch (failure) {
   process.stderr.write(`${bundle}: ${(failure as Error).message}\n`);
   process.exit(1);
