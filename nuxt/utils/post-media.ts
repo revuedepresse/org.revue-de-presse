@@ -117,7 +117,44 @@ export const newestFirst = <T extends { at: string }>(posts: T[]): T[] =>
  * its own.
  */
 export const keptAt = (url: string): string | undefined => {
-  const said = /\/img\/feed_(thumbnail|fullsize)\/plain\/(did:[^/]+)\/([^/@?]+)$/.exec(url);
+  const said = /^https:\/\/cdn\.bsky\.app\/img\/feed_(thumbnail|fullsize)\/plain\/(did:[^/]+)\/([^/@?]+)$/.exec(url);
 
   return said === null ? undefined : `${said[1]}/${said[2]}/${said[3]}.jpeg`;
+};
+
+/** Well past what the CDN serves at either size. */
+export const MOST_PICTURE_BYTES = 10 * 1024 * 1024;
+
+/** An answer that arrived and is not a picture to keep. */
+export class PictureRefused extends Error {}
+
+type Fetching = (address: string, init?: RequestInit) => Promise<Response>;
+
+/** The bytes of one picture, from the address itself and nowhere it leads. */
+export const pictureAt = async (
+  address: string,
+  headers: Record<string, string>,
+  fetching: Fetching = fetch,
+): Promise<Uint8Array> => {
+  const said = await fetching(address, { headers, redirect: 'error' });
+  if (!said.ok) throw new PictureRefused(`answered ${said.status}`);
+
+  const type = said.headers.get('content-type')?.split(';')[0]?.trim();
+  if (type !== 'image/jpeg') throw new PictureRefused(`answered ${type ?? 'no type'}`);
+
+  const parts: Uint8Array[] = [];
+  let read = 0;
+  const reader = said.body?.getReader();
+  while (reader !== undefined) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    read += value.length;
+    if (read > MOST_PICTURE_BYTES) {
+      await reader.cancel();
+      throw new PictureRefused('answered more than a picture');
+    }
+    parts.push(value);
+  }
+
+  return Buffer.concat(parts);
 };

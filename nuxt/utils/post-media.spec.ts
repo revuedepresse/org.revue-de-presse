@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { atUriOf, keptAt, mediaOf, newestFirst } from './post-media';
+import {
+  MOST_PICTURE_BYTES,
+  PictureRefused,
+  atUriOf,
+  keptAt,
+  mediaOf,
+  newestFirst,
+  pictureAt,
+} from './post-media';
 
 describe('the address a post answers to in the API', () => {
   it('reads the record out of the address a reader follows', () => {
@@ -188,5 +196,38 @@ describe('the pictures a post shows that were being left out', () => {
     };
 
     expect(mediaOf(bare)).toEqual([]);
+  });
+});
+
+describe('a picture taken from the CDN', () => {
+  const ADDRESS = 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkrei';
+  const jpeg = (body: BodyInit, headers: Record<string, string> = {}): Response =>
+    new Response(body, { headers: { 'content-type': 'image/jpeg', ...headers } });
+
+  it('is asked for without following it elsewhere', async () => {
+    const asked: (RequestInit | undefined)[] = [];
+    const body = await pictureAt(ADDRESS, {}, async (_address, init) => {
+      asked.push(init);
+      return jpeg('picture');
+    });
+    expect(Buffer.from(body).toString()).toBe('picture');
+    expect(asked[0]?.redirect).toBe('error');
+  });
+
+  it('is refused when it is no picture', async () => {
+    const page = async (): Promise<Response> =>
+      new Response('<script>', { headers: { 'content-type': 'text/html' } });
+    await expect(pictureAt(ADDRESS, {}, page)).rejects.toBeInstanceOf(PictureRefused);
+  });
+
+  it('is refused when it is larger than any picture', async () => {
+    const large = async (): Promise<Response> => jpeg(new Uint8Array(MOST_PICTURE_BYTES + 1));
+    await expect(pictureAt(ADDRESS, {}, large)).rejects.toBeInstanceOf(PictureRefused);
+  });
+
+  it('is filed only when it is the CDN’s', () => {
+    expect(keptAt(ADDRESS)).toBe('thumbnail/did:plc:abc/bafkrei.jpeg');
+    expect(keptAt(ADDRESS.replace('cdn.bsky.app', 'evil.example'))).toBeUndefined();
+    expect(keptAt(ADDRESS.replace('https:', 'http:'))).toBeUndefined();
   });
 });

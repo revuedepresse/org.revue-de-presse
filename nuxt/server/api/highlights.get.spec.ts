@@ -430,3 +430,55 @@ describe('a client that has not reloaded yet', () => {
     expect(body.statuses[0].link_title).toBeNull();
   });
 });
+
+describe('GET /api/highlights, asked for what is no span of days', () => {
+  const answering = async (fetched: unknown) => {
+    serverGlobals.$fetch = fetched;
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'fresh'),
+    }));
+    return (await import('./highlights.get')).default;
+  };
+
+  it.each([
+    ['a word', 'hier', 'hier'],
+    ['a day no calendar has', '2026-02-31', '2026-02-31'],
+    ['a span turned round', '2026-05-02', '2026-05-01'],
+    ['a decade', '2016-01-01', '2026-01-01'],
+    ['more than a day', '2026-05-01&x=1', '2026-05-01'],
+  ])('refuses %s before asking anyone', async (_name, startDate, endDate) => {
+    const fetched = vi.fn(async () => makeHydraBody([]));
+    const handler = await answering(fetched);
+    await expect(handing(handler, makeEvent({ startDate, endDate }))).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it('still answers for a month', async () => {
+    const handler = await answering(vi.fn(async () => makeHydraBody([])));
+    await expect(
+      handing(handler, makeEvent({ startDate: '2026-05-01', endDate: '2026-05-31' })),
+    ).resolves.toMatchObject({ statuses: [] });
+  });
+
+  it('says nothing of the address that failed, the second time either', async () => {
+    const day = { startDate: '2026-05-01', endDate: '2026-05-01' };
+    const down = Object.assign(new Error('[GET] "https://api.example.test/x": 503'), {
+      statusCode: 503,
+    });
+    const refused = Object.assign(new Error('no'), { statusCode: 401 });
+    for (const [fetched, statusCode] of [
+      [vi.fn().mockRejectedValue(down), 503],
+      [vi.fn().mockRejectedValueOnce(refused).mockRejectedValue(refused), 502],
+    ] as const) {
+      vi.resetModules();
+      const handler = await answering(fetched);
+      await expect(handing(handler, makeEvent(day))).rejects.toMatchObject({
+        statusCode,
+        statusMessage: expect.not.stringContaining('api.example.test'),
+      });
+    }
+  });
+});

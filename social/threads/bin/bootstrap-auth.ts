@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { z } from 'zod';
 
-import { authorizeUrl, exchangeCode, extractCode, toLongLived } from '../src/threads/oauth.ts';
+import { authorizeUrl, codeAnswering, exchangeCode, toLongLived } from '../src/threads/oauth.ts';
 import { rewriteEnvLine } from '../src/threads/rewriteEnvLine.ts';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -50,8 +50,11 @@ async function main(): Promise<void> {
   const env = EnvSchema.parse(process.env);
 
   // Second half: a callback URL pasted back from whoever opened the browser.
-  const pastedBack = argValue('--complete');
-  if (pastedBack !== undefined) {
+  if (process.argv.includes('--complete')) {
+    const pastedBack = argValue('--complete') ?? process.env.THREADS_CALLBACK_URL;
+    if (!pastedBack) {
+      throw new Error('--complete needs the callback URL, as an argument or THREADS_CALLBACK_URL');
+    }
     let expected: string | undefined;
     try {
       expected = JSON.parse(await readFile(SESSION_PATH, 'utf8')).state;
@@ -59,12 +62,7 @@ async function main(): Promise<void> {
       throw new Error('no pending authorization: run `make bootstrap-url` first');
     }
 
-    const got = extractCode(pastedBack);
-    if (got.state !== undefined && got.state !== expected) {
-      throw new Error(`state mismatch - expected ${expected}, got ${got.state}`);
-    }
-
-    await finish(env, got.code);
+    await finish(env, codeAnswering(pastedBack, expected));
     await rm(SESSION_PATH, { force: true });
 
     return;
@@ -100,12 +98,8 @@ async function main(): Promise<void> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   let code: string;
   try {
-    const pasted = await rl.question('Paste the callback URL (or just the code): ');
-    const got = extractCode(pasted);
-    if (got.state !== undefined && got.state !== state) {
-      throw new Error(`state mismatch — expected ${state}, got ${got.state}`);
-    }
-    code = got.code;
+    const pasted = await rl.question('Paste the callback URL: ');
+    code = codeAnswering(pasted, state);
   } finally {
     rl.close();
   }

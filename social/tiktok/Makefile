@@ -25,9 +25,13 @@ bootstrap-studio: ## Interactive, with the Direct Post scope /studio/tiktok need
 bootstrap-begin: ## Print the authorize URL on stdout, remember the verifier, do not prompt
 	@pnpm -s bootstrap:begin
 
+unexport CALLBACK_URL
+ifdef CALLBACK_URL
+bootstrap-complete: export TIKTOK_CALLBACK_URL = $(value CALLBACK_URL)
+endif
 bootstrap-complete: ## Finish the exchange from CALLBACK_URL, do not prompt
-	@test -n "$(CALLBACK_URL)" || (echo "CALLBACK_URL=... is required" >&2; exit 64)
-	@pnpm -s bootstrap:complete '$(CALLBACK_URL)'
+	@test -n "$$TIKTOK_CALLBACK_URL" || (echo "CALLBACK_URL=... is required" >&2; exit 64)
+	@pnpm -s bootstrap:complete
 
 
 post: ## Cron entry: render scroll capture + publish to TikTok

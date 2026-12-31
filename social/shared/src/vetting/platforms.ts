@@ -1,5 +1,8 @@
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 
+/** How links to a site's profiles are recognised; global, capturing the username. */
+export type ProfileLinks = { profileLink: RegExp };
+
 export type PlatformDescriptor = {
   platform: SocialPlatform;
   /** Global; captures the username of a profile link. */
@@ -14,11 +17,20 @@ export type PlatformDescriptor = {
    * its own right. Absent means the platform offers no such page.
    */
   profilePageUrlFor?: (username: string) => string;
+  /** A site whose usernames are this platform's too: whoever holds one holds the other. */
+  sharesHandlesWith?: ProfileLinks;
+};
+
+// A post, a reel or a story is linked under a path of its own, never a username.
+export const INSTAGRAM: ProfileLinks = {
+  profileLink:
+    /(?<![A-Za-z0-9-])instagram\.com\\?\/(?!(?:p|reels?|stories|explore|share|tv)\\?\/)([A-Za-z0-9_.]{1,30})(?![A-Za-z0-9_.])/gi,
 };
 
 export const TIKTOK: PlatformDescriptor = {
   platform: 'tiktok',
-  profileLink: /tiktok\.com\/@([A-Za-z0-9_.]{1,24})/g,
+  // A link to one video is no claim on its author's profile.
+  profileLink: /tiktok\.com\/@([A-Za-z0-9_.]{1,24})(?![A-Za-z0-9_.]|\\?\/(?:video|photo)\b)/g,
   oembedUrlFor: (username) =>
     `https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${username}`)}`,
   readResolution: (body) => {
@@ -40,6 +52,7 @@ export const THREADS: PlatformDescriptor = {
   resolutionProvesAbsence: false,
   corroboratesByName: false,
   profilePageUrlFor: (username) => `https://www.threads.com/@${username}`,
+  sharesHandlesWith: INSTAGRAM,
 };
 
 export const DESCRIPTORS: readonly PlatformDescriptor[] = [TIKTOK, THREADS];

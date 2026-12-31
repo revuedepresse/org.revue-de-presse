@@ -20,6 +20,7 @@ import { legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '..
 import { isDefaultList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
+import { httpAddress } from '@design-system/utils/http-address';
 import { cleanForFeed } from '../../utils/clean-text';
 import { yesterdayYmd } from '../../utils/dates';
 import { publishedFeedSources, feedLink, feedSourceByPath } from '../../utils/feeds';
@@ -126,14 +127,14 @@ export const linkifyForFeed = (text: string): string => {
 export const mapStatusToFeedItem = (raw: RawStatus): FeedItem => {
   const s = raw.status ?? raw;
   const text = cleanForFeed(s.text ?? '');
-  const avatar = shrinkBlueskyAvatar(cleanForFeed(s.avatar_url ?? ''));
+  const avatar = shrinkBlueskyAvatar(httpAddress(cleanForFeed(s.avatar_url ?? '')) ?? '');
   const img = avatar
     ? `<img src="${htmlEscape(avatar)}" width="${AVATAR_PX}" height="${AVATAR_PX}" alt="" /> `
     : '';
   return {
     title: cleanForFeed(s.screen_name ?? ''),
     id: s.publication_id ?? s.url ?? '',
-    link: s.url ?? '',
+    link: httpAddress(s.url) ?? '',
     description: text,
     content: img + linkifyForFeed(text) + cardAnchor(s),
     date: s.date ? new Date(s.date) : new Date(),
@@ -144,8 +145,8 @@ export const mapStatusToFeedItem = (raw: RawStatus): FeedItem => {
 // post — that is what it is — so the article is offered inside the content,
 // on a line of its own, the way the card sits under the body on Bluesky.
 const cardAnchor = (s: RawStatus): string => {
-  const url = cleanForFeed(s.link_url ?? '');
-  if (url === '') {
+  const url = httpAddress(cleanForFeed(s.link_url ?? ''));
+  if (url === undefined) {
     return '';
   }
 

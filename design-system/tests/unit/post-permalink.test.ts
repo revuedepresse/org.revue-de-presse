@@ -37,3 +37,20 @@ describe('the address under a post’s timestamp', () => {
     expect(postPermalink(elsewhere, 'axios.com')).toBe(elsewhere);
   });
 });
+
+describe('an address no reader should be sent to', () => {
+  it('gives way to the publisher’s page', () => {
+    expect(postPermalink('javascript:alert(1)', 'axios.com')).toBe(
+      'https://bsky.app/profile/axios.com',
+    );
+    expect(postPermalink('', 'axios.com')).toBe('https://bsky.app/profile/axios.com');
+  });
+
+  it('is not a page of our own, which a quote links to', () => {
+    const day = '/2026-11-05/actualites-du-jeudi-5-novembre-2026';
+    expect(postPermalink(day, 'axios.com')).toBe(day);
+    expect(postPermalink('//evil.example/x', 'axios.com')).toBe(
+      'https://bsky.app/profile/axios.com',
+    );
+  });
+});

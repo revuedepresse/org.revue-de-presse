@@ -12,8 +12,10 @@ bootstrap: ## Authorize the Threads app in a browser, once
 bootstrap-url: ## Print the authorize URL without opening a browser
 	@pnpm --silent bootstrap:url
 
+unexport CALLBACK
+bootstrap-complete: export THREADS_CALLBACK_URL = $(value CALLBACK)
 bootstrap-complete: ## Finish an authorization started elsewhere: CALLBACK="<url>"
-	@pnpm --silent bootstrap -- --complete "$(CALLBACK)"
+	@pnpm --silent bootstrap -- --complete
 
 test-calls: ## Exercise all three Threads permissions App Review asks for
 	@pnpm --silent test-calls -- $(if $(VIDEO_URL),--video-url "$(VIDEO_URL)") $(if $(TEXT),--text "$(TEXT)") $(if $(KEEP),--keep)

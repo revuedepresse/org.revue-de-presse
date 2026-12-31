@@ -34,3 +34,8 @@ updates:
     directory: /e2e
     schedule:
       interval: weekly
+  # The workflows name each action by commit, so this is what moves them.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

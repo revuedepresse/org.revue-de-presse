@@ -1,4 +1,5 @@
-import { pino, type Logger } from 'pino';
+import { pino, type DestinationStream, type Logger } from 'pino';
+import { loggedError } from './loggedError.ts';
 
 export type LoggerOptions = {
   /** Overrides LOG_LEVEL. TikTok passes its validated env value. */
@@ -7,17 +8,25 @@ export type LoggerOptions = {
   pretty?: boolean;
   /** Only read when pretty printing. */
   colorize?: boolean;
+  /** Where the lines go when not pretty printing. Defaults to stdout. */
+  destination?: DestinationStream;
 };
 
 export function createLogger(options: LoggerOptions = {}): Logger {
   const pretty = options.pretty ?? process.env.NODE_ENV !== 'production';
 
-  return pino({
+  const settings = {
     level: options.level ?? process.env.LOG_LEVEL ?? 'info',
-    ...(pretty
-      ? { transport: { target: 'pino-pretty', options: { colorize: options.colorize ?? true } } }
-      : {}),
-  });
+    serializers: { err: loggedError },
+  };
+  if (pretty) {
+    return pino({
+      ...settings,
+      transport: { target: 'pino-pretty', options: { colorize: options.colorize ?? true } },
+    });
+  }
+
+  return options.destination ? pino(settings, options.destination) : pino(settings);
 }
 
 // Asked of pino, whose own rule on case is the one to follow.

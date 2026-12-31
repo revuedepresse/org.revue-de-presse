@@ -3,9 +3,9 @@ import type { CheerioAPI } from 'cheerio';
 
 import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
 
-import { registrableDomain } from './evidence.ts';
+import { registrableDomain, sameAsBlocks } from './evidence.ts';
 import type { HtmlReader } from './htmlReader.ts';
-import type { PlatformDescriptor } from './platforms.ts';
+import type { ProfileLinks } from './platforms.ts';
 
 type DomNode = ReturnType<CheerioAPI['root']>[number]['children'][number];
 
@@ -14,19 +14,21 @@ type DomNode = ReturnType<CheerioAPI['root']>[number]['children'][number];
 function contentPieces(html: string): string[] {
   const $ = cheerio.load(html);
   const pieces: string[] = [];
-  const walk = (node: DomNode): void => {
+  const ahead: DomNode[] = [...$.root()[0].children].reverse();
+  for (let node = ahead.pop(); node !== undefined; node = ahead.pop()) {
     if (node.type === 'text' || node.type === 'comment') {
       pieces.push(node.data);
-      return;
+      continue;
     }
     if ('attribs' in node) for (const value of Object.values(node.attribs)) pieces.push(value);
-    if ('children' in node) for (const child of node.children) walk(child);
-  };
-  for (const child of $.root()[0].children) walk(child);
+    if ('children' in node) {
+      for (let at = node.children.length - 1; at >= 0; at -= 1) ahead.push(node.children[at]);
+    }
+  }
   return pieces;
 }
 
-function usernamesInPieces(pieces: readonly string[], descriptor: PlatformDescriptor): string[] {
+function usernamesInPieces(pieces: readonly string[], descriptor: ProfileLinks): string[] {
   const found = new Set<string>();
   for (const piece of pieces) {
     for (const [, username] of piece.matchAll(descriptor.profileLink)) {
@@ -47,8 +49,8 @@ export const cheerioHtmlReader: HtmlReader = {
     const found = new Set<string>();
     for (const piece of contentPieces(html)) {
       // Never JSON.parse: a malformed block is still read, as with the raw regex.
-      for (const [, block] of piece.matchAll(/"sameAs"\s*:\s*(\[[^\]]*\])/g)) {
-        for (const username of usernamesInPieces([block ?? ''], descriptor)) found.add(username);
+      for (const block of sameAsBlocks(piece)) {
+        for (const username of usernamesInPieces([block], descriptor)) found.add(username);
       }
     }
     return [...found];

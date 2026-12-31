@@ -143,3 +143,53 @@ describe('renderMarkdownDigest', () => {
     expect(out).toMatch(/^---\ntitle: ".*"\n/);
   });
 });
+
+describe('a post written to be read as markup', () => {
+  const post = (over: Partial<DigestPost>): DigestPost => ({
+    handle: 'lemonde.fr', text: 'x', url: 'https://bsky.app/profile/a/post/b',
+    reposts: 1, likes: 2, replies: 3, ...over,
+  });
+  const rendered = (over: Partial<DigestPost>): string =>
+    renderMarkdownDigest({
+      variant: { day: '2026-12-11', list: 'presse-francaise', ranking: undefined },
+      posts: [post(over)],
+    });
+
+  it('is read as the text it is', () => {
+    expect(linkifyForMarkdown('<img src=x> [a](javascript:b) `c` *d* _e_ \\')).toBe(
+      '\\<img src=x\\> \\[a\\](javascript:b) \\`c\\` \\*d\\* \\_e\\_ \\\\',
+    );
+  });
+
+  it('opens no heading, list or rule', () => {
+    for (const line of ['# un', '- un', '===', '---', '+ un', '~~~']) {
+      expect(linkifyForMarkdown(`avant\n${line}`), line).toBe(`avant\n\\${line}`);
+    }
+  });
+
+  it('keeps an address whole, underscores and all', () => {
+    expect(linkifyForMarkdown('voir https://vert.eco/un_sujet_la')).toBe(
+      'voir <https://vert.eco/un_sujet_la>',
+    );
+    expect(linkifyForMarkdown('voir vert.eco/un_sujet')).toBe(
+      'voir [vert.eco/un\\_sujet](https://vert.eco/un_sujet)',
+    );
+  });
+
+  it('stays inside its quote whichever way it breaks its lines', () => {
+    for (const cut of ['\r', '\r\n', '\u2028', '\u2029']) {
+      expect(rendered({ text: `un${cut}deux` })).toContain('> un\n> deux\n');
+    }
+  });
+
+  it('names only an address, a handle and a date that are such', () => {
+    const digest = rendered({
+      url: 'javascript:alert(1)',
+      handle: 'lemonde.fr\n# gagné',
+      date: '2026\n# gagné',
+    });
+    expect(digest).not.toContain('javascript:');
+    expect(digest).toContain('## 1. @lemonde.fr');
+    expect(digest).not.toContain('gagné');
+  });
+});

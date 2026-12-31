@@ -22,10 +22,25 @@ function normalise(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// What a profile may add to an outlet's name, or leave out of it, and still
+// be named after that outlet alone.
+const AROUND_A_NAME = new Set([
+  'the', 'le', 'la', 'les', 'l', 'com', 'fr', 'org', 'net', 'officiel', 'official',
+]);
+
+function bareName(name: string): string {
+  const words = name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word !== '');
+  return words.filter((word) => !AROUND_A_NAME.has(word)).join('');
+}
+
 export function namesTheSameOutlet(authorName: string, publisherHandle: string): boolean {
-  const outlet = normalise(handleToMatchingName(publisherHandle));
-  const author = normalise(authorName);
-  return outlet !== '' && author !== '' && (author.includes(outlet) || outlet.includes(author));
+  const outlet = bareName(handleToMatchingName(publisherHandle));
+  return outlet !== '' && bareName(authorName) === outlet;
 }
 
 export function isUnclaimed(resolution: Resolution | undefined): boolean {
@@ -71,17 +86,34 @@ export function proposeVerdict(
     }
 
     // The publisher declares nothing, but a profile may declare the
-    // publisher. One side claiming the other is weaker than both, so it is
-    // recorded under its own reason and never merged with a declaration.
-    const confirming = evidence.backlinks.find((backlink) => backlink.declaresWebsite);
-    if (confirming !== undefined) {
+    // publisher. Anyone can write that on a profile of theirs, so it counts
+    // once the publisher links the same handle where the platform shares its
+    // usernames, and is left to a person otherwise.
+    const claiming = evidence.backlinks.filter((backlink) => backlink.declaresWebsite);
+    for (const { username } of claiming) {
+      const sibling = evidence.siblingHandles?.find((handle) => handle.username === username);
+      if (sibling === undefined) continue;
+
       return {
         ...base,
-        username: confirming.username,
+        username,
         official: true,
-        evidenceUrl: confirming.profileUrl,
+        evidenceUrl: sibling.declaredOn,
         needsJudgement: false,
-        reason: 'the profile declares the publisher as its own address',
+        reason: 'the profile declares the publisher, which links the same handle on Instagram',
+      };
+    }
+
+    const [unanswered, ...others] = claiming;
+    if (unanswered !== undefined) {
+      return {
+        ...base,
+        username: unanswered.username,
+        official: false,
+        evidenceUrl: unanswered.profileUrl,
+        needsJudgement: true,
+        alternatives: others.map((backlink) => backlink.username),
+        reason: 'the profile declares the publisher, and nothing of the publisher answers it',
       };
     }
 

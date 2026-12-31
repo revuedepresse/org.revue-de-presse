@@ -13,6 +13,8 @@ export type Status = {
   likes: number;
   replies: number;
   date: string;
+  link_url?: string;
+  link_title?: string;
   illustrations?: {
     thumb: string;
     full: string;
@@ -110,7 +112,48 @@ function hashDate(ymd: string): number {
   return Math.abs(h);
 }
 
+/** A day whose posts carry addresses and markup no publisher should send. */
+export const HOSTILE_DAY = '2026-03-10';
+
+const hostileDay = (): HighlightsResponse => {
+  const make = (i: number, overrides: Partial<Status>): Status => {
+    const status: Status = {
+      screen_name: 'lemonde.fr',
+      publication_id: `hostile-${i}`,
+      url: `https://bsky.app/profile/lemonde.fr/post/hostile-${i}`,
+      avatar_url: 'https://cdn.example/lemonde.fr.jpg',
+      text: `Hostile post ${i}.`,
+      reposts: 100 - i,
+      likes: 10,
+      replies: 1,
+      date: `${HOSTILE_DAY}T08:00:00Z`,
+      ...overrides,
+    };
+    status.status = { ...status };
+    return status;
+  };
+
+  return {
+    aggregates: [],
+    statuses: [
+      make(1, {
+        url: 'javascript:alert(1)',
+        link_url: 'javascript:alert(2)',
+        link_title: 'An article that is a script',
+      }),
+      make(2, {
+        text: 'Read https://lemonde.fr@evil.example/article now.',
+        link_url: 'https://www.lemonde.fr/article',
+        link_title: 'An article that is an article',
+      }),
+      make(3, { text: '<img src=x onerror=alert(3)> [press](javascript:alert(4))' }),
+    ],
+    version: VERSION,
+  };
+};
+
 export const fixtures: Record<string, HighlightsResponse> = {
+  [HOSTILE_DAY]: hostileDay(),
   '2026-05-01': (() => {
     const make = (handle: string, name: string, i: number): Status => {
       const s: Status = {

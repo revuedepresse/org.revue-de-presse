@@ -24,12 +24,17 @@ import {
 import { isYearReviewAvailable } from '../../utils/year-reviews';
 import { renderYearReviewMarkdown } from '../../utils/year-review-markdown';
 import { readYearReviewBundle } from '../utils/year-review-bundle';
-import { renderMarkdownDigest } from '../../utils/markdown-digest';
+import { renderMarkdownDigest, type DigestPost } from '../../utils/markdown-digest';
 import { fetchDigestPosts } from '../utils/highlights';
 import { CLOSED_DAY_MAX_AGE, OPEN_DAY_MAX_AGE, dayIsClosed as isClosed } from '../utils/freshness';
+import { brieflyHeld } from '../utils/briefly-held';
 import { logger } from '../utils/logger';
 
 const log = logger.child({ middleware: 'markdown-variant' });
+
+// An address answers the same whatever query it carries, and each query is a
+// miss for the edge in front.
+const digests = brieflyHeld<DigestPost[]>({ forMs: 60_000, most: 200 });
 
 // How long a rendered day may be reused. A day that has closed cannot change,
 // so it is cached for a long time; yesterday's and today's are still moving.
@@ -129,13 +134,15 @@ export default defineEventHandler(async (event) => {
     return 'The Markdown variant is unavailable: the site is not configured.\n';
   }
 
-  const posts = await fetchDigestPosts({
-    apiBaseUrl,
-    day: parsed.day,
-    list,
-    rankingQuery: variant.ranking,
-    defaultRanking,
-  });
+  const posts = await digests([parsed.day, list, variant.ranking ?? ''].join(' '), () =>
+    fetchDigestPosts({
+      apiBaseUrl,
+      day: parsed.day,
+      list,
+      rankingQuery: variant.ranking,
+      defaultRanking,
+    }),
+  );
 
   if (posts === undefined) {
     // Upstream could not be read. Answering 503 with no-store keeps a failed

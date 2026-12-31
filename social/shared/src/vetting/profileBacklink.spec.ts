@@ -4,7 +4,7 @@ import {
   registrableDomain,
   type Evidence,
 } from './evidence.ts';
-import { probeProfileBacklink, suffixedUsernames } from './gather.ts';
+import { gatherEvidence, probeProfileBacklink, suffixedUsernames } from './gather.ts';
 import { proposeVerdict } from './judge.ts';
 import { THREADS, TIKTOK } from './platforms.ts';
 
@@ -38,21 +38,71 @@ describe('reading a profile as evidence in its own right', () => {
     expect(pageDeclaresWebsite('<a href="https://mediapart.fr.example.com/">x</a>', 'mediapart.fr')).toBe(false);
   });
 
-  it('accepts a profile that declares the publisher\u2019s address, under its own reason', () => {
+  const claiming = (username: string) => ({
+    username,
+    declaresWebsite: true,
+    profileUrl: `https://www.threads.com/@${username}`,
+  });
+
+  it('accepts a profile claiming the publisher when the publisher links the same handle on Instagram', () => {
     const verdict = proposeVerdict(
       bare({
-        backlinks: [
-          { username: 'mediapart', declaresWebsite: true, profileUrl: 'https://www.threads.com/@mediapart' },
-        ],
+        backlinks: [claiming('mediapart')],
+        siblingHandles: [{ username: 'mediapart', declaredOn: 'https://mediapart.fr/' }],
       }),
       THREADS,
     );
 
-    expect(verdict.official).toBe(true);
-    expect(verdict.username).toBe('mediapart');
-    expect(verdict.evidenceUrl).toBe('https://www.threads.com/@mediapart');
-    // Never merged with publisher declaration: the weaker evidence stays visible.
-    expect(verdict.reason).toBe('the profile declares the publisher as its own address');
+    expect(verdict).toMatchObject({
+      username: 'mediapart',
+      official: true,
+      needsJudgement: false,
+      evidenceUrl: 'https://mediapart.fr/',
+      reason: 'the profile declares the publisher, which links the same handle on Instagram',
+    });
+  });
+
+  it('leaves to a person a profile whose claim nothing of the publisher answers', () => {
+    const verdict = proposeVerdict(bare({ backlinks: [claiming('mediapart')] }), THREADS);
+
+    expect(verdict).toMatchObject({ username: 'mediapart', official: false, needsJudgement: true });
+  });
+
+  it('is not swayed by another handle the publisher links', () => {
+    const verdict = proposeVerdict(
+      bare({
+        backlinks: [claiming('mediapartfr')],
+        siblingHandles: [{ username: 'mediapart', declaredOn: 'https://mediapart.fr/' }],
+      }),
+      THREADS,
+    );
+
+    expect(verdict).toMatchObject({ official: false, needsJudgement: true });
+  });
+
+  it('prefers the corroborated profile to one that merely claims, whichever was read first', () => {
+    const verdict = proposeVerdict(
+      bare({
+        backlinks: [claiming('mediapartfr'), claiming('mediapart')],
+        siblingHandles: [{ username: 'mediapart', declaredOn: 'https://mediapart.fr/' }],
+      }),
+      THREADS,
+    );
+
+    expect(verdict).toMatchObject({ username: 'mediapart', official: true, needsJudgement: false });
+  });
+
+  it.each([
+    ['a plain link', '<a href="https://www.instagram.com/Mediapart/">x</a>', ['mediapart']],
+    ['an escaped address', '<script>{"u":"https:\\/\\/instagram.com\\/mediapart"}</script>', ['mediapart']],
+    ['a post, which is no profile', '<a href="https://www.instagram.com/p/Cabc123/">x</a>', []],
+    ['another host', '<a href="https://notinstagram.com/mediapart">x</a>', []],
+  ])('gathers the Instagram handles the publisher links from %s', async (_what, html, expected) => {
+    const gathered = await gatherEvidence('mediapart.fr', [TIKTOK, THREADS], async (url) =>
+      url === 'https://mediapart.fr/' ? new Response(html) : new Response('', { status: 404 }));
+
+    expect(gathered.get('threads')?.siblingHandles?.map((sibling) => sibling.username)).toEqual(expected);
+    expect(gathered.get('tiktok')?.siblingHandles).toBeUndefined();
   });
 
   it('refuses a profile that declares nothing of the publisher', () => {

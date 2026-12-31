@@ -117,6 +117,9 @@ export default defineNuxtConfig({
     tiktokClientSecret: '',
     tiktokRefreshToken: '',
     tiktokRenderDir: '',
+    // What the publishing studio asks for (NUXT_STUDIO_TOKEN), as the password
+    // of any name. Unset, there is no studio.
+    studioToken: '',
     // Where the page reports its own faults (NUXT_ISSUE_LOG): a file the
     // collector tails. Unset, nothing is written and the route 404s.
     issueLog: process.env.NUXT_ISSUE_LOG ?? '',

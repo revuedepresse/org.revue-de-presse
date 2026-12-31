@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canonicalForReviewAddress,
+  heldBy,
   reviewAddressFrom,
   reviewAddressPath,
   type ReviewAddress,
@@ -101,28 +102,63 @@ describe('what an advertised address declares as itself', () => {
 
 describe('the address a reader is actually on', () => {
   const variant = { year: 2026, list: 'presse-francaise' } as const;
+  const held = (): boolean => true;
 
   it('reads the review itself when the address names nothing', () => {
-    expect(reviewAddressFrom(variant, {})).toEqual(variant);
+    expect(reviewAddressFrom(variant, {}, held)).toEqual(variant);
   });
 
   it('reads the tab, the period and what is open', () => {
     expect(
-      reviewAddressFrom(variant, { onglet: 'carte', par: 'mois', semaine: '2026-03', sujet: 'dessin' }),
+      reviewAddressFrom(variant, { onglet: 'carte', par: 'mois', semaine: '2026-03', sujet: 'dessin' }, held),
     ).toEqual({ ...variant, tab: 'carte', period: { grain: 'mois', key: '2026-03' }, opened: { kind: 'sujet', name: 'dessin' } });
   });
 
   it('ignores a period the address spells wrongly', () => {
-    expect(reviewAddressFrom(variant, { par: 'semaine', semaine: '2026-02-30' })).toEqual(variant);
+    expect(reviewAddressFrom(variant, { par: 'semaine', semaine: '2026-02-30' }, held)).toEqual(variant);
   });
 
   it('ignores a tab the review does not have', () => {
-    expect(reviewAddressFrom(variant, { onglet: 'inventé' })).toEqual(variant);
+    expect(reviewAddressFrom(variant, { onglet: 'inventé' }, held)).toEqual(variant);
   });
 
   it('round-trips the address it read', () => {
     const path = '/fr-FR/revue-de-l-annee-2026?onglet=carte&par=mois&semaine=2026-03&sujet=dessin';
     const query = Object.fromEntries(new URLSearchParams(path.split('?')[1] ?? ''));
-    expect(reviewAddressPath(reviewAddressFrom(variant, query))).toBe(path);
+    expect(reviewAddressPath(reviewAddressFrom(variant, query, held))).toBe(path);
+  });
+
+  it('opens nothing the map does not hold', () => {
+    const asked = { onglet: 'sujets', sujet: 'Gagnez un téléphone' };
+    expect(reviewAddressFrom(variant, asked, () => false)).toEqual({ ...variant, tab: 'sujets' });
+  });
+});
+
+describe('what the map holds', () => {
+  const holds = heldBy({
+    lists: [
+      {
+        map: {
+          regions: [{ label: 'pompiers' }],
+          outlets: [{ handle: 'mediapart.fr' }],
+        },
+      },
+    ],
+  });
+
+  it('is its subjects, its outlets and the holders recorded', () => {
+    expect(holds({ kind: 'sujet', name: 'pompiers' })).toBe(true);
+    expect(holds({ kind: 'presse', name: 'mediapart.fr' })).toBe(true);
+    expect(holds({ kind: 'detenteur', name: 'alain-weill' })).toBe(true);
+  });
+
+  it('is not a word of one kind asked for as another, nor a word of nobody’s', () => {
+    expect(holds({ kind: 'presse', name: 'pompiers' })).toBe(false);
+    expect(holds({ kind: 'sujet', name: 'gagnez' })).toBe(false);
+    expect(holds({ kind: 'detenteur', name: 'constructor' })).toBe(false);
+  });
+
+  it('is nothing while there is no map', () => {
+    expect(heldBy(undefined)({ kind: 'sujet', name: 'pompiers' })).toBe(false);
   });
 });

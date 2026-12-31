@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOLDER_NAMES, holderNameOf } from './holder-names';
+import { HOLDER_NAMES, holderNameOf, isHolder } from './holder-names';
 
 const recorded = (): Record<string, string> =>
   Object.fromEntries(
@@ -27,5 +27,13 @@ describe('the names of the investors', () => {
   // An id the artifact has since dropped still has to read as something.
   it('falls back to the id when it names nobody recorded', () => {
     expect(holderNameOf('someone-not-recorded')).toBe('someone-not-recorded');
+  });
+});
+
+describe('a name every object answers to', () => {
+  it('is nobody’s', () => {
+    expect(holderNameOf('constructor')).toBe('constructor');
+    expect(isHolder('constructor')).toBe(false);
+    expect(isHolder('alain-weill')).toBe(true);
   });
 });

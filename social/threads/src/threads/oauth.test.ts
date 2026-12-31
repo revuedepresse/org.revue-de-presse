@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { authorizeUrl, extractCode } from './oauth.ts';
+import { authorizeUrl, codeAnswering, extractCode } from './oauth.ts';
 
 const CALLBACK = 'https://api.revue-de-presse.org/api/threads/oauth/callback';
 
@@ -29,18 +29,14 @@ describe('extractCode', () => {
     expect(extractCode('?code=abc&state=xyz')).toEqual({ code: 'abc', state: 'xyz' });
   });
 
-  it('accepts a bare code', () => {
-    expect(extractCode('abc-123_XYZ')).toEqual({ code: 'abc-123_XYZ' });
-  });
-
   // Threads appends #_ to the redirect. A fragment never reaches the server,
   // but it is in the address bar of whoever copies the URL.
   it('strips the fragment Threads appends', () => {
     expect(extractCode(`${CALLBACK}?code=abc&state=xyz#_`)).toEqual({ code: 'abc', state: 'xyz' });
   });
 
-  it('strips the fragment from a bare code too', () => {
-    expect(extractCode('abc#_')).toEqual({ code: 'abc' });
+  it('refuses a bare code, which cannot say who asked for it', () => {
+    expect(() => extractCode('abc-123_XYZ')).toThrow(/no code found/);
   });
 
   it('reports a refusal instead of claiming no code was found', () => {
@@ -50,5 +46,23 @@ describe('extractCode', () => {
 
   it('refuses what holds no code at all', () => {
     expect(() => extractCode('https://example.org/nothing?here=1')).toThrow(/no code found/);
+  });
+});
+
+describe('codeAnswering', () => {
+  it('takes the code that carries the state it was asked with', () => {
+    expect(codeAnswering(`${CALLBACK}?code=abc&state=xyz#_`, 'xyz')).toBe('abc');
+  });
+
+  it('refuses a callback carrying another state', () => {
+    expect(() => codeAnswering(`${CALLBACK}?code=abc&state=other`, 'xyz')).toThrow(/state/);
+  });
+
+  it('refuses a callback carrying no state', () => {
+    expect(() => codeAnswering(`${CALLBACK}?code=abc`, 'xyz')).toThrow(/state/);
+  });
+
+  it('refuses everything when no state was remembered', () => {
+    expect(() => codeAnswering(`${CALLBACK}?code=abc`, undefined)).toThrow(/state/);
   });
 });

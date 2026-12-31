@@ -1,5 +1,6 @@
 import { stat, readFile } from 'node:fs/promises';
-import { messageOf } from '../../utils/upstream';
+import { askedFromOurPages } from '../../utils/same-origin';
+import { failureOf } from '../../utils/upstream';
 import { join } from 'node:path';
 import { fetchCreatorInfo, SCOPE_HINT, TIKTOK_ENDPOINTS, TikTokUpstreamError } from '../../utils/tiktok';
 import { getTikTokAccessToken, TikTokAuthUnavailable } from '../../utils/tiktokToken';
@@ -33,8 +34,7 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
     });
   }
 
-  const site = getHeader(event, 'sec-fetch-site');
-  if (site !== undefined && site !== 'same-origin') {
+  if (!askedFromOurPages((name) => getHeader(event, name))) {
     throw createError({
       statusCode: 403,
       statusMessage: 'Publication refusée : requête hors de la page studio.',
@@ -161,8 +161,8 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
 
       return deliverToInbox(accessToken, videoPath, size);
     }
-    const detail = code ? `${code}: ${upstream?.error?.message ?? ''}` : (messageOf(error) ?? 'unknown error');
-    log.warn({ err: (messageOf(error) ?? 'unknown error'), upstream: upstream?.error }, 'direct init failed');
+    const detail = code ? `${code}: ${upstream?.error?.message ?? ''}` : failureOf(error);
+    log.warn({ err: failureOf(error), upstream: upstream?.error }, 'direct init failed');
     throw createError({
       statusCode: 502,
       statusMessage: `TikTok n'a pas accepté la demande de publication ; rien n'a été envoyé (${detail}).`,
@@ -210,7 +210,7 @@ async function deliverToInbox(
   } catch (error) {
     throw createError({
       statusCode: 502,
-      statusMessage: `Envoi du brouillon refusé par TikTok (${(messageOf(error) ?? 'unknown error')}).`,
+      statusMessage: `Envoi du brouillon refusé par TikTok (${failureOf(error)}).`,
     });
   }
 
@@ -237,9 +237,10 @@ async function uploadVideo(uploadUrl: string, videoPath: string, size: number): 
       body: bytes,
     });
   } catch (error) {
+    log.warn({ err: failureOf(error) }, 'video upload failed');
     throw createError({
       statusCode: 502,
-      statusMessage: `Le téléversement de la vidéo a échoué ; la publication n'aboutira pas (${(messageOf(error) ?? 'unknown error')}).`,
+      statusMessage: `Le téléversement de la vidéo a échoué ; la publication n'aboutira pas (${failureOf(error)}).`,
     });
   }
 }

@@ -1,6 +1,5 @@
 #!/usr/bin/env -S node --env-file=.env.local --import tsx
-import { createServer } from 'node:http';
-import { exec } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { writeFile, chmod, rename, access } from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
@@ -9,6 +8,7 @@ import { NodeOAuthClient, type NodeSavedSession, type NodeSavedState } from '@at
 import { loadConfig, ConfigError } from '../src/config.ts';
 import { createFileSessionStore, createFileStateStore } from '../src/oauthStore.ts';
 import { parseCallbackParams } from '../src/oauthCallback.ts';
+import { listenForCallback } from '../src/callbackListener.ts';
 import { buildClientMetadata, isConfidential, isLoopbackRedirect, SCOPE } from '../src/clientMetadata.ts';
 import { loadClientKeyset } from '../src/keyset.ts';
 import { createRequestLock, lockDirForSessionFile } from '../src/requestLock.ts';
@@ -17,21 +17,11 @@ import { logger } from '@revue-de-presse/social-shared/logger';
 
 const EXIT = { OK: 0, CONFIG: 4, BLUESKY: 3 };
 
-function listenForCallback(redirect: URL, port: number): Promise<URLSearchParams> {
-  return new Promise((resolve, reject) => {
-    const server = createServer((req, res) => {
-      const fullUrl = new URL(req.url ?? '/', `http://${req.headers.host}`);
-      if (fullUrl.pathname !== redirect.pathname) {
-        res.writeHead(404).end('not found');
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'text/plain' }).end('OK — you can close this tab.');
-      server.close();
-      resolve(fullUrl.searchParams);
-    });
-    server.on('error', reject);
-    server.listen(port, '127.0.0.1');
-  });
+function openInBrowser(url: string): void {
+  const opener = process.platform === 'darwin' ? 'open' : 'xdg-open';
+  spawn(opener, [url], { stdio: 'ignore', detached: true })
+    .on('error', () => {})
+    .unref();
 }
 
 async function openTtyStream(): Promise<NodeJS.ReadableStream | null> {
@@ -168,7 +158,7 @@ async function main(): Promise<number> {
         '',
       ].join('\n'),
     );
-    exec(`open '${url.toString()}' >/dev/null 2>&1 || xdg-open '${url.toString()}' >/dev/null 2>&1 || true`);
+    openInBrowser(url.toString());
     try {
       params = await listenForCallback(redirect, port);
     } catch (err) {

@@ -33,21 +33,46 @@ import { mergeTopicMaps, mergeTopicPublications } from '../../utils/topic-map-me
 export const yearReviewAssetKey = (variant: YearReviewVariant): string =>
   `revue-de-l-annee/${variant.year}-${apiIdOf(variant.list)}.json`;
 
+// What the build carries does not change while it runs, so each artifact is
+// read, parsed and merged once. A missing one is asked for again. Handed to
+// every request alike: a reader derives from it and never writes to it.
+const held = new Map<string, unknown>();
+
+export const forgetArtifacts = (): void => held.clear();
+
+const once = async <T>(
+  key: string,
+  read: () => Promise<T | undefined>,
+): Promise<T | undefined> => {
+  if (import.meta.dev) return read();
+
+  const already = held.get(key);
+  if (already !== undefined) return already as Promise<T | undefined>;
+
+  const reading = read();
+  held.set(key, reading);
+  if ((await reading) === undefined) held.delete(key);
+
+  return reading;
+};
+
+const readArtifact = async <T>(key: string): Promise<T | undefined> =>
+  once(key, async () => {
+    try {
+      const asset = await useStorage('assets:server').getItem(key);
+      if (asset === null || asset === undefined) return undefined;
+      // A built asset can arrive as a string or as already-parsed JSON,
+      // depending on the storage driver; accept both.
+      return inSiteVocabulary((typeof asset === 'string' ? JSON.parse(asset) : asset) as T);
+    } catch {
+      return undefined;
+    }
+  });
+
 export const readYearReviewBundle = async (
   variant: YearReviewVariant,
-): Promise<YearReviewBundle | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(yearReviewAssetKey(variant));
-    if (asset === null || asset === undefined) return undefined;
-    // A built asset can arrive as a string or as already-parsed JSON,
-    // depending on the storage driver; accept both.
-    if (typeof asset === 'string')
-      return inSiteVocabulary(JSON.parse(asset) as YearReviewBundle);
-    return inSiteVocabulary(asset as YearReviewBundle);
-  } catch {
-    return undefined;
-  }
-};
+): Promise<YearReviewBundle | undefined> => 
+  readArtifact<YearReviewBundle>(yearReviewAssetKey(variant));
 
 // The comparison grid: one asset for the whole pair of years, because it is
 // one figure. Every year-review page renders the same grid and marks its own
@@ -55,17 +80,8 @@ export const readYearReviewBundle = async (
 // then disagree with each other.
 export const COMPARISON_GRID_ASSET_KEY = 'revue-de-l-annee/comparison-grid.json';
 
-export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(COMPARISON_GRID_ASSET_KEY);
-    if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string')
-      return inSiteVocabulary(JSON.parse(asset) as ComparisonGrid);
-    return inSiteVocabulary(asset as ComparisonGrid);
-  } catch {
-    return undefined;
-  }
-};
+export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> => 
+  readArtifact<ComparisonGrid>(COMPARISON_GRID_ASSET_KEY);
 
 // One artifact for every list and both years, for the same reason the grid is
 // one: the layout is solved across all of them, so splitting it per page would
@@ -77,17 +93,8 @@ export const readComparisonGrid = async (): Promise<ComparisonGrid | undefined> 
 // six times.
 export const YEAR_THEMES_ASSET_KEY = 'revue-de-l-annee/themes.json';
 
-export const readYearThemes = async (): Promise<YearThemes | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(YEAR_THEMES_ASSET_KEY);
-    if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string')
-      return inSiteVocabulary(JSON.parse(asset) as YearThemes);
-    return inSiteVocabulary(asset as YearThemes);
-  } catch {
-    return undefined;
-  }
-};
+export const readYearThemes = async (): Promise<YearThemes | undefined> => 
+  readArtifact<YearThemes>(YEAR_THEMES_ASSET_KEY);
 
 // One artifact for the year under review: 52 weeks, both press worlds, and the
 // same ISO week a year earlier. Served whole so the week scrubber moves without
@@ -102,17 +109,6 @@ export const TOPIC_MAP_ASSET_KEY = 'revue-de-l-annee/topic-map.json';
 // One artifact per edition: each map's subjects are clustered and named from
 // the articles of the lists it draws, so no French word names a US region.
 export const US_TOPIC_MAP_ASSET_KEY = 'revue-de-l-annee/topic-map.us.json';
-
-const readArtifact = async <T>(key: string): Promise<T | undefined> => {
-  try {
-    const asset = await useStorage('assets:server').getItem(key);
-    if (asset === null || asset === undefined) return undefined;
-    if (typeof asset === 'string') return inSiteVocabulary(JSON.parse(asset) as T);
-    return inSiteVocabulary(asset as T);
-  } catch {
-    return undefined;
-  }
-};
 
 // One artifact per edition, so a list is read against the lists of its own
 // edition — or, where the edition has one, against nothing.
@@ -131,7 +127,7 @@ export const readTwoPresses = async (
 // that press and no other.
 export const MEDIA_HOLDERS_ASSET_KEY = 'revue-de-l-annee/media-holders.json';
 
-export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
+const mergedTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
   const merged = mergeTopicMaps(
     await readArtifact<TopicMapArtifact>(TOPIC_MAP_ASSET_KEY),
     await readArtifact<TopicMapArtifact>(US_TOPIC_MAP_ASSET_KEY),
@@ -151,6 +147,9 @@ export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> => {
   };
 };
 
+export const readTopicMap = async (): Promise<TopicMapArtifact | undefined> =>
+  once('merged topic map', mergedTopicMap);
+
 // The articles behind every subject, in their own asset: seven megabytes no
 // page should ever download whole, read server-side so a route can answer
 // with one subject's worth.
@@ -159,7 +158,9 @@ export const US_TOPIC_PUBLICATIONS_ASSET_KEY =
   'revue-de-l-annee/topic-map-publications.us.json';
 
 export const readTopicPublications = async (): Promise<TopicPublicationsArtifact | undefined> =>
-  mergeTopicPublications(
-    await readArtifact<TopicPublicationsArtifact>(TOPIC_PUBLICATIONS_ASSET_KEY),
-    await readArtifact<TopicPublicationsArtifact>(US_TOPIC_PUBLICATIONS_ASSET_KEY),
+  once('merged publications', async () =>
+    mergeTopicPublications(
+      await readArtifact<TopicPublicationsArtifact>(TOPIC_PUBLICATIONS_ASSET_KEY),
+      await readArtifact<TopicPublicationsArtifact>(US_TOPIC_PUBLICATIONS_ASSET_KEY),
+    ),
   );

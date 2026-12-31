@@ -99,7 +99,12 @@ const backToPlainFrench = (withoutSlash: string, query: Record<string, unknown>)
   if (withoutSlash === PREFIX) return { to: `/${wholeQuery(query)}`, status: 302 };
   if (!withoutSlash.startsWith(`${PREFIX}/`)) return undefined;
 
-  return { to: `${withoutSlash.slice(PREFIX.length)}${wholeQuery(query)}`, status: 302 };
+  const segments = withoutSlash.slice(PREFIX.length).split(/[\\/]+/).filter((part) => part !== '');
+
+  return {
+    to: `/${segments.map(encodeURIComponent).join('/')}${wholeQuery(query)}`,
+    status: 302,
+  };
 };
 
 // The address this request should have used, or undefined when it already did

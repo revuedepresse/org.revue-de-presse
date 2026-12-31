@@ -202,3 +202,20 @@ describe('the privacy policy, which is the legal notice under another name', () 
     expect(page).toContain("'/mentions-legales'");
   });
 });
+
+describe('a prefixed address that would leave the site', () => {
+  it('stays on it', () => {
+    const to = (path: string): string | undefined =>
+      editionPrefixRedirectFor(path, {}, false)?.to;
+    for (const path of [
+      '/fr-FR//evil.example',
+      '/fr-FR/%2Fevil.example',
+      '/fr-FR/%5Cevil.example',
+      '/fr-FR/%09/evil.example',
+    ]) {
+      expect(new URL(to(path) ?? '/', 'https://site.example').host, path).toBe('site.example');
+    }
+    expect(to('/fr-FR/a%0D%0Ab')).toBe('/a%0D%0Ab');
+    expect(to('/fr-FR/mentions-legales')).toBe('/mentions-legales');
+  });
+});

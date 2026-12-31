@@ -1,8 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { mkdtempSync, statSync, writeFileSync, readFileSync, accessSync, constants } from 'node:fs';
+import { mkdtempSync, statSync, writeFileSync, readFileSync, accessSync, constants, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readTokenFile, writeTokenFile, TokenFileError } from '../src/tokenStore.ts';
+import { readTokenFile, writeSecretFile, writeTokenFile, TokenFileError } from '../src/tokenStore.ts';
 import type { TokenFile } from '../src/types.ts';
 
 let dir: string;
@@ -62,5 +62,27 @@ describe('tokenStore', () => {
 
     const read = await readTokenFile(path);
     expect(read?.access_token).toBe('a');
+  });
+
+  it('writes a rotated token for its owner alone, over a file others could read', async () => {
+    const rotated = join(dir, 'rotated');
+    writeFileSync(rotated, 'old', { mode: 0o644 });
+
+    await writeSecretFile(rotated, 'new');
+
+    expect(readFileSync(rotated, 'utf8')).toBe('new');
+    expect(statSync(rotated).mode & 0o777).toBe(0o600);
+  });
+
+  it('replaces a link left at the rotated token’s place rather than writing through it', async () => {
+    const elsewhere = join(dir, 'elsewhere');
+    const rotated = join(dir, 'rotated');
+    writeFileSync(elsewhere, 'untouched');
+    symlinkSync(elsewhere, rotated);
+
+    await writeSecretFile(rotated, 'new');
+
+    expect(readFileSync(elsewhere, 'utf8')).toBe('untouched');
+    expect(readFileSync(rotated, 'utf8')).toBe('new');
   });
 });

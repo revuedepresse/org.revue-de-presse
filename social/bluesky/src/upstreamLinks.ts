@@ -68,6 +68,33 @@ export function locateLinks(text: string, links: DisplayLink[]): LinkRange[] {
   return out;
 }
 
+const SHOWS_AN_ADDRESS = /^(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+(?:[/?#:]|…|\.{3}|$)/i;
+
+function bareAddress(address: string): string {
+  return address.replace(/^https?:\/\//i, '').replace(/^www\./i, '').toLowerCase();
+}
+
+// A label made of words says nothing of where it leads; one that reads as an
+// address has to be the beginning of the address it opens.
+function leadsWhereItSays(display: string, uri: string): boolean {
+  let target: URL;
+  try {
+    target = new URL(uri);
+  } catch {
+    return false;
+  }
+  if (target.protocol !== 'https:' && target.protocol !== 'http:') return false;
+
+  const label = display.trim();
+  if (!SHOWS_AN_ADDRESS.test(label)) return true;
+
+  const shown = bareAddress(label).replace(/(?:…|\.{3})$/, '');
+  const [shownHost = ''] = shown.split(/[/?#]/);
+  const cut = /(?:…|\.{3})$/.test(label) && shown === shownHost;
+  const host = bareAddress(target.host);
+  return bareAddress(uri).startsWith(shown) && (cut ? host.startsWith(shownHost) : host === shownHost);
+}
+
 export function createUpstreamLinkResolver(agent: PostFetcher): UpstreamLinkResolver {
   const cache = new Map<string, DisplayLink[]>();
 
@@ -105,7 +132,7 @@ export function createUpstreamLinkResolver(agent: PostFetcher): UpstreamLinkReso
             );
             if (!feature?.uri) continue;
             const display = sliceByBytes(text, byteStart, byteEnd);
-            if (display.length === 0) continue;
+            if (display.length === 0 || !leadsWhereItSays(display, feature.uri)) continue;
             links.push({ display, uri: feature.uri });
           }
         }
