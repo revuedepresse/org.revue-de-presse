@@ -1,49 +1,42 @@
-// Enforces script-src with a per-request nonce.
+// Enforces script-src with the hashes of the page's own inline scripts.
 //
-// A nonce has to be minted per response and stamped onto the very markup the
-// header blesses, so it cannot come from a static header file: netlify.toml
-// and routeRules carry the directives that need no nonce, and this plugin
-// replaces Content-Security-Policy for the pages Nitro renders.
+// A hash depends on nothing but the document, so a page kept at the edge and
+// its header stay true to each other however many visitors read them.
+// netlify.toml and routeRules carry the directives that need no hash, and this
+// plugin replaces Content-Security-Policy for the pages Nitro renders.
 
-import { randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { setResponseHeader } from 'h3';
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 import { REPORT_ONLY_CSP } from '../../utils/security-headers';
 
-/** Stamp the nonce onto every script and style element that lacks one. */
-export function withNonce(markup: string, nonce: string): string {
-  return markup.replace(
-    /<(script|style)(?![^>]*\snonce=)(\s|>)/g,
-    `<$1 nonce="${nonce}"$2`,
-  );
+const RUNS = /^(?:|module|importmap|speculationrules|text\/javascript|application\/javascript)$/i;
+
+/** The CSP source of every inline script the document asks to run. */
+export function inlineScriptHashes(markup: string): string[] {
+  const hashes = [...markup.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([, attributes = '']) => !/\ssrc\s*=/i.test(attributes))
+    .filter(([, attributes = '']) => RUNS.test(/\stype\s*=\s*["']?([^"'\s>]*)/i.exec(attributes)?.[1] ?? ''))
+    .map(([, , body = '']) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+
+  return [...new Set(hashes)];
 }
 
 /**
  * The enforced policy for a rendered page.
  *
- * Every script element Nitro emits is stamped by withNonce above, and
- * 'strict-dynamic' on script-src covers what those scripts go on to load.
- *
- * script-src-elem states the element rule separately and without
- * 'strict-dynamic', which in one directive makes 'self' inert. The platform
- * adds its metrics beacon to the HTML at the edge, after this plugin has run,
- * so no nonce can reach it: under one directive carrying both the nonce and
- * 'strict-dynamic' it was refused in every visitor's browser.
+ * 'self' admits the site's own files and the metrics beacon the platform adds
+ * at the edge; the hashes admit the inline scripts Nitro wrote. Nothing else
+ * runs.
  *
  * style-src is deliberately absent, and stays in REPORT_ONLY_CSP. The icon
  * sprite holds fifteen <style> elements and is injected client-side with
- * innerHTML, so a nonce minted on the server cannot reach them: enforcing
- * style-src-elem refuses all fifteen and the icons lose their fills. Moving
- * those rules out of the sprite into the shared sheet is what would unblock
- * it, and that is a design-system change, not a header one.
- *
- * The rest of the strict policy stays report-only until more routes than the
- * two measured here have been observed under it.
+ * innerHTML: enforcing style-src-elem refuses all fifteen and the icons lose
+ * their fills.
  */
-export function enforcedCspFor(nonce: string): string {
+export function enforcedCspFor(markup: string): string {
   return [
-    `script-src-elem 'self' 'nonce-${nonce}' 'report-sample'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'report-sample'`,
+    ["script-src 'self'", ...inlineScriptHashes(markup), "'report-sample'"].join(' '),
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
@@ -52,18 +45,13 @@ export function enforcedCspFor(nonce: string): string {
 }
 
 export default defineNitroPlugin((nitroApp) => {
-  // render:response, not render:html: html hooks run in plugin registration
-  // order, and noscript-banner.ts pushes a <style> into the head after this
-  // one would have stamped the array, leaving exactly one element unsigned
-  // for the policy to refuse. By here the document is assembled.
+  // render:response: by here the document is assembled, whatever the other
+  // plugins added to it.
   nitroApp.hooks.hook('render:response', (response, { event }) => {
     if (typeof response.body !== 'string') return;
     if (!/^\s*<!DOCTYPE html>/i.test(response.body)) return;
 
-    const nonce = randomBytes(16).toString('base64');
-    response.body = withNonce(response.body, nonce);
-
-    setResponseHeader(event, 'Content-Security-Policy', enforcedCspFor(nonce));
+    setResponseHeader(event, 'Content-Security-Policy', enforcedCspFor(response.body));
     setResponseHeader(event, 'Content-Security-Policy-Report-Only', REPORT_ONLY_CSP);
   });
 });

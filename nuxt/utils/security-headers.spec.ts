@@ -54,8 +54,8 @@ describe('enforced headers', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
-    // A nonce cannot be written into a static header, so the directives that
-    // need one are absent here and come from server/plugins/csp.ts instead.
+    // The hashes of a page's scripts cannot be written into a static header,
+    // so the directives that need them are absent here and come from server/plugins/csp.ts instead.
     expect(csp).not.toContain('script-src');
     expect(csp).not.toContain('style-src');
     expect(csp).not.toContain('default-src');
