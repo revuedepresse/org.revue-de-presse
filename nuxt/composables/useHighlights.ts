@@ -56,11 +56,12 @@ function mapStatus(raw: RawStatus, fallbackDate: string, ownCopies: string, resi
   const handle = item.screen_name ?? '';
   const id = item.publication_id ?? item.url ?? Math.random().toString(36).slice(2);
   const shown = illustrationsOfStatus(item, ownCopies, resizes);
+  const avatar = httpAddress(item.avatar_url);
   return {
     id,
     authorName: deriveAuthorName(handle),
     authorHandle: handle,
-    authorAvatarUrl: avatarThumbnail(httpAddress(item.avatar_url)),
+    authorAvatarUrl: avatarThumbnail(avatar) ?? avatar,
     body: renderPostBody(item.text ?? ''),
     publishedAt: new Date(item.date ?? fallbackDate),
     metrics: {
