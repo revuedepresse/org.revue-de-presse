@@ -1,10 +1,11 @@
-import { stat, open } from 'node:fs/promises';
+import { createReadStream, type ReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const RANGE_PATTERN = /^bytes=(\d*)-(\d*)$/;
 
-export default defineEventHandler(async (event): Promise<Buffer> => {
+export default defineEventHandler(async (event): Promise<ReadStream> => {
   const date = (getQuery(event).date as string | undefined) ?? '';
   if (!DATE_PATTERN.test(date)) {
     throw createError({ statusCode: 400, statusMessage: 'Date attendue au format AAAA-MM-JJ.' });
@@ -40,15 +41,10 @@ export default defineEventHandler(async (event): Promise<Buffer> => {
   }
   setHeader(event, 'content-length', length);
 
-  const file = await open(videoPath, 'r');
-  try {
-    const buffer = Buffer.alloc(length);
-    const { bytesRead } = await file.read(buffer, 0, length, start);
+  const file = createReadStream(videoPath, { start, end: Math.max(start, end) });
+  event.node.res.once('close', () => file.destroy());
 
-    return bytesRead === length ? buffer : buffer.subarray(0, bytesRead);
-  } finally {
-    await file.close();
-  }
+  return file;
 });
 
 type Range = { start: number; end: number };

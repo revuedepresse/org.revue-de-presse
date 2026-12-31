@@ -23,6 +23,16 @@ export const statusOf = (error: unknown): number | undefined => {
   return typeof found === 'number' ? found : undefined;
 };
 
+/**
+ * How a call failed, safe to show and to log: its message names the address
+ * that was called, and an address can carry a credential.
+ */
+export const failureOf = (error: unknown): string => {
+  const status = statusOf(error);
+
+  return status === undefined ? 'no answer' : `status ${status}`;
+};
+
 /** What an upstream error says, when it says anything. */
 export const messageOf = (error: unknown): string | undefined => {
   if (error instanceof Error) return error.message;

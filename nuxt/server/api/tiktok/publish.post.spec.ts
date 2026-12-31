@@ -372,3 +372,25 @@ describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', (
     await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 502 });
   });
 });
+
+describe('POST /api/tiktok/publish, told too much', () => {
+  it('refuses a request that does not say where it was made', async () => {
+    setHeaders({ 'sec-fetch-site': undefined });
+    serverGlobals.$fetch = stubPipeline();
+    await expect(handingNothing(await handler())).rejects.toMatchObject({ statusCode: 403 });
+  });
+
+  it('keeps the address it uploads to from whoever reads the failure', async () => {
+    const secret = 'https://upload.example.test/v1?upload_token=secret';
+    serverGlobals.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce(CREATOR_INFO)
+      .mockResolvedValueOnce({ data: { publish_id: 'v', upload_url: secret } })
+      .mockRejectedValueOnce(Object.assign(new Error(`[PUT] "${secret}": 500`), { statusCode: 500 }));
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
+      statusCode: 502,
+      statusMessage: expect.not.stringContaining('upload'),
+    });
+  });
+});

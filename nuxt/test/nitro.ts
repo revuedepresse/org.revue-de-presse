@@ -18,6 +18,7 @@ export type StubEvent = {
     res: {
       getHeader: (name: string) => string | undefined;
       setHeader: (name: string, value: string) => void;
+      once?: (name: string, listener: () => void) => void;
     };
     req?: { headers?: Record<string, string | string[] | undefined> };
   };
