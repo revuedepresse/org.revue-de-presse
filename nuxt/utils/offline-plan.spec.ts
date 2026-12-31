@@ -18,7 +18,14 @@ type Worker = {
   fromNetwork(request: { url: string }, store: string, navigating: boolean): Promise<unknown>;
 };
 
-const load = (kept: (lookup: Lookup) => unknown = () => undefined): { worker: Worker; asked: Lookup[] } => {
+// A commit stamp, as CI reports it: the worker keeps build assets only when
+// its own address carries one (see the unversioned cases below).
+const STAMP = 'c0ffee1234abcd';
+
+const load = (
+  kept: (lookup: Lookup) => unknown = () => undefined,
+  href = `https://revue-de-presse.org/sw.js?build=${STAMP}`,
+): { worker: Worker; asked: Lookup[] } => {
   const asked: Lookup[] = [];
   const context = createContext({
     self: {
@@ -26,7 +33,7 @@ const load = (kept: (lookup: Lookup) => unknown = () => undefined): { worker: Wo
       // The worker stamps its stores from the build in its own address.
       location: {
         origin: 'https://revue-de-presse.org',
-        href: 'https://revue-de-presse.org/sw.js?build=test',
+        href,
       },
     },
     caches: {
@@ -58,7 +65,7 @@ const worker = load().worker;
 const ORIGIN = 'https://revue-de-presse.org';
 
 describe('what the worker does with each kind of address', () => {
-  it('keeps the build’s own assets for good: they carry their hash', () => {
+  it('keeps a commit-stamped build’s own assets for good', () => {
     expect(worker.planFor(`${ORIGIN}/_nuxt/entry.abc123.js`, ORIGIN, false).strategy).toBe(
       'cache-first',
     );
@@ -129,7 +136,7 @@ describe('what the worker drops when a build replaces it', () => {
   it('drops its own stores from other builds and nothing else', () => {
     expect(
       worker.staleStores([
-        'rdp-pages-test',
+        `rdp-pages-${STAMP}`,
         'rdp-pages-an-older-build',
         'someone-elses-cache',
       ]),
@@ -186,4 +193,38 @@ describe('what the worker keeps has an end', () => {
       expect(kept).not.toContain(addresses[0]);
     },
   );
+});
+
+describe('what a worker without a commit stamp does', () => {
+  // No stamp means no per-build stores: a dev server ('unstamped') and a
+  // local build ('unknown') reuse one store name across every change, so
+  // keeping build assets there would serve old code until the caches were
+  // cleared by hand. Such a worker lets the network answer for them.
+  for (const href of [
+    'https://revue-de-presse.org/sw.js',
+    'https://revue-de-presse.org/sw.js?build=unknown',
+  ]) {
+    it(`lets the network answer for build assets: ${href}`, () => {
+      const { worker: unversioned } = load(() => undefined, href);
+      expect(unversioned.planFor(`${ORIGIN}/_nuxt/entry.abc123.js`, ORIGIN, false)).toEqual({
+        strategy: 'pass',
+        store: '',
+      });
+    });
+  }
+
+  it('still asks the network first for a page', () => {
+    const { worker: unversioned } = load(() => undefined, 'https://revue-de-presse.org/sw.js');
+    expect(unversioned.planFor(`${ORIGIN}/revue-de-l-annee-2026`, ORIGIN, true).strategy).toBe(
+      'network-first',
+    );
+  });
+
+  it('still keeps the outlet faces, which never change under their address', () => {
+    const { worker: unversioned } = load(() => undefined, 'https://revue-de-presse.org/sw.js');
+    expect(
+      unversioned.planFor('https://cdn.bsky.app/img/avatar/plain/did:plc:a/x@jpeg', ORIGIN, false)
+        .strategy,
+    ).toBe('cache-first');
+  });
 });
