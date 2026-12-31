@@ -85,6 +85,12 @@ abreast_of_base() {
 
 abreast_of_base || exit 1
 
+source "${root}/scripts/hooks/pre-push-one-at-a-time"
+one_at_a_time
+
+# Asked again: the base may have moved while this push waited.
+abreast_of_base || exit 1
+
 # The commit, laid out on its own: what lies about in this checkout, tracked or
 # not, is no part of the answer, and neither is an edit made meanwhile.
 checked="$(mktemp -d)"
