@@ -21,7 +21,7 @@ const TIMEOUT = 5000;
 // optional here. A navigation to anything else — a typo, a probe, the
 // operator console — is served from the network and never kept.
 const KNOWN_NAVIGATION = [
-  /^\/(?:fr-FR\/|en-US\/)?$/,
+  /^\/(?:(?:fr-FR|en-US)\/?)?$/,
   /^\/(?:fr-FR\/|en-US\/)?\d{4}-\d{2}-\d{2}\/(?:actualites-du-|news-of-)[^/]+(?:\/[^/]+)*$/,
   /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?(?:\.md)?$/,
   /^\/(?:fr-FR\/)?en-direct(?:\/[^/]+)?$/,

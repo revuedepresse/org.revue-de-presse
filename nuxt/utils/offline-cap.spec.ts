@@ -58,6 +58,11 @@ describe('what a navigation is kept under', () => {
     );
   });
 
+  it.each(['/', '/fr-FR', '/fr-FR/', '/en-US', '/en-US/'])('keeps the edition home at %s', (home) => {
+    expect(worker.navigationKey(`${ORIGIN}${home}`, ORIGIN)).toBe(`${ORIGIN}${home}`);
+    expect(worker.planFor(`${ORIGIN}${home}`, ORIGIN, true).store).not.toBe('');
+  });
+
   it('strips the query parameters the page does not read', () => {
     expect(
       worker.navigationKey(
