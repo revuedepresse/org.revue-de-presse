@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { addressOfOpened, openedInAddress } from '~/utils/opened-in-address';
+import { addressOfOpened } from '~/utils/opened-in-address';
 import { subjectsHeldBy } from '@design-system/utils/holder-marks';
-import { sameAddressWith } from '~/utils/review-address';
+import { queryBesideReview } from '~/utils/review-addresses';
 import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import ChoiceBar from '@design-system/components/ChoiceBar.vue';
 import { t } from '@design-system/utils/i18n';
-import { publisherListFromQuery, reviewLabelOf } from '~/utils/publisher-lists';
+import { reviewLabelOf, type PublisherListId } from '~/utils/publisher-lists';
 import { listOfReviewAt } from '~/utils/year-review-read';
 import { listsOfferedOnReview } from '~/utils/year-review-editions';
 import { yearReviewFromParam } from '~/utils/year-reviews';
@@ -22,7 +22,7 @@ import type { LayoutEngine } from '@design-system/utils/ports/layout';
 const props = defineProps<{ part: 'plot' | 'table' }>();
 
 const route = useRoute();
-const router = useRouter();
+const { address, pathWith, go } = useReviewAddress();
 const runtimeConfig = useRuntimeConfig();
 // The engine keeps its identity; only the latest query selection may install it.
 const layoutEngine = shallowRef<LayoutEngine | undefined>(undefined);
@@ -123,9 +123,7 @@ const writeOpened = (key: string): void => {
   if (key.startsWith('sujet-') && label === undefined) return;
 
   const said = addressOfOpened({ key, label: label ?? '' });
-  const clear = { sujet: undefined, presse: undefined, detenteur: undefined };
-
-  router.push(sameAddressWith(route.path, route.query, { ...clear, ...said }));
+  if (said !== undefined) go({ opened: said });
 };
 
 const openSubject = async ({
@@ -192,7 +190,7 @@ const listChoices = listsOfferedOnReview(chosenList.value).map((id) => ({
   short: t(`topic-map.list.${id}.short`),
 }));
 const chooseList = (id: string): void => {
-  router.replace(sameAddressWith(route.path, route.query, { liste: id }));
+  go({ list: id as PublisherListId });
 };
 
 // An address that names something open opens it, once the map it refers to
@@ -203,13 +201,13 @@ const chooseList = (id: string): void => {
 const arrived = ref(false);
 
 const openFromAddress = async (): Promise<void> => {
-  const said = openedInAddress(route.query);
+  const said = address.value?.opened;
 
   if (said === undefined || !model.value || arrived.value) return;
 
   // Both parts are mounted at once and both can read the address. Only the
   // one the address's tab shows may act on it.
-  if (partAddressed(route.query.onglet) !== props.part) return;
+  if (partAddressed(address.value?.tab) !== props.part) return;
 
   arrived.value = true;
 
@@ -240,6 +238,33 @@ const openFromAddress = async (): Promise<void> => {
 
 watch(model, openFromAddress, { immediate: true });
 
+// Back and Forward name another reading, or none: what is open follows.
+const keyInAddress = computed((): string | undefined => {
+  const said = address.value?.opened;
+  if (said === undefined) return undefined;
+  if (said.kind !== 'sujet') return `${said.kind}-${said.name}`;
+
+  const row = model.value?.rows.find((one) => one.label === said.name);
+  return row === undefined ? undefined : `sujet-${row.id}`;
+});
+
+watch(
+  () => address.value?.opened,
+  async (said, was) => {
+    if (said?.kind === was?.kind && said?.name === was?.name) return;
+    if (partAddressed(address.value?.tab) !== props.part) return;
+    if (said === undefined) {
+      asking.ask();
+      pending.value = false;
+      lastAsked.value = undefined;
+      opened.value = undefined;
+    } else if (keyInAddress.value !== lastAsked.value?.key) {
+      arrived.value = false;
+      await openFromAddress();
+    }
+  },
+);
+
 // The list filters the open keyword's publications too, so what is open is
 // asked for again. The year is a page of its own and needs no such watch.
 watch(chosenList, async () => {
@@ -256,15 +281,13 @@ const caption = computed(() => {
 // Where a subject picked on the map is read in full: the subjects reading,
 // with the rest of the address kept so the list and the year survive the move.
 const subjectsAt = computed((): string => {
-  const query = new URLSearchParams(
-    Object.entries(route.query)
-      .filter(([, value]) => typeof value === 'string')
-      .map(([key, value]) => [key, value as string]),
-  );
+  const beside = new URLSearchParams(
+    Object.entries(queryBesideReview(route.query)).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string',
+    ),
+  ).toString();
 
-  query.set('onglet', 'sujets');
-
-  return `${route.path}?${query.toString()}`;
+  return `${pathWith({ tab: 'sujets' }) ?? route.path}${beside === '' ? '' : `?${beside}`}`;
 });
 
 </script>

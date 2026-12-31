@@ -36,7 +36,7 @@ test.describe('crossing between the two editions', () => {
     ['sujets', /keywords/i],
   ] as const) {
     test(`lands on the same reading, coming from ${reading}`, async ({ page }) => {
-      await page.goto(`/fr-FR/revue-de-l-annee-2026?onglet=${reading}`);
+      await page.goto(`/fr-FR/revue-de-l-annee-2026/${reading}`);
       await expect(page.getByRole('tab').first()).toBeVisible();
 
       await page.locator('[data-test="other-edition"]').click();
@@ -54,6 +54,19 @@ test.describe('crossing between the two editions', () => {
     expect(href, 'the plain address stays plain').toBe('/en-US/year-in-review-2026');
   });
 
+  test('keeps the week and the keyword, each in the words of the edition', async ({ page }) => {
+    const us = '/en-US/year-in-review-2026/topics/week/2026-11-02/keyword/court';
+    const french = '/fr-FR/revue-de-l-annee-2026/sujets/semaine/2026-11-02/mot-clef/tribunal';
+    for (const [from, to, word] of [[us, french, 'tribunal'], [french, us, 'court']] as const) {
+      await page.goto(from);
+      const flag = page.locator('[data-test="other-edition"]');
+      await expect(flag).toHaveAttribute('href', to);
+      await flag.click();
+      await page.waitForURL((url) => url.pathname === to);
+      await expect(page).toHaveTitle(new RegExp(word));
+    }
+  });
+
   test('both years cross, in both directions', async ({ page }) => {
     for (const [from, to] of [
       ['/fr-FR/revue-de-l-annee-2025', '/en-US/year-in-review-2025'],
@@ -69,7 +82,7 @@ test.describe('crossing between the two editions', () => {
     page,
   }) => {
     await watch(page);
-    await page.goto('/fr-FR/revue-de-l-annee-2026?onglet=carte', { waitUntil: 'load' });
+    await page.goto('/fr-FR/revue-de-l-annee-2026/carte', { waitUntil: 'load' });
     await expect(page.getByRole('tab').first()).toBeVisible();
     await page.waitForTimeout(2000);
 
@@ -108,15 +121,14 @@ test.describe('choosing a year inside an edition', () => {
   }
 
   test('keeps the reading when the year changes', async ({ page }) => {
-    await page.goto('/en-US/year-in-review-2026?onglet=carte');
+    await page.goto('/en-US/year-in-review-2026/map');
     await expect(page.getByRole('tab').first()).toBeVisible();
 
     await page.getByRole('radio', { name: '2025' }).first().click({ force: true });
     await page.waitForTimeout(1200);
 
     const now = new URL(page.url());
-    expect(now.pathname).toBe('/en-US/year-in-review-2025');
-    expect(now.searchParams.get('onglet')).toBe('carte');
+    expect(now.pathname).toBe('/en-US/year-in-review-2025/map');
   });
 });
 

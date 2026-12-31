@@ -11,16 +11,16 @@ const KINDS = ['sujet', 'presse', 'detenteur'] as const;
 /** What to put in the address for what is open; nothing, when nothing is. */
 export const addressOfOpened = (
   open: { key: string; label: string } | undefined,
-): Record<string, string> => {
-  if (open === undefined) return {};
+): Opened | undefined => {
+  if (open === undefined) return undefined;
 
-  if (open.key.startsWith('sujet-')) return { sujet: open.label };
+  if (open.key.startsWith('sujet-')) return { kind: 'sujet', name: open.label };
 
   for (const kind of ['presse', 'detenteur'] as const) {
-    if (open.key.startsWith(`${kind}-`)) return { [kind]: open.key.slice(kind.length + 1) };
+    if (open.key.startsWith(`${kind}-`)) return { kind, name: open.key.slice(kind.length + 1) };
   }
 
-  return {};
+  return undefined;
 };
 
 /** What an address says is open, if it says anything this map understands. */

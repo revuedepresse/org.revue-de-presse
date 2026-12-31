@@ -9,7 +9,7 @@ test.describe('the year review, arriving at a keyword by its address', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('puts the keyword the address names on screen', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/sujets');
 
     const rows = page.locator('tr[id^="sujet-"]');
     await expect(rows.first()).toBeAttached();
@@ -26,7 +26,7 @@ test.describe('the year review, arriving at a keyword by its address', () => {
     test.skip(named.word === '', 'the table carried no keyword to arrive at');
 
     await page.goto(
-      `/revue-de-l-annee-2026?onglet=sujets&liste=fr&sujet=${encodeURIComponent(named.word)}`,
+      `/revue-de-l-annee-2026/sujets/mot-clef/${encodeURIComponent(named.word)}`,
     );
 
     // The id is sujet-<digits>, so it needs no escaping — and CSS.escape

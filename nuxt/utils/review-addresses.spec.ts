@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import {
   canonicalForReviewAddress,
   heldBy,
-  reviewAddressFrom,
-  reviewAddressPath,
+  reviewAddressAt,
+  statedAddress,
   type ReviewAddress,
 } from './review-addresses';
 
@@ -16,66 +16,6 @@ const fr = (over: Partial<ReviewAddress> = {}): ReviewAddress => ({
   year: 2026,
   list: 'presse-francaise',
   ...over,
-});
-
-describe('the address of one view of the review', () => {
-  it('names nothing when it is the review itself', () => {
-    expect(reviewAddressPath(fr())).toBe('/fr-FR/revue-de-l-annee-2026');
-  });
-
-  it('names a tab that is not the one it opens on', () => {
-    expect(reviewAddressPath(fr({ tab: 'carte' }))).toBe(
-      '/fr-FR/revue-de-l-annee-2026?onglet=carte',
-    );
-  });
-
-  it('leaves out the tab the review opens on', () => {
-    expect(reviewAddressPath(fr({ tab: 'chronologie' }))).toBe('/fr-FR/revue-de-l-annee-2026');
-  });
-
-  it('names a week by the Monday it starts on', () => {
-    expect(reviewAddressPath(fr({ period: { grain: 'semaine', key: '2026-03-02' } }))).toBe(
-      '/fr-FR/revue-de-l-annee-2026?par=semaine&semaine=2026-03-02',
-    );
-  });
-
-  it('names a month by the month', () => {
-    expect(reviewAddressPath(fr({ period: { grain: 'mois', key: '2026-03' } }))).toBe(
-      '/fr-FR/revue-de-l-annee-2026?par=mois&semaine=2026-03',
-    );
-  });
-
-  it('names an open keyword on the tab that opens it', () => {
-    expect(reviewAddressPath(fr({ tab: 'carte', opened: { kind: 'sujet', name: 'dessin' } }))).toBe(
-      '/fr-FR/revue-de-l-annee-2026?onglet=carte&sujet=dessin',
-    );
-  });
-
-  it('names an investor', () => {
-    expect(
-      reviewAddressPath(fr({ tab: 'carte', opened: { kind: 'detenteur', name: 'Bolloré' } })),
-    ).toBe('/fr-FR/revue-de-l-annee-2026?onglet=carte&detenteur=Bollor%C3%A9');
-  });
-
-  it('names an outlet by its handle', () => {
-    expect(
-      reviewAddressPath(fr({ tab: 'carte', opened: { kind: 'presse', name: 'mediapart.fr' } })),
-    ).toBe('/fr-FR/revue-de-l-annee-2026?onglet=carte&presse=mediapart.fr');
-  });
-
-  // The list is a path segment, not a query: writing it twice would give
-  // every filtered address a second spelling of itself.
-  it('carries the list in the path, as the review already does', () => {
-    expect(reviewAddressPath(fr({ list: 'medias-societaires-coop-medias', tab: 'sujets' }))).toBe(
-      '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias?onglet=sujets',
-    );
-  });
-
-  it('writes the US edition in its own words', () => {
-    expect(reviewAddressPath({ year: 2025, list: 'us', tab: 'sujets' })).toBe(
-      '/en-US/year-in-review-2025?onglet=sujets',
-    );
-  });
 });
 
 describe('what an advertised address declares as itself', () => {
@@ -90,47 +30,52 @@ describe('what an advertised address declares as itself', () => {
   it('declares the filtered address, not the review it belongs to', () => {
     expect(
       canonicalForReviewAddress(fr({ tab: 'carte', opened: { kind: 'sujet', name: 'dessin' } })),
-    ).toBe('https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026?onglet=carte&sujet=dessin');
+    ).toBe('https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026/carte/mot-clef/dessin');
   });
 
   it('declares a week as itself', () => {
     expect(canonicalForReviewAddress(fr({ period: { grain: 'semaine', key: '2026-03-02' } }))).toBe(
-      'https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026?par=semaine&semaine=2026-03-02',
+      'https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2026-03-02',
     );
   });
 });
 
 describe('the address a reader is actually on', () => {
-  const variant = { year: 2026, list: 'presse-francaise' } as const;
-  const held = (): boolean => true;
+  const FR = '/fr-FR/revue-de-l-annee-2026';
 
   it('reads the review itself when the address names nothing', () => {
-    expect(reviewAddressFrom(variant, {}, held)).toEqual(variant);
+    expect(reviewAddressAt(FR, {})).toEqual(fr());
   });
 
-  it('reads the tab, the period and what is open', () => {
-    expect(
-      reviewAddressFrom(variant, { onglet: 'carte', par: 'mois', semaine: '2026-03', sujet: 'dessin' }, held),
-    ).toEqual({ ...variant, tab: 'carte', period: { grain: 'mois', key: '2026-03' }, opened: { kind: 'sujet', name: 'dessin' } });
+  it('reads the view its path names, whatever query is left behind it', () => {
+    expect(reviewAddressAt(`${FR}/carte`, { onglet: 'sujets', sujet: 'dessin', liste: 'coop-medias' })).toEqual(
+      fr({ tab: 'carte' }),
+    );
   });
 
-  it('ignores a period the address spells wrongly', () => {
-    expect(reviewAddressFrom(variant, { par: 'semaine', semaine: '2026-02-30' }, held)).toEqual(variant);
+  it('reads the retired query of a bare review', () => {
+    expect(reviewAddressAt(FR, { onglet: 'carte', par: 'mois', semaine: '2026-03', sujet: 'dessin' })).toEqual(
+      fr({ tab: 'carte', period: { grain: 'mois', key: '2026-03' }, opened: { kind: 'sujet', name: 'dessin' } }),
+    );
   });
 
-  it('ignores a tab the review does not have', () => {
-    expect(reviewAddressFrom(variant, { onglet: 'inventé' }, held)).toEqual(variant);
+  it('takes the grouping from the period, and from the query when there is none', () => {
+    expect(reviewAddressAt(FR, { par: 'semaine', semaine: '2026-03' })?.period?.grain).toBe('mois');
+    for (const par of ['mois', 'month']) expect(reviewAddressAt(FR, { par })).toEqual(fr({ grain: 'mois' }));
   });
 
-  it('round-trips the address it read', () => {
-    const path = '/fr-FR/revue-de-l-annee-2026?onglet=carte&par=mois&semaine=2026-03&sujet=dessin';
-    const query = Object.fromEntries(new URLSearchParams(path.split('?')[1] ?? ''));
-    expect(reviewAddressPath(reviewAddressFrom(variant, query, held))).toBe(path);
+  it('ignores a period or a tab the query spells wrongly', () => {
+    expect(reviewAddressAt(FR, { par: 'semaine', semaine: '2026-02-30', onglet: 'inventé' })).toEqual(fr());
   });
 
-  it('opens nothing the map does not hold', () => {
-    const asked = { onglet: 'sujets', sujet: 'Gagnez un téléphone' };
-    expect(reviewAddressFrom(variant, asked, () => false)).toEqual({ ...variant, tab: 'sujets' });
+  it('is nothing outside the review', () => {
+    expect(reviewAddressAt('/fr-FR/2026-12-30', { onglet: 'carte' })).toBeUndefined();
+  });
+
+  it('states what is open only where the map holds it, and no grouping without a period', () => {
+    const asked = fr({ tab: 'sujets', grain: 'mois', opened: { kind: 'sujet', name: 'Gagnez un téléphone' } });
+    expect(statedAddress(asked, () => false)).toEqual(fr({ tab: 'sujets' }));
+    expect(statedAddress(asked, () => true)).toEqual(fr({ tab: 'sujets', opened: asked.opened }));
   });
 });
 

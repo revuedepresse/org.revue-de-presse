@@ -156,12 +156,25 @@ describe('the opening of a review that reads one year', () => {
     ],
     weeks: [periodOf('week', 2025, 10), periodOf('week', 2026, 1), periodOf('week', 2026, 2)],
     months: [periodOf('month', 2025, 3), periodOf('month', 2026, 1)],
-  } as never;
+  } as unknown as TwoPressesArtifact;
 
   it('opens on the first period of the year it reads, not of the record', () => {
     expect(openingPeriods(artifact, 2026)).toContain('week-2026-1');
     expect(openingPeriods(artifact, 2026)).toContain('month-2026-1');
     expect(openingPeriods(artifact, 2026)).not.toContain('week-2025-10');
+  });
+
+  it('keeps the quotes of the period an address names, and of its echo', () => {
+    const weeks = [
+      periodOf('week', 2025, 10),
+      periodOf('week', 2026, 1),
+      { ...periodOf('week', 2026, 10), start: '2026-03-02' },
+    ] as unknown as PressPeriod[];
+
+    expect(openingPeriods({ ...artifact, weeks }, 2026, '2026-03-02')).toEqual(
+      expect.arrayContaining(['week-2026-10', 'week-2025-10', 'month-2026-1']),
+    );
+    expect(openingPeriods({ ...artifact, weeks }, 2026, '2019-01-07')).toContain('week-2026-1');
   });
 
   it('keeps the period that one echoes a year earlier', () => {

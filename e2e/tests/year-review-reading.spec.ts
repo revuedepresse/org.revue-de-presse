@@ -519,7 +519,7 @@ test.describe('the year review, read on a phone', () => {
   test.use({ viewport: { width: 320, height: 720 } });
 
   test('keeps the cards and the way back inside the screen', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await page.getByRole('tab', { name: /carte/i }).click();
     const panel = page.getByRole('tabpanel', { name: /carte/i });
     await expect(panel.locator('[data-test="dot"]').first()).toBeVisible();
@@ -589,7 +589,7 @@ test.describe('the year review, while a list is on its way', () => {
       await route.continue();
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     const panel = page.locator('[data-test="reading"]');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
 
@@ -638,7 +638,7 @@ test.describe('the year review, while a list is on its way', () => {
       await route.continue();
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     const panel = page.locator('[data-test="reading"]');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
 
@@ -678,7 +678,7 @@ test.describe('what the reader chose outlives the year they read it in', () => {
   test('keeps the grouping when the year changes, and the year when the grouping does', async ({
     page,
   }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=chronologie&liste=fr');
+    await page.goto('/revue-de-l-annee-2026');
     // Each radio is hidden under the label a reader presses, so these press
     // the label too. The grain and the year are drawn by different controls.
     const choice = (word: string) =>
@@ -687,7 +687,7 @@ test.describe('what the reader chose outlives the year they read it in', () => {
       page.locator('.rdp-presses__grain').filter({ hasText: new RegExp(`^${word}$`) });
     await grain('Mois').click();
     await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeVisible();
-    expect(new URL(page.url()).searchParams.get('par')).toBe('month');
+    expect(new URL(page.url()).pathname).toMatch(/\/chronologie\/mois\/2026-\d{2}$/);
 
     await choice('2025').click();
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
@@ -697,7 +697,7 @@ test.describe('what the reader chose outlives the year they read it in', () => {
     // And the other way about: grouping by week again keeps 2025.
     await grain('Semaine').click();
     await expect(page).toHaveURL(/revue-de-l-annee-2025/);
-    expect(new URL(page.url()).searchParams.get('par')).toBe('week');
+    expect(new URL(page.url()).pathname).toMatch(/2025\/chronologie\/semaine\/\d{4}-\d{2}-\d{2}$/);
   });
 });
 
@@ -710,7 +710,7 @@ test.describe('the map draws the list a reader asked for', () => {
     );
     expect(theirs.size, 'the list has titles of its own').toBeGreaterThan(5);
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="outlet"]').first()).toBeVisible();
     await page.waitForTimeout(1200);
 
@@ -792,7 +792,7 @@ test.describe('the table changes once when the list changes', () => {
       if (call.url().includes('/api/revue-de-l-annee/carte?')) asked.push(call.url());
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/sujets');
     await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
     await page.waitForTimeout(1200);
     asked.length = 0;
@@ -838,7 +838,7 @@ test.describe('a press opens one thing', () => {
       }
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
     await page.waitForTimeout(1200);
 
@@ -859,7 +859,7 @@ test.describe('a press opens one thing', () => {
 // search rather than as an example.
 test.describe('the keyword search suggests what it can find', () => {
   test('every word the field offers is a word the map carries', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/sujets');
     const field = page.locator('[data-test="subject-search"]');
     await expect(field).toBeVisible();
 
@@ -886,7 +886,7 @@ test.describe('the keyword search suggests what it can find', () => {
 // width and gone once the map was spread, the button touching the border.
 test.describe('the way back keeps its distance', () => {
   const gapOf = async (page: Page, spread: boolean) => {
-    await page.goto('/revue-de-l-annee-2025?onglet=carte&liste=presse-francaise');
+    await page.goto('/revue-de-l-annee-2025/carte');
     const panel = page.getByRole('tabpanel', { name: /carte/i });
     await expect(panel.locator('[data-test="dot"]').first()).toBeVisible();
 

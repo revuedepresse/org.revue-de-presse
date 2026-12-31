@@ -21,7 +21,7 @@ for (const width of [1280, 390]) {
     const p = await ctx.newPage();
     await p.addInitScript(WATCH);
     const started = Date.now();
-    await p.goto(`http://127.0.0.1:3010/revue-de-l-annee-2026?onglet=${tab}&liste=fr`, { waitUntil: 'load' });
+    await p.goto(`http://127.0.0.1:3010/revue-de-l-annee-2026/${tab}`, { waitUntil: 'load' });
     await p.waitForTimeout(5000);
     const v = await p.evaluate(() => ({ ...window.__v, cls: +window.__v.cls.toFixed(4) }));
     const nav = await p.evaluate(() => {

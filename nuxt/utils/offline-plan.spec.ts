@@ -25,6 +25,7 @@ const STAMP = 'c0ffee1234abcd';
 const load = (
   kept: (lookup: Lookup) => unknown = () => undefined,
   href = `https://revue-de-presse.org/sw.js?build=${STAMP}`,
+  pages: { url: string }[] = [],
 ): { worker: Worker; asked: Lookup[] } => {
   const asked: Lookup[] = [];
   const context = createContext({
@@ -37,7 +38,7 @@ const load = (
       },
     },
     caches: {
-      open: async () => ({ put: async () => undefined }),
+      open: async () => ({ put: async () => undefined, keys: async () => pages, match: async (page: unknown) => page }),
       match: async (request: { url: string } | string, options?: { ignoreSearch?: boolean }) => {
         const lookup = {
           url: typeof request === 'string' ? request : request.url,
@@ -123,6 +124,22 @@ describe('what the worker shows a reader with no network', () => {
     // page itself is right there.
     expect(answer).toBe(page);
     expect(asked.some((lookup) => lookup.options?.ignoreSearch === true)).toBe(true);
+  });
+
+  it('shows any page it kept of a review for every view of that review', async () => {
+    const review = { url: `${ORIGIN}/fr-FR/revue-de-l-annee-2026` };
+    const others = [
+      { url: `${ORIGIN}/fr-FR/revue-de-l-annee-2025` },
+      { url: `${ORIGIN}/en-US/year-in-review-2026/map` },
+      { url: `${ORIGIN}/fr-FR/revue-de-l-annee-2026.md` },
+    ];
+    const at = `${ORIGIN}/fr-FR/revue-de-l-annee-2026/carte/mois/2026-01/mot-clef/Macron`;
+    const fallback = { kept: 'the offline page' };
+    const offline = (pages: { url: string }[]) =>
+      load((lookup) => (lookup.url === '/offline' ? fallback : undefined), undefined, pages).worker;
+
+    expect(await offline([review, ...others]).fromNetwork({ url: at }, 'rdp-pages-v1', true)).toBe(review);
+    expect(await offline(others).fromNetwork({ url: at }, 'rdp-pages-v1', true)).toBe(fallback);
   });
 
   it('still shows the offline page where nothing of that address was kept', async () => {

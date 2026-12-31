@@ -134,7 +134,7 @@ describe('buildLegacySitemapUrls', () => {
 
   it('never dates an address later than the day it is about', async () => {
     const urls = allUrls;
-    const dated = urls.filter((u) => /\/\d{4}-\d{2}-\d{2}/.test(u.loc));
+    const dated = urls.filter((u) => /^\/(?:fr-FR|en-US)\/\d{4}-\d{2}-\d{2}/.test(u.loc));
 
     expect(dated.length).toBeGreaterThan(0);
     expect(
@@ -301,13 +301,15 @@ describe('buildLegacySitemapUrls', () => {
     expect(matchingToday.length).toBe(0);
   });
 
-  // The review is the one page whose views are addresses of their own: a
-  // week, a keyword, an outlet, an investor. Everything else — the days, the
-  // sources, the static pages — is still one address with no query.
-  it('lists no address carrying a query outside the review', async () => {
-    const urls = allUrls;
-    const queried = urls.filter((u) => u.loc.includes('?'));
-    expect(queried.filter((u) => !/revue-de-l-annee|year-in-review/.test(u.loc))).toEqual([]);
+  // The module that writes the file escapes each address itself: one escaped
+  // here would be escaped twice, and lead nowhere.
+  it('hands over addresses that are not escaped yet', async () => {
+    expect(allUrls.filter((u) => u.loc.includes('%'))).toEqual([]);
+    expect(allUrls.some((u) => u.loc.endsWith('/mot-clef/décès'))).toBe(true);
+  });
+
+  it('lists no address carrying a query', async () => {
+    expect(allUrls.filter((u) => u.loc.includes('?'))).toEqual([]);
   });
 
   it('advertises only sources addresses a route can answer', async () => {
@@ -356,7 +358,7 @@ describe('the year review in the sitemap', () => {
 
   it('still emits each review itself, and no Markdown one', () => {
     const reviews = locs().filter((l) => l.includes('revue-de-l-annee'));
-    expect(reviews.filter((l) => !l.includes('?'))).toHaveLength(6);
+    expect(reviews.filter((l) => !/\/(?:chronologie|carte|sujets)(?:\/|$)/.test(l))).toHaveLength(6);
     expect(reviews.filter((l) => l.endsWith('.md'))).toEqual([]);
   });
 
@@ -364,12 +366,12 @@ describe('the year review in the sitemap', () => {
   // is advertised. The bare six were the whole of it before.
   it('advertises the views of the review, not only the review', () => {
     const reviews = locs().filter((l) => /revue-de-l-annee|year-in-review/.test(l));
-    expect(reviews.filter((l) => l.includes('par=semaine')).length).toBeGreaterThan(40);
-    expect(reviews.filter((l) => l.includes('par=mois')).length).toBeGreaterThan(9);
-    expect(reviews.filter((l) => l.includes('onglet=carte&sujet=')).length).toBeGreaterThan(20);
-    expect(reviews.filter((l) => l.includes('onglet=sujets&sujet=')).length).toBeGreaterThan(20);
-    expect(reviews.filter((l) => l.includes('presse=')).length).toBeGreaterThan(20);
-    expect(reviews.filter((l) => l.includes('detenteur=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('/semaine/')).length).toBeGreaterThan(40);
+    expect(reviews.filter((l) => l.includes('/mois/')).length).toBeGreaterThan(9);
+    expect(reviews.filter((l) => l.includes('/carte/mot-clef/')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('/sujets/mot-clef/')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('/carte/media/')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('/actionnaire/')).length).toBeGreaterThan(20);
   });
 
   it('advertises each address once', () => {

@@ -1,14 +1,17 @@
 import { addressToRead } from '~/utils/kept-review';
+import { queryBesideReview } from '~/utils/review-addresses';
 
-// A page read back with no network opens on the list it was kept with, when
-// the one in the address was never fetched.
+// With no network, any view of a review is read from whichever page of it was
+// kept. That page was rendered at its own path, and opens there unless it is
+// sent on to the view the reader asked for.
 export default defineNuxtRouteMiddleware(async (to) => {
   const app = useNuxtApp();
   if (import.meta.server || !app.isHydrating) return;
 
-  const query = await addressToRead({
-    path: to.path,
-    query: to.query,
+  const path = await addressToRead({
+    path: window.location.pathname,
+    query: Object.fromEntries(new URLSearchParams(window.location.search)),
+    shown: to.path,
     offline: !navigator.onLine,
     carried: Object.keys(app.payload.data),
     read: (liste, annee) =>
@@ -17,7 +20,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
         () => false,
       ),
   });
-  if (query === undefined) return;
+  if (path === undefined) return;
 
-  return navigateTo({ path: to.path, query: { ...to.query, ...query, liste: undefined } }, { replace: true });
+  return navigateTo({ path, query: queryBesideReview(to.query) }, { replace: true });
 });

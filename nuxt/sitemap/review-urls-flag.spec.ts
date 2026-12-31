@@ -9,7 +9,7 @@ import { reviewSitemapAddresses } from './review-urls';
 import type { ReviewSources } from './review-urls';
 
 const sources: ReviewSources = {
-  periods: { 'presse-francaise': { weeks: ['2026-01-05'], months: ['2026-01'] } },
+  periods: { 'presse-francaise': { weeks: [{ key: '2026-01-05', year: 2026 }], months: [{ key: '2026-01', year: 2026 }] } },
   maps: {
     'presse-francaise': {
       subjects: [{ label: 'dessin', from: '2025-03-03', to: '2026-12-21' }],
@@ -27,8 +27,8 @@ const pathsWith = (enabled: boolean): string[] =>
 describe('advertising the views of the review', () => {
   it('advertises them once the edition flag is on', () => {
     const paths = pathsWith(true);
-    expect(paths.filter((p) => p.includes('?')).length).toBeGreaterThan(4);
-    expect(paths.some((p) => p.includes('detenteur='))).toBe(true);
+    expect(paths.filter((p) => /-2026\//.test(p)).length).toBeGreaterThan(4);
+    expect(paths.some((p) => p.includes('/actionnaire/'))).toBe(true);
   });
 
   // The spelling of the prefix is the flag's too, and comes from the ambient
@@ -41,6 +41,6 @@ describe('advertising the views of the review', () => {
   });
 
   it('never advertises a view whose prefix the flag withholds', () => {
-    expect(pathsWith(false).filter((p) => p.includes('?'))).toEqual([]);
+    expect(pathsWith(false).filter((p) => /-2026\//.test(p))).toEqual([]);
   });
 });

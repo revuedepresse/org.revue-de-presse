@@ -270,9 +270,7 @@ const yearReview = computed(() => {
 // list the reader is already on, so it never names a year that does not exist.
 const yearReviewHref = computed(() => {
   const list = selectedListId.value;
-  const path = yearReviewHtmlPathFor({ year: LATEST_YEAR_REVIEW, list });
-  const offered = listsForLocale(localeForList(list));
-  return list === offered[0]?.id ? path : `${path}?liste=${list}`;
+  return yearReviewHtmlPathFor({ year: LATEST_YEAR_REVIEW, list });
 });
 const yearReviewLabel = computed(() =>
   t('year-review.nav.label', { year: String(LATEST_YEAR_REVIEW) }, editionLocale.value),

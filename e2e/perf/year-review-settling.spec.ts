@@ -45,7 +45,7 @@ const settlingOf = async (page: Page, tab: string): Promise<{ total: number; bla
   await throttle(page);
   await watchShifts(page);
 
-  await page.goto(`/revue-de-l-annee-2026?onglet=${tab}&liste=fr`, { waitUntil: 'load' });
+  await page.goto(`/revue-de-l-annee-2026/${tab}`, { waitUntil: 'load' });
   await expect(page.locator('[role="tab"][aria-selected="true"]')).toBeAttached();
   await page.waitForTimeout(6000);
 

@@ -4,6 +4,7 @@
 import { readTwoPresses } from '../../utils/year-review-bundle';
 import { publisherListFromQuery } from '../../../utils/publisher-lists';
 import { openingPeriods, quotedPeriods } from '../../../utils/two-presses-artifact';
+import { periodFromQuery } from '../../../utils/timeline-address';
 import { holdForTheBuild } from '../../utils/review-hold';
 
 export default defineEventHandler(async (event) => {
@@ -22,5 +23,5 @@ export default defineEventHandler(async (event) => {
   const asked = Number(query.annee);
   const year = Number.isInteger(asked) ? asked : undefined;
 
-  return opening ? quotedPeriods(presses, openingPeriods(presses, year)) : presses;
+  return opening ? quotedPeriods(presses, openingPeriods(presses, year, periodFromQuery(query.semaine))) : presses;
 });

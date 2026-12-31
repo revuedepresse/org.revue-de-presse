@@ -1,4 +1,5 @@
 import type { PublisherListId } from './publisher-lists';
+import { periodKeyOf } from './timeline-address';
 import { twoPressesOf, type PressDay, type PressPeriod } from './two-presses';
 
 // The two lists share no outlet: one is the established press, the other the
@@ -80,14 +81,18 @@ export const quotedPeriods = (
   return { ...artifact, weeks: pare(artifact.weeks), months: pare(artifact.months) };
 };
 
-// What a reader sees first: the period the scrubber starts on — the first of
+// What a reader sees first: the period the address names, or the first of
 // the year being read, or the oldest of the record when no year is named —
 // the one it echoes a year earlier, and the same for months, since the grain
 // is one switch away.
-export const openingPeriods = (artifact: TwoPressesArtifact, year?: number): string[] => {
+export const openingPeriods = (
+  artifact: TwoPressesArtifact,
+  year?: number,
+  key?: string,
+): string[] => {
   const opening = (periods: PressPeriod[]): string[] => {
-    const first =
-      year === undefined ? periods[0] : periods.find((period) => period.year === year);
+    const walked = year === undefined ? periods : periods.filter((period) => period.year === year);
+    const first = walked.find((period) => periodKeyOf(period) === key) ?? walked[0];
     if (!first) return [];
     return [periodKey(first), `${first.grain}-${first.year - 1}-${first.index}`];
   };

@@ -6,41 +6,32 @@
 // and list.
 import {
   canonicalForYearReview,
-  parseYearReviewPath,
   yearReviewMarkdownUrlFor,
   type YearReviewVariant,
 } from '~/utils/addresses';
 import { yearReviewTitleFor } from '~/utils/page-meta-text';
 import { reviewAddressDescription, reviewAddressTitle } from '~/utils/review-address-meta';
-import { canonicalForReviewAddress, heldBy, reviewAddressFrom } from '~/utils/review-addresses';
-import { publisherListFromQuery } from '~/utils/publisher-lists';
-import { listOfReviewAt } from '~/utils/year-review-read';
+import { canonicalForReviewAddress, heldBy, statedAddress } from '~/utils/review-addresses';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import { otherEditionReview } from '~/utils/year-review-editions';
-import { readingFromQuery } from '~/utils/year-readings';
 import { editionHome, localeForList, pathForPage } from '@revue-de-presse/addresses';
 import ReviewFrame from '@design-system/components/ReviewFrame.vue';
 
 const route = useRoute();
 const held = useReviewHeld();
+const { address } = useReviewAddress();
 
 const variant = computed<YearReviewVariant | undefined>(() => {
-  const year = yearReviewFromParam(route.params.year) ?? parseYearReviewPath(route.path)?.year;
-  if (year === undefined) return undefined;
-  return { year, list: listOfReviewAt(route.path, route.query.liste) };
+  if (address.value === undefined) return undefined;
+  const { list } = address.value;
+  return { year: yearReviewFromParam(route.params.year) ?? address.value.year, list };
 });
 
 // Everything the frame says is said in the edition the reader is in, and the
 // list it reads is what names that edition.
 const locale = computed(() => localeForList(variant.value?.list ?? 'presse-francaise'));
 const otherEdition = computed(() =>
-  variant.value
-    ? otherEditionReview(
-        variant.value.year,
-        variant.value.list,
-        readingFromQuery(route.query.onglet),
-      )
-    : undefined,
+  address.value ? otherEditionReview(address.value) : undefined,
 );
 
 const shareUrl = computed(() =>
@@ -51,13 +42,13 @@ const shareText = computed(() => (variant.value ? yearReviewTitleFor(variant.val
 
 useHead(() => {
   const review = variant.value;
-  if (!review) return {};
+  if (!review || !address.value) return {};
   // The view the reader is on, not the review it belongs to: each advertised
   // address answers for itself, and the bare one answers as it always did.
-  const address = reviewAddressFrom(review, route.query, heldBy(held.value));
-  const canonical = canonicalForReviewAddress(address);
-  const title = reviewAddressTitle(address);
-  const description = reviewAddressDescription(address);
+  const stated = statedAddress(address.value, heldBy(held.value));
+  const canonical = canonicalForReviewAddress(stated);
+  const title = reviewAddressTitle(stated);
+  const description = reviewAddressDescription(stated);
   return {
     title,
     meta: [

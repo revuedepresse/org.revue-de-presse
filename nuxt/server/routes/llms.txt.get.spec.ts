@@ -185,13 +185,28 @@ describe('the retrospective each edition publishes', () => {
     withFlag(true);
     const body = renderLlmsTxt(day);
 
-    expect(body).toContain('onglet=');
-    expect(body).toMatch(/chronologie\|carte\|sujets|carte\|sujets\|chronologie/);
-    expect(body).toContain('par=');
+    expect(body).toContain('/fr-FR/revue-de-l-annee-{AAAA}[/{liste}]/{carte|sujets}');
+    expect(body).toContain('/chronologie/semaine/{AAAA-MM-JJ}');
+    expect(body).toContain('/en-US/year-in-review-{YYYY}/{map|topics}');
+    expect(body).toContain('/timeline/month/{YYYY-MM}');
+    expect(body).toContain('/keyword/{keyword}');
+    expect(body).not.toMatch(/[?&](?:onglet|par|semaine|sujet|presse|detenteur)=/);
+  });
+
+  it('gives an example of a view that opens, for each edition', () => {
+    withFlag(true);
+    const examples = [...renderLlmsTxt(day).matchAll(/Exemple : (\S+)|Example: (\S+)/g)].map(
+      (found) => new URL(found[1] ?? found[2] ?? '').pathname,
+    );
+
+    expect(examples).toEqual([
+      '/fr-FR/revue-de-l-annee-2026/sujets/mot-clef/tribunal',
+      '/en-US/year-in-review-2026/topics/keyword/court',
+    ]);
   });
 
   it('publishes no such grammar while the views are not advertised', () => {
     withFlag(false);
-    expect(renderLlmsTxt(day)).not.toContain('onglet=');
+    expect(renderLlmsTxt(day)).not.toContain('/{carte|sujets}');
   });
 });

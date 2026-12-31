@@ -55,18 +55,24 @@ test.describe('what an address asks for', () => {
     expect(canonical).not.toContain('Gagnez');
   });
 
+  test('a view the review does not hold is not a page', async ({ request }) => {
+    for (const view of ['sujets/mot-clef/Gagnez', 'chronologie/semaine/1999-01-04', 'carte/x', 'x']) {
+      expect((await request.get(`${REVIEW}/${view}`)).status(), view).toBe(404);
+    }
+  });
+
   test('the review keeps the title of a keyword it holds', async ({ page, request }) => {
     const map = await (await request.get('/api/revue-de-l-annee/carte')).json();
     const { regions, outlets } = map.lists[0].map;
     const word = String(regions[0].label);
 
-    await page.goto(`${REVIEW}?onglet=sujets&sujet=${encodeURIComponent(word)}`);
+    await page.goto(`${REVIEW}/sujets/mot-clef/${encodeURIComponent(word)}`);
     await expect(page).toHaveTitle(new RegExp(word));
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(new URL(String(canonical)).searchParams.get('sujet')).toBe(word);
+    expect(decodeURIComponent(new URL(String(canonical)).pathname)).toMatch(new RegExp(`/sujets/mot-clef/${word}$`));
 
     const handle = String(outlets[0].handle);
-    await page.goto(`${REVIEW}?onglet=carte&presse=${handle}`);
+    await page.goto(`${REVIEW}/carte/media/${handle}`);
     await expect(page).toHaveTitle(new RegExp(handle.replace(/\./g, '\\.')));
   });
 
