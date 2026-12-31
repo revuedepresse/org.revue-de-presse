@@ -29,6 +29,7 @@ import {
 } from '../src/stateStore.ts';
 import { hasAuthoredTodayInTz } from '../src/dailyGuard.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
+import { printable } from '@revue-de-presse/social-shared/printable';
 import {
   localeForPublisherList,
   yesterdayIn,
@@ -228,11 +229,12 @@ async function main(): Promise<number> {
     }
 
     if (values['dry-run']) {
+      const say = (text: string): void => void process.stdout.write(printable(text));
       const previewLinks = createUpstreamLinkResolver(new Agent(PUBLIC_APPVIEW_URL));
-      process.stdout.write(`=== ${list} ===\n--- LEAD (${graphemeLength(draft.lead.text)} graphemes) ---\n${draft.lead.text}\n\n`);
+      say(`=== ${list} ===\n--- LEAD (${graphemeLength(draft.lead.text)} graphemes) ---\n${draft.lead.text}\n\n`);
       for (let i = 0; i < draft.replies.length; i += 1) {
         const r = draft.replies[i];
-        process.stdout.write(`--- REPLY ${i + 1} @${r.handle} (${graphemeLength(r.text)} g) embed=${r.embedUri} ---\n${r.text}\n`);
+        say(`--- REPLY ${i + 1} @${r.handle} (${graphemeLength(r.text)} g) embed=${r.embedUri} ---\n${r.text}\n`);
         // Facets as they would be if the reply carries an embed. Without one
         // the real run appends the embed URL and re-truncates, which shifts
         // these offsets; whether there is an embed is only known after a fetch
@@ -250,12 +252,12 @@ async function main(): Promise<number> {
             : f.kind === 'mention' ? `-> @${f.handle}`
             : '!! no facet — would render as plain text';
           const label = f.kind === 'unlinked' ? 'UNLINKED' : f.kind;
-          process.stdout.write(`    ${label.padEnd(8)} ${f.byteStart}-${f.byteEnd} "${f.covers}" ${target}\n`);
+          say(`    ${label.padEnd(8)} ${f.byteStart}-${f.byteEnd} "${f.covers}" ${target}\n`);
         }
-        process.stdout.write('\n');
+        say('\n');
       }
       if (draft.closing) {
-        process.stdout.write(`--- CLOSING (${graphemeLength(draft.closing.text)} g) ---\n${draft.closing.text}\n\n`);
+        say(`--- CLOSING (${graphemeLength(draft.closing.text)} g) ---\n${draft.closing.text}\n\n`);
       }
       logger.info('dry-run complete — public reads only, nothing written or posted');
       return EXIT.OK;

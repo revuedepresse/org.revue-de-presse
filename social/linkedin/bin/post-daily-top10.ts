@@ -1,5 +1,4 @@
 #!/usr/bin/env -S node --import tsx
-import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { basename, dirname } from 'node:path';
 import { loadConfig, ConfigError } from '../src/config.ts';
@@ -9,12 +8,13 @@ import {
 } from '@revue-de-presse/social-shared/revueDePresseClient';
 import { createBlueskyProfiles } from '../src/blueskyProfiles.ts';
 import { createLinkedinClient, LinkedinApiError } from '../src/linkedinClient.ts';
-import { readTokenFile, writeTokenFile, TokenFileError } from '../src/tokenStore.ts';
+import { readTokenFile, writeSecretFile, writeTokenFile, TokenFileError } from '../src/tokenStore.ts';
 import { createFileLock, LockTimeoutError } from '../src/fileLock.ts';
 import { hasPostedFor, recordPost, StateFileError } from '../src/stateStore.ts';
 import { renderPost } from '../src/renderPost.ts';
 import { escapeLittleText } from '../src/littleText.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
+import { printable } from '@revue-de-presse/social-shared/printable';
 import {
   localeForPublisherList,
   yesterdayIn,
@@ -131,7 +131,7 @@ async function main(): Promise<number> {
   if (values['dry-run']) {
     // Dry-run output is for human inspection — keep it readable, no escapes.
     for (const { list, highlights } of posts) {
-      process.stdout.write(`--- ${list} ---\n` + render(list, highlights) + '\n');
+      process.stdout.write(printable(`--- ${list} ---\n${render(list, highlights)}\n`));
     }
     logger.info('dry-run complete — no LinkedIn call made');
     return exitCode;
@@ -209,7 +209,7 @@ async function main(): Promise<number> {
       return EXIT.LINKEDIN;
     }
     if (cfg.linkedinRotatedRefreshTokenFile) {
-      await writeFile(cfg.linkedinRotatedRefreshTokenFile, minted.refresh_token, { mode: 0o600 });
+      await writeSecretFile(cfg.linkedinRotatedRefreshTokenFile, minted.refresh_token);
     }
     if (minted.refresh_token !== refreshToken) {
       logger.warn(

@@ -347,4 +347,13 @@ describe('renderPost', () => {
       "Installez l'application depuis votre téléphone Android : https://f",
     );
   });
+
+  it('keeps an outlet’s name on the line it was given', () => {
+    const named = (displayName: string) =>
+      renderPost([{ ...SAMPLE[0]!, displayName }], '2026-05-20', OPTS).split('\n')[2];
+
+    expect(named('Le Monde\n\n 2. Another\tOutlet')).toBe(' 1. Le Monde 2. Another Outlet');
+    expect(named('x'.repeat(65))).toBe(' 1. Outlet1');
+    expect(named('é'.repeat(64))).toBe(` 1. ${'é'.repeat(64)}`);
+  });
 });
