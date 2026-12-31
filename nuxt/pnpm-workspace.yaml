@@ -4,7 +4,7 @@
 overrides:
   vite: ^8.0.0
   esbuild: ^0.25.0
-  tar: ^8.0.2
+  tar: ^8.2.1
   # Dependabot advisories on transitive packages; each floor is the first
   # patched release on the major the tree already resolves.
   brace-expansion: ^5.0.10
@@ -13,13 +13,15 @@ overrides:
   "nanoid@3": ^3.3.18
   # Dependabot advisories, 2026-12. Each floor is the first patched release.
   # Three of them only exist on a newer major than the tree resolved, so
-  # minimatch moves 10 -> 11, glob 13 -> 14 and tar 7 -> 8.
+  # minimatch moves 10 -> 11, glob 13 -> 15 and tar 7 -> 8.
   cross-spawn: ^7.1.1
-  node-forge: ^1.4.4
-  ws: ^8.23.0
+  node-forge: ^1.5.0
+  ws: ^8.23.4
+  zod: ^4.6.6
   "@nuxt/schema": ^4.6.4
-  glob: ^14.0.6
-  minimatch: ^11.0.8
+  glob: ^15.0.14
+  minimatch: ^11.0.25
+  "@isaacs/nonrecursive-glob-match": ^1.1.11
   terser: ^5.51.3
   fast-xml-parser: ^5.12.0
   serialize-javascript: ^7.1.3
