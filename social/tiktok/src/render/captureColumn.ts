@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { captureUrlFor } from './captureUrl.ts';
+import { within } from './within.ts';
 import type { DockBox } from './panFilter.ts';
 import { publicationsPhotographed } from './photographedPublications.ts';
 import {
@@ -21,6 +22,7 @@ import {
 } from './recordScroll.ts';
 
 export const DEVICE_SCALE_FACTOR = 2;
+const PICTURES_TIMEOUT_MS = 30_000;
 export const DOCK_SELECTOR = '.rdp-app__mobile-dock';
 export const AUTHOR_SELECTOR = '.rdp-bsky-post__author';
 
@@ -89,7 +91,7 @@ export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
 
     // Nothing may arrive after the shutter: a lazy avatar would otherwise be
     // frozen blank into every frame of the pan.
-    await page.evaluate(async () => {
+    await within(page.evaluate(async () => {
       for (const img of Array.from(document.querySelectorAll('img'))) {
         img.loading = 'eager';
         if (img.getAttribute('decoding') !== null) img.decoding = 'sync';
@@ -106,7 +108,7 @@ export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
               }),
           ),
       );
-    });
+    }), PICTURES_TIMEOUT_MS, 'the pictures of the page');
     await page.waitForLoadState('networkidle');
 
     const geometry = await page.evaluate(({ shown, authorSelector }: { shown: number; authorSelector: string }) => {

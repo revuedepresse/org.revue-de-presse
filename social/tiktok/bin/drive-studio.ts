@@ -26,6 +26,7 @@ const pace = Math.max(0.15, Number(arg('pace', '1')) || 1);
 const at = (ms: number): number => Math.max(120, Math.round(ms * pace));
 
 const baseUrl = arg('url', process.env.STUDIO_URL ?? 'http://127.0.0.1:3001')!;
+const studioToken = process.env.STUDIO_TOKEN;
 const date = arg('date');
 const level = (arg('level', 'SELF_ONLY') as PrivacyLevel)!;
 
@@ -61,6 +62,7 @@ if (recordName) {
 const browser = await chromium.launch({ headless: Boolean(recordName), slowMo: 90 });
 const context = await browser.newContext({
   viewport: VIEWPORT,
+  ...(studioToken ? { httpCredentials: { username: 'studio', password: studioToken } } : {}),
   ...(recordName ? { recordVideo: { dir: rawDir, size: VIEWPORT } } : {}),
 });
 const page = await context.newPage();
