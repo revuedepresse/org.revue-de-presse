@@ -16,6 +16,11 @@ concurrency:
 permissions:
   contents: read
 
+# Read by Dagger's installer. The release a push runs its checks with, and
+# never older than the engineVersion in dagger.json.
+env:
+  DAGGER_VERSION: 1.0.1
+
 jobs:
   # The four workspaces and the build, in the image this repository defines.
   #
@@ -46,11 +51,9 @@ jobs:
             && echo 'covered=yes' >> "$GITHUB_OUTPUT" || true
       - name: Install Dagger
         if: steps.push.outputs.covered != 'yes'
-        # Pinned to the release the module records in dagger.json: the CLI
-        # provisions the engine, and a CLI older than the module cannot.
         run: |
           curl -fsSL https://dl.dagger.io/dagger/install.sh \
-            | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
+            | BIN_DIR=/usr/local/bin sh
       - name: What the image holds
         if: steps.push.outputs.covered != 'yes'
         run: dagger call versions --published="$BASE_IMAGE"
@@ -109,7 +112,7 @@ jobs:
         if: steps.push.outputs.covered != 'yes'
         run: |
           curl -fsSL https://dl.dagger.io/dagger/install.sh \
-            | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
+            | BIN_DIR=/usr/local/bin sh
       - name: The browser suite
         if: steps.push.outputs.covered != 'yes'
         run: dagger call browser-suite --source=.
