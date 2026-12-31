@@ -1,6 +1,6 @@
 import { setResponseHeader } from 'h3';
 import { messageOf, statusOf } from '../utils/upstream';
-import { cacheControlFor } from '../utils/freshness';
+import { BRIEF_CACHE_CONTROL, cacheControlFor } from '../utils/freshness';
 import {
   PUBLISHER_LIST_IDS,
   isKnownPublisherListId,
@@ -155,12 +155,15 @@ export default defineEventHandler(async (event) => {
   // A settled day cannot change again, so the edge may keep it and a crawler
   // walking the archive stops turning one pass into thousands of upstream
   // calls. Today's reading is still being measured, so it is held briefly.
+  // So is a settled day without posts, which may be a fault upstream.
+  const reading = adaptHydraToLegacyShape(body);
   if (startDate === endDate) {
-    setResponseHeader(event, 'cache-control', cacheControlFor(startDate));
-    setResponseHeader(event, 'netlify-cdn-cache-control', cacheControlFor(startDate));
+    const cacheControl = reading.statuses.length > 0 ? cacheControlFor(startDate) : BRIEF_CACHE_CONTROL;
+    setResponseHeader(event, 'cache-control', cacheControl);
+    setResponseHeader(event, 'netlify-cdn-cache-control', cacheControl);
   }
 
-  return adaptHydraToLegacyShape(body);
+  return reading;
 });
 
 const legacyStatusOf = (h: HydraHighlight) => ({
