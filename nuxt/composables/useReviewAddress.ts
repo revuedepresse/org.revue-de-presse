@@ -21,5 +21,14 @@ export const useReviewAddress = () => {
     else router.push(to);
   };
 
-  return { address, pathWith, go };
+  /** Clears a retired query from the bar, once the view it named is on screen. */
+  const tidy = (): void => {
+    const path = pathWith({});
+    const query = queryBesideReview(route.query);
+    if (path === undefined || Object.keys(query).length === Object.keys(route.query).length) return;
+
+    router.replace({ path, query, hash: route.hash });
+  };
+
+  return { address, pathWith, go, tidy };
 };

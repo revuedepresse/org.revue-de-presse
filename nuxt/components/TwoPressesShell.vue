@@ -20,7 +20,8 @@ const only = computed<number | undefined>(() => yearReviewFromParam(route.params
 // first reader of the French review warmed.
 const list = computed(() => listOfReviewAt(route.path, route.query.liste));
 
-const { address, go } = useReviewAddress();
+const { address, go, tidy } = useReviewAddress();
+onMounted(tidy);
 
 const { data: presses } = await useAsyncData<TwoPressesArtifact | null>(
   // One key per year: the opening slice differs, and a shared key would

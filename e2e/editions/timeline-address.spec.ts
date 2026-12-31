@@ -142,6 +142,17 @@ test.describe('the addresses shared before the views had paths', () => {
   }
 });
 
+// The host in front puts the query back behind the path it redirects to.
+test('a retired query left behind the path is cleared, and what is not the review’s is kept', async ({
+  page,
+}) => {
+  const view = '/fr-FR/revue-de-l-annee-2026/carte/mois/2026-01/mot-clef/Macron';
+  await page.goto(`${view}?onglet=carte&sujet=Macron&par=month&semaine=2026-01&utm_source=x`);
+  await expect(page).toHaveURL(new RegExp(`${view}\\?utm_source=x$`));
+  await page.goto('/en-US/year-in-review-2026?onglet=chronologie');
+  await expect(page).toHaveURL(/\/en-US\/year-in-review-2026$/);
+});
+
 // The sitemap's own list is held against the redirects and the maps, one view
 // at a time, by nuxt/sitemap/review-coverage.spec.ts. This asks the server for
 // one of each kind.
