@@ -48,13 +48,13 @@ function deriveAuthorName(handle?: string): string {
   return stem.charAt(0).toUpperCase() + stem.slice(1);
 }
 
-function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
+function mapStatus(raw: RawStatus, fallbackDate: string, ownCopies: string): BlueskyPost {
   // Upstream nests the same fields under .status; flatten so the client can
   // address either shape.
   const item = raw.status ?? raw;
   const handle = item.screen_name ?? '';
   const id = item.publication_id ?? item.url ?? Math.random().toString(36).slice(2);
-  const shown = illustrationsOfStatus(item);
+  const shown = illustrationsOfStatus(item, ownCopies);
   return {
     id,
     authorName: deriveAuthorName(handle),
@@ -82,6 +82,8 @@ export function useHighlights(
   list?: Ref<PublisherListId>,
   ranking?: Ref<string | undefined>,
 ) {
+  const ownCopies = String(useRuntimeConfig().public.illustrationsBaseUrl ?? '');
+
   // Hits the Nitro proxy at /api/highlights — it forwards to
   // `${NUXT_API_BASE_URL}/api/highlights` with a short-lived Bearer token
   // minted server-side from NUXT_API_CLIENT_SECRET. Browser never sees the secret.
@@ -137,7 +139,7 @@ const signatureOf = (raw: unknown): string =>
   const posts = computed<BlueskyPost[]>(() => {
     if (!data.value) return pending.value ? lastPosts.value : [];
 
-    return statusesOf(data.value).map((s) => mapStatus(s, formatYmd(date.value)));
+    return statusesOf(data.value).map((s) => mapStatus(s, formatYmd(date.value), ownCopies));
   });
 
   watch(

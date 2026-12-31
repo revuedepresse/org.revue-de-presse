@@ -115,7 +115,9 @@ export default defineNuxtConfig({
     apiClientSecret: '',
     tiktokClientKey: '',
     tiktokClientSecret: '',
-    tiktokRefreshToken: '',
+    // The file the daily publisher keeps its refresh token in
+    // (NUXT_TIKTOK_TOKEN_FILE): the studio spends the same one and saves the next.
+    tiktokTokenFile: '',
     tiktokRenderDir: '',
     // What the publishing studio asks for (NUXT_STUDIO_TOKEN), as the password
     // of any name. Unset, there is no studio.

@@ -23,10 +23,18 @@ export type CardPicture = {
   height?: number;
 };
 
-// A picture is fetched, never run: what this refuses is a scheme that
-// executes, such as javascript: or data:. A plain http address is left to
-// the browser, which refuses it on a secure page of its own accord.
-const SERVED_FROM = /^https?:\/\/[\w.-]+(:\d+)?\/[\w./:@+-]*$/;
+const CDN = 'https://cdn.bsky.app';
+const PLAIN_ADDRESS = /^https?:\/\/[\w.-]+(:\d+)?\/[\w./:@+-]*$/;
+
+const originOf = (address: string): string | undefined =>
+  URL.canParse(address) ? new URL(address).origin : undefined;
+
+/** Whether a picture is served by the network's CDN, or from our own copies. */
+const isServed = (address: unknown, ownCopies: string): address is string => {
+  if (typeof address !== 'string' || !PLAIN_ADDRESS.test(address)) return false;
+
+  return [CDN, originOf(ownCopies)].includes(originOf(address));
+};
 
 const shapeOf = (picture: ServedPicture): { width?: number; height?: number } => {
   const { width, height } = picture;
@@ -36,14 +44,14 @@ const shapeOf = (picture: ServedPicture): { width?: number; height?: number } =>
     : {};
 };
 
-const pictureOf = (picture: ServedPicture): CardPicture | undefined => {
+const pictureOf = (picture: ServedPicture, ownCopies: string): CardPicture | undefined => {
   const { thumb, full, alt, kind } = picture;
 
-  if (typeof thumb !== 'string' || !SERVED_FROM.test(thumb)) return undefined;
+  if (!isServed(thumb, ownCopies)) return undefined;
 
   return {
     src: thumb,
-    full: typeof full === 'string' && SERVED_FROM.test(full) ? full : thumb,
+    full: isServed(full, ownCopies) ? full : thumb,
     alt: typeof alt === 'string' ? alt : '',
     kind: kind === 'link' ? 'link' : 'picture',
     ...shapeOf(picture),
@@ -52,13 +60,14 @@ const pictureOf = (picture: ServedPicture): CardPicture | undefined => {
 
 export const illustrationsOfStatus = (
   item: { illustrations?: unknown },
+  ownCopies = '',
 ): CardPicture[] | undefined => {
   const { illustrations } = item;
 
   if (!Array.isArray(illustrations) || illustrations.length === 0) return undefined;
 
   const shown = illustrations
-    .map((picture) => pictureOf(picture as ServedPicture))
+    .map((picture) => pictureOf(picture as ServedPicture, ownCopies))
     .filter((picture): picture is CardPicture => picture !== undefined);
 
   return shown.length === 0 ? undefined : shown;
