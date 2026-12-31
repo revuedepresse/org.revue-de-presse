@@ -3,6 +3,7 @@
 
 import { publisherListFromQuery } from '../../../utils/publisher-lists';
 import { readYearThemes } from '../../utils/year-review-bundle';
+import { holdForTheBuild } from '../../utils/review-hold';
 
 export default defineEventHandler(async (event) => {
   const themes = await readYearThemes();
@@ -15,9 +16,7 @@ export default defineEventHandler(async (event) => {
   // read as this list's.
   const chosen = themes.lists.find((entry) => entry.list === list);
 
-  const closed = themes.years[1] < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   return { years: themes.years, lists: chosen ? [chosen] : [] };
 });

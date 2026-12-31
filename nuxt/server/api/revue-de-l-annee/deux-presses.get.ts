@@ -4,6 +4,7 @@
 import { readTwoPresses } from '../../utils/year-review-bundle';
 import { publisherListFromQuery } from '../../../utils/publisher-lists';
 import { openingPeriods, quotedPeriods } from '../../../utils/two-presses-artifact';
+import { holdForTheBuild } from '../../utils/review-hold';
 
 export default defineEventHandler(async (event) => {
   const list = publisherListFromQuery(getQuery(event).liste);
@@ -12,10 +13,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Two presses missing' });
   }
 
-  // The newest week is still gathering until its year has closed.
-  const closed = Number(presses.span.to.slice(0, 4)) < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   // An opening is what the page is served with: every period's figures, and
   // the quotes of the reading on screen only.

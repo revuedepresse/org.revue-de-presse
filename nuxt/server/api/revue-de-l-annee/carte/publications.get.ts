@@ -9,6 +9,7 @@ import {
   publicationsOfRegions,
 } from '../../../../utils/topic-publications-view-model';
 import { readTopicPublications } from '../../../utils/year-review-bundle';
+import { holdForTheBuild } from '../../../utils/review-hold';
 
 // Several times what the busiest map draws.
 const MOST_SUBJECTS = 300;
@@ -39,9 +40,7 @@ export default defineEventHandler(async (event) => {
       ? publicationsOfRegions(artifact, list, family)
       : publicationsOfRegion(artifact, list, region);
 
-  const closed = artifact.years[1] < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   return { years: artifact.years, subjects: asked, posts };
 });
