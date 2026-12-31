@@ -37,6 +37,10 @@ MIN_TARGET_SDK_VERSION="36"
 # lets R8 do more than shrink and obfuscate.
 R8_PROGUARD_FILE="proguard-android-optimize.txt"
 
+# Raised together: each plugin release has a minimum Gradle.
+ANDROID_PLUGIN_MIN_VERSION="9.0.1"
+GRADLE_MIN_VERSION="9.1.0"
+
 # The lower of two dotted versions; either one when they are equal.
 _lower_version() {
   printf '%s\n%s\n' "$1" "$2" | sort -V | head -1
@@ -63,6 +67,8 @@ _pin_gradle_overrides() {
       "$found" "${TARGET_SDK_VERSION}" "$gradle"
   fi
   pnpm --silent exec tsx scripts/pin-release-rules.ts "$gradle" "${R8_PROGUARD_FILE}"
+  pnpm --silent exec tsx scripts/raise-android-tools.ts . \
+    "${ANDROID_PLUGIN_MIN_VERSION}" "${GRADLE_MIN_VERSION}"
 }
 
 # Wait for the staged manifest to answer. Ten seconds in 100ms steps: the
@@ -173,7 +179,7 @@ _load_signing_env() {
 
 # Refuse to hand over a bundle Play would reject for its target API level.
 _verify_artefacts() {
-  local bundle apk aapt2 target code apk_target manifest_code optimised facts
+  local bundle apk aapt2 target code apk_target manifest_code optimised shrunk facts
   bundle="$(pwd)/app-release-bundle.aab"
   apk="$(pwd)/app-release-signed.apk"
 
@@ -182,11 +188,12 @@ _verify_artefacts() {
     return 1
   fi
 
-  # targetSdkVersion=36 / versionCode=32 / r8Optimised=true, one field a line.
+  # targetSdkVersion=36 / versionCode=32 / r8Optimised=true / ..., one field a line.
   facts="$(pnpm --silent exec tsx scripts/read-bundle-facts.ts "$bundle" || true)"
   target="$(printf '%s\n' "$facts" | sed -n 's/^targetSdkVersion=//p')"
   code="$(printf '%s\n' "$facts" | sed -n 's/^versionCode=//p')"
   optimised="$(printf '%s\n' "$facts" | sed -n 's/^r8Optimised=//p')"
+  shrunk="$(printf '%s\n' "$facts" | sed -n 's/^resourcesOptimised=//p')"
 
   case "$target" in
     '' | *[!0-9]*)
@@ -236,6 +243,12 @@ _verify_artefacts() {
     printf '    grep -A3 "release {" app/build.gradle\n' >&2
   fi
 
+  if [ "$shrunk" != "true" ]; then
+    printf '\n! R8 reports no optimised resource shrinking in this bundle, which the Play\n' >&2
+    printf '  Console recommends. Check that both of these still carry their floors:\n' >&2
+    printf '    grep shrinkResources app/build.gradle; grep tools.build:gradle build.gradle\n' >&2
+  fi
+
   printf '\n✓ bundle targets API %s, version code %s\n' "$target" "${code:-unknown}"
 }
 
@@ -279,7 +292,9 @@ build_twa() {
     $(declare -f _lower_version)
     $(declare -f _pin_gradle_overrides)
     ABH_MIN_VERSION='${ABH_MIN_VERSION}' TARGET_SDK_VERSION='${TARGET_SDK_VERSION}' \
-      R8_PROGUARD_FILE='${R8_PROGUARD_FILE}' _pin_gradle_overrides
+      R8_PROGUARD_FILE='${R8_PROGUARD_FILE}' \
+      ANDROID_PLUGIN_MIN_VERSION='${ANDROID_PLUGIN_MIN_VERSION}' \
+      GRADLE_MIN_VERSION='${GRADLE_MIN_VERSION}' _pin_gradle_overrides
     # Decline the 'twa-manifest.json changed' prompt — update just synced.
     printf 'n\n' | bubblewrap build --skipPwaValidation
   "

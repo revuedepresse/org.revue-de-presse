@@ -59,9 +59,8 @@ describe('arriving at a keyword from the map', () => {
     // again when the reader is sent to another keyword: the second arrival
     // is the one that was never acted on.
     arriveAt(2);
-    await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(asked.get('sujet-2') ?? 0).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(asked.get('sujet-2') ?? 0).toBeGreaterThan(0));
   });
 
   it('marks the keyword it arrived at, whichever arrival it is', async () => {
@@ -70,9 +69,8 @@ describe('arriving at a keyword from the map', () => {
     await page.vm.$nextTick();
 
     arriveAt(3);
-    await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(page.find('[data-arrived="true"]').exists()).toBe(true);
+    await vi.waitFor(() => expect(page.find('[data-arrived="true"]').exists()).toBe(true));
   });
 });
 
@@ -92,10 +90,9 @@ describe('arriving at a keyword the address opened', () => {
     await page.vm.$nextTick();
 
     await page.setProps({ publications: { key: 'sujet-3', posts: [] } });
-    await new Promise((resolve) => setTimeout(resolve, 20));
 
+    await vi.waitFor(() => expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0));
     expect(window.location.hash).toBe('');
-    expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0);
   });
 
   it('follows the reader to the next keyword they open', async () => {
@@ -106,9 +103,8 @@ describe('arriving at a keyword the address opened', () => {
     await page.setProps({ publications: { key: 'sujet-1', posts: [] } });
     await new Promise((resolve) => setTimeout(resolve, 20));
     await page.setProps({ publications: { key: 'sujet-3', posts: [] } });
-    await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0));
   });
 
   it('asks for nothing when what opened is not a keyword of this table', async () => {

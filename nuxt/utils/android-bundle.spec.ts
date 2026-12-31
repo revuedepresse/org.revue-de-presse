@@ -7,6 +7,7 @@ import {
   bundleFacts,
   manifestAttribute,
   r8Optimised,
+  resourcesOptimised,
   readZipEntry,
 } from './android-bundle';
 
@@ -141,6 +142,15 @@ describe('reading what R8 did', () => {
   });
 });
 
+describe('reading whether the resources were shrunk with the code', () => {
+  it('reports the switch, and nothing where R8 wrote none', () => {
+    const on = { resourceOptimization: { isOptimizedShrinkingEnabled: true } };
+
+    expect(resourcesOptimised(Buffer.from(JSON.stringify(on)))).toBe(true);
+    expect(resourcesOptimised(Buffer.from('{"options":{}}'))).toBeUndefined();
+  });
+});
+
 describe('the facts a built bundle answers for', () => {
   it('reads the manifest and the R8 metadata in one pass', () => {
     const archive = archiveOf({
@@ -148,13 +158,19 @@ describe('the facts a built bundle answers for', () => {
         attribute('targetSdkVersion', '36'),
         attribute('versionCode', '32'),
       ]),
-      [R8_METADATA_ENTRY]: Buffer.from(JSON.stringify({ options: { isOptimizationsEnabled: true } })),
+      [R8_METADATA_ENTRY]: Buffer.from(
+        JSON.stringify({
+          options: { isOptimizationsEnabled: true },
+          resourceOptimization: { isOptimizedShrinkingEnabled: true },
+        }),
+      ),
     });
 
     expect(bundleFacts(archive, inflateRawSync)).toEqual({
       targetSdkVersion: '36',
       versionCode: '32',
       r8Optimised: true,
+      resourcesOptimised: true,
     });
   });
 
@@ -165,6 +181,7 @@ describe('the facts a built bundle answers for', () => {
       targetSdkVersion: '36',
       versionCode: undefined,
       r8Optimised: undefined,
+      resourcesOptimised: undefined,
     });
   });
 });

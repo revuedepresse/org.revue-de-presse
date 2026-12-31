@@ -44,13 +44,10 @@ describe('the bar of choices holds its place while the page arrives', () => {
     expect(reserved, 'and well over it is dead space on every page').toBeLessThan(2.5);
   });
 
-  it('reserves two rows where the bar of three wraps to two', () => {
-    const wrapped = ruleFor('.rdp-topic-map__controls > .rdp-choice-bar');
-    const one = Number(/min-block-size:\s*([0-9.]+)rem/.exec(ruleFor('.rdp-choice-bar'))?.[1]);
-    const two = Number(/min-block-size:\s*([0-9.]+)rem/.exec(wrapped)?.[1]);
+  it('keeps the list picker on one row, so one row is all it reserves', () => {
+    const picker = ruleFor('.rdp-topic-map__controls > .rdp-choice-bar');
 
-    expect(two, 'the wrapped picker reserves no height').toBeGreaterThan(0);
-    expect(two, 'two rows is twice one, near enough').toBeGreaterThanOrEqual(one * 2);
-    expect(wrapped, 'and in the same font-proof unit').not.toMatch(/\d(lh|em|ex|ch)\b/);
+    expect(picker, 'the choices wrap onto a second row').toMatch(/flex-wrap:\s*nowrap;/);
+    expect(picker, 'a taller reservation is a hole under the choices').not.toMatch(/min-block-size/);
   });
 });

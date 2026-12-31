@@ -140,16 +140,21 @@ export function manifestAttribute(manifest: Buffer, wanted: string): string | un
   return undefined;
 }
 
+type R8Report = {
+  options?: { isOptimizationsEnabled?: unknown };
+  resourceOptimization?: { isOptimizedShrinkingEnabled?: unknown };
+} | null;
+
 /**
- * Whether R8 optimised the bundle, from the metadata R8 itself wrote.
+ * One switch of the metadata R8 itself wrote.
  *
  * undefined means the question could not be answered, which is not the same
- * answer as false and is never reported as a finding.
+ * answer as false and is never reported as one.
  */
-export function r8Optimised(metadata: Buffer): boolean | undefined {
+function r8Switch(metadata: Buffer, pick: (report: R8Report) => unknown): boolean | undefined {
   try {
-    const report = JSON.parse(metadata.toString('utf8'));
-    const enabled = report?.options?.isOptimizationsEnabled;
+    const report: R8Report = JSON.parse(metadata.toString('utf8'));
+    const enabled = pick(report);
 
     return typeof enabled === 'boolean' ? enabled : undefined;
   } catch {
@@ -157,11 +162,22 @@ export function r8Optimised(metadata: Buffer): boolean | undefined {
   }
 }
 
+/** Whether R8 optimised the bundle's code. */
+export function r8Optimised(metadata: Buffer): boolean | undefined {
+  return r8Switch(metadata, (report) => report?.options?.isOptimizationsEnabled);
+}
+
+/** Whether R8 shrank the bundle's resources along with its code. */
+export function resourcesOptimised(metadata: Buffer): boolean | undefined {
+  return r8Switch(metadata, (report) => report?.resourceOptimization?.isOptimizedShrinkingEnabled);
+}
+
 /** What the checks downstream of a build need to know about the bundle. */
 export interface BundleFacts {
   targetSdkVersion?: string;
   versionCode?: string;
   r8Optimised?: boolean;
+  resourcesOptimised?: boolean;
 }
 
 /** Every fact at once, so one read of the archive answers all of them. */
@@ -170,17 +186,18 @@ export function bundleFacts(
   inflate: (deflated: Buffer) => Buffer,
 ): BundleFacts {
   const manifest = readZipEntry(archive, MANIFEST_ENTRY, inflate);
-  let optimised: boolean | undefined;
+  let metadata: Buffer | undefined;
 
   try {
-    optimised = r8Optimised(readZipEntry(archive, R8_METADATA_ENTRY, inflate));
+    metadata = readZipEntry(archive, R8_METADATA_ENTRY, inflate);
   } catch {
-    optimised = undefined;
+    metadata = undefined;
   }
 
   return {
     targetSdkVersion: manifestAttribute(manifest, 'targetSdkVersion'),
     versionCode: manifestAttribute(manifest, 'versionCode'),
-    r8Optimised: optimised,
+    r8Optimised: metadata && r8Optimised(metadata),
+    resourcesOptimised: metadata && resourcesOptimised(metadata),
   };
 }
