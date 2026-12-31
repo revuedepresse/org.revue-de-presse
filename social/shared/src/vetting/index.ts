@@ -1,4 +1,5 @@
 export * from './accountStore.ts';
+export * from './candidates.ts';
 export * from './confirmChoice.ts';
 export * from './evidence.ts';
 export * from './gather.ts';

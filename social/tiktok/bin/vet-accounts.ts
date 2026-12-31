@@ -14,11 +14,9 @@ import {
   gatherEvidence,
   htmlReaderFor,
   publicFetch,
-  guessedFromHandle,
-  guessedUsername,
   offerCandidate,
   probeProfileBacklink,
-  suffixedUsernames,
+  profilesToRead,
 } from '@revue-de-presse/social-shared/vetting';
 import { DAYS_SURVEYED, rankedRoster } from '@revue-de-presse/social-shared/vetting';
 import { proposeVerdict } from '@revue-de-presse/social-shared/vetting';
@@ -96,12 +94,11 @@ async function main(): Promise<number> {
           await offerCandidate(threadsEvidence, username, THREADS);
         }
         let proposedThreads = proposeVerdict(threadsEvidence, THREADS);
-        if (!proposedThreads.official) {
-          for (const candidate of candidatesFor(handle, threadsEvidence)) {
-            await probeProfileBacklink(threadsEvidence, candidate, THREADS, publicFetch, reader);
-          }
-          proposedThreads = proposeVerdict(threadsEvidence, THREADS);
+        const unread = profilesToRead(proposedThreads, threadsEvidence);
+        for (const username of unread) {
+          await probeProfileBacklink(threadsEvidence, username, THREADS, publicFetch, reader);
         }
+        if (unread.length > 0) proposedThreads = proposeVerdict(threadsEvidence, THREADS);
         const threads =
           confirmChosenAccount(proposedThreads, threadsEvidence, THREADS_ACCOUNTS, THREADS) ??
           proposedThreads;
@@ -114,20 +111,6 @@ async function main(): Promise<number> {
     await record(client, logger.child({ platform }), platform, proposals);
   }
   return 0;
-}
-
-/**
- * The handles a publisher's own profile would plausibly sit under. Each is a
- * guess and proves nothing by itself: only the address a profile declares
- * turns one into evidence.
- */
-function candidatesFor(handle: string, evidence: Evidence): string[] {
-  const guesses = [
-    ...(evidence.website === null ? [] : [guessedUsername(evidence.website)]),
-    guessedFromHandle(handle),
-    ...(evidence.website === null ? [] : suffixedUsernames(evidence.website)),
-  ];
-  return [...new Set(guesses.filter((guess) => guess.length >= 3))];
 }
 
 async function record(

@@ -43,17 +43,13 @@ export function namesTheSameOutlet(authorName: string, publisherHandle: string):
   return outlet !== '' && bareName(authorName) === outlet;
 }
 
-// Whether anything besides a link ties a linked profile to the publisher, on
-// a platform whose profiles state no name to compare.
-function isAnswered({ username, inSameAs }: Declaration, evidence: Evidence): boolean {
-  const { publisherHandle, website, backlinks, siblingHandles } = evidence;
-  const ownNames = [handleToMatchingName(publisherHandle), publisherHandle, website ?? ''].map(normalise);
-
+// Whether a linked profile is shown to be the publisher's, on a platform whose
+// profiles state no name to compare: the publisher files it as its own, or the
+// profile names the publisher in return. What it is called proves neither.
+function isAnswered({ username, inSameAs }: Declaration, { backlinks }: Evidence): boolean {
   return (
     inSameAs ||
-    ownNames.includes(normalise(username)) ||
-    backlinks.some((backlink) => backlink.username === username && backlink.declaresWebsite) ||
-    (siblingHandles?.some((sibling) => sibling.username === username) ?? false)
+    backlinks.some((backlink) => backlink.username === username && backlink.declaresWebsite)
   );
 }
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DESCRIPTORS, THREADS, TIKTOK } from './platforms.ts';
 import { sameAsUsernames, usernamesIn, type Evidence } from './evidence.ts';
-import { gatherEvidence, offerCandidate, type Fetcher } from './gather.ts';
+import { profilesToRead } from './candidates.ts';
+import { gatherEvidence, offerCandidate, probeProfileBacklink, type Fetcher } from './gather.ts';
 import { proposeVerdict } from './judge.ts';
 
 const page = (body: string) => new Response(body, { status: 200 });
@@ -114,14 +115,46 @@ describe('the Threads judge', () => {
     });
   });
 
-  it('vets an account the publisher links without a sameAs claim', async () => {
-    const web = fakeWeb({
+  it('holds an account the publisher only links, until its profile declares the publisher', async () => {
+    const pages = {
       'https://propublica.org/about': '<a href="https://threads.net/@propublica">Threads</a>',
+    };
+    const evidence = await threadsEvidence('propublica.org', fakeWeb(pages).fetch);
+
+    const linked = proposeVerdict(evidence, THREADS);
+    expect(linked).toMatchObject({ username: 'propublica', needsJudgement: true });
+    expect(profilesToRead(linked, evidence)).toEqual(['propublica']);
+
+    const profile = fakeWeb({
+      'https://www.threads.com/@propublica': '<meta content="https://www.propublica.org/">',
     });
+    await probeProfileBacklink(evidence, 'propublica', THREADS, profile.fetch);
+    const answered = proposeVerdict(evidence, THREADS);
 
-    const verdict = proposeVerdict(await threadsEvidence('propublica.org', web.fetch), THREADS);
+    expect(answered).toMatchObject({ username: 'propublica', official: true, needsJudgement: false });
+    expect(profilesToRead(answered, evidence)).toEqual([]);
+  });
 
-    expect(verdict).toMatchObject({ username: 'propublica', official: true, needsJudgement: false });
+  it('reads the profile of each account it hesitates between', async () => {
+    const web = fakeWeb({
+      'https://wired.com/': '<a href="https://threads.net/@wired"></a><a href="https://threads.net/@wiredgear"></a>',
+    });
+    const evidence = await threadsEvidence('wired.com', web.fetch);
+
+    expect(profilesToRead(proposeVerdict(evidence, THREADS), evidence)).toEqual(['wired', 'wiredgear']);
+  });
+
+  it('reads the profiles a publisher that links none would plausibly have', async () => {
+    const evidence = await threadsEvidence(
+      'lemonde.fr',
+      fakeWeb({ 'https://lemonde.fr/': '<title>Le Monde</title>' }).fetch,
+    );
+
+    expect(profilesToRead(proposeVerdict(evidence, THREADS), evidence)).toEqual([
+      'lemonde',
+      'lemondefr',
+      'lemonde_fr',
+    ]);
   });
 
   it('concludes nothing for an outlet that declares no account', async () => {
