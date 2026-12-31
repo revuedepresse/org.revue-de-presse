@@ -22,10 +22,25 @@ function normalise(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// What a profile may add to an outlet's name, or leave out of it, and still
+// be named after that outlet alone.
+const AROUND_A_NAME = new Set([
+  'the', 'le', 'la', 'les', 'l', 'com', 'fr', 'org', 'net', 'officiel', 'official',
+]);
+
+function bareName(name: string): string {
+  const words = name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word !== '');
+  return words.filter((word) => !AROUND_A_NAME.has(word)).join('');
+}
+
 export function namesTheSameOutlet(authorName: string, publisherHandle: string): boolean {
-  const outlet = normalise(handleToMatchingName(publisherHandle));
-  const author = normalise(authorName);
-  return outlet !== '' && author !== '' && (author.includes(outlet) || outlet.includes(author));
+  const outlet = bareName(handleToMatchingName(publisherHandle));
+  return outlet !== '' && bareName(authorName) === outlet;
 }
 
 export function isUnclaimed(resolution: Resolution | undefined): boolean {

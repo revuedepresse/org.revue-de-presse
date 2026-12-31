@@ -13,6 +13,7 @@ import { createLogger } from '@revue-de-presse/social-shared/logger';
 import {
   gatherEvidence,
   htmlReaderFor,
+  publicFetch,
   guessedFromHandle,
   guessedUsername,
   offerCandidate,
@@ -77,7 +78,7 @@ async function main(): Promise<number> {
         const gathered = await gatherEvidence(
           handle,
           DESCRIPTORS,
-          fetch,
+          publicFetch,
           chosenUsernames(handle, TIKTOK_ACCOUNTS),
           reader,
         );
@@ -97,7 +98,7 @@ async function main(): Promise<number> {
         let proposedThreads = proposeVerdict(threadsEvidence, THREADS);
         if (!proposedThreads.official) {
           for (const candidate of candidatesFor(handle, threadsEvidence)) {
-            await probeProfileBacklink(threadsEvidence, candidate, THREADS, fetch, reader);
+            await probeProfileBacklink(threadsEvidence, candidate, THREADS, publicFetch, reader);
           }
           proposedThreads = proposeVerdict(threadsEvidence, THREADS);
         }

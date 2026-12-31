@@ -29,7 +29,8 @@ export const INSTAGRAM: ProfileLinks = {
 
 export const TIKTOK: PlatformDescriptor = {
   platform: 'tiktok',
-  profileLink: /tiktok\.com\/@([A-Za-z0-9_.]{1,24})/g,
+  // A link to one video is no claim on its author's profile.
+  profileLink: /tiktok\.com\/@([A-Za-z0-9_.]{1,24})(?![A-Za-z0-9_.]|\\?\/(?:video|photo)\b)/g,
   oembedUrlFor: (username) =>
     `https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${username}`)}`,
   readResolution: (body) => {
