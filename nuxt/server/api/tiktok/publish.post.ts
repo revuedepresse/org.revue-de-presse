@@ -161,7 +161,9 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
 
       return deliverToInbox(accessToken, videoPath, size);
     }
-    const detail = code ? `${code}: ${upstream?.error?.message ?? ''}` : failureOf(error);
+    // The code TikTok answers is a machine word, safe to show; its free-text
+    // message stays in the log, not in the answer.
+    const detail = code ?? failureOf(error);
     log.warn({ err: failureOf(error), upstream: upstream?.error }, 'direct init failed');
     throw createError({
       statusCode: 502,
