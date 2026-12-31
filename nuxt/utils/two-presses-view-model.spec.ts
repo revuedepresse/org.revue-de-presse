@@ -106,7 +106,7 @@ describe('twoPressesViewModel', () => {
     expect(quote?.card).toMatchObject({
       authorHandle: 'humanite.fr',
       authorName: 'Humanite',
-      authorAvatarUrl: 'https://cdn.bsky.app/img/avatar/plain/did:plc:h/x@jpeg',
+      authorAvatarUrl: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:h/x@jpeg',
       body: 'Cnews expulsée',
       metrics: { replies: 0, reposts: 441, likes: 1000 },
     });
@@ -120,7 +120,7 @@ describe('twoPressesViewModel', () => {
 
   it('hands each quote the face of the outlet and the two counts', () => {
     const quote = twoPressesViewModel(artifact).views[0]?.periods[0]?.sides[0]?.articles[0];
-    expect(quote?.avatar).toBe('https://cdn.bsky.app/img/avatar/plain/did:plc:h/x@jpeg');
+    expect(quote?.avatar).toBe('https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:h/x@jpeg');
     expect(quote?.reposts).toBe(441);
     expect(quote?.likes).toBe(1000);
   });

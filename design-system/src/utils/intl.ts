@@ -10,8 +10,13 @@ const DATE_OPTIONS: Record<DateKind, Intl.DateTimeFormatOptions> = {
   iso: { year: 'numeric', month: '2-digit', day: '2-digit' },
 };
 
-export function formatDate(date: Date, kind: DateKind, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, DATE_OPTIONS[kind]).format(date);
+/** The zone an edition's readers mostly live in: what a page says before it knows the reader's own. */
+export function homeTimeZone(locale: Locale): string {
+  return locale === 'en-US' ? 'America/New_York' : 'Europe/Paris';
+}
+
+export function formatDate(date: Date, kind: DateKind, locale: Locale, timeZone?: string): string {
+  return new Intl.DateTimeFormat(locale, { ...DATE_OPTIONS[kind], timeZone }).format(date);
 }
 
 export function formatCount(n: number, locale: Locale): string {
@@ -36,11 +41,12 @@ export function formatSigned(n: number, locale: Locale): string {
   return new Intl.NumberFormat(locale, { signDisplay: 'exceptZero' }).format(n);
 }
 
-export function formatTime(date: Date, locale: Locale): string {
+export function formatTime(date: Date, locale: Locale, timeZone?: string): string {
   return new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
+    timeZone,
   }).format(date);
 }
 

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { styleSheet } from './_styles';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,7 +55,7 @@ describe('a list that changes under a reader', () => {
   });
 
   it('fades a list in where motion is welcome', () => {
-    const sheet = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const sheet = styleSheet();
     const at = sheet.indexOf('@media (prefers-reduced-motion: no-preference)');
     expect(at, 'the sheet asks about motion').toBeGreaterThan(-1);
     const motion = sheet.slice(at);

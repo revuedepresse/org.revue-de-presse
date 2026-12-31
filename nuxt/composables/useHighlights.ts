@@ -1,3 +1,4 @@
+import { avatarThumbnail } from '../utils/bluesky-posts';
 import type { Ref } from 'vue';
 import { illustrationsOfStatus } from '~/utils/highlight-pictures';
 import { isDefaultList, type PublisherListId } from '~/utils/publisher-lists';
@@ -48,18 +49,19 @@ function deriveAuthorName(handle?: string): string {
   return stem.charAt(0).toUpperCase() + stem.slice(1);
 }
 
-function mapStatus(raw: RawStatus, fallbackDate: string, ownCopies: string): BlueskyPost {
+function mapStatus(raw: RawStatus, fallbackDate: string, ownCopies: string, resizes: boolean): BlueskyPost {
   // Upstream nests the same fields under .status; flatten so the client can
   // address either shape.
   const item = raw.status ?? raw;
   const handle = item.screen_name ?? '';
   const id = item.publication_id ?? item.url ?? Math.random().toString(36).slice(2);
-  const shown = illustrationsOfStatus(item, ownCopies);
+  const shown = illustrationsOfStatus(item, ownCopies, resizes);
+  const avatar = httpAddress(item.avatar_url);
   return {
     id,
     authorName: deriveAuthorName(handle),
     authorHandle: handle,
-    authorAvatarUrl: httpAddress(item.avatar_url),
+    authorAvatarUrl: avatarThumbnail(avatar) ?? avatar,
     body: renderPostBody(item.text ?? ''),
     publishedAt: new Date(item.date ?? fallbackDate),
     metrics: {
@@ -83,6 +85,7 @@ export function useHighlights(
   ranking?: Ref<string | undefined>,
 ) {
   const ownCopies = String(useRuntimeConfig().public.illustrationsBaseUrl ?? '');
+  const resizes = useRuntimeConfig().public.resizesPictures === true;
 
   // Hits the Nitro proxy at /api/highlights — it forwards to
   // `${NUXT_API_BASE_URL}/api/highlights` with a short-lived Bearer token
@@ -139,7 +142,7 @@ const signatureOf = (raw: unknown): string =>
   const posts = computed<BlueskyPost[]>(() => {
     if (!data.value) return pending.value ? lastPosts.value : [];
 
-    return statusesOf(data.value).map((s) => mapStatus(s, formatYmd(date.value), ownCopies));
+    return statusesOf(data.value).map((s) => mapStatus(s, formatYmd(date.value), ownCopies, resizes));
   });
 
   watch(

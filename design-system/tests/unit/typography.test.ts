@@ -32,7 +32,7 @@ describe('the typography of the design system', () => {
   // A line box in px over text in rem clips it away when text is scaled.
   it('sizes its text in a unit that follows the reader’s own font size', () => {
     const fixed: string[] = [];
-    for (const path of ['src/tokens/tokens.css', 'src/styles/components.css', 'src/styles/document-page.css']) {
+    for (const path of ['src/tokens/tokens.css', 'src/styles/components.css', 'src/styles/year-review.css', 'src/styles/document-page.css']) {
       const text = readFileSync(path, 'utf-8');
       for (const [, declaration = ''] of text.matchAll(
         /(--font-size-[a-z-]+:\s*[^;]+|font-size:\s*[^;}]+|line-height:\s*[^;}]+)/g,

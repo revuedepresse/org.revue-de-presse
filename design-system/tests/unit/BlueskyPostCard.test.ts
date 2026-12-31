@@ -12,8 +12,8 @@ describe('BlueskyPostCard — the avatar must not compete with first paint', () 
     'utf8',
   );
 
-  it('defers the avatar until it is needed', () => {
-    expect(source).toMatch(/loading="lazy"/);
+  it('defers the avatar until it is needed, but for the first post', () => {
+    expect(source).toMatch(/:loading="leading \? 'eager' : 'lazy'"/);
   });
 
   it('decodes the avatar off the main thread', () => {

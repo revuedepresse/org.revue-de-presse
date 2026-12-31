@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
@@ -83,8 +84,8 @@ const props = {
   ],
 };
 
-const sheet = readFileSync(join(process.cwd(), 'src/styles/components.css'), 'utf-8');
-const block = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* Checkbox */'));
+const sheet = styleSheet();
+const block = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* OutletStandings */'));
 
 describe('TopicMap — subjects named on the drawing itself', () => {
   it('writes each subject’s name beside its node, with nothing hovered', () => {

@@ -98,7 +98,7 @@ test.describe('/sources', () => {
       // broken-picture mark, is what this still refuses.
       const src = await avatar.getAttribute('src');
       expect(src ?? '').toMatch(
-        /^(https:\/\/cdn\.bsky\.app\/img\/avatar\/plain\/did:plc:|data:image\/svg\+xml,)/,
+        /^(https:\/\/cdn\.bsky\.app\/img\/avatar_thumbnail\/plain\/did:plc:|data:image\/svg\+xml,)/,
       );
     }
   });

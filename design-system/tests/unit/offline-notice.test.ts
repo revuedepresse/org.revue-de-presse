@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -54,7 +55,7 @@ describe('the notice as it is painted', () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const read = (p: string) => readFileSync(join(here, '../..', p), 'utf8');
     const tokens = read('src/tokens/tokens.css');
-    const rule = /\.rdp-offline-notice\s*\{([^}]*)\}/.exec(read('src/styles/components.css'))?.[1];
+    const rule = /\.rdp-offline-notice\s*\{([^}]*)\}/.exec(styleSheet())?.[1];
 
     const declared = (property: string) =>
       new RegExp(`(?:^|[;{\\s])${property}:\\s*([^;]+);`).exec(rule ?? '')?.[1]?.trim();

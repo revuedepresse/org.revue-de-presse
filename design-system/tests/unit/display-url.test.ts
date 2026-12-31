@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -43,10 +44,7 @@ describe('displayUrl', () => {
 
     // Components carry no styles of their own: the card's rules ship in the
     // stylesheet the site loads, which is where the guard has to be.
-    const css = readFileSync(
-      fileURLToPath(new URL('../../src/styles/components.css', import.meta.url)),
-      'utf8',
-    );
+    const css = styleSheet();
     expect(css).toMatch(/rdp-bsky-post__body \{[^}]*overflow-wrap:\s*anywhere/);
   });
 });

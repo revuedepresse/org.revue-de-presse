@@ -7,15 +7,15 @@
  *
  * The Content-Security-Policy here is the one a response with no inline
  * content can carry. A rendered page gets a stricter one from
- * server/plugins/csp.ts, which mints a nonce per request and enforces
- * script-src with it; that cannot be expressed in a static header.
+ * server/plugins/csp.ts, which hashes the page's own scripts and enforces
+ * script-src with them; that cannot be expressed in a static header.
  */
 
 /** The strict policy, still observed rather than enforced. */
 export const REPORT_ONLY_CSP = [
   "default-src 'self'",
   "script-src 'self' 'report-sample'",
-  "style-src 'self' 'report-sample'",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://cdn.bsky.app",
   "font-src 'self'",
   "connect-src 'self' https://api.revue-de-presse.org",
@@ -26,7 +26,7 @@ export const REPORT_ONLY_CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-/** The directives that need no nonce, and so can be served statically. */
+/** The directives that need no hash, and so can be served statically. */
 export const STATIC_CSP = "object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = Object.freeze({

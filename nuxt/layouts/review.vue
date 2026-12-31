@@ -94,3 +94,7 @@ useHead(() => {
     <slot />
   </ReviewFrame>
 </template>
+
+<style>
+@import '@year-review-css';
+</style>

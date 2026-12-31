@@ -1,8 +1,8 @@
 // Reports every resource a deployed page's own Content-Security-Policy refuses.
 //
 // This has to run against a deployment, not a local server: the platform adds
-// its metrics beacon to the HTML at the edge, so the one element no nonce can
-// reach does not exist in `make preview` or in the dev server. Exits non-zero
+// its metrics beacon to the HTML at the edge, so the one element the server
+// does not write does not exist in `make preview` or in the dev server. Exits non-zero
 // if anything is refused under enforcement; report-only violations are listed
 // and do not fail, since that policy is observed rather than applied.
 //

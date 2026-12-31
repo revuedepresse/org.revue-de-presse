@@ -136,6 +136,7 @@
               <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
                 <BlueskyPostCard
                   :post="post"
+                  :leading="index === 0"
                   :locale="locale"
                   :metricsTransitionKey="transitionKeyFor(post)"
                 >
@@ -314,7 +315,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 
 import OfflineNotice from "./OfflineNotice.vue";
 import RankMoveIcon from "./RankMoveIcon.vue";
@@ -328,24 +329,26 @@ import Sidebar from "./Sidebar.vue";
 import BannerAbout from "./BannerAbout.vue";
 import Calendar from "./Calendar.vue";
 import CalendarActionBar from "./CalendarActionBar.vue";
-import LegalNoticePage from "./LegalNoticePage.vue";
-import TermsOfServicePage from "./TermsOfServicePage.vue";
-import ContactPage from "./ContactPage.vue";
-import SupportPage from "./SupportPage.vue";
-import SourcesPage from "./SourcesPage.vue";
-import AccessibilityPage from "./AccessibilityPage.vue";
-import SitemapPage from "./SitemapPage.vue";
-import YearReviewPage from "./YearReviewPage.vue";
 import type { SitemapDay, SitemapList } from "./SitemapPage.vue";
 import type { YearReviewPageProps } from "./YearReviewPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
-import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
 import Spinner from "./Spinner.vue";
 import EditionSwitch from "./EditionSwitch.vue";
 import type { SitemapLinks } from "./SitemapPage.vue";
 import type { BlueskyPost } from "./BlueskyPostCard.vue";
 import type { Locale } from "../utils/i18n";
+
+// Fetched when opened: most readers never leave the day's posts.
+const LegalNoticePage = defineAsyncComponent(() => import("./LegalNoticePage.vue"));
+const TermsOfServicePage = defineAsyncComponent(() => import("./TermsOfServicePage.vue"));
+const ContactPage = defineAsyncComponent(() => import("./ContactPage.vue"));
+const SupportPage = defineAsyncComponent(() => import("./SupportPage.vue"));
+const SourcesPage = defineAsyncComponent(() => import("./SourcesPage.vue"));
+const AccessibilityPage = defineAsyncComponent(() => import("./AccessibilityPage.vue"));
+const SitemapPage = defineAsyncComponent(() => import("./SitemapPage.vue"));
+const YearReviewPage = defineAsyncComponent(() => import("./YearReviewPage.vue"));
+const NewsletterPage = defineAsyncComponent(() => import("./NewsletterPage.vue"));
 
 type SnapshotItem = {
   id: string;

@@ -149,6 +149,8 @@ export default defineNuxtConfig({
       // addresses the API gave us, which answer today and are nobody's
       // promise.
       illustrationsBaseUrl: process.env.NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL ?? '',
+      // Whether the host resizes pictures at /.netlify/images.
+      resizesPictures: process.env.NETLIFY === 'true',
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
@@ -205,6 +207,7 @@ export default defineNuxtConfig({
   alias: {
     '@design-system': fileURLToPath(new URL('../design-system/src', import.meta.url)),
     '@design-system-css': fileURLToPath(new URL('../design-system/src/styles/components.css', import.meta.url)),
+    '@year-review-css': fileURLToPath(new URL('../design-system/src/styles/year-review.css', import.meta.url)),
     '@tokens': fileURLToPath(new URL('../design-system/src/tokens', import.meta.url)),
     '@icons': fileURLToPath(new URL('../design-system/src/icons', import.meta.url)),
   },

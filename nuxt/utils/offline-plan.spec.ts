@@ -88,6 +88,13 @@ describe('what the worker does with each kind of address', () => {
     ).toBe('network-first');
   });
 
+  it('keeps the resized pictures with the faces', () => {
+    expect(worker.planFor(`${ORIGIN}/.netlify/images?url=a&w=400`, ORIGIN, false)).toEqual({
+      strategy: 'cache-first',
+      store: expect.stringContaining('rdp-avatars'),
+    });
+  });
+
   it('keeps the outlet faces the review draws, which never change under their address', () => {
     expect(worker.planFor('https://cdn.bsky.app/img/avatar/plain/did:plc:a/x@jpeg', ORIGIN, false)).toEqual({
       strategy: 'cache-first',

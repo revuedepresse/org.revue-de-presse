@@ -8,7 +8,7 @@
   <span class="rdp-bsky-post__initial" data-test="post-face-initial" aria-hidden="true"   >{{faceInitial}}</span>
 
   <template v-if="!!post.authorAvatarUrl && !lostFace">
-    <img ref="face" alt="" width="48" height="48" loading="lazy" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
+    <img ref="face" alt="" width="48" height="48" :loading="leading ? 'eager' : 'lazy'" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
   </template>
 
   </a><a class="rdp-bsky-post__author" rel="noreferrer nofollow noopener" target="_blank" :href="profileUrl"  ><strong    >{{post.authorName}}</strong><span class="rdp-bsky-post__handle"   >{{t('bluesky.handle.prefix')}}{{post.authorHandle}}</span></a></header><p class="rdp-bsky-post__body" :lang="post.lang ?? undefined"  ><template :key="index" v-for="(seg, index) in bodySegments">
@@ -52,7 +52,7 @@
   <template v-if="post.illustrations && post.illustrations.length > 0">
     <ul class="rdp-bsky-post__illustrations" data-test="illustrations">
       <li
-        v-for="illustration in post.illustrations"
+        v-for="(illustration, place) in post.illustrations"
         :key="illustration.src"
         class="rdp-bsky-post__illustration"
         :class="
@@ -67,11 +67,16 @@
         "
       >
         <img
+          ref="pictures"
           :src="illustration.src"
+          :srcset="unresized.has(illustration.src) ? undefined : illustration.srcset"
+          :sizes="illustration.srcset && !unresized.has(illustration.src) ? pictureSizes : undefined"
+          @error="keepWhole(illustration.src)"
           :alt="illustration.alt"
-          :width="illustration.width"
-          :height="illustration.height"
-          loading="lazy"
+          :width="illustration.width ?? 1000"
+          :height="illustration.height ?? 524"
+          :loading="leading ? 'eager' : 'lazy'"
+          :fetchpriority="leading && place === 0 ? 'high' : undefined"
           decoding="async"
         />
       </li>
@@ -95,7 +100,7 @@ import  { refinePostText } from '../utils/post-text';
 import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
 import  { t, getLocale } from '../utils/i18n';
-import  { formatDate, formatTime } from '../utils/intl';
+import  { formatDate, formatTime, homeTimeZone } from '../utils/intl';
 import  MetricsBar from './MetricsBar.vue';
 import  MediaPlaceholder from './MediaPlaceholder.vue';
 import type { Locale } from '../utils/i18n';
@@ -110,6 +115,8 @@ post: BlueskyPost;
 locale?: Locale;
 /** When true, hides the replies/reposts/likes bar above the card. Used by the chat "sources citées" panel. */
 hideMetrics?: boolean;
+/** The first post of a list: its pictures are on screen from the start. */
+leading?: boolean;
 /** Passed to the metrics bar so each count can animate when it changes. */
 metricsTransitionKey?: string;
 }
@@ -140,11 +147,30 @@ const faceShown = ref(false);
 
 const face = ref<HTMLImageElement | null>(null);
 
+// A resized copy that fails gives way to the picture itself.
+const pictures = ref<HTMLImageElement[]>([]);
+const unresized = ref(new Set<string>());
+const keepWhole = (src: string) => { unresized.value.add(src); };
+const pictureSizes = computed(() =>
+  (props.post.illustrations?.length ?? 0) > 1
+    ? '(min-width: 40rem) 270px, 45vw'
+    : '(min-width: 40rem) 540px, 90vw',
+);
+
+// The edition's zone until the card is mounted, then the reader's own: the
+// server and the first render in the browser have to write the same hour.
+const zone = ref<string | undefined>(homeTimeZone(props.locale ?? getLocale()));
+
 onMounted(() => {
   // A picture the browser already holds fired its load event before this
   // card was hydrated, so the handler on the element waits for an event
   // that has been and gone: ask the element instead of waiting for it.
   if (face.value?.complete && face.value.naturalWidth > 0) faceShown.value = true;
+  zone.value = undefined;
+  pictures.value.forEach((picture) => {
+    const src = picture.getAttribute('src');
+    if (src !== null && picture.currentSrc !== '' && picture.complete && picture.naturalWidth === 0) keepWhole(src);
+  });
 });
 
 const faceInitial = computed(() => (props.post.authorName.trim()[0] ?? '?').toUpperCase());
@@ -159,9 +185,10 @@ watch(
 );
 
 const written = computed(() => {
-  const day = formatDate(props.post.publishedAt, 'longDay', props.locale ?? getLocale());
-  if (props.post.dayOnly) return day;
-  return `${formatTime(props.post.publishedAt, props.locale ?? getLocale())} · ${day}`;
+  const locale = props.locale ?? getLocale();
+  if (props.post.dayOnly) return formatDate(props.post.publishedAt, 'longDay', locale);
+  const day = formatDate(props.post.publishedAt, 'longDay', locale, zone.value);
+  return `${formatTime(props.post.publishedAt, locale, zone.value)} · ${day}`;
 });
 
 const profileUrl = computed(() => {

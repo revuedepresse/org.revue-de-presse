@@ -15,6 +15,7 @@ import {
   publicationsOfRegions,
 } from '../../../../utils/topic-publications-view-model';
 import { readTopicPublications } from '../../../utils/year-review-bundle';
+import { holdForTheBuild } from '../../../utils/review-hold';
 
 export const MAX_SUBJECTS_PER_REQUEST = 40;
 export const MAX_POSTS_PER_ANSWER = 5000;
@@ -46,9 +47,7 @@ export default defineEventHandler(async (event) => {
       : publicationsOfRegion(artifact, list, region)
   ).slice(0, MAX_POSTS_PER_ANSWER);
 
-  const closed = artifact.years[1] < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   return { years: artifact.years, subjects: asked, posts };
 });

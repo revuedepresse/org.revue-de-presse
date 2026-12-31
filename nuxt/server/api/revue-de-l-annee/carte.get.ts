@@ -13,6 +13,7 @@ import {
   type OutletCount,
   type RegionCount,
 } from '../../../utils/topic-map-counts';
+import { holdForTheBuild } from '../../utils/review-hold';
 
 // Counting walks every post of every region and the record is the same file
 // on every request: once per list.
@@ -39,9 +40,7 @@ export default defineEventHandler(async (event) => {
   const publications = await readTopicPublications();
   const carriers = publications ? carriersPerRegion(publications, list) : undefined;
 
-  const closed = topics.years[1] < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   // Served as the page reads it: the terms it was clustered on, the entities
   // it named and a headline per year are not rendered anywhere.

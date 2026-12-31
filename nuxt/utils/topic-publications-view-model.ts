@@ -5,6 +5,7 @@
 // cards are rendered with their metrics hidden for that reason.
 
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
+import { avatarThumbnail } from './bluesky-posts';
 import { renderPostBody } from './clean-text';
 import { keptAt } from './post-media';
 import { readableText } from './publication-text';
@@ -97,7 +98,7 @@ export const publicationCards = (
     id: record.url ?? `${record.handle}-${record.at}-${order}`,
     authorName: deriveAuthorName(record.handle),
     authorHandle: record.handle,
-    ...(record.avatar ? { authorAvatarUrl: record.avatar } : {}),
+    authorAvatarUrl: avatarThumbnail(record.avatar),
     body: renderPostBody(readableText(record.text)),
     publishedAt: new Date(record.at),
     metrics: { replies: 0, reposts: record.reposts, likes: record.likes },

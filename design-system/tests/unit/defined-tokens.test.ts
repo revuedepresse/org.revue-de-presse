@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ const src = join(__dirname, '../../src');
 const componentsDir = join(src, 'components');
 
 const tokensCss = readFileSync(join(src, 'tokens/tokens.css'), 'utf8');
-const componentsCss = readFileSync(join(src, 'styles/components.css'), 'utf8');
+const componentsCss = styleSheet();
 const components = readdirSync(componentsDir).filter((f) => f.endsWith('.vue'));
 
 const defined = new Set<string>();
