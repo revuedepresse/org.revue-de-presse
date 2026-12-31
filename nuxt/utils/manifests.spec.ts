@@ -89,10 +89,10 @@ describe('launcher shortcuts', () => {
 describe('Android app version', () => {
   // Three fields carry it, and Play rejects an upload whose code does not
   // exceed the last one. The bump before this left appVersion behind.
-  it('moves to 34, the version of the bundle built for Play', () => {
-    expect(twaManifest.appVersionCode).toBe(34);
-    expect(twaManifest.appVersionName).toBe('34');
-    expect(twaManifest.appVersion).toBe('34');
+  it('moves to 35, the version of the bundle built for Play', () => {
+    expect(twaManifest.appVersionCode).toBe(35);
+    expect(twaManifest.appVersionName).toBe('35');
+    expect(twaManifest.appVersion).toBe('35');
   });
 
   it('carries the same number in all three fields', () => {
