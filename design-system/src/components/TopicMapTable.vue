@@ -144,7 +144,18 @@
                 :data-arrived="arrivedAt === row.id ? 'true' : undefined"
               >
                 <th scope="row" class="rdp-topic-map__subject">
-                  <span data-test="subject-name">{{ row.label }}</span>
+                  <button
+                    v-if="wholeCellOf(row).articles > 0"
+                    type="button"
+                    data-test="subject-name"
+                    class="rdp-topic-map__subject-button"
+                    :aria-expanded="isOpen(subjectKey(row.id), wholeCellOf(row).key) ? 'true' : 'false'"
+                    :aria-controls="`${figureId}-${subjectKey(row.id)}-${wholeCellOf(row).key}`"
+                    @click="toggle(subjectKey(row.id), [row.id], wholeCellOf(row).key)"
+                  >
+                    {{ row.label }}
+                  </button>
+                  <span v-else data-test="subject-name">{{ row.label }}</span>
                   <span
                     v-if="row.outlets.length > 0"
                     data-test="row-outlets"
@@ -545,6 +556,17 @@ const countsOf = (row: Row) => {
   }));
   return props.only === undefined ? [...years, { key: 'total', articles: row.articles }] : years;
 };
+
+// The cell the keyword itself stands for: the one year being read, or the
+// total where both years are. Pressing the word opens what pressing that
+// counter opens.
+const wholeCellOf = (row: Row): { key: string; articles: number } =>
+  props.only === undefined
+    ? { key: 'total', articles: row.articles }
+    : {
+        key: String(props.only),
+        articles: row.years.find((entry) => entry.year === props.only)?.articles ?? 0,
+      };
 
 // One section per family, or the one section the table has always been.
 const sought = ref('');
