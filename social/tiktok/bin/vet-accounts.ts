@@ -24,16 +24,14 @@ import { proposeVerdict } from '@revue-de-presse/social-shared/vetting';
 import { chosenUsernames, confirmChosenAccount } from '@revue-de-presse/social-shared/vetting';
 import { withholdsVerdict } from '@revue-de-presse/social-shared/vetting';
 import { DESCRIPTORS, THREADS, TIKTOK } from '@revue-de-presse/social-shared/vetting';
-import { TIKTOK_ACCOUNTS, type TikTokAccount } from '../src/tiktokMentions.ts';
+import { THREADS_ACCOUNTS } from '../src/threadsAccounts.ts';
+import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 
 import type { Evidence } from '@revue-de-presse/social-shared/vetting';
 import type { Proposal } from '@revue-de-presse/social-shared/vetting';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 type Judged = { evidence: Evidence; proposal: Proposal };
-
-// No person has chosen a Threads account yet: a withheld verdict mentions nobody.
-const THREADS_ACCOUNTS: Record<string, TikTokAccount> = {};
 
 const CONCURRENCY = 6;
 const JUDGE = 'rules/1 over publisher-declared evidence';

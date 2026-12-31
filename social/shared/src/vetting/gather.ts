@@ -8,6 +8,7 @@ import {
   type Declaration,
   type Evidence,
   type Resolution,
+  type SiblingHandle,
 } from './evidence.ts';
 import type { HtmlReader } from './htmlReader.ts';
 import { defaultHtmlReader } from './htmlReaders.ts';
@@ -177,6 +178,7 @@ export async function gatherEvidence(
   const platforms = descriptors.map((descriptor) => ({
     descriptor,
     declared: new Map<string, Declaration>(),
+    siblings: new Map<string, SiblingHandle>(),
   }));
 
   for (const path of website === null ? [] : DECLARATION_PATHS) {
@@ -194,13 +196,17 @@ export async function gatherEvidence(
       }
     }
 
-    for (const { descriptor, declared } of platforms) {
+    for (const { descriptor, declared, siblings } of platforms) {
       noteDeclarations(declared, html, url, descriptor, reader);
+      if (descriptor.sharesHandlesWith === undefined) continue;
+      for (const username of reader.usernamesIn(html, descriptor.sharesHandlesWith)) {
+        if (!siblings.has(username)) siblings.set(username, { username, declaredOn: url });
+      }
     }
   }
 
   const gathered = new Map<SocialPlatform, Evidence>();
-  for (const { descriptor, declared } of platforms) {
+  for (const { descriptor, declared, siblings } of platforms) {
     const candidates = new Set(
       website === null
         ? alsoProbe
@@ -227,6 +233,7 @@ export async function gatherEvidence(
       pagesRead: [...pagesRead],
       pagesFailed: [...pagesFailed],
       backlinks: [],
+      ...(descriptor.sharesHandlesWith === undefined ? {} : { siblingHandles: [...siblings.values()] }),
     });
   }
 
