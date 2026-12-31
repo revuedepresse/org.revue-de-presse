@@ -1677,19 +1677,18 @@
             flex-wrap: wrap;
             inline-size: 100%;
           }
-          /* Wrapped, a bar of three stands two rows tall, and the map's list
-             picker is drawn only once the map's own figures land: reserving
-             both rows is what keeps its arrival from pushing the page down
-             under a reader who has started reading. The bar of two above the
-             readings fits one row and keeps the reservation the bar carries
-             everywhere. */
+          /* The list picker keeps its choices on one row: a label too long
+             for its share wraps inside its own choice. */
           .rdp-topic-map__controls > .rdp-choice-bar {
-            min-block-size: 4.2rem;
+            flex-wrap: nowrap;
           }
           .rdp-choice-bar__choice {
             flex: 1 1 auto;
             white-space: normal;
             text-align: center;
+          }
+          .rdp-topic-map__controls .rdp-choice-bar__choice {
+            padding-inline: 0.35rem;
           }
           .rdp-topic-map__search {
             flex-wrap: wrap;
