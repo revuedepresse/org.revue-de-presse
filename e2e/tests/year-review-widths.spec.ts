@@ -265,6 +265,30 @@ test.describe('the three readings fill the row they sit in', () => {
   });
 });
 
+test.describe('the list picker', () => {
+  for (const width of [320, 360, 393, 432, 640, 768, 1280]) {
+    test(`fills its bar with one row of choices at ${width} points`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/revue-de-l-annee-2026?onglet=carte');
+      const bar = page.locator('.rdp-topic-map__lists').first();
+      await expect(bar).toBeVisible();
+
+      const seen = await bar.evaluate((node) => ({
+        inner: node.clientHeight,
+        tops: [...node.querySelectorAll('label')].map((one) => Math.round(one.getBoundingClientRect().y)),
+        heights: [...node.querySelectorAll('label')].map((one) => one.getBoundingClientRect().height),
+      }));
+
+      expect(seen.heights).toHaveLength(3);
+      expect(new Set(seen.tops).size, `the choices stand on several rows: ${seen.tops.join(' | ')}`).toBe(1);
+      expect(
+        seen.inner - Math.min(...seen.heights),
+        `the bar is ${seen.inner} tall around choices of ${seen.heights.join(' | ')}`,
+      ).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
 // The drawing is the one reading with more to show for a wide screen, so it
 // is the only one offered the whole of it.
 test.describe('the map, given the whole screen', () => {
