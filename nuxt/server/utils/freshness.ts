@@ -11,7 +11,10 @@ export const dayIsClosed = (day: string, nowMs: number = Date.now()): boolean =>
   return nowMs > end.getTime() + 60 * 60 * 1000;
 };
 
+const holdFor = (seconds: number): string => `public, max-age=${seconds}, s-maxage=${seconds}`;
+
+export const BRIEF_CACHE_CONTROL = holdFor(OPEN_DAY_MAX_AGE);
+
 export const cacheControlFor = (day: string, nowMs: number = Date.now()): string => {
-  const maxAge = dayIsClosed(day, nowMs) ? CLOSED_DAY_MAX_AGE : OPEN_DAY_MAX_AGE;
-  return `public, max-age=${maxAge}, s-maxage=${maxAge}`;
+  return dayIsClosed(day, nowMs) ? holdFor(CLOSED_DAY_MAX_AGE) : BRIEF_CACHE_CONTROL;
 };
