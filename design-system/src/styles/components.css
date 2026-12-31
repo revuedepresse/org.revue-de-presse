@@ -1859,7 +1859,7 @@
           font-variant-numeric: tabular-nums;
         }
         .rdp-app__rank-move-place {
-          opacity: 0.75;
+          font-weight: 500;
         }
         .rdp-app__rank-move--up .rdp-app__rank-move-glyph {
           background: #e3f3e9;

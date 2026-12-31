@@ -268,3 +268,9 @@ describe('the holders and the volume ramp (RGAA 5 criterion 3.3)', () => {
     }
   });
 });
+
+describe('the place beside a rank move (RGAA 5 criterion 3.2)', () => {
+  it('is never faded: its ground leaves no contrast to spare', () => {
+    expect(/\.rdp-app__rank-move-place\s*\{([^}]*)\}/.exec(styleSheet())?.[1]).not.toMatch(/opacity/);
+  });
+});
