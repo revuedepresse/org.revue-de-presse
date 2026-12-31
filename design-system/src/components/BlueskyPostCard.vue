@@ -8,7 +8,7 @@
   <span class="rdp-bsky-post__initial" data-test="post-face-initial" aria-hidden="true"   >{{faceInitial}}</span>
 
   <template v-if="!!post.authorAvatarUrl && !lostFace">
-    <img ref="face" alt="" width="48" height="48" loading="lazy" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
+    <img ref="face" alt="" width="48" height="48" :loading="leading ? 'eager' : 'lazy'" decoding="async" :src="post.authorAvatarUrl" :data-shown="faceShown ? 'true' : 'false'" @load="faceShown = true" @error="lostFace = true"   />
   </template>
 
   </a><a class="rdp-bsky-post__author" rel="noreferrer nofollow noopener" target="_blank" :href="profileUrl"  ><strong    >{{post.authorName}}</strong><span class="rdp-bsky-post__handle"   >{{t('bluesky.handle.prefix')}}{{post.authorHandle}}</span></a></header><p class="rdp-bsky-post__body" :lang="post.lang ?? undefined"  ><template :key="index" v-for="(seg, index) in bodySegments">
@@ -52,7 +52,7 @@
   <template v-if="post.illustrations && post.illustrations.length > 0">
     <ul class="rdp-bsky-post__illustrations" data-test="illustrations">
       <li
-        v-for="illustration in post.illustrations"
+        v-for="(illustration, place) in post.illustrations"
         :key="illustration.src"
         class="rdp-bsky-post__illustration"
         :class="
@@ -69,9 +69,10 @@
         <img
           :src="illustration.src"
           :alt="illustration.alt"
-          :width="illustration.width"
-          :height="illustration.height"
-          loading="lazy"
+          :width="illustration.width ?? 1000"
+          :height="illustration.height ?? 524"
+          :loading="leading ? 'eager' : 'lazy'"
+          :fetchpriority="leading && place === 0 ? 'high' : undefined"
           decoding="async"
         />
       </li>
@@ -110,6 +111,8 @@ post: BlueskyPost;
 locale?: Locale;
 /** When true, hides the replies/reposts/likes bar above the card. Used by the chat "sources citées" panel. */
 hideMetrics?: boolean;
+/** The first post of a list: its pictures are on screen from the start. */
+leading?: boolean;
 /** Passed to the metrics bar so each count can animate when it changes. */
 metricsTransitionKey?: string;
 }

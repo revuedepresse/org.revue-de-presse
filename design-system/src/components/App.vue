@@ -136,6 +136,7 @@
               <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
                 <BlueskyPostCard
                   :post="post"
+                  :leading="index === 0"
                   :locale="locale"
                   :metricsTransitionKey="transitionKeyFor(post)"
                 >

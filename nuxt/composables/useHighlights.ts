@@ -1,3 +1,4 @@
+import { avatarThumbnail } from '../utils/bluesky-posts';
 import type { Ref } from 'vue';
 import { illustrationsOfStatus } from '~/utils/highlight-pictures';
 import { isDefaultList, type PublisherListId } from '~/utils/publisher-lists';
@@ -59,7 +60,7 @@ function mapStatus(raw: RawStatus, fallbackDate: string, ownCopies: string): Blu
     id,
     authorName: deriveAuthorName(handle),
     authorHandle: handle,
-    authorAvatarUrl: httpAddress(item.avatar_url),
+    authorAvatarUrl: avatarThumbnail(httpAddress(item.avatar_url)),
     body: renderPostBody(item.text ?? ''),
     publishedAt: new Date(item.date ?? fallbackDate),
     metrics: {

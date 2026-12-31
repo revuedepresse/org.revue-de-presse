@@ -40,4 +40,18 @@ describe('a post card before the browser takes over', () => {
 
     expect(await render({ post: known, locale: 'en-US' })).toContain('Sunday, January 4, 2026');
   });
+
+  it('asks at once for the first picture of the first post, and holds the others', async () => {
+    const first = await render({ post, leading: true });
+    const next = await render({ post });
+
+    expect(first.match(/fetchpriority="high"/g)).toHaveLength(1);
+    expect(first).not.toContain('loading="lazy"');
+    expect(next).not.toContain('fetchpriority');
+    expect(next.match(/loading="lazy"/g)).toHaveLength(2);
+  });
+
+  it('states a size for a picture whose own is unknown', async () => {
+    expect(await render({ post })).toContain('width="1000" height="524"');
+  });
 });
