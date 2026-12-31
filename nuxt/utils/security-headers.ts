@@ -15,7 +15,7 @@
 export const REPORT_ONLY_CSP = [
   "default-src 'self'",
   "script-src 'self' 'report-sample'",
-  "style-src 'self' 'report-sample'",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://cdn.bsky.app",
   "font-src 'self'",
   "connect-src 'self' https://api.revue-de-presse.org",

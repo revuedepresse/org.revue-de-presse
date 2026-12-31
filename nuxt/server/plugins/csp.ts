@@ -44,6 +44,11 @@ export function enforcedCspFor(markup: string): string {
   ].join('; ');
 }
 
+/** The observed policy, told of the same inline scripts. */
+export function observedCspFor(markup: string): string {
+  return REPORT_ONLY_CSP.replace("script-src 'self'", ["script-src 'self'", ...inlineScriptHashes(markup)].join(' '));
+}
+
 export default defineNitroPlugin((nitroApp) => {
   // render:response: by here the document is assembled, whatever the other
   // plugins added to it.
@@ -52,6 +57,6 @@ export default defineNitroPlugin((nitroApp) => {
     if (!/^\s*<!DOCTYPE html>/i.test(response.body)) return;
 
     setResponseHeader(event, 'Content-Security-Policy', enforcedCspFor(response.body));
-    setResponseHeader(event, 'Content-Security-Policy-Report-Only', REPORT_ONLY_CSP);
+    setResponseHeader(event, 'Content-Security-Policy-Report-Only', observedCspFor(response.body));
   });
 });
