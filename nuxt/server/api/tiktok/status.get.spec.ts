@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 /** What a stubbed pipeline hands back: the calls it will answer. */
 type Pipeline = Record<string, unknown>;
 
+import { tokenFile } from '../../../test/token-file';
 import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
 function stubFetch(statusPayload: unknown): Pipeline {
@@ -21,7 +22,7 @@ beforeEach(() => {
   serverGlobals.useRuntimeConfig = () => ({
     tiktokClientKey: 'awh4test',
     tiktokClientSecret: 'secret',
-    tiktokRefreshToken: 'rft.test',
+    tiktokTokenFile: tokenFile(),
   });
   serverGlobals.defineEventHandler = <T,>(handler: Handler<T>) => handler;
   serverGlobals.createError = (e: { statusCode?: number; statusMessage?: string }) => Object.assign(new Error(e.statusMessage ?? 'err'), e);

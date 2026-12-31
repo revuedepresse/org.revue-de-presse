@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { twoPressesKey } from '~/utils/kept-review';
 import { sameAddressWith } from '~/utils/review-address';
 import { yearReviewHtmlPathFor } from '~/utils/addresses';
 import TwoPresses from '@design-system/components/TwoPresses.vue';
@@ -24,7 +25,7 @@ const list = computed(() => listOfReviewAt(route.path, route.query.liste));
 const { data: presses } = await useAsyncData<TwoPressesArtifact | null>(
   // One key per year: the opening slice differs, and a shared key would
   // hand the next year the payload of the one before it.
-  () => `two-presses-${list.value}-${only.value ?? 'tout'}`,
+  () => twoPressesKey(list.value, only.value),
   () =>
     $fetch<TwoPressesArtifact>('/api/revue-de-l-annee/deux-presses', {
       query: { ouverture: 1, liste: list.value, ...(only.value ? { annee: only.value } : {}) },

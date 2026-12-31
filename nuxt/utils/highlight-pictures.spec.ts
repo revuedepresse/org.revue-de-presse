@@ -60,4 +60,24 @@ describe('the pictures a highlight carries', () => {
       }),
     ).toBeUndefined();
   });
+
+  it('refuses a picture of any host but the one that serves them', () => {
+    const at = (thumb: string, full = thumb) =>
+      illustrationsOfStatus({ illustrations: [{ thumb, full, alt: '', kind: 'picture' }] });
+    const served = 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/one@jpeg';
+
+    expect(at('https://evil.example/one.jpg')).toBeUndefined();
+    expect(at('https://cdn.bsky.app.evil.example/one.jpg')).toBeUndefined();
+    expect(at('http://cdn.bsky.app/img/one')).toBeUndefined();
+    expect(at('https://cdn.bsky.app:8443/img/one')).toBeUndefined();
+    expect(at(served, 'https://evil.example/one.jpg')?.[0]?.full).toBe(served);
+  });
+
+  it('takes our own copies from where they are said to be served', () => {
+    const illustrations = [{ thumb: 'https://pictures.example/a/one.jpg', alt: '', kind: 'picture' }];
+
+    expect(illustrationsOfStatus({ illustrations }, 'https://pictures.example/a')).toHaveLength(1);
+    expect(illustrationsOfStatus({ illustrations }, 'https://elsewhere.example')).toBeUndefined();
+    expect(illustrationsOfStatus({ illustrations }, '')).toBeUndefined();
+  });
 });

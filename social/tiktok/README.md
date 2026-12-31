@@ -206,6 +206,7 @@ likely clerical failures, not every one.
 | Surface | Path / store |
 |---|---|
 | Local dev | `social/tiktok/.env.local` (gitignored) |
+| Publishing studio | the same file, which `NUXT_TIKTOK_TOKEN_FILE` has to name |
 | CI | GitHub Actions repository secret `TIKTOK_REFRESH_TOKEN`, rotated each run via the `TIKTOK_SECRET_ROTATOR_PAT` PAT (`gh secret set`) |
 
 TikTok rotates the refresh_token on every `grant_type=refresh_token` exchange, so it

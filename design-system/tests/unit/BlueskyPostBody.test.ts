@@ -48,6 +48,17 @@ describe('a reproduced post body keeps the author’s spacing', () => {
     expect(read).toContain('et @anttonrouget.bsky.social');
   });
 
+  it.each([
+    ['humanite.fr/politique/une-enquete', 'https://humanite.fr/politique/une-enquete'],
+    ['http.example/a', 'https://http.example/a'],
+    ['https://humanite.fr/a', 'https://humanite.fr/a'],
+    ['http://humanite.fr/a', 'http://humanite.fr/a'],
+  ])('sends the address %s to its own site', (written, href) => {
+    const page = mount(BlueskyPostCard, { props: { post: post(`Lire ${written}`) } });
+
+    expect(page.find('.rdp-bsky-post__body a').attributes('href')).toBe(href);
+  });
+
   it('makes a bare address in the text a link one can follow', () => {
     const page = mount(BlueskyPostCard, {
       props: {

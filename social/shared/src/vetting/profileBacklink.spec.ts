@@ -192,3 +192,32 @@ describe('reading a profile as evidence in its own right', () => {
     expect(evidence.backlinks).toEqual([]);
   });
 });
+
+describe('a Threads profile linked from a publisher\u2019s page', () => {
+  const linking = (username: string, over: Partial<Evidence> = {}, inSameAs = false) =>
+    proposeVerdict(
+      bare({
+        declarations: [{ username, declaredOn: 'https://mediapart.fr/', inSameAs }],
+        ...over,
+      }),
+      THREADS,
+    );
+
+  it('is left to a person when nothing but the link points at it', () => {
+    expect(linking('a.journalist')).toMatchObject({ username: 'a.journalist', needsJudgement: true });
+  });
+
+  it.each([
+    ['carries the outlet\u2019s name', () => linking('mediapart')],
+    ['carries the outlet\u2019s address', () => linking('mediapart.fr')],
+    ['is claimed as the publisher\u2019s own', () => linking('team.mdp', {}, true)],
+    ['declares the publisher in return', () =>
+      linking('team.mdp', {
+        backlinks: [{ username: 'team.mdp', declaresWebsite: true, profileUrl: 'https://www.threads.com/@team.mdp' }],
+      })],
+    ['has the handle the publisher links on Instagram', () =>
+      linking('team.mdp', { siblingHandles: [{ username: 'team.mdp', declaredOn: 'https://mediapart.fr/' }] })],
+  ])('is accepted when it %s', (_what, verdict) => {
+    expect(verdict()).toMatchObject({ official: true, needsJudgement: false });
+  });
+});

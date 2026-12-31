@@ -5,6 +5,11 @@ type Pipeline = Record<string, unknown>;
 
 import { handingNothing, callsOf, handing, serverGlobals, type FetchCall, type Handler, type StubEvent, type UpstreamError } from '../../../test/nitro';
 
+vi.mock('../../utils/tiktokTokenFile', () => ({
+  refreshTokenIn: async () => 'rft.test',
+  saveRefreshToken: async () => undefined,
+}));
+
 vi.mock('node:fs/promises', () => ({
   stat: vi.fn(),
   readFile: vi.fn(),
@@ -69,7 +74,7 @@ beforeEach(() => {
   serverGlobals.useRuntimeConfig = () => ({
     tiktokClientKey: 'awh4test',
     tiktokClientSecret: 'secret',
-    tiktokRefreshToken: 'rft.test',
+    tiktokTokenFile: 'the-publisher’s',
     tiktokRenderDir: '/renders',
   });
   serverGlobals.defineEventHandler = <T,>(handler: Handler<T>) => handler;
