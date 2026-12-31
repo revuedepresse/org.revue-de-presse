@@ -319,6 +319,19 @@ const calendarToday = computed(() => {
 
 const { posts, loading, error: highlightsError, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
 
+// Tells server/plugins/page-hold.ts what this page ended up showing.
+if (import.meta.server) {
+  const event = useRequestEvent();
+  useNuxtApp().hook('app:rendered', () => {
+    const view = props.initialView ?? 'main';
+    if (!event || (view !== 'main' && view !== 'year-review')) return;
+    event.context.rdpReading =
+      view === 'main'
+        ? { day: ymd(pickedDate.value), complete: posts.value.length > 0 && !highlightsError.value }
+        : { day: `${yearReviewVariant.value?.year}-12-31`, complete: Boolean(yearReviewBundle.value) };
+  });
+}
+
 // Without this the shell shows the same line whether the day held nothing or
 // the API refused: the reader is told there was no news.
 const emptyStateKey = computed(() => props.emptyMessageKey ?? emptyMessageKeyFor(highlightsError.value));
