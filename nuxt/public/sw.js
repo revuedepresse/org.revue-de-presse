@@ -61,6 +61,7 @@ function planFor(url, origin, navigating) {
 
   const path = pathOf(url, origin);
 
+  if (path === '/.netlify/images') return { strategy: 'cache-first', store: AVATARS };
   if (KEPT.includes(path)) return { strategy: 'cache-first', store: SHELL };
   if (path.startsWith('/_nuxt/'))
     return VERSIONED ? { strategy: 'cache-first', store: ASSETS } : { strategy: 'pass', store: '' };

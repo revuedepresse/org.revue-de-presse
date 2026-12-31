@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -96,7 +97,7 @@ describe('ChartFigure — carries its own styles, no hue-only coding', () => {
     readFileSync(join(root, 'src/components/ChartFigure.vue'), 'utf8');
   // Every component's styles live in one authored sheet, which is
   // what the app serves, so the CSS assertions below read that sheet.
-  const css = () => readFileSync(join(root, 'src/styles/components.css'), 'utf8');
+  const css = () => styleSheet();
 
   it('separates bars by a pattern as well as a colour', () => {
     // Colour alone fails anyone who cannot tell these hues apart; RGAA asks

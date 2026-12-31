@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { styleSheet } from './_styles';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { readFileSync } from 'node:fs';
@@ -117,8 +118,8 @@ describe('TopicMapPlot — a reader moves a mark', () => {
   });
 });
 
-const sheet = readFileSync(join(process.cwd(), 'src/styles/components.css'), 'utf-8');
-const mapBlock = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* Checkbox */'));
+const sheet = styleSheet();
+const mapBlock = sheet.slice(sheet.indexOf('/* Topic map */'), sheet.indexOf('/* OutletStandings */'));
 
 describe('TopicMapPlot — the map under a thumb', () => {
   it('lets a finger scroll the page over the map, and holds only the marks', () => {

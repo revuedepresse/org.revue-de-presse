@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,10 +46,7 @@ describe('a source names its account, and leads to it', () => {
   });
 
   it('underlines the name with dashes, keyword or source alike', () => {
-    const sheet = readFileSync(
-      join(__dirname, '../../src/styles/components.css'),
-      'utf8',
-    );
+    const sheet = styleSheet();
     const at = sheet.indexOf('.rdp-topic-map__reading-word,');
     expect(at, 'the word and the source share a rule').toBeGreaterThan(-1);
     const rule = sheet.slice(at, sheet.indexOf('}', at) + 1);

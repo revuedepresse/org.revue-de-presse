@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,7 +54,7 @@ describe('wherever a source is named, it is its account', () => {
   });
 
   it('underlines a keyword in the table with the same dashes', () => {
-    const sheet = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const sheet = styleSheet();
     const at = sheet.indexOf('.rdp-topic-map__reading-word,');
     const rule = sheet.slice(at, sheet.indexOf('}', at) + 1);
     expect(rule, 'the table’s keyword shares the rule').toContain('[data-test=\'subject-name\']');

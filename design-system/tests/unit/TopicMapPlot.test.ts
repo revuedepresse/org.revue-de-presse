@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -155,11 +156,10 @@ describe('TopicMap — families of subjects', () => {
 });
 
 describe('TopicMap — the figure fits a 320-pixel screen', () => {
-  const sheet = join(root, 'src/styles/components.css');
-
+  
   it('keeps the direction wording out of the way at every width', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync(sheet, 'utf-8');
+    const css = styleSheet();
     // Measured in a browser at 320px: the words "en hausse" and "en baisse"
     // in a fifth column pushed the document to 356px wide. The signed figure
     // and its bar now say it, and the word is left for anyone listening.
@@ -169,7 +169,7 @@ describe('TopicMap — the figure fits a 320-pixel screen', () => {
 
   it('never breaks a subject across two lines', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync(sheet, 'utf-8');
+    const css = styleSheet();
     const subject = /\.rdp-topic-map__subject \{([^}]*)\}/.exec(css)?.[1] ?? '';
     // A name broken by a narrow screen reads as two words that are not
     // words: "agricu / lture". The table scrolls in its own box instead.
@@ -181,7 +181,7 @@ describe('TopicMap — the figure fits a 320-pixel screen', () => {
 
   it('bounds the drawing by the height it may take, not by the width', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync(sheet, 'utf-8');
+    const css = styleSheet();
     const plot = /rdp-topic-map__plot \{([^}]*)\}/.exec(css)?.[1] ?? '';
     // Width is the room the page has; height is what would push the table
     // under the fold, so that is what is capped.

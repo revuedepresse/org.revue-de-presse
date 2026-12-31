@@ -3,11 +3,12 @@
 // aimed at the label it stands in for landed on nothing — and the reader's
 // list never changed.
 
+import { styleSheet } from './_styles';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+const css = styleSheet();
 
 describe('the short label on a choice', () => {
   it('lets the pointer through to the choice it decorates', () => {

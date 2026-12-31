@@ -82,7 +82,7 @@ describe('posting it and handing it on are two rows', () => {
 
 describe('the ways are a single step apart, row to row', () => {
   it('puts the same separation between the rows as inside one', () => {
-    const sheet = readFileSync(join(__dirname, '../../src/styles/components.css'), 'utf8');
+    const sheet = styleSheet();
     const rows = sheet.indexOf('.rdp-share__ways + .rdp-share__ways {');
     expect(rows, 'the second row is pushed down').toBeGreaterThan(-1);
     expect(sheet.slice(rows, sheet.indexOf('}', rows) + 1)).toMatch(

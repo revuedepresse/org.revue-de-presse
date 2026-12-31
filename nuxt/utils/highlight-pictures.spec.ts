@@ -80,4 +80,16 @@ describe('the pictures a highlight carries', () => {
     expect(illustrationsOfStatus({ illustrations }, 'https://elsewhere.example')).toBeUndefined();
     expect(illustrationsOfStatus({ illustrations }, '')).toBeUndefined();
   });
+
+  it('offers smaller copies where the host makes them, of the network\'s pictures alone', () => {
+    const thumb = 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/one';
+    const own = 'https://pictures.example/a/one.webp';
+    const illustrations = [{ thumb }, { thumb: own }];
+
+    expect(illustrationsOfStatus({ illustrations }, 'https://pictures.example')?.[0]).not.toHaveProperty('srcset');
+    const [first, second] = illustrationsOfStatus({ illustrations }, 'https://pictures.example', true) ?? [];
+    expect(first?.srcset).toContain(`/.netlify/images?url=${encodeURIComponent(thumb)}&w=400 400w, `);
+    expect(first?.srcset).toContain(`${thumb} 1000w`);
+    expect(second).not.toHaveProperty('srcset');
+  });
 });

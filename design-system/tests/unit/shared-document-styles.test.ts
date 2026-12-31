@@ -1,3 +1,4 @@
+import { styleSheet } from './_styles';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +39,7 @@ describe('the document card lives in one stylesheet', () => {
   });
 
   it('the build serves it alongside the component blocks', () => {
-    const built = readFileSync(join(src, '../src/styles/components.css'), 'utf8');
+    const built = styleSheet();
     expect(built).toMatch(/\.rdp-document\s*\{/);
   });
 

@@ -107,6 +107,10 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The only pictures the image service may resize.
+[images]
+  remote_images = ["https://cdn\\.bsky\\.app/img/feed_thumbnail/.*"]
+
 # These cover only what Netlify's CDN serves without invoking the function;
 # a rendered page gets them from nuxt.config.ts's routeRules instead. The two
 # lists are held to the same values by utils/security-headers.spec.ts.
