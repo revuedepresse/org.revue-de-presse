@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STUDIO_TOKEN } from './support/studioToken';
 
 // Overridable so the suite can run while a preview server from another
 // checkout holds 3001: `reuseExistingServer` would otherwise hand the tests
@@ -128,6 +129,7 @@ export default defineConfig({
         NUXT_API_BASE_URL: 'http://localhost:4000',
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
         NUXT_PUBLIC_US_EDITION_ENABLED: 'true',
+        NUXT_STUDIO_TOKEN: STUDIO_TOKEN,
       },
     },
     {
