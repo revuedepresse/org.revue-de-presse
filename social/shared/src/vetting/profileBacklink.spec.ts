@@ -203,20 +203,26 @@ describe('a Threads profile linked from a publisher\u2019s page', () => {
       THREADS,
     );
 
-  it('is left to a person when nothing but the link points at it', () => {
-    expect(linking('a.journalist')).toMatchObject({ username: 'a.journalist', needsJudgement: true });
+  it.each([
+    ['nothing but the link points at it', () => linking('a.journalist')],
+    ['it only carries the outlet\u2019s name', () => linking('mediapart')],
+    ['it only carries the outlet\u2019s address', () => linking('mediapart.fr')],
+    ['it only has the handle the publisher links on Instagram', () =>
+      linking('mediapart', { siblingHandles: [{ username: 'mediapart', declaredOn: 'https://mediapart.fr/' }] })],
+    ['its own page does not name the publisher', () =>
+      linking('mediapart', {
+        backlinks: [{ username: 'mediapart', declaresWebsite: false, profileUrl: 'https://www.threads.com/@mediapart' }],
+      })],
+  ])('is left to a person when %s', (_what, verdict) => {
+    expect(verdict()).toMatchObject({ needsJudgement: true });
   });
 
   it.each([
-    ['carries the outlet\u2019s name', () => linking('mediapart')],
-    ['carries the outlet\u2019s address', () => linking('mediapart.fr')],
     ['is claimed as the publisher\u2019s own', () => linking('team.mdp', {}, true)],
     ['declares the publisher in return', () =>
       linking('team.mdp', {
         backlinks: [{ username: 'team.mdp', declaresWebsite: true, profileUrl: 'https://www.threads.com/@team.mdp' }],
       })],
-    ['has the handle the publisher links on Instagram', () =>
-      linking('team.mdp', { siblingHandles: [{ username: 'team.mdp', declaredOn: 'https://mediapart.fr/' }] })],
   ])('is accepted when it %s', (_what, verdict) => {
     expect(verdict()).toMatchObject({ official: true, needsJudgement: false });
   });

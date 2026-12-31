@@ -5,6 +5,10 @@ import { join } from 'node:path';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const RANGE_PATTERN = /^bytes=(\d*)-(\d*)$/;
 
+// A range response never carries more than this many bytes: the caller asks
+// for a window, not the whole file.
+const MAX_RANGE_BYTES = 8 * 1024 * 1024;
+
 export default defineEventHandler(async (event): Promise<ReadStream> => {
   const date = (getQuery(event).date as string | undefined) ?? '';
   if (!DATE_PATTERN.test(date)) {
@@ -32,7 +36,10 @@ export default defineEventHandler(async (event): Promise<ReadStream> => {
   }
 
   const start = requested?.start ?? 0;
-  const end = requested?.end ?? size - 1;
+  let end = requested?.end ?? size - 1;
+  if (requested && end - start + 1 > MAX_RANGE_BYTES) {
+    end = start + MAX_RANGE_BYTES - 1;
+  }
   const length = end - start + 1;
 
   if (requested) {

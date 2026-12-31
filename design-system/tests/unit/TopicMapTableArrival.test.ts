@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import TopicMapTable from '../../src/components/TopicMapTable.vue';
+
+enableAutoUnmount(afterEach);
 
 const row = (id: number, label: string) => ({
   id,
@@ -101,7 +103,7 @@ describe('arriving at a keyword the address opened', () => {
     await page.vm.$nextTick();
 
     await page.setProps({ publications: { key: 'sujet-1', posts: [] } });
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.waitFor(() => expect(asked.get('sujet-1') ?? 0).toBeGreaterThan(0));
     await page.setProps({ publications: { key: 'sujet-3', posts: [] } });
 
     await vi.waitFor(() => expect(asked.get('sujet-3') ?? 0).toBeGreaterThan(0));

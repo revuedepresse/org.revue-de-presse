@@ -2,6 +2,12 @@
 // subjects one family gathers, for one list.
 //
 // What a reader opened and no more, because the whole file is seven megabytes.
+//
+// A request is bounded three ways. It names at most MAX_SUBJECTS_PER_REQUEST
+// subjects — the widest reading the map offers today gathers 34, one outlet's
+// ties — each must be a non-negative integer, and an id the map does not hold
+// gathers nothing. The answer carries at most MAX_POSTS_PER_ANSWER posts,
+// the most travelled first.
 
 import { publisherListFromQuery } from '../../../../utils/publisher-lists';
 import {
@@ -10,15 +16,15 @@ import {
 } from '../../../../utils/topic-publications-view-model';
 import { readTopicPublications } from '../../../utils/year-review-bundle';
 
-// Several times what the busiest map draws.
-const MOST_SUBJECTS = 300;
+export const MAX_SUBJECTS_PER_REQUEST = 40;
+export const MAX_POSTS_PER_ANSWER = 5000;
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
   const named = String(query.sujets ?? '')
-    .split(',', MOST_SUBJECTS + 1)
+    .split(',', MAX_SUBJECTS_PER_REQUEST + 1)
     .filter((part) => part !== '');
-  if (named.length > MOST_SUBJECTS) {
+  if (named.length > MAX_SUBJECTS_PER_REQUEST) {
     throw createError({ statusCode: 400, statusMessage: 'Too many subjects' });
   }
   const family = [...new Set(named.map(Number))];
@@ -34,10 +40,11 @@ export default defineEventHandler(async (event) => {
   }
 
   const list = publisherListFromQuery(query.liste);
-  const posts =
+  const posts = (
     family.length > 0
       ? publicationsOfRegions(artifact, list, family)
-      : publicationsOfRegion(artifact, list, region);
+      : publicationsOfRegion(artifact, list, region)
+  ).slice(0, MAX_POSTS_PER_ANSWER);
 
   const closed = artifact.years[1] < new Date().getUTCFullYear();
   const maxAge = closed ? 31536000 : 3600;

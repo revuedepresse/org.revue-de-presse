@@ -16,7 +16,7 @@ overrides:
   # patched release on the major the tree already resolves.
   axios: ^1.20.0
   devalue: ^5.9.3
-  "js-yaml@3": ^3.15.2
+  "js-yaml@3": ^3.15.3
   "js-yaml@4": ^4.3.2
   "@babel/core": ^7.29.6
   brace-expansion: ^5.0.12
@@ -30,8 +30,10 @@ overrides:
   shell-quote: ^1.11.0
   follow-redirects: ^1.16.2
   launch-editor: ^2.14.2
-  glob: ^14.0.6
-  minimatch: ^11.0.8
+  glob: ^15.0.14
+  minimatch: ^11.0.25
+  ws: ^8.23.4
+  parse5: ^8.1.1
 
 # pnpm 11 refuses to install a lockfile entry published less than 24h ago
 # (ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION) — a quarantine against compromised

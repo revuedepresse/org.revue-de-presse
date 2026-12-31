@@ -313,6 +313,24 @@ describe('POST /api/tiktok/publish — what TikTok actually said', () => {
       statusMessage: expect.stringContaining('spam_risk_too_many_posts'),
     });
   });
+
+  it('keeps TikTok’s free-text error message in the log, not in the answer', async () => {
+    const upstream: UpstreamError = new Error('[POST] "video/init/": 403');
+    upstream.statusCode = 403;
+    upstream.data = {
+      error: { code: 'spam_risk_too_many_posts', message: 'try again later' },
+    };
+    serverGlobals.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce(CREATOR_INFO)
+      .mockRejectedValueOnce(upstream);
+
+    await expect(handingNothing(await handler())).rejects.toMatchObject({
+      statusCode: 502,
+      statusMessage: expect.not.stringContaining('try again later'),
+    });
+  });
 });
 
 describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', () => {

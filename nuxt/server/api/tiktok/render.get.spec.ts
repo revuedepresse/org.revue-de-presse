@@ -87,6 +87,19 @@ describe('GET /api/tiktok/render', () => {
     expect(setHeaders['content-length']).toBe('10');
   });
 
+  it('caps a range larger than the maximum chunk', async () => {
+    headers.range = `bytes=0-${SIZE - 1}`;
+
+    await asking();
+
+    expect(setHeaders['content-range']).toBe(`bytes 0-${8 * 1024 * 1024 - 1}/${SIZE}`);
+    expect(setHeaders['content-length']).toBe(String(8 * 1024 * 1024));
+    expect(createReadStream).toHaveBeenCalledWith('/renders/2026-12-12.mp4', {
+      start: 0,
+      end: 8 * 1024 * 1024 - 1,
+    });
+  });
+
   it('refuses a range that starts past the end', async () => {
     headers.range = `bytes=${SIZE + 5}-`;
 
