@@ -47,6 +47,39 @@ const NOT_THE_SOURCE = [
   '**/app',
   '**/.turbo',
   '**/coverage',
+  '.claude/worktrees',
+  'tmp',
+];
+
+// What the browser suite answers without: nothing it builds, serves or reads
+// is in here, so a push that changes only this is answered from the last run.
+// The site's build takes one module from the publisher. Another one it came
+// to need would fail that build by name.
+const NOT_FOR_THE_BROWSER = [
+  '**/node_modules',
+  '**/.nuxt',
+  '**/.output',
+  '**/dist',
+  '**/test-results',
+  '**/playwright-report',
+  '**/.git',
+  '**/android',
+  '**/app',
+  '**/.turbo',
+  '**/coverage',
+  '.claude',
+  '.dagger',
+  '.github',
+  'scripts',
+  'tmp',
+  'var',
+  'README.md',
+  'ACCESSIBILITY-GRID.md',
+  'LICENSE',
+  'Makefile',
+  'skills-lock.json',
+  'social/**',
+  '!social/tiktok/src/tiktok/rewriteEnvLine.ts',
 ];
 
 // A workspace, the test script it answers to — nuxt and addresses run vitest
@@ -236,7 +269,7 @@ export class Ci {
    * make a figure read the same on two machines.
    */
   @func()
-  async browserSuite(@argument({ ignore: NOT_THE_SOURCE }) source: Directory): Promise<string> {
+  async browserSuite(@argument({ ignore: NOT_FOR_THE_BROWSER }) source: Directory): Promise<string> {
     return (
       dag
         .container()
@@ -284,6 +317,14 @@ export class Ci {
         ])
         .stdout()
     );
+  }
+
+  /** The files the browser suite is given, and so the ones that make it run again. */
+  @func()
+  async browserSource(
+    @argument({ ignore: NOT_FOR_THE_BROWSER }) source: Directory,
+  ): Promise<string> {
+    return (await source.glob('**/*')).filter((one) => !one.endsWith('/')).join('\n');
   }
 
   /** What the image holds, so a run can say rather than assume. */
