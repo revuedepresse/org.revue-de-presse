@@ -15,6 +15,9 @@ describe('where the flag lands', () => {
     ['/fr-FR/en-direct', 'en-US', '/en-US/live'],
     ['/en-US', 'fr-FR', '/fr-FR'],
     ['/fr-FR', 'en-US', '/en-US'],
+    ['/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026', 'en-US', '/en-US/2026-12-26/news-of-saturday-december-26-2026'],
+    ['/en-US/2026-12-26/news-of-saturday-december-26-2026', 'fr-FR', '/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026'],
+    ['/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026.md', 'en-US', '/en-US/2026-12-26/news-of-saturday-december-26-2026.md'],
   ];
 
   for (const [from, to, expected] of crossings) {
@@ -24,7 +27,7 @@ describe('where the flag lands', () => {
   }
 
   it('never lands on a prefixless address, whatever page it starts from', () => {
-    const pages = ['/en-US/live', '/en-US/sources', '/en-US/support', '/en-US/contact'];
+    const pages = ['/en-US/live', '/en-US/sources', '/en-US/support', '/en-US/contact', '/en-US/2026-12-26/news-of-saturday-december-26-2026'];
 
     for (const page of pages) {
       const landed = counterpartPath(page, 'fr-FR');

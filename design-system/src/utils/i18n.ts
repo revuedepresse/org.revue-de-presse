@@ -1,6 +1,7 @@
 import frFR from '../locales/fr-FR.json';
 import enGB from '../locales/en-GB.json';
 import enUS from '../locales/en-US.json';
+import { ref } from 'vue';
 
 export type Locale = 'fr-FR' | 'en-GB' | 'en-US';
 
@@ -12,7 +13,11 @@ const dicts: Record<Locale, Record<string, string>> = {
 
 import type { AsyncLocalStorage } from 'node:async_hooks';
 
-let currentLocale: Locale = 'fr-FR';
+// The fallback itself, reactive: the shell stays mounted when a reader
+// changes edition, and a plain variable would leave every t() read keeping
+// the language of the last full load. One bundle instantiates this module
+// once, so a module-level ref is the one locale all its readers share.
+const currentLocale = ref<Locale>('fr-FR');
 
 // Scoped to one rendering, since a server process renders many at once;
 // currentLocale is only the fallback. Held on globalThis so every bundle
@@ -52,22 +57,22 @@ export function perRenderingStore(): AsyncLocalStorage<Locale> | undefined {
 }
 
 export function setLocale(locale: Locale): void {
-  currentLocale = locale;
+  currentLocale.value = locale;
 }
 
 export function getLocale(): Locale {
-  return perRenderingStore()?.getStore() ?? currentLocale;
+  return perRenderingStore()?.getStore() ?? currentLocale.value;
 }
 
 export function withLocale<T>(locale: Locale, run: () => T): T {
   const store = perRenderingStore();
   if (store === undefined) {
-    const was = currentLocale;
-    currentLocale = locale;
+    const was = currentLocale.value;
+    currentLocale.value = locale;
     try {
       return run();
     } finally {
-      currentLocale = was;
+      currentLocale.value = was;
     }
   }
 
