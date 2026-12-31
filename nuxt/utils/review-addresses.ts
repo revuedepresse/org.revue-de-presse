@@ -1,4 +1,5 @@
 import { SITE_ORIGIN, yearReviewHtmlPathFor, type YearReviewVariant } from './addresses';
+import { isHolder } from './holder-names';
 import { openedInAddress } from './opened-in-address';
 import { periodFromQuery } from './timeline-address';
 
@@ -49,6 +50,30 @@ export const reviewAddressPath = (address: ReviewAddress): string => {
 export const canonicalForReviewAddress = (address: ReviewAddress): string =>
   `${SITE_ORIGIN}${reviewAddressPath(address)}`;
 
+/** The part of the map that says what can be opened on it. */
+export type HeldMap = {
+  lists: readonly {
+    map: {
+      regions: readonly { label: string }[];
+      outlets?: readonly { handle: string }[];
+    };
+  }[];
+};
+
+/** What a map holds, of the things an address can say are open. */
+export const heldBy =
+  (held: HeldMap | null | undefined) =>
+  ({ kind, name }: Opened): boolean => {
+    if (kind === 'detenteur') return isHolder(name);
+
+    const map = held?.lists[0]?.map;
+    if (map === undefined) return false;
+
+    return kind === 'sujet'
+      ? map.regions.some((region) => region.label === name)
+      : (map.outlets?.some((outlet) => outlet.handle === name) ?? false);
+  };
+
 const READINGS: Reading[] = ['chronologie', 'carte', 'sujets'];
 
 const readingOf = (said: unknown): Reading | undefined =>
@@ -64,11 +89,13 @@ const periodOf = (query: Record<string, unknown>): Period | undefined => {
 /**
  * The view of the review an address names, read the way the page reads it,
  * so the head a reader is served and the address the sitemap advertises are
- * the same thing rather than two descriptions that drift apart.
+ * the same thing rather than two descriptions that drift apart. What it opens
+ * is named only where the map holds it: an address is anyone's to write.
  */
 export const reviewAddressFrom = (
   variant: YearReviewVariant,
   query: Record<string, unknown>,
+  holds: (opened: Opened) => boolean,
 ): ReviewAddress => {
   const address: ReviewAddress = { year: variant.year, list: variant.list };
   const tab = readingOf(query.onglet);
@@ -77,7 +104,7 @@ export const reviewAddressFrom = (
 
   if (tab !== undefined) address.tab = tab;
   if (period !== undefined) address.period = period;
-  if (opened !== undefined) address.opened = opened;
+  if (opened !== undefined && holds(opened)) address.opened = opened;
 
   return address;
 };
