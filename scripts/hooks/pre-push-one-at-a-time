@@ -1,0 +1,24 @@
+# Sourced by the hook. The worktrees of one repository share one engine, and
+# they share a git directory too: the lock lives there.
+#
+# The lock is the kernel's, on a descriptor this shell keeps open and its
+# children inherit. It goes when the last of them does, killed or not.
+
+one_at_a_time() {
+  local lock
+  lock="$(git rev-parse --path-format=absolute --git-common-dir)/pre-push.lock"
+
+  command -v perl > /dev/null 2>&1 || {
+    printf '\n  note: no perl here to hold a lock with; not taking turns\n'
+    return 0
+  }
+
+  exec 9>> "${lock}" || return 0
+
+  if ! perl -e 'use Fcntl ":flock"; open(my $l, ">&=", 9) or exit 1; flock($l, LOCK_EX | LOCK_NB) or exit 1'; then
+    printf '\n▸ waiting for another push to finish its checks: %s\n' "$(cat "${lock}" 2>/dev/null)"
+    perl -e 'use Fcntl ":flock"; open(my $l, ">&=", 9) or exit 1; flock($l, LOCK_EX) or exit 1' || return 0
+  fi
+
+  printf '%s, since %s\n' "$(git rev-parse --abbrev-ref HEAD)" "$(date '+%H:%M')" > "${lock}"
+}

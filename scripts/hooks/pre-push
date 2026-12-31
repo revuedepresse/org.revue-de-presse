@@ -83,6 +83,12 @@ abreast_of_base() {
 
 abreast_of_base || exit 1
 
+source "${BASH_SOURCE[0]%/*}/pre-push-one-at-a-time"
+one_at_a_time
+
+# Asked again: the base may have moved while this push waited.
+abreast_of_base || exit 1
+
 contained() {
   printf "\n▸ the workspaces and the build, in the build's own image\n"
   DAGGER_NO_NAG=1 dagger call all --source=. || failed+=('dagger · workspaces and build')
