@@ -57,8 +57,8 @@ export function authorizeUrl(params: {
 }
 
 /**
- * Reads the code out of whatever was pasted: the whole callback URL, the
- * query string alone, or the bare code. Threads appends `#_` to the
+ * Reads the code out of whatever was pasted: the whole callback URL or the
+ * query string alone. Threads appends `#_` to the
  * redirect, which never reaches the server but is visible in the address
  * bar, so it is stripped here rather than left to fail the exchange.
  */
@@ -85,11 +85,17 @@ export function extractCode(pasted: string): { code: string; state?: string } {
     return { code: code.replace(/#_$/, ''), state: params.get('state') ?? undefined };
   }
 
-  if (/^[\w-]+$/.test(trimmed)) {
-    return { code: trimmed };
+  throw new Error('no code found in what was pasted');
+}
+
+/** The code a callback carries, once it carries the state it was asked with. */
+export function codeAnswering(pasted: string, expected: string | undefined): string {
+  const { code, state } = extractCode(pasted);
+  if (expected === undefined || state !== expected) {
+    throw new Error('the callback does not carry the state this authorization was asked with');
   }
 
-  throw new Error('no code found in what was pasted');
+  return code;
 }
 
 export async function exchangeCode(params: {
