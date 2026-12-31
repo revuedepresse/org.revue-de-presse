@@ -28,6 +28,7 @@ import {
   seeded,
   type Random,
 } from '../src/studio/pacing.ts';
+import { runWith } from '../src/studio/runCommand.ts';
 
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
@@ -215,7 +216,7 @@ async function main(): Promise<number> {
   }
 
   await typeOut(random, 'make bootstrap-complete CALLBACK="…"');
-  await run(`pnpm --silent bootstrap -- --complete ${JSON.stringify(callback)}`);
+  await runWith('pnpm', ['--silent', 'bootstrap', '--', '--complete', callback]);
   marks.authorization = [authFrom, since()];
 
   const basicFrom = since();
