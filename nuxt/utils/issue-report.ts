@@ -56,3 +56,33 @@ export const issueFrom = (source: IssueSource, seen: IssueSeen): Issue => {
     viewport: `${seen.viewport.width}×${seen.viewport.height}`,
   };
 };
+
+/** The most one report may weigh, and the log that gathers them, in bytes. */
+export const MOST_REPORTED = 32 * 1024;
+export const MOST_LOGGED = 10 * 1024 * 1024;
+
+const KINDS: readonly IssueKind[] = ['error', 'rejection', 'warning'];
+
+const textOf = (value: unknown): string => (typeof value === 'string' ? cut(value) : '');
+
+/** The report a request carries: what a report holds, and nothing beside it. */
+export const issueReceived = (body: unknown): Issue | undefined => {
+  if (typeof body !== 'object' || body === null) return undefined;
+
+  const said = new Map<string, unknown>(Object.entries(body));
+  const kind = KINDS.find((known) => known === said.get('kind'));
+  if (kind === undefined) return undefined;
+
+  const name = textOf(said.get('name'));
+  const stack = textOf(said.get('stack'));
+  return {
+    kind,
+    message: textOf(said.get('message')),
+    ...(name === '' ? {} : { name }),
+    ...(stack === '' ? {} : { stack }),
+    at: textOf(said.get('at')),
+    page: textOf(said.get('page')),
+    agent: textOf(said.get('agent')),
+    viewport: textOf(said.get('viewport')),
+  };
+};

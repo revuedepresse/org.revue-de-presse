@@ -9,6 +9,7 @@ const getItem = vi.fn(async (key: string) => store.get(key) ?? null);
 vi.stubGlobal('useStorage', () => ({ getItem }));
 
 const {
+  forgetArtifacts,
   readYearReviewBundle,
   readComparisonGrid,
   readYearThemes,
@@ -20,6 +21,7 @@ const {
 describe('readYearReviewBundle', () => {
   beforeEach(() => {
     store.clear();
+    forgetArtifacts();
     getItem.mockClear();
   });
 
@@ -51,6 +53,7 @@ describe('readYearReviewBundle', () => {
 describe('readComparisonGrid', () => {
   beforeEach(() => {
     store.clear();
+    forgetArtifacts();
     getItem.mockClear();
   });
 
@@ -80,6 +83,7 @@ describe('readComparisonGrid', () => {
 describe('readYearThemes', () => {
   beforeEach(() => {
     store.clear();
+    forgetArtifacts();
     getItem.mockClear();
   });
 
@@ -109,6 +113,7 @@ describe('readTopicMap', () => {
 
   beforeEach(() => {
     store.clear();
+    forgetArtifacts();
     getItem.mockClear();
   });
 
@@ -130,5 +135,32 @@ describe('readTopicMap', () => {
   it('returns undefined rather than throwing when the asset is not valid JSON', async () => {
     store.set(TOPIC_MAP_ASSET_KEY, '{ not json');
     await expect(readTopicMap()).resolves.toBeUndefined();
+  });
+});
+
+describe('an artifact read once', () => {
+  beforeEach(() => {
+    store.clear();
+    forgetArtifacts();
+    getItem.mockClear();
+  });
+
+  it('is not read again', async () => {
+    store.set(YEAR_THEMES_ASSET_KEY, { years: [2025, 2026], lists: [] });
+    const first = await readYearThemes();
+    expect(await readYearThemes()).toBe(first);
+    expect(getItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('is merged once too', async () => {
+    store.set(TOPIC_MAP_ASSET_KEY, { years: [2025, 2026], lists: [] });
+    const first = await readTopicMap();
+    expect(await readTopicMap()).toBe(first);
+  });
+
+  it('is asked for again while it is missing', async () => {
+    expect(await readYearThemes()).toBeUndefined();
+    store.set(YEAR_THEMES_ASSET_KEY, { years: [2025, 2026], lists: [] });
+    expect(await readYearThemes()).toBeDefined();
   });
 });
