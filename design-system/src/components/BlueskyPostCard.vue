@@ -217,7 +217,7 @@ if (matched.charAt(0) === '@') {
     value: matched,
     href: ''
   });
-} else if (matched.charAt(0) === 'h') {
+} else if (/^https?:\/\//i.test(matched)) {
   const trimmed = matched.replace(/[.,;:!?)]+$/, '');
   const trailing = matched.length - trimmed.length;
   out.push({
