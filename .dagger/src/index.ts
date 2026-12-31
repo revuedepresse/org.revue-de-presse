@@ -47,6 +47,13 @@ const NOT_THE_SOURCE = [
   '**/app',
   '**/.turbo',
   '**/coverage',
+  // Local sessions keep their checkouts under .claude/worktrees, and none of
+  // it belongs to the tree a push carries: they are other working copies,
+  // with their own installed trees and build outputs. Uploading them made the
+  // context tens of megabytes, and their churn changed the digest whenever a
+  // session touched its own worktree, so a cached answer missed for a reason
+  // nothing pushed had changed.
+  '**/.claude',
 ];
 
 // A workspace, the test script it answers to — nuxt and addresses run vitest
