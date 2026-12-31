@@ -41,12 +41,30 @@ describe('counterpartPath', () => {
     expect(counterpartPath('/en-US/sitemap', 'fr-FR')).toBe('/fr-FR/plan-du-site');
   });
 
-  // A dated address spells its day in the edition's own language, so it has no
-  // counterpart derivable from the address. Answering the home page is the
-  // promise: never a day that does not exist.
+  it('carries a dated day across, on the other edition’s own list and in its own words', () => {
+    expect(counterpartPath('/2026-12-26/actualites-du-samedi-26-decembre-2026', 'en-US')).toBe('/en-US/2026-12-26/news-of-saturday-december-26-2026');
+    expect(counterpartPath('/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026', 'en-US')).toBe('/en-US/2026-12-26/news-of-saturday-december-26-2026');
+    expect(counterpartPath('/en-US/2026-12-26/news-of-saturday-december-26-2026', 'fr-FR')).toBe('/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026');
+  });
+
+  it('carries the day’s ranking across as the other edition spells it, on its own list', () => {
+    // A French list has no US counterpart: the day is read on the US list.
+    expect(counterpartPath('/fr-FR/2025-10-02/actualites-du-jeudi-2-octobre-2025/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure', 'en-US')).toBe('/en-US/2025-10-02/news-of-thursday-october-2-2025/first-measure');
+    expect(counterpartPath('/en-US/2025-10-02/news-of-thursday-october-2-2025/first-measure', 'fr-FR')).toBe('/fr-FR/2025-10-02/actualites-du-jeudi-2-octobre-2025/premiere-mesure');
+  });
+
+  it('carries the Markdown variant across as Markdown', () => {
+    expect(counterpartPath('/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026.md', 'en-US')).toBe('/en-US/2026-12-26/news-of-saturday-december-26-2026.md');
+    expect(counterpartPath('/en-US/2026-12-26/news-of-saturday-december-26-2026.md', 'fr-FR')).toBe('/fr-FR/2026-12-26/actualites-du-samedi-26-decembre-2026.md');
+  });
+
+  // The one guard: a day before the other edition's list started has no page
+  // there. Answering the home page is the promise: never a day that does not
+  // exist.
   it('answers the home page for an address it cannot map', () => {
-    expect(counterpartPath('/2026-12-26/actualites-du-samedi-26-decembre-2026', 'en-US')).toBe('/en-US');
-    expect(counterpartPath('/en-US/2026-12-26/news-of-saturday-december-26-2026', 'fr-FR')).toBe('/fr-FR');
+    // Every list started on 2025-03-04; a day before that exists in neither edition.
+    expect(counterpartPath('/fr-FR/2025-03-01/actualites-du-samedi-1-mars-2025', 'en-US')).toBe('/en-US');
+    expect(counterpartPath('/en-US/2025-03-01/news-of-saturday-march-1-2025', 'fr-FR')).toBe('/fr-FR');
     // The Coop-médias letter exists in one edition only: no counterpart.
     expect(counterpartPath('/fr-FR/lettre-quotidienne-coop-medias', 'en-US')).toBe('/en-US');
   });

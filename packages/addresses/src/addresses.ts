@@ -9,8 +9,9 @@
 // Pure TS, no Vue/Nuxt deps: nuxt.config.ts reaches this through
 // sitemap/build-urls.ts.
 
-import { formatYmd, setTimezone } from './dates';
+import { dateFromYmd, formatYmd, setTimezone } from './dates';
 import {
+  firstDayOf,
   listFromSlug,
   publisherListFromQuery,
   slugForList,
@@ -25,7 +26,7 @@ import {
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
 // straight back to production: navigation leaves the environment under test.
-import { DEFAULT_LOCALE, defaultListForLocale, editionHome, editionRoot, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, rankingFromSegment, rankingSegment, segmentsFor, type Locale } from './editions';
+import { DEFAULT_LOCALE, defaultListForLocale, editionHome, editionRoot, listForEdition, localeForList, localeFromPrefix, localizeDateIn, pageForSegment, pathForPage, rankingFromSegment, rankingSegment, segmentsFor, type Locale } from './editions';
 
 export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
 
@@ -303,11 +304,14 @@ export const datedPathIsWellFormed = (path: string): boolean => {
 // The same page in the other edition, for the edition switch.
 //
 // Every page with a name of its own is carried across by that name, so a
-// reader who switches stays where they were. A dated highlights address
-// spells its day in the edition's own language and word order, so it has no
-// counterpart that can be derived from the address alone; rather than guess
-// at one and land the reader on a day that does not exist, it answers the
-// other edition's home page.
+// reader who switches stays where they were. A dated highlights address is
+// carried across too: its day, list and ranking sit in segments this module
+// reads back, so the same day is answered on the list the target edition
+// publishes — a list belongs to one edition only, so the source list never
+// crosses — spelled in that edition's own words. The one guard is the
+// list's first day: a day the other edition never collected has no page
+// there, and the switch answers its home page rather than land on a day
+// that does not exist.
 export const counterpartPath = (path: string, target: Locale): string => {
   const { locale, rest } = splitEdition(path);
 
@@ -320,6 +324,18 @@ export const counterpartPath = (path: string, target: Locale): string => {
 
   if (head === '') {
     return home;
+  }
+
+  const dated = parseDatedPath(path);
+  if (dated !== undefined) {
+    const list = listForEdition(target, dated.list);
+    const day = dateFromYmd(dated.day);
+    if (day === undefined || day.getTime() < firstDayOf(list).getTime()) {
+      return home;
+    }
+    const variant: DayVariant = { day: dated.day, list };
+    if (dated.ranking !== undefined) variant.ranking = dated.ranking;
+    return dated.markdown ? markdownPathFor(variant) : htmlPathFor(variant);
   }
 
   const page = pageForSegment(head, locale);
