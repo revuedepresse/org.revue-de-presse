@@ -35,9 +35,10 @@ const wholeQuery = (query: Record<string, unknown>): string => {
 // publishes it: the pages live under it and answer unprefixed by alias.
 const PREFIX = `/${prefixForLocale(DEFAULT_LOCALE, true)}`;
 
-// The newsletters answer to no segment in the table: their signup names the
-// French lists, so they exist in one edition only.
-const NEWSLETTERS = ['lettre-quotidienne', 'lettre-quotidienne-coop-medias'];
+// The Coop-médias letter answers to no segment in the table: it exists in
+// one edition only, so it is named here to move under the prefix all the
+// same. The daily letter is carried by the table itself.
+const NEWSLETTERS = ['lettre-quotidienne-coop-medias'];
 
 // Addresses that belong to no edition. The Bluesky three are registered with
 // that service as they stand — the client metadata URL is the client id — and
