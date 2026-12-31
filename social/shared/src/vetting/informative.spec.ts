@@ -47,8 +47,17 @@ describe('withholding a verdict a run cannot justify', () => {
     ).toBe(false);
   });
 
-  it('reports a publisher whose pages could not be read at all', () => {
-    expect(withholdsVerdict(evidence({ pagesRead: [], pagesNamedPublisher: false }))).toBe(false);
+  it('withholds when none of a publisher\u2019s pages could be read', async () => {
+    const gathered = await gatherTikTok('thehill.com', async () => new Response('', { status: 503 }));
+
+    expect(gathered.pagesRead).toEqual([]);
+    expect(withholdsVerdict(gathered)).toBe(true);
+  });
+
+  it('reports a publisher that has no site to read', () => {
+    expect(
+      withholdsVerdict(evidence({ website: null, pagesRead: [], pagesNamedPublisher: false })),
+    ).toBe(false);
   });
 
   it('withholds for a bot challenge served with 200', async () => {

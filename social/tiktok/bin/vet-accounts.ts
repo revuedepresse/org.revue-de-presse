@@ -123,7 +123,9 @@ async function record(
   for (const { proposal, evidence } of withheld) {
     logger.warn(
       { publisher: proposal.publisherHandle, pagesRead: evidence.pagesRead.length },
-      'its pages answered but named neither the publisher nor an account; nothing recorded',
+      evidence.pagesRead.length === 0
+        ? 'none of its pages could be read; nothing recorded'
+        : 'its pages answered but named neither the publisher nor an account; nothing recorded',
     );
   }
 
