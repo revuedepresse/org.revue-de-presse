@@ -70,7 +70,7 @@ describe('sources of each publisher list', () => {
   it('gives every source a Bluesky avatar and a curated name', () => {
     for (const list of ['fr', 'medias-societaires-coop-medias', 'fr-coop-medias']) {
       for (const row of sourcesOf(list).roster) {
-        expect(row.avatar).toMatch(/^https:\/\/cdn\.bsky\.app\/img\/avatar\//);
+        expect(row.avatar).toMatch(/^https:\/\/cdn\.bsky\.app\/img\/avatar_thumbnail\//);
         expect(row.displayName).not.toMatch(/\.bsky\.social$/);
       }
     }
