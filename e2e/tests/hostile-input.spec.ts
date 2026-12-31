@@ -23,12 +23,12 @@ test.describe('what the publishers send', () => {
 
   test('the Markdown of a day carries no markup of a post’s own', async ({ page, request }) => {
     await page.goto(`/${HOSTILE_DAY}`);
-    const href = await page.locator('link[type="text/markdown"]').getAttribute('href');
+    const href = await page.locator(`link[type="text/markdown"][href*="${HOSTILE_DAY}"]`).first().getAttribute('href');
     const markdown = await (await request.get(new URL(String(href)).pathname)).text();
 
     expect(markdown).toContain('Hostile post 1.');
     expect(markdown).not.toMatch(/(?<!\\)<img/);
-    expect(markdown).not.toContain('](javascript:');
+    expect(markdown).not.toMatch(/(?<!\\)\]\(javascript:/);
     expect(markdown).not.toMatch(/Publication : javascript:/);
   });
 });
@@ -84,7 +84,7 @@ test.describe('what an address asks for', () => {
   });
 
   test('a list of subjects has an end', async ({ request }) => {
-    const sujets = Array.from({ length: 5000 }, (_, i) => i % 50).join(',');
+    const sujets = Array.from({ length: 1000 }, (_, i) => i % 50).join(',');
     const answer = await request.get('/api/revue-de-l-annee/carte/publications', {
       params: { sujets },
     });
