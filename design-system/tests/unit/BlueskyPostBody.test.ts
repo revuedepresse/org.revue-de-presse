@@ -31,8 +31,9 @@ describe('a card says only what it knows of when a post was written', () => {
     expect(stamp).not.toContain('·');
   });
 
-  it('states the hour when the post carries one', () => {
+  it('states the hour when the post carries one', async () => {
     const page = mount(BlueskyPostCard, { props: { post: written({}) } });
+    await page.vm.$nextTick();
     expect(page.find('.rdp-bsky-post__timestamp').text()).toContain('00:00');
   });
 });
