@@ -54,4 +54,18 @@ describe('a post card before the browser takes over', () => {
   it('states a size for a picture whose own is unknown', async () => {
     expect(await render({ post })).toContain('width="1000" height="524"');
   });
+
+  it('offers smaller copies, and falls back to the picture itself when one fails', async () => {
+    const [picture] = post.illustrations ?? [];
+    const srcset = '/small?w=400 400w, https://cdn.bsky.app/a 1000w';
+    const illustrations = picture ? [{ ...picture, srcset }] : [];
+    const card = mount(BlueskyPostCard, { props: { post: { ...post, illustrations } } });
+    const shown = card.find('[data-test="illustrations"] img');
+    expect(shown.attributes('srcset')).toBe(srcset);
+
+    await shown.trigger('error');
+
+    expect(shown.attributes('srcset')).toBeUndefined();
+    expect(shown.attributes('src')).toBe('https://cdn.bsky.app/a');
+  });
 });

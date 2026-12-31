@@ -149,6 +149,8 @@ export default defineNuxtConfig({
       // addresses the API gave us, which answer today and are nobody's
       // promise.
       illustrationsBaseUrl: process.env.NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL ?? '',
+      // Whether the host resizes pictures at /.netlify/images.
+      resizesPictures: process.env.NETLIFY === 'true',
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',

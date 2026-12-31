@@ -75,6 +75,8 @@ export type BlueskyPost = {
     blur?: string;
     width?: number;
     height?: number;
+    // Smaller copies, for a browser to choose from.
+    srcset?: string;
   }[];
   // True when the source states the day a post was written and not the hour:
   // the card then says the day alone rather than an hour it does not know.

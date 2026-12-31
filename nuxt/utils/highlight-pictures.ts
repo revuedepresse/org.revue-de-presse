@@ -21,6 +21,7 @@ export type CardPicture = {
   kind: 'picture' | 'link';
   width?: number;
   height?: number;
+  srcset?: string;
 };
 
 const CDN = 'https://cdn.bsky.app';
@@ -44,10 +45,24 @@ const shapeOf = (picture: ServedPicture): { width?: number; height?: number } =>
     : {};
 };
 
-const pictureOf = (picture: ServedPicture, ownCopies: string): CardPicture | undefined => {
+const RESIZABLE = `${CDN}/img/feed_thumbnail/`;
+const WIDTHS = [400, 600, 800];
+
+/** Smaller copies of a picture, made by the host's image service. */
+export const resizedCopies = (address: string): string | undefined =>
+  address.startsWith(RESIZABLE)
+    ? [
+        ...WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width} ${width}w`),
+        `${address} 1000w`,
+      ].join(', ')
+    : undefined;
+
+const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean): CardPicture | undefined => {
   const { thumb, full, alt, kind } = picture;
 
   if (!isServed(thumb, ownCopies)) return undefined;
+
+  const srcset = resizes ? resizedCopies(thumb) : undefined;
 
   return {
     src: thumb,
@@ -55,19 +70,21 @@ const pictureOf = (picture: ServedPicture, ownCopies: string): CardPicture | und
     alt: typeof alt === 'string' ? alt : '',
     kind: kind === 'link' ? 'link' : 'picture',
     ...shapeOf(picture),
+    ...(srcset ? { srcset } : {}),
   };
 };
 
 export const illustrationsOfStatus = (
   item: { illustrations?: unknown },
   ownCopies = '',
+  resizes = false,
 ): CardPicture[] | undefined => {
   const { illustrations } = item;
 
   if (!Array.isArray(illustrations) || illustrations.length === 0) return undefined;
 
   const shown = illustrations
-    .map((picture) => pictureOf(picture as ServedPicture, ownCopies))
+    .map((picture) => pictureOf(picture as ServedPicture, ownCopies, resizes))
     .filter((picture): picture is CardPicture => picture !== undefined);
 
   return shown.length === 0 ? undefined : shown;

@@ -67,7 +67,11 @@
         "
       >
         <img
+          ref="pictures"
           :src="illustration.src"
+          :srcset="unresized.has(illustration.src) ? undefined : illustration.srcset"
+          :sizes="illustration.srcset && !unresized.has(illustration.src) ? pictureSizes : undefined"
+          @error="keepWhole(illustration.src)"
           :alt="illustration.alt"
           :width="illustration.width ?? 1000"
           :height="illustration.height ?? 524"
@@ -143,6 +147,16 @@ const faceShown = ref(false);
 
 const face = ref<HTMLImageElement | null>(null);
 
+// A resized copy that fails gives way to the picture itself.
+const pictures = ref<HTMLImageElement[]>([]);
+const unresized = ref(new Set<string>());
+const keepWhole = (src: string) => { unresized.value.add(src); };
+const pictureSizes = computed(() =>
+  (props.post.illustrations?.length ?? 0) > 1
+    ? '(min-width: 40rem) 270px, 45vw'
+    : '(min-width: 40rem) 540px, 90vw',
+);
+
 // The edition's zone until the card is mounted, then the reader's own: the
 // server and the first render in the browser have to write the same hour.
 const zone = ref<string | undefined>(homeTimeZone(props.locale ?? getLocale()));
@@ -153,6 +167,10 @@ onMounted(() => {
   // that has been and gone: ask the element instead of waiting for it.
   if (face.value?.complete && face.value.naturalWidth > 0) faceShown.value = true;
   zone.value = undefined;
+  pictures.value.forEach((picture) => {
+    const src = picture.getAttribute('src');
+    if (src !== null && picture.currentSrc !== '' && picture.complete && picture.naturalWidth === 0) keepWhole(src);
+  });
 });
 
 const faceInitial = computed(() => (props.post.authorName.trim()[0] ?? '?').toUpperCase());
