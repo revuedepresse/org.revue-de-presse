@@ -262,7 +262,23 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     expect(body.statuses[0].screen_name).toBe('lemonde.fr');
     expect(body.statuses[0].publication_id).toBe('pub-1');
     expect(body.statuses[0].status.screen_name).toBe('lemonde.fr');
-    expect(body.version).toMatch(/^v6\./);
+    expect(body).not.toHaveProperty('version');
+  });
+
+  it('names the version of the API that answered, as the API states it', async () => {
+    serverGlobals.$fetch = vi.fn(async (_url: string, opts: { onResponse?: (context: { response: Response }) => void }) => {
+      opts.onResponse?.({ response: new Response(null, { headers: { 'x-api-version': 'v12.3.4' } }) });
+      return makeHydraBody([]);
+    });
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'b'),
+    }));
+
+    const handler = (await import('./highlights.get')).default;
+    const body = await handingBody(handler, makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01' }));
+
+    expect(body.version).toBe('v12.3.4');
   });
 
   it('retries once with refreshed token on 401', async () => {

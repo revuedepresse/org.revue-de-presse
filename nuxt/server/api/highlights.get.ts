@@ -122,9 +122,15 @@ export default defineEventHandler(async (event) => {
     url.searchParams.set('ranking', ranking);
   }
 
+  // Said by the API with each reading, so it is always the one that answered.
+  let version: string | undefined;
+
   const callOnce = async (token: string) =>
     $fetch<HydraCollection<HydraHighlight>>(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
+      onResponse: ({ response }) => {
+        version = response.headers.get('x-api-version') ?? undefined;
+      },
     });
 
   const read = async (): Promise<HydraCollection<HydraHighlight>> => {
@@ -156,7 +162,7 @@ export default defineEventHandler(async (event) => {
   // walking the archive stops turning one pass into thousands of upstream
   // calls. Today's reading is still being measured, so it is held briefly.
   // So is a settled day without posts, which may be a fault upstream.
-  const reading = adaptHydraToLegacyShape(body);
+  const reading = adaptHydraToLegacyShape(body, version);
   if (startDate === endDate) {
     const cacheControl = reading.statuses.length > 0 ? cacheControlFor(startDate) : BRIEF_CACHE_CONTROL;
     setResponseHeader(event, 'cache-control', cacheControl);
@@ -183,10 +189,10 @@ const legacyStatusOf = (h: HydraHighlight) => ({
 
 type LegacyStatus = ReturnType<typeof legacyStatusOf>;
 
-function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>): {
+function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>, version?: string): {
   aggregates: never[];
   statuses: (LegacyStatus & { status: LegacyStatus })[];
-  version: string;
+  version?: string;
 } {
   const members = body['hydra:member'] ?? body.member ?? [];
 
@@ -197,6 +203,6 @@ function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>): {
       // Legacy parity: client code may access status.status (self-reference).
       return { ...status, status };
     }),
-    version: 'v6.0.0',
+    ...(version === undefined ? {} : { version }),
   };
 }
