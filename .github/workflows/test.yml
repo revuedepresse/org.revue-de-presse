@@ -34,18 +34,31 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Whether the push already ran this
+        id: push
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE"
+          git show "$BASE:scripts/hooks/checks-cover" > "$RUNNER_TEMP/checks-cover" 2>/dev/null \
+            && bash "$RUNNER_TEMP/checks-cover" "$BASE" 'workspaces and build' \
+            && echo 'covered=yes' >> "$GITHUB_OUTPUT" || true
       - name: Install Dagger
+        if: steps.push.outputs.covered != 'yes'
         # Pinned to the release the module records in dagger.json: the CLI
         # provisions the engine, and a CLI older than the module cannot.
         run: |
           curl -fsSL https://dl.dagger.io/dagger/install.sh \
             | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
       - name: What the image holds
+        if: steps.push.outputs.covered != 'yes'
         run: dagger call versions --published="$BASE_IMAGE"
         env:
           DAGGER_NO_NAG: '1'
           BASE_IMAGE: ${{ vars.CI_BASE_IMAGE }}
       - name: The workspaces and the build
+        if: steps.push.outputs.covered != 'yes'
         run: dagger call all --source=. --published="$BASE_IMAGE"
         env:
           DAGGER_NO_NAG: '1'
@@ -82,16 +95,28 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Whether the push already ran this
+        id: push
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE"
+          git show "$BASE:scripts/hooks/checks-cover" > "$RUNNER_TEMP/checks-cover" 2>/dev/null \
+            && bash "$RUNNER_TEMP/checks-cover" "$BASE" 'e2e' \
+            && echo 'covered=yes' >> "$GITHUB_OUTPUT" || true
       - name: Install Dagger
+        if: steps.push.outputs.covered != 'yes'
         run: |
           curl -fsSL https://dl.dagger.io/dagger/install.sh \
             | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
       - name: The browser suite
+        if: steps.push.outputs.covered != 'yes'
         run: dagger call browser-suite --source=.
         env:
           DAGGER_NO_NAG: '1'
       - name: Upload Playwright report
-        if: always()
+        if: always() && steps.push.outputs.covered != 'yes'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: playwright-report-functional

@@ -37,23 +37,25 @@ failed=()
 # seen. Nothing was broken; the two were simply reading different trees.
 # A deletion asks the remote to drop a branch: there is no tree to check and
 # no base to be abreast of. git names each ref on stdin, and gives a local
-# sha of nothing but zeroes for one being deleted.
-only_deletions() {
-  local pushing='' local_ref local_sha rest seen=0
+# sha of nothing but zeroes for one being deleted. The word this hook leaves
+# about its own checks is pushed through here too, and has nothing to check.
+remote="${1:-origin}"
+pushes_head=''
+seen=0
+to_check=0
+head="$(git rev-parse HEAD)"
 
-  while read -r local_ref local_sha rest; do
-    [ -z "${local_ref}" ] && continue
-    seen=1
-    case "${local_sha}" in
-      *[!0]*) pushing='yes' ;;
-    esac
-  done
+while read -r _ local_sha remote_ref _; do
+  [ -z "${local_sha}" ] && continue
+  seen=1
+  case "${local_sha}" in *[!0]*) ;; *) continue ;; esac
+  case "${remote_ref}" in refs/checks/*) continue ;; esac
+  to_check=1
+  [ "${local_sha}" = "${head}" ] && pushes_head='yes'
+done
 
-  [ "${seen}" -eq 1 ] && [ -z "${pushing}" ]
-}
-
-if only_deletions; then
-  printf '\n▸ a deletion: nothing to check\n'
+if [ "${seen}" -eq 1 ] && [ "${to_check}" -eq 0 ]; then
+  printf '\n▸ a deletion, or a word about checks already run: nothing to check\n'
   exit 0
 fi
 
@@ -83,9 +85,21 @@ abreast_of_base() {
 
 abreast_of_base || exit 1
 
+source "${root}/scripts/hooks/pre-push-one-at-a-time"
+one_at_a_time
+
+# Asked again: the base may have moved while this push waited.
+abreast_of_base || exit 1
+
+# The commit, laid out on its own: what lies about in this checkout, tracked or
+# not, is no part of the answer, and neither is an edit made meanwhile.
+checked="$(mktemp -d)"
+trap 'rm -rf "${checked}"' EXIT
+git archive "${head}" | tar -x -C "${checked}" || exit 1
+
 contained() {
   printf "\n▸ the workspaces and the build, in the build's own image\n"
-  DAGGER_NO_NAG=1 dagger call all --source=. || failed+=('dagger · workspaces and build')
+  ( cd "${checked}" && DAGGER_NO_NAG=1 dagger call all --source=. ) || failed+=('dagger · workspaces and build')
 }
 
 directly() {
@@ -143,7 +157,9 @@ directly() {
   rm -rf "$logs"
 }
 
+in_the_image=''
 if "${root}/scripts/hooks/pre-push-can-contain"; then
+  in_the_image='yes'
   contained
 else
   printf '\nThe build'"'"'s own image is unavailable, so the checks run directly:\n'
@@ -170,8 +186,8 @@ done
 # and the operating system that answered are then the same in both places,
 # and the app the suite reads is built beside it rather than found lying
 # about. The second pass over only the failures is inside the container too.
-if "${root}/scripts/hooks/pre-push-can-contain"; then
-  if ! DAGGER_NO_NAG=1 dagger call browser-suite --source=.; then
+if [ -n "${in_the_image}" ]; then
+  if ! ( cd "${checked}" && DAGGER_NO_NAG=1 dagger call browser-suite --source=. ); then
     failed+=('e2e · functional suite, in the browser image')
   fi
 else
@@ -197,7 +213,7 @@ else
   fi
 fi
 
-if [ -n "${served}" ]; then
+if [ -n "${served}" ] && [ -z "${in_the_image}" ]; then
   printf '\n  note: the build above replaced the one a local server is holding\n'
   printf '        open. Restart it to serve what was just built.\n'
 fi
@@ -210,3 +226,25 @@ if [ ${#failed[@]} -gt 0 ]; then
 fi
 
 printf '\n✓ everything the build checks passes here\n'
+
+# Only what the build's own images answered, about the commit being pushed. The
+# word goes ahead of the branch, so that it is there when the build looks.
+leave_word() {
+  local tree left
+  tree="$(git rev-parse "${head}^{tree}")"
+
+  git tag --force --sign "checks/${tree}" "${tree}" \
+    -m 'passed: workspaces and build' -m 'passed: e2e' > /dev/null 2>&1 \
+    && git push --quiet --force "${remote}" "refs/tags/checks/${tree}:refs/checks/${tree}" > /dev/null 2>&1
+  left=$?
+  git tag --delete "checks/${tree}" > /dev/null 2>&1
+
+  if [ "${left}" -eq 0 ]; then
+    printf '  signed, so the build need not run them again on this tree\n'
+  else
+    printf '  note: they could not be signed for, so the build runs them again\n'
+  fi
+}
+
+[ -n "${in_the_image}" ] && [ -n "${pushes_head}" ] && leave_word
+exit 0
