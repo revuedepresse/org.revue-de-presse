@@ -9,6 +9,7 @@
 // two.
 
 import { readComparisonGrid } from '../../utils/year-review-bundle';
+import { holdForTheBuild } from '../../utils/review-hold';
 
 export default defineEventHandler(async (event) => {
   const grid = await readComparisonGrid();
@@ -16,11 +17,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Comparison grid missing' });
   }
 
-  // The grid changes when the later of its two years does, which is once a day
-  // while that year is open and never once it has closed.
-  const closed = grid.years[1] < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   return grid;
 });

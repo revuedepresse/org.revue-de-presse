@@ -9,6 +9,7 @@
 import { isYearReviewAvailable } from '../../../../utils/year-reviews';
 import { publisherListFromQuery } from '../../../../utils/publisher-lists';
 import { readYearReviewBundle } from '../../../utils/year-review-bundle';
+import { holdForTheBuild } from '../../../utils/review-hold';
 
 export default defineEventHandler(async (event) => {
   const year = Number(getRouterParam(event, 'year'));
@@ -23,10 +24,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Year review bundle missing' });
   }
 
-  // A closed year cannot change; an open one changes once a day.
-  const closed = year < new Date().getUTCFullYear();
-  const maxAge = closed ? 31536000 : 3600;
-  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  holdForTheBuild(event);
 
   return bundle;
 });
