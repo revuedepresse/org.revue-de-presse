@@ -5,7 +5,7 @@ import { handleToMatchingName } from '@revue-de-presse/social-shared/displayName
 
 import { registrableDomain } from './evidence.ts';
 import type { HtmlReader } from './htmlReader.ts';
-import type { PlatformDescriptor } from './platforms.ts';
+import type { ProfileLinks } from './platforms.ts';
 
 type DomNode = ReturnType<CheerioAPI['root']>[number]['children'][number];
 
@@ -26,7 +26,7 @@ function contentPieces(html: string): string[] {
   return pieces;
 }
 
-function usernamesInPieces(pieces: readonly string[], descriptor: PlatformDescriptor): string[] {
+function usernamesInPieces(pieces: readonly string[], descriptor: ProfileLinks): string[] {
   const found = new Set<string>();
   for (const piece of pieces) {
     for (const [, username] of piece.matchAll(descriptor.profileLink)) {

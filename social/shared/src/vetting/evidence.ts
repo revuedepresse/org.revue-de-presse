@@ -1,6 +1,6 @@
 import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
 
-import type { PlatformDescriptor } from './platforms.ts';
+import type { PlatformDescriptor, ProfileLinks } from './platforms.ts';
 
 // Pages an outlet is likely to declare its accounts on, tried in this order.
 export const DECLARATION_PATHS = ['/', '/about', '/about-us', '/contact'];
@@ -24,6 +24,11 @@ export type Backlink = {
   profileUrl: string;
 };
 
+export type SiblingHandle = {
+  username: string;
+  declaredOn: string;
+};
+
 export type Evidence = {
   publisherHandle: string;
   website: string | null;
@@ -39,6 +44,8 @@ export type Evidence = {
   pagesFailed: string[];
   /** Profiles read from the platform's side; empty until one is probed. */
   backlinks: Backlink[];
+  /** Handles the publisher links on the site this platform shares usernames with. */
+  siblingHandles?: SiblingHandle[];
 };
 
 // The address a publisher is held under, as a profile would print it: no
@@ -63,7 +70,7 @@ export function pageDeclaresWebsite(html: string, website: string): boolean {
   return new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-]|\\.[A-Za-z])`, 'i').test(html);
 }
 
-export function usernamesIn(html: string, descriptor: PlatformDescriptor): string[] {
+export function usernamesIn(html: string, descriptor: ProfileLinks): string[] {
   const found = new Set<string>();
   for (const [, username] of html.matchAll(descriptor.profileLink)) {
     if (username !== undefined) found.add(username.replace(/\.$/, '').toLowerCase());
