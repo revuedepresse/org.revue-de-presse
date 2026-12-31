@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "linkifyjs": "^4.4.0",
-    "nuxt": "^4.6.4",
+    "nuxt": "^4.7.1",
     "pino": "^10.4.0",
     "vue": "^3.5.48",
     "vue-router": "^4.6.5",
