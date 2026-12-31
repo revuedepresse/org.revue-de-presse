@@ -21,8 +21,8 @@
     "path": "./android.keystore",
     "alias": "org.revue-de-presse"
   },
-  "appVersionName": "33",
-  "appVersionCode": 33,
+  "appVersionName": "34",
+  "appVersionCode": 34,
   "shortcuts": [
     {
       "name": "Médias français",
@@ -60,5 +60,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "33"
+  "appVersion": "34"
 }
