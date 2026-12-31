@@ -21,7 +21,7 @@ describe('a year of the review under its own domain', () => {
     for (const scheme of ['http', 'https']) {
       it(`sends ${scheme} to the French review of ${year}, on its first reading, in one hop`, () => {
         const rule = rules().find((one) =>
-          one.from.startsWith(`${scheme}://${year}.revue-de-presse.org`),
+          one.from === `${scheme}://${year}.revue-de-presse.org/*`,
         );
 
         expect(rule, `no rule for ${scheme} ${year}`).toBeDefined();
@@ -36,11 +36,28 @@ describe('a year of the review under its own domain', () => {
     }
 
     it(`catches every path under ${year}, not only its root`, () => {
-      const under = rules().filter((one) => one.from.includes(`${year}.revue-de-presse.org`));
+      const under = rules().filter((one) => one.from.includes(`${year}.revue-de-presse.org/*`));
 
       expect(under.length, `no rules for ${year}`).toBe(2);
 
       for (const rule of under) expect(rule.from.endsWith('/*'), rule.from).toBe(true);
+    });
+  }
+
+  for (const scheme of ['http', 'https']) {
+    it(`sends ${scheme} /us to the US review of 2026, in one hop`, () => {
+      const all = rules();
+      const us = all.findIndex((one) => one.from === `${scheme}://2026.revue-de-presse.org/us`);
+      const everyPath = all.findIndex((one) => one.from === `${scheme}://2026.revue-de-presse.org/*`);
+
+      expect(us, `no rule for ${scheme}`).toBeGreaterThan(-1);
+      expect(all[us]).toMatchObject({
+        to: 'https://revue-de-presse.org/en-US/year-in-review-2026?onglet=chronologie',
+        status: '301',
+        force: 'true',
+      });
+      // The first rule that matches wins.
+      expect(us).toBeLessThan(everyPath);
     });
   }
 });

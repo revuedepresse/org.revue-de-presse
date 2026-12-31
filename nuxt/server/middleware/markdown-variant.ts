@@ -21,6 +21,7 @@ import {
   type DayVariant,
   type YearReviewVariant,
 } from '../../utils/addresses';
+import { listOfReviewAt } from '../../utils/year-review-read';
 import { isYearReviewAvailable } from '../../utils/year-reviews';
 import { renderYearReviewMarkdown } from '../../utils/year-review-markdown';
 import { readYearReviewBundle } from '../utils/year-review-bundle';
@@ -54,9 +55,12 @@ export { dayIsClosed } from '../utils/freshness';
 // A year that has ended cannot change; one still collecting can, until it
 // closes. The same two windows the dated digests use, for the same reason:
 // there is no purge hook here, so "forever" would outlive a correction.
-const serveYearReview = async (event: Parameters<typeof getQuery>[0], year: number) => {
-  const query = getQuery(event);
-  const list = publisherListFromQuery(query.liste);
+const serveYearReview = async (
+  event: Parameters<typeof getQuery>[0],
+  pathname: string,
+  year: number,
+) => {
+  const list = listOfReviewAt(pathname, getQuery(event).liste);
   const variant: YearReviewVariant = { year, list };
 
   const notFound = () => {
@@ -102,7 +106,7 @@ export default defineEventHandler(async (event) => {
   // parseDatedPath would hand them to Nuxt and the `.md` would 404.
   const year = parseYearReviewPath(pathname);
   if (year) {
-    return await serveYearReview(event, year.year);
+    return await serveYearReview(event, pathname, year.year);
   }
 
   const parsed = parseDatedPath(pathname);
