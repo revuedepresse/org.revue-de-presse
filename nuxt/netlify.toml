@@ -101,6 +101,12 @@
   [headers.values]
     Content-Type = "application/manifest+json"
 
+# A font that changes takes a new name.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # These cover only what Netlify's CDN serves without invoking the function;
 # a rendered page gets them from nuxt.config.ts's routeRules instead. The two
 # lists are held to the same values by utils/security-headers.spec.ts.
