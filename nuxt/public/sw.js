@@ -1,5 +1,13 @@
 const BUILD = new URL(self.location.href).searchParams.get('build') ?? 'unstamped';
 
+// Cache-first is only safe for versioned addresses. A commit-stamped build
+// serves content-hashed assets from per-build stores, so a kept answer is
+// always current; anything else — a dev server ('unstamped'), a local build
+// ('unknown') — reuses addresses whose content changes under them, and
+// keeping those would serve old code until the caches are cleared by hand.
+// The pattern mirrors COMMIT_PATTERN in utils/build-info.ts.
+const VERSIONED = /^[0-9a-f]{7,40}$/.test(BUILD);
+
 const PAGES = `rdp-pages-${BUILD}`;
 const ASSETS = `rdp-assets-${BUILD}`;
 const AVATARS = `rdp-avatars-${BUILD}`;
@@ -22,7 +30,8 @@ function planFor(url, origin, navigating) {
   const path = pathOf(url, origin);
 
   if (KEPT.includes(path)) return { strategy: 'cache-first', store: SHELL };
-  if (path.startsWith('/_nuxt/')) return { strategy: 'cache-first', store: ASSETS };
+  if (path.startsWith('/_nuxt/'))
+    return VERSIONED ? { strategy: 'cache-first', store: ASSETS } : { strategy: 'pass', store: '' };
   if (path.startsWith('/api/')) return { strategy: 'network-first', store: PAGES };
   if (navigating) return { strategy: 'network-first', store: PAGES };
 
