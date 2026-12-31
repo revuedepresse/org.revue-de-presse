@@ -6,6 +6,7 @@
 // with edge cases — a dot must stay inside the frame whatever its radius — and
 // arithmetic is cheaper to test than a rendering.
 
+import { avatarThumbnail } from './bluesky-posts';
 import type { MediaHolder } from './media-holders';
 import type { ReadEdge, ReadMap, ReadRegion, ReadYear } from './topic-map-as-read';
 
@@ -189,7 +190,7 @@ export const topicMapViewModel = (
   // Each end of the link names the other: a subject says who carried it, an
   // outlet says what it covered. The drawing lights the ties between them,
   // which answers "which" only while the reader is pointing at one.
-  const faces = new Map((map.outlets ?? []).map((outlet) => [outlet.handle, outlet.avatar]));
+  const faces = new Map((map.outlets ?? []).map((outlet) => [outlet.handle, avatarThumbnail(outlet.avatar)]));
   const carriersOf = (region: ReadRegion): TopicMapCarrier[] =>
     (region.outlets ?? [])
       .map((outlet) => {
@@ -339,7 +340,7 @@ export const topicMapViewModel = (
     const span = { x: TOPIC_MAP_VIEWBOX.width - 2 * r, y: TOPIC_MAP_VIEWBOX.height - 2 * r };
     return {
       handle: outlet.handle,
-      ...(outlet.avatar ? { avatar: outlet.avatar } : {}),
+      ...(outlet.avatar ? { avatar: avatarThumbnail(outlet.avatar) } : {}),
       cx: r + fraction.x * span.x,
       cy: r + fraction.y * span.y,
       r,

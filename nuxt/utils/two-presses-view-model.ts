@@ -1,5 +1,5 @@
 import { datedPath } from './addresses';
-import { bskyPostUrl } from './bluesky-posts';
+import { avatarThumbnail, bskyPostUrl } from './bluesky-posts';
 import { renderPostBody } from './clean-text';
 import { deriveAuthorName } from './topic-publications-view-model';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
@@ -93,6 +93,7 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
       : t('two-presses.tally', { count: number(side.engagement) }),
   articles: side.articles.map((article, order) => {
     const href = bskyPostUrl(article.uri) ?? datedPath(article.day);
+    const avatar = avatarThumbnail(article.avatar);
     return {
       handle: article.handle,
       quote: article.text,
@@ -100,12 +101,12 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
       day: article.day,
       reposts: article.reposts,
       likes: article.likes,
-      ...(article.avatar ? { avatar: article.avatar } : {}),
+      ...(avatar ? { avatar } : {}),
       card: {
         id: article.uri ?? `${article.handle}-${article.day}-${order}`,
         authorName: deriveAuthorName(article.handle),
         authorHandle: article.handle,
-        ...(article.avatar ? { authorAvatarUrl: article.avatar } : {}),
+        ...(avatar ? { authorAvatarUrl: avatar } : {}),
         body: renderPostBody(article.text),
         publishedAt: dateOfYmd(article.day),
         dayOnly: true,

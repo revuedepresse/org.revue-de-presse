@@ -156,15 +156,13 @@ const listQuery = computed(() => ({
 }));
 const newsletterSubscribeUrl = useRuntimeConfig().public.newsletterSubscribeUrl || undefined;
 
-// Server-side guess from the request (client hints, then user agent) so the
-// first paint on a phone is already the mobile layout. Shared with the client
-// through useState, so hydration matches; syncLayout() corrects it on mount.
-const requestHeaders = useRequestHeaders(['sec-ch-ua-mobile', 'user-agent']);
-const layout = useState<'desktop' | 'mobile'>('rdp-layout', () => {
-  const hint = requestHeaders['sec-ch-ua-mobile'];
-  if (hint) return hint === '?1' ? 'mobile' : 'desktop';
-  return /Mobi|Android|iPhone|iPod/i.test(requestHeaders['user-agent'] ?? '') ? 'mobile' : 'desktop';
-});
+// Server-side guess from the client hint alone, so that a page kept at the edge
+// needs one copy per hint. Without one the phone layout is sent; the
+// stylesheet holds the desktop column's room until syncLayout() corrects it.
+const requestHeaders = useRequestHeaders(['sec-ch-ua-mobile']);
+const layout = useState<'desktop' | 'mobile'>('rdp-layout', () =>
+  requestHeaders['sec-ch-ua-mobile'] === '?0' ? 'desktop' : 'mobile',
+);
 
 function yesterday(): Date {
   const d = new Date();
@@ -320,6 +318,19 @@ const calendarToday = computed(() => {
 });
 
 const { posts, loading, error: highlightsError, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
+
+// Tells server/plugins/page-hold.ts what this page ended up showing.
+if (import.meta.server) {
+  const event = useRequestEvent();
+  useNuxtApp().hook('app:rendered', () => {
+    const view = props.initialView ?? 'main';
+    if (!event || (view !== 'main' && view !== 'year-review')) return;
+    event.context.rdpReading =
+      view === 'main'
+        ? { day: ymd(pickedDate.value), complete: posts.value.length > 0 && !highlightsError.value }
+        : { day: `${yearReviewVariant.value?.year}-12-31`, complete: Boolean(yearReviewBundle.value) };
+  });
+}
 
 // Without this the shell shows the same line whether the day held nothing or
 // the API refused: the reader is told there was no news.

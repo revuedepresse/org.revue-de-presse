@@ -55,8 +55,8 @@ BASE_URL=https://<deploy-preview> pnpm csp:check  # a preview, or given paths
 ```
 
 It needs a deployment rather than `make preview`: the platform adds its metrics
-beacon to the HTML at the edge, so the one script element no server-minted
-nonce can reach is absent from a local build.
+beacon to the HTML at the edge, so the one script element the server does
+not write is absent from a local build.
 
 ## Env vars
 
