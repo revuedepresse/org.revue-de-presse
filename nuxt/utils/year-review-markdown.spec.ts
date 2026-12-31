@@ -86,4 +86,35 @@ describe('renderYearReviewMarkdown', () => {
     expect(md).toContain('Coop-médias');
     expect(md).toContain('list: medias-societaires-coop-medias');
   });
+
+  describe('for the US list', () => {
+    const us = { year: 2026, list: 'us' } as const;
+
+    for (const equalLength of [true, false]) {
+      it(`is written in English, ${equalLength ? 'equal' : 'unequal'} periods`, () => {
+        const comparison = bundle.comparison!;
+        const md = renderYearReviewMarkdown({
+          variant: us,
+          bundle: {
+            ...bundle,
+            comparison: {
+              ...comparison,
+              sharedWindow: { ...comparison.sharedWindow, equalLength },
+            },
+          },
+        });
+
+        expect(md).toContain('The US media outlets most relayed on Bluesky in 2026');
+        expect(md).toContain('## 2026 standings');
+        expect(md).toContain('March 4 to December 18');
+        expect(md).not.toMatch(/[àâçéèêîôûœ]|\b(les|des|sur|jours|Rang)\b| %/i);
+      });
+    }
+
+    it('names the terms of its own edition', () => {
+      expect(renderYearReviewMarkdown({ variant: us, bundle })).toContain(
+        '\nterms: https://revue-de-presse.org/en-US/terms-of-use\n',
+      );
+    });
+  });
 });
