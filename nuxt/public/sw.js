@@ -13,6 +13,37 @@ const KEPT = [
   '/logo-revue-de-presse.svg',
 ];
 const TIMEOUT = 5000;
+
+// The addresses a reader can navigate to, as patterns over the path: an
+// edition home, a dated page, the year review, the live reading, the
+// sources and the static pages, each with the variants the site publishes.
+// The French edition also answers unprefixed, by alias, so its prefix is
+// optional here. A navigation to anything else — a typo, a probe, the
+// operator console — is served from the network and never kept.
+const KNOWN_NAVIGATION = [
+  /^\/(?:fr-FR\/|en-US\/)?$/,
+  /^\/(?:fr-FR\/|en-US\/)?\d{4}-\d{2}-\d{2}\/(?:actualites-du-|news-of-)[^/]+(?:\/[^/]+)*$/,
+  /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?(?:\.md)?$/,
+  /^\/(?:fr-FR\/)?en-direct(?:\/[^/]+)?$/,
+  /^\/en-US\/live\/?$/,
+  /^\/(?:fr-FR\/|en-US\/)?sources(?:\/[^/]+)?$/,
+  /^\/(?:fr-FR\/|en-US\/)?(?:accessibilite|accessibility|conditions-utilisation|terms-of-use|mentions-legales|legal-notice|nous-contacter|contact-us|nous-soutenir|support-us|plan-du-site|sitemap|lettre-quotidienne|lettre-quotidienne-coop-medias|daily-newsletter)\/?$/,
+];
+
+// The query parameters a page reads to decide what it shows. Anything else
+// — a tracker, a probe — is stripped from the key a navigation is kept
+// under, so many addresses that show one page do not fill the store many
+// times over.
+const KNOWN_QUERY = [
+  'liste',
+  'classement',
+  'onglet',
+  'par',
+  'semaine',
+  'sujet',
+  'presse',
+  'detenteur',
+];
 const MOST_KEPT = { [PAGES]: 120, [ASSETS]: 400, [AVATARS]: 150 };
 const AVATAR_PREFIX = 'https://cdn.bsky.app/img/';
 
@@ -25,7 +56,14 @@ function planFor(url, origin, navigating) {
   if (KEPT.includes(path)) return { strategy: 'cache-first', store: SHELL };
   if (path.startsWith('/_nuxt/')) return { strategy: 'cache-first', store: ASSETS };
   if (path.startsWith('/api/')) return { strategy: 'network-first', store: PAGES };
-  if (navigating) return { strategy: 'network-first', store: PAGES };
+  if (navigating) {
+    // Only an address the site publishes is kept. Anything else is still
+    // served, and still offered the offline page when the network fails,
+    // but nothing of it is stored.
+    return navigationKey(url, origin) === undefined
+      ? { strategy: 'network-first', store: '' }
+      : { strategy: 'network-first', store: PAGES };
+  }
 
   return { strategy: 'pass', store: '' };
 }
@@ -34,6 +72,23 @@ function staleStores(names) {
   const current = [PAGES, ASSETS, AVATARS, SHELL];
 
   return names.filter((name) => name.startsWith('rdp-') && !current.includes(name));
+}
+
+// The key a navigation is kept under: its path, plus only the query
+// parameters the page reads, in a fixed order. Undefined when the path is
+// not one the site publishes.
+function navigationKey(url, origin) {
+  const path = pathOf(url, origin);
+  if (!KNOWN_NAVIGATION.some((pattern) => pattern.test(path))) return undefined;
+
+  const kept = [...new URL(url).searchParams.entries()]
+    .filter(([name]) => KNOWN_QUERY.includes(name))
+    .sort((a, b) => (a[0] === b[0] ? (a[1] < b[1] ? -1 : 1) : a[0] < b[0] ? -1 : 1));
+  const query = kept
+    .map(([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  return query === '' ? origin + path : `${origin}${path}?${query}`;
 }
 
 function pathOf(url, origin) {
@@ -116,9 +171,9 @@ async function fromStore(request, store) {
   return answer;
 }
 
-async function keepIfOk(request, answer, store) {
-  if (answer.ok) {
-    await put(store, request, answer.clone());
+async function keepIfOk(request, answer, store, key = request) {
+  if (answer.ok && store !== '') {
+    await put(store, key, answer.clone());
   }
 
   return answer;
@@ -131,22 +186,30 @@ async function fromNetwork(request, store, navigating) {
   const live = fetch(request);
   live.catch(() => {});
 
+  // A navigation is kept under the key that names the page it shows, not
+  // under every address that reaches it; the network still gets the address
+  // exactly as asked.
+  const key =
+    navigating && store === PAGES
+      ? (navigationKey(request.url, self.location.origin) ?? request)
+      : request;
+
   try {
-    return await keepIfOk(request, await withTimeout(live, TIMEOUT), store);
+    return await keepIfOk(request, await withTimeout(live, TIMEOUT), store, key);
   } catch (failure) {
-    const kept = await caches.match(request);
+    const kept = await caches.match(key);
     if (kept !== undefined) return kept;
 
     if (failure && failure.slow === true) {
       try {
-        return await keepIfOk(request, await live, store);
+        return await keepIfOk(request, await live, store, key);
       } catch (lost) {
         void lost;
       }
     }
 
     if (navigating) {
-      const same = await caches.match(request, { ignoreSearch: true });
+      const same = await caches.match(key, { ignoreSearch: true });
       if (same !== undefined) return same;
 
       const page = await caches.match(FALLBACK);
