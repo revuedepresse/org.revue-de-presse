@@ -60,11 +60,11 @@ export const refinePostText = (raw: string): TextPiece[] => {
     push('text', text.slice(last));
   };
 
-  const quoted = /«\s*([^«»]+?)\s*»/g;
+  const quoted = /«([^«»]*)»/g;
   let last = 0;
   let m = quoted.exec(value);
   while (m !== null) {
-    const inner = m[1] ?? '';
+    const inner = (m[1] ?? '').trim();
     if (inner !== '' && wordCount(inner) >= MIN_WORDS_IN_A_CITATION) {
       splitDecorations(value.slice(last, m.index));
       push('quote', inner);
