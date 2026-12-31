@@ -9,13 +9,13 @@
           {
             count: reposts,
           },
-          locale ?? 'fr-FR'
+          locale ?? getLocale()
         )
       "
       ><span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--repost"
         ><Icon name="retweet" :size="16" :decorative="true"></Icon></span
       ><span :class="countClass('repost')" v-bind="countAttrs('repost')">{{
-        formatCount(reposts, locale ?? "fr-FR")
+        formatCount(reposts, locale ?? getLocale())
       }}</span></span
     ><span
       class="rdp-metrics-bar__pill rdp-metrics-bar__pill--like"
@@ -26,13 +26,13 @@
           {
             count: likes,
           },
-          locale ?? 'fr-FR'
+          locale ?? getLocale()
         )
       "
       ><span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--like"
         ><Icon name="like-metric" :size="16" :decorative="true"></Icon></span
       ><span :class="countClass('like')" v-bind="countAttrs('like')">{{
-        formatCount(likes, locale ?? "fr-FR")
+        formatCount(likes, locale ?? getLocale())
       }}</span></span
     >
   </div>
@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 
-import { t } from "../utils/i18n";
+import { t, getLocale } from "../utils/i18n";
 import { formatCount } from "../utils/intl";
 import type { Locale } from "../utils/i18n";
 import Icon from "./Icon.vue";

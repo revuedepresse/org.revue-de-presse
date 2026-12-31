@@ -93,8 +93,13 @@ test.describe('/sources', () => {
       await expect(avatar).toBeVisible();
       await expect(avatar).toHaveAttribute('width', '48');
       await expect(avatar).toHaveAttribute('height', '48');
+      // An outlet that publishes no picture of its own shows the drawn
+      // figure instead; an empty address, which draws the browser's
+      // broken-picture mark, is what this still refuses.
       const src = await avatar.getAttribute('src');
-      expect(src ?? '').toMatch(/^https:\/\/cdn\.bsky\.app\/img\/avatar\/plain\/did:plc:/);
+      expect(src ?? '').toMatch(
+        /^(https:\/\/cdn\.bsky\.app\/img\/avatar\/plain\/did:plc:|data:image\/svg\+xml,)/,
+      );
     }
   });
 

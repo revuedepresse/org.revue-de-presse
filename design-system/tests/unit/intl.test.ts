@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatCount } from '../../src/utils/intl';
+import { formatDate, formatCount, formatExactCount } from '../../src/utils/intl';
 
 describe('formatDate', () => {
   const d = new Date(2021, 3, 2); // 2 April 2021
@@ -42,5 +42,33 @@ describe('formatCount', () => {
   it('passes small counts through unchanged', () => {
     expect(formatCount(48, 'fr-FR')).toBe('48');
     expect(formatCount(48, 'en-GB')).toBe('48');
+  });
+});
+
+describe('formatExactCount', () => {
+  it('states the whole number, where formatCount rounds it to fit a badge', () => {
+    expect(formatExactCount(6543, 'fr-FR')).toMatch(/6[\s\u00a0]543/);
+    expect(formatCount(6543, 'fr-FR')).not.toMatch(/6[\s\u00a0]543/);
+  });
+
+  it('groups thousands the way the locale does', () => {
+    expect(formatExactCount(6543, 'en-GB')).toBe('6,543');
+  });
+
+  it('leaves a number below a thousand alone', () => {
+    expect(formatExactCount(248, 'fr-FR')).toBe('248');
+  });
+});
+
+describe('formatSigned', () => {
+  it('says which way a figure moved, sign and all', async () => {
+    const { formatSigned } = await import('../../src/utils/intl');
+    expect(formatSigned(54, 'fr-FR')).toBe('+54');
+    expect(formatSigned(-46, 'fr-FR')).toMatch(/^[-−]46$/);
+  });
+
+  it('writes a year that did not move as a nought, without a sign', async () => {
+    const { formatSigned } = await import('../../src/utils/intl');
+    expect(formatSigned(0, 'fr-FR')).toBe('0');
   });
 });

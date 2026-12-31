@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { showDefaultFace } from '../../design-system/src/utils/default-avatar';
 defineProps<{
   nickname: string;
   avatarUrl: string | null;
@@ -8,7 +9,13 @@ defineProps<{
 
 <template>
   <div class="creator">
-    <img v-if="avatarUrl" class="creator__avatar" :src="avatarUrl" :alt="''" />
+    <img
+      v-if="avatarUrl"
+      class="creator__avatar"
+      @error="showDefaultFace"
+      :src="avatarUrl"
+      :alt="''"
+    />
     <div v-else class="creator__avatar creator__avatar--empty" aria-hidden="true">
       {{ nickname.slice(0, 1) }}
     </div>
@@ -43,7 +50,7 @@ defineProps<{
   place-items: center;
   background: var(--color-brand);
   color: var(--color-white);
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1.25rem;
   text-transform: uppercase;
 }
@@ -54,7 +61,7 @@ defineProps<{
 
 .creator__name {
   margin: 0;
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1rem;
   color: var(--color-content-text);
 }

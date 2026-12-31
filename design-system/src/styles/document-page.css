@@ -17,17 +17,17 @@
   border-radius: var(--radius-default);
   padding: var(--separation-3);
   color: var(--color-content-text);
-  font-family: Roboto, sans-serif;
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
 }
 
 .rdp-document h1 {
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   color: var(--color-brand);
   margin: 0 0 var(--separation-2);
 }
 
 .rdp-document h2 {
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   color: var(--color-brand);
   font-size: var(--font-size-status-text);
   margin: var(--separation-2) 0 var(--separation-1);

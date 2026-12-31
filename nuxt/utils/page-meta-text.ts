@@ -15,8 +15,9 @@
 // and stored, not recomputed per request; these are what the address alone
 // can promise.
 
-import type { DayVariant } from './addresses';
+import type { DayVariant, YearReviewVariant } from './addresses';
 import { readableDate } from './markdown-digest';
+import { t } from '@design-system/utils/i18n';
 import { localeForList, type Locale } from '@revue-de-presse/addresses';
 import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
@@ -266,3 +267,26 @@ export const staticPageMeta = (
 
   return STATIC_PAGE_META[view];
 };
+
+// The year review. Its address names a year and a list and nothing else — no
+// ranking, because the review has only one — so these say exactly that much
+// and, like everything above, are a pure function of the address.
+export const yearReviewListLabel = (variant: YearReviewVariant): string =>
+  PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
+
+export const yearReviewTitleFor = (variant: YearReviewVariant): string => {
+  const locale = localeForList(variant.list);
+  const year = String(variant.year);
+  // The French media are what the site shows without ?liste=, so an address
+  // that does not name a list is not describing one.
+  return isDefaultList(variant.list)
+    ? t('year-review.meta.title', { year }, locale)
+    : t('year-review.meta.title.list', { year, list: yearReviewListLabel(variant) }, locale);
+};
+
+export const yearReviewDescriptionFor = (variant: YearReviewVariant): string =>
+  t(
+    'year-review.meta.description',
+    { year: String(variant.year), list: yearReviewListLabel(variant) },
+    localeForList(variant.list),
+  );

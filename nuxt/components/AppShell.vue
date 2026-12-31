@@ -17,7 +17,7 @@ import {
 import { applyConnectivity } from '~/utils/connectivity';
 import { editionHomePath } from '~/utils/edition-home';
 import { emptyMessageKeyFor, UNREADABLE_DAY_KEY } from '~/utils/empty-state';
-import { counterpartPath, datedPath, listForEdition, listsForLocale, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
+import { counterpartPath, datedPath, listForEdition, listsForLocale, localeForList, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -37,6 +37,12 @@ import type { ViewKey } from '~/types/page-meta';
 import { dayLeads, headlineOf } from '~/utils/day-excerpt';
 import { readableDate } from '~/utils/markdown-digest';
 import { titleWithHeadline } from '~/utils/page-meta-text';
+import { yearReviewFromParam, LATEST_YEAR_REVIEW, isYearReviewAvailable } from '~/utils/year-reviews';
+import { viewFollowsList, viewHasRanking, viewKeepsItsPath } from '~/utils/view-addresses';
+import { yearReviewViewModel, yearReviewSitemapEntries } from '~/utils/year-review-view-model';
+import { yearReviewGridViewModel } from '~/utils/year-review-grid-view-model';
+import type { ComparisonGrid } from '~/utils/year-review-grid';
+import type { YearReviewBundle } from '~/utils/year-review-bundle';
 
 const props = defineProps<{
   initialView?: ViewKey;
@@ -67,11 +73,15 @@ const RANKING_WORDS: Record<string, Record<string, string>> = {
   'fr-FR': { 'fin-de-journee': 'Fin de journée', 'premiere-mesure': 'Première mesure' },
   'en-US': { 'fin-de-journee': 'End of day', 'premiere-mesure': 'First measure' },
 };
+// An empty list, not the two choices: the sidebar hides a picker with fewer
+// than two entries, so this is how a one-ranking view declines to offer one.
 const rankingChoices = computed(() =>
-  RANKING_CHOICES.map((choice) => ({
-    ...choice,
-    label: RANKING_WORDS[editionLocale.value]?.[choice.id] ?? choice.label,
-  })),
+  viewHasRanking(props.initialView ?? 'main')
+    ? RANKING_CHOICES.map((choice) => ({
+        ...choice,
+        label: RANKING_WORDS[editionLocale.value]?.[choice.id] ?? choice.label,
+      }))
+    : [],
 );
 
 const editionLocale = computed(() => splitEdition(route.path).locale);
@@ -194,6 +204,82 @@ const yearRange = computed(() => ({
   min: minDate.value.getFullYear(),
   max: new Date().getFullYear(),
 }));
+
+// The year review, when this is one of its pages. The bundle comes from a
+// server route rather than an import: importing it would put every year's
+// aggregates into the JavaScript of every page on the site.
+const yearReviewVariant = computed(() => {
+  if ((props.initialView ?? 'main') !== 'year-review') return undefined;
+  const year = yearReviewFromParam(route.params.year);
+  if (year === undefined) return undefined;
+  const list = selectedListId.value;
+  return isYearReviewAvailable(year, list) ? { year, list } : undefined;
+});
+
+// A year the collection never covered is not an address with nothing in it;
+// it is not an address. Without this the page answered 200 with an empty
+// panel, which tells a reader the site is broken and tells a crawler to index
+// an empty document under the address it asked for. error.vue renders the
+// site's own shell for it, keeps the 404, and refuses indexing.
+if ((props.initialView ?? 'main') === 'year-review' && !yearReviewVariant.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'No year review at this address',
+    fatal: true,
+  });
+}
+
+const { data: yearReviewBundle } = await useAsyncData<YearReviewBundle | null>(
+  () => `year-review-${yearReviewVariant.value?.year ?? 'none'}-${yearReviewVariant.value?.list ?? 'none'}`,
+  () => {
+    const variant = yearReviewVariant.value;
+    if (!variant) return Promise.resolve(null);
+    return $fetch<YearReviewBundle>(
+      `/api/revue-de-l-annee/${variant.year}/${variant.list}`,
+    ).catch(() => null);
+  },
+  { watch: [yearReviewVariant] },
+);
+
+// One asset for every year-review page, so the key carries no variant: the
+// grid is the same figure wherever it is shown, and only the cell it marks as
+// the reader's own differs.
+const { data: comparisonGrid } = await useAsyncData<ComparisonGrid | null>(
+  'year-review-comparison-grid',
+  () => {
+    if (!yearReviewVariant.value) return Promise.resolve(null);
+    return $fetch<ComparisonGrid>('/api/revue-de-l-annee/comparaison').catch(() => null);
+  },
+  { watch: [yearReviewVariant] },
+);
+
+const yearReview = computed(() => {
+  const variant = yearReviewVariant.value;
+  const bundle = yearReviewBundle.value;
+  if (!variant || !bundle) return undefined;
+  const model = yearReviewViewModel(variant, bundle);
+  const grid = comparisonGrid.value;
+  // A missing grid leaves the page without its comparison rather than without
+  // its review: the aggregates it is about are in the bundle, and the grid is
+  // a separate asset that a half-finished generator run can lack.
+  // The grid is folded in only if it is there. A generator run that wrote the
+  // bundle but not the grid leaves the page without the figure, never without
+  // the review.
+  return grid ? { ...model, grid: yearReviewGridViewModel(grid, variant) } : model;
+});
+
+// The footer link points at the most recent year the registry carries, on the
+// list the reader is already on, so it never names a year that does not exist.
+const yearReviewHref = computed(() => {
+  const list = selectedListId.value;
+  const path = yearReviewHtmlPathFor({ year: LATEST_YEAR_REVIEW, list });
+  const offered = listsForLocale(localeForList(list));
+  return list === offered[0]?.id ? path : `${path}?liste=${list}`;
+});
+const yearReviewLabel = computed(() =>
+  t('year-review.nav.label', { year: String(LATEST_YEAR_REVIEW) }, editionLocale.value),
+);
+const sitemapYearReviews = yearReviewSitemapEntries();
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 // The calendar blanks this day and every later one: it is the first day
@@ -503,6 +589,11 @@ function urlForView(view: ViewKey): string {
     case 'newsletter': return '/fr-FR/lettre-quotidienne';
     case 'newsletter-us': return '/en-US/daily-newsletter';
     case 'newsletter-coop-medias': return '/fr-FR/lettre-quotidienne-coop-medias';
+    case 'year-review':
+      return yearReviewHtmlPathFor({
+        year: LATEST_YEAR_REVIEW,
+        list: listForEdition(editionLocale.value, selectedListId.value),
+      });
     case 'main':
     default:
       return urlForDate(pickedDate.value);
@@ -568,6 +659,14 @@ function onViewChange(view: ViewKey) {
   if (import.meta.client && route.path !== target) {
     if (view === 'main') router.push(datedUrlFor(pickedDate.value));
     else router.push(target);
+    if (!viewFollowsList(view)) {
+      router.push(target);
+      return;
+    }
+    const query = viewHasRanking(view)
+      ? listQuery.value
+      : { ...(selectedListId.value === 'presse-francaise' ? {} : { liste: selectedListId.value }) };
+    router.push({ path: target, query });
   }
 }
 
@@ -587,6 +686,14 @@ function hrefForList(id: string): string {
 
   const day = withinList(pickedDate.value, listId);
   return `${urlForDate(day, listId)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
+  const view = props.initialView ?? 'main';
+  const query = {
+    ...(listId === 'presse-francaise' ? {} : { liste: listId }),
+    ...(viewHasRanking(view) ? rankingQuery.value : {}),
+  };
+  const path = viewKeepsItsPath(view)
+    ? route.path
+    : urlForDate(withinList(pickedDate.value, listId));
 }
 
 function onListSelect(id: string) {
@@ -675,6 +782,10 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :sitemap-lists="sitemapLists"
     :animate-reorder="props.live === true"
     :rankings-disabled="props.live === true"
+    :sitemap-year-reviews="sitemapYearReviews"
+    :year-review="yearReview"
+    :year-review-href="yearReviewHref"
+    :year-review-label="yearReviewLabel"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="emptyStateKey"
     :empty-retry-key="emptyRetryKey"

@@ -8,7 +8,7 @@ import { postCards } from '../support/selectors';
 test('a post that carried a picture shows it', async ({ page }) => {
   await page.goto('/2026-05-01');
 
-  const picture = postCards(page).first().locator('img[alt="Une illustration de la publication"]');
+  const picture = postCards(page).first().locator('img[alt="une photographie"]');
   await expect(picture).toBeVisible();
 
   // Visible is not loaded: a broken address draws a box of its alt text and
@@ -24,5 +24,5 @@ test('a post that carried none shows none', async ({ page }) => {
 
   const second = postCards(page).nth(1);
   await expect(second).toBeVisible();
-  await expect(second.locator('img[alt="Une illustration de la publication"]')).toHaveCount(0);
+  await expect(second.locator('img[alt="une photographie"]')).toHaveCount(0);
 });

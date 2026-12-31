@@ -45,3 +45,36 @@ describe('BannerAbout newsletter invitation (server-rendered)', () => {
     }
   });
 });
+
+describe('BannerAbout reaches the year review', () => {
+  const componentPath = join(root, 'src/components/BannerAbout.vue');
+
+  async function render(props: Record<string, unknown> = {}): Promise<string> {
+    const { createSSRApp, h } = await import('vue');
+    const { renderToString } = await import('vue/server-renderer');
+    const component = (await import(/* @vite-ignore */ componentPath)).default;
+    return renderToString(createSSRApp({ render: () => h(component, props) }));
+  }
+
+  // This banner is the site's one footer nav: the desktop layout reaches it
+  // through the sidebar and the mobile layout renders it directly. A link
+  // here is therefore a link from every page, in both layouts — and a page
+  // with no link to it is unreachable however accessible the page itself is.
+  it('links to the review when the app supplies one', async () => {
+    const html = await render({
+      yearReviewHref: '/revue-de-l-annee-2026',
+      yearReviewLabel: "Revue de l'année 2026",
+    });
+    expect(html).toContain('href="/revue-de-l-annee-2026"');
+    // SSR escapes the apostrophe, as it must; decode before comparing so the
+    // assertion is about the label and not about entity spelling.
+    const text = html.replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    expect(text).toContain("Revue de l'année 2026");
+  });
+
+  it('omits the link rather than guessing a year', async () => {
+    // A hard-coded year would outlive the review it points at and 404 in
+    // January; the registry is the only thing that knows which years exist.
+    expect(await render()).not.toContain('revue-de-l-annee');
+  });
+});

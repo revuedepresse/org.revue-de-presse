@@ -16,10 +16,13 @@ import {
   editionRoot,
   isPublished,
   listsForLocale,
+  localeForList,
   pathForPage,
+  publishedLists,
   rankingLabelIn,
   rankingSegment,
   segmentsFor,
+  usEditionEnabled,
 } from '@revue-de-presse/addresses';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
 
@@ -27,6 +30,9 @@ import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../util
 const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
 import { publishedFeedSources } from '../../utils/feeds';
+import { PUBLISHER_LISTS, type PublisherListId } from '../../utils/publisher-lists';
+import { YEAR_REVIEWS } from '../../utils/year-reviews';
+import { yearReviewMarkdownPathFor } from '../../utils/addresses';
 
 export const renderLlmsTxt = (day: string): string => {
   // Only what the site publishes: an edition still behind its flag answers at
@@ -65,6 +71,39 @@ export const renderLlmsTxt = (day: string): string => {
     if (feed) lines.push(`- [Flux RSS — ${list.label}](${feed.path}): ${feed.description}`);
     lines.push('');
   }
+
+  lines.push('## Revue de l’année', '');
+  // As everywhere else here: a list whose edition is unpublished is not an
+  // address to hand a crawler.
+  const published = new Set(publishedLists().map((list) => list.id));
+  // Each edition's retrospective is named in that edition's own words, under
+  // its own heading: the US one was the last thing filed in French.
+  const frenchOf = (lists: readonly PublisherListId[]): PublisherListId[] =>
+    lists.filter((one) => published.has(one) && localeForList(one) === DEFAULT_LOCALE);
+
+  for (const { year, lists } of YEAR_REVIEWS) {
+    for (const list of frenchOf(lists)) {
+      const label = PUBLISHER_LISTS.find((l) => l.id === list)?.label ?? list;
+      lines.push(
+        `- [L’année ${year} — ${label}](${yearReviewMarkdownPathFor({ year, list })}): ` +
+          `palmarès annuel, couverture et comparaison avec l’année précédente, en Markdown.`,
+      );
+    }
+  }
+  lines.push('');
+  if (usEditionEnabled()) {
+    lines.push(
+      `- Motif des vues : \`${editionRoot(DEFAULT_LOCALE)}/${segmentsFor(DEFAULT_LOCALE).review}{AAAA}[/{liste}]?onglet={chronologie|carte|sujets}\``,
+      '- Chronologie : `?par={semaine|mois}&semaine={AAAA-MM-JJ|AAAA-MM}`, la semaine nommée par son lundi',
+      '- Carte et mots-clefs : `?sujet={mot-clef}`, `?presse={domaine}`, `?detenteur={actionnaire}`',
+      '- Chaque vue est une adresse à part entière : elle se partage et se cite comme telle.',
+    );
+  }
+  lines.push(
+    '',
+    'Agrégats seulement : ni texte ni identifiant de publication. Une seule mesure, `end-of-day`.',
+    '',
+  );
 
   lines.push(
     '## Archives',
@@ -114,6 +153,29 @@ export const renderLlmsTxt = (day: string): string => {
       `- [Sources](${pathForPage('sources', 'en-US')}): the Bluesky accounts followed for this list.`,
       `- [Legal notice](${pathForPage('legal', 'en-US')}): what is collected, what comes from third-party platforms, and how to ask for its deletion.`,
       `- [Terms of use](${pathForPage('terms', 'en-US')}): the text of each publication belongs to the news organization that published it.`,
+      '',
+    );
+
+    // The retrospective, in this edition's own words and under its own
+    // heading: it was the one thing left filed in French.
+    const retrospectives = YEAR_REVIEWS.filter((entry) => entry.lists.includes(list.id));
+    if (retrospectives.length === 0) continue;
+
+    lines.push(`## ${list.label} — year in review`, '');
+    for (const { year } of retrospectives) {
+      lines.push(
+        `- [${year} in review — ${list.label}](${yearReviewMarkdownPathFor({ year, list: list.id })}): ` +
+          `the year's ranking, coverage and comparison with the year before, in Markdown.`,
+      );
+    }
+    lines.push(
+      '',
+      `- Views: \`${root}/${segments.review}{YYYY}?onglet={chronologie|carte|sujets}\``,
+      '- Timeline: `?par={semaine|mois}&semaine={YYYY-MM-DD|YYYY-MM}`, a week named by its Monday',
+      '- Map and keywords: `?sujet={keyword}`, `?presse={domain}`',
+      '- Each view is an address in its own right: it can be shared and cited as one.',
+      '',
+      'Aggregates only: no text and no publication identifier. One measure, `end-of-day`.',
       '',
     );
   }

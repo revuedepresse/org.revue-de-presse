@@ -33,6 +33,35 @@
   status = 301
   force = true
 
+# A year of the review under a domain of its own, so it can be said out loud
+# and printed. Both schemes are written out for the reason the www pair gives
+# above: the automatic HTTPS upgrade keeps the host, so a plain-HTTP visit
+# would otherwise take two hops to arrive.
+[[redirects]]
+  from = "http://2025.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025?onglet=chronologie"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://2025.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2025?onglet=chronologie"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://2026.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026?onglet=chronologie"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://2026.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026?onglet=chronologie"
+  status = 301
+  force = true
+
+
 [[redirects]]
   from = "/.well-known/assetlinks.json"
   to = "/well-known/assetlinks.json"

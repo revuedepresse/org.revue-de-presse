@@ -7,7 +7,7 @@
           {
             month: monthLabel,
           },
-          locale ?? "fr-FR"
+          locale ?? getLocale()
         )
       }}
     </caption>
@@ -16,7 +16,7 @@
         <template :key="index" v-for="(w, index) in weekdays">
           <th scope="col" class="rdp-date-grid__weekday">
             {{
-              t(`calendar.weekdays.short.${w}`, undefined, locale ?? "fr-FR")
+              t(`calendar.weekdays.short.${w}`, undefined, locale ?? getLocale())
             }}
           </th>
         </template>
@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-import { t } from "../utils/i18n";
+import { t, getLocale } from "../utils/i18n";
 import { formatDate } from "../utils/intl";
 import type { Locale } from "../utils/i18n";
 const ymd = (d: Date): string => {
@@ -127,7 +127,7 @@ const monthLabel = computed(() => {
   return formatDate(
     new Date(props.year, props.month, 1),
     "monthYear",
-    props.locale ?? "fr-FR"
+    props.locale ?? getLocale()
   );
 });
 const rows = computed(() => {

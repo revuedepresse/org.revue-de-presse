@@ -63,6 +63,8 @@
           "
           :showNewsletter="showNewsletter"
           :pageLinks="pageLinks"
+          :yearReviewHref="yearReviewHref"
+          :yearReviewLabel="yearReviewLabel"
         ></Sidebar>
       </div>
       <main
@@ -184,7 +186,20 @@
             :recentDays="recentDays"
             :lists="sitemapLists"
             :links="pageLinks"
+            :yearReviews="sitemapYearReviews"
           ></SitemapPage>
+        </template>
+
+        <template v-if="currentView === 'year-review' && !!yearReview">
+          <YearReviewPage
+            :year="yearReview?.year ?? 0"
+            :listLabel="yearReview?.listLabel ?? ''"
+            :intro="yearReview?.intro ?? ''"
+            :coverage="yearReview?.coverage ?? []"
+            :standings="yearReview.standings"
+            :charts="yearReview?.charts ?? []"
+            :grid="yearReview?.grid"
+          ></YearReviewPage>
         </template>
 
         <template v-if="currentView === 'newsletter'">
@@ -217,6 +232,8 @@
           :onSupportClick="(event) => goTo('support')"
           :onSourcesClick="(event) => goTo('sources')"
           :onAccessibilityClick="(event) => goTo('accessibility')"
+          :yearReviewHref="yearReviewHref"
+          :yearReviewLabel="yearReviewLabel"
           :onSitemapClick="(event) => goTo('sitemap')"
           :onNewsletterClick="
             (event) => goTo(locale === 'en-US' ? 'newsletter-us' : 'newsletter')
@@ -302,7 +319,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import OfflineNotice from "./OfflineNotice.vue";
 import RankMoveIcon from "./RankMoveIcon.vue";
 
-import { ordinal, t } from "../utils/i18n";
+import { ordinal, t, getLocale } from "../utils/i18n";
 import { formatLegacyShortDay } from "../utils/intl";
 import AppHeader from "./AppHeader.vue";
 import BlueskyPostCard from "./BlueskyPostCard.vue";
@@ -318,7 +335,9 @@ import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
 import AccessibilityPage from "./AccessibilityPage.vue";
 import SitemapPage from "./SitemapPage.vue";
+import YearReviewPage from "./YearReviewPage.vue";
 import type { SitemapDay, SitemapList } from "./SitemapPage.vue";
+import type { YearReviewPageProps } from "./YearReviewPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -343,12 +362,21 @@ type ViewKey =
   | "sitemap"
   | "newsletter"
   | "newsletter-coop-medias"
-  | "newsletter-us";
+  | "newsletter-us"
+  | "year-review";
 type AppProps = {
   // Passed through to the site map, which lists them as plain links: the
   // calendar it used to point at needs a script on the mobile layout.
+  // The year review, already shaped: headings, prose, chart geometry and
+  // table rows. Typed loosely here on purpose — the shape is pinned by
+  // YearReviewPage's own props, and repeating it would be a second copy to
+  // keep in step.
+  yearReview?: YearReviewPageProps;
+  yearReviewHref?: string;
+  yearReviewLabel?: string;
   recentDays?: SitemapDay[];
   sitemapLists?: SitemapList[];
+  sitemapYearReviews?: SitemapList[];
   layout?: "mobile" | "desktop";
   // Give each post a view-transition name so a change of ranking animates
   // from the old order to the new one instead of cutting to it.
@@ -487,9 +515,9 @@ const popularNewsLine = computed(() => {
   return t(
     "header.popular-news",
     {
-      date: formatLegacyShortDay(props.pickedDate, props.locale ?? "fr-FR"),
+      date: formatLegacyShortDay(props.pickedDate, props.locale ?? getLocale()),
     },
-    props.locale ?? "fr-FR"
+    props.locale ?? getLocale()
   );
 });
 const hasFilters = computed(() => {

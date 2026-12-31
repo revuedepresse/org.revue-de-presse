@@ -16,8 +16,11 @@ import {
 import { titleFor } from '../utils/page-meta-text';
 import { SITE_ORIGIN, canonicalForHtml, parseSourcesPath } from '../utils/addresses';
 
+import { parseYearReviewPath, datedPathIsWellFormed } from '../utils/addresses';
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
+import { YEAR_REVIEW_YEARS } from '../utils/year-reviews';
+
 const isMarkdown = (loc: string): boolean => /\.md(\?|$)/.test(loc);
 
 describe('formatYmd', () => {
@@ -79,9 +82,16 @@ describe('days', () => {
   });
 });
 
+// Built once for the whole file. buildLegacySitemapUrls() walks every day the
+// site has ever published, which is two seconds and grows by a day a day; the
+// fifteen call sites below were fifteen identical walks, and the file was
+// timing out test by test as the corpus got longer. Nothing here mocks the
+// clock, so one walk is the same answer every call would have given.
+const allUrls = buildLegacySitemapUrls();
+
 describe('buildLegacySitemapUrls', () => {
   it('emits yesterday first, dated', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     // The freshest settled day leads the file, the home page having left it.
     expect(urls[0]?.loc).toContain('/actualites-du-');
     expect(urls[0]?.loc).not.toContain('?');
@@ -89,7 +99,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('includes the fixed pages with their legacy lastmods', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const byLoc = new Map(urls.map((u) => [u.loc, u]));
     expect(byLoc.get('/fr-FR/mentions-legales')?.lastmod).toBe(
       new Date('2026-05-27').toISOString(),
@@ -109,12 +119,12 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('leaves out the newsletter pages, only shown in preview', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.filter((u) => u.loc.startsWith('/lettre-quotidienne'))).toEqual([]);
   });
 
   it('says when each address last changed, and claims nothing a crawler ignores', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     // lastmod is the one element Google reads; changefreq and priority it
     // documents as ignored, and ours said the same thing on every address.
     expect(urls.filter((u) => u.lastmod === undefined)).toEqual([]);
@@ -123,7 +133,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('never dates an address later than the day it is about', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const dated = urls.filter((u) => /\/\d{4}-\d{2}-\d{2}/.test(u.loc));
 
     expect(dated.length).toBeGreaterThan(0);
@@ -137,13 +147,13 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.every((u) => typeof u.loc === 'string')).toBe(true);
     expect(urls.every((u) => !('url' in u))).toBe(true);
   });
 
   it('does not include yesterday twice (filtered from days())', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const yesterdayIso = (() => {
       const d = new Date();
       d.setDate(d.getDate() - 1);
@@ -162,7 +172,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('offers yesterday and the sources through each list', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const locs = urls.map((u) => u.loc);
 
     expect(LIST_SEGMENTS).toEqual(['', '/medias-societaires-coop-medias', '/presse-francaise-et-medias-societaires-coop-medias']);
@@ -183,7 +193,7 @@ describe('buildLegacySitemapUrls', () => {
   // names the dated page it is showing — which is why it is absent, and the
   // dated addresses are present: each names itself.
   it('lists no address that names another as its canonical', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.map((u) => u.loc)).not.toContain('/');
     for (const query of LIST_SEGMENTS) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
 
@@ -197,7 +207,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('archives every day once per list and ranking', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const dated = urls.filter((u) => u.loc.includes('/actualites-du-'));
     const firstDay = dated.filter((u) => u.loc.startsWith('/fr-FR/2025-03-04/'));
 
@@ -215,9 +225,10 @@ describe('buildLegacySitemapUrls', () => {
   // own. The default ranking is spelled by its absence, exactly as the French
   // list is: writing it out would address the same page twice.
   it('carries both rankings of a day, the default spelled by its absence', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const locs = urls.map((u) => u.loc);
     const day = '/fr-FR/2025-03-04/actualites-du-mardi-4-mars-2025';
+    const md = urls.filter((u) => isMarkdown(u.loc) && u.loc.includes('/actualites-du-'));
 
     expect(DAY_VARIANT_SEGMENTS).toEqual([
       '',
@@ -236,6 +247,7 @@ describe('buildLegacySitemapUrls', () => {
     expect(daySegmentsFor('fr-FR').every((segment) => !segment.includes('first-measure'))).toBe(
       true,
     );
+    const urls = allUrls;
   });
 
   // Six addresses for a day are only worth advertising if a reader can tell
@@ -258,12 +270,12 @@ describe('buildLegacySitemapUrls', () => {
   // address that tells it not to. Agents reach the Markdown through llms.txt,
   // which states the rule and links the current day, not through this file.
   it('lists no Markdown address, each having named the page as its canonical', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(urls.filter((u) => isMarkdown(u.loc))).toEqual([]);
   });
 
   it('gives a day one lastmod across every address it has', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const day = '/fr-FR/2025-03-04/';
     const lastmods = new Set(
       urls.filter((u) => u.loc.startsWith(day)).map((u) => u.lastmod),
@@ -272,12 +284,12 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   it('never lists the same address twice', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     expect(new Set(urls.map((u) => u.loc)).size).toBe(urls.length);
   });
 
   it("does not include today (today's content is not yet published)", async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     const todayIso = (() => {
       const d = new Date();
       const y = d.getFullYear();
@@ -289,13 +301,17 @@ describe('buildLegacySitemapUrls', () => {
     expect(matchingToday.length).toBe(0);
   });
 
-  it('lists no address carrying a query', async () => {
-    const urls = await buildLegacySitemapUrls();
-    expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);
+  // The review is the one page whose views are addresses of their own: a
+  // week, a keyword, an outlet, an investor. Everything else — the days, the
+  // sources, the static pages — is still one address with no query.
+  it('lists no address carrying a query outside the review', async () => {
+    const urls = allUrls;
+    const queried = urls.filter((u) => u.loc.includes('?'));
+    expect(queried.filter((u) => !/revue-de-l-annee|year-in-review/.test(u.loc))).toEqual([]);
   });
 
   it('advertises only sources addresses a route can answer', async () => {
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
     // Matched by what a sources route can read, not by a literal prefix:
     // each edition carries its own, and only the French one starts /sources.
     const sources = urls.filter((u) => parseSourcesPath(u.loc) !== undefined);
@@ -310,7 +326,7 @@ describe('a list that started later', () => {
     // its archive back to March 2025 would publish addresses that can only
     // answer an empty day.
     const { PUBLISHER_LISTS } = await import('@revue-de-presse/addresses');
-    const urls = await buildLegacySitemapUrls();
+    const urls = allUrls;
 
     for (const list of PUBLISHER_LISTS) {
       const [y, m, d] = list.firstDay;
@@ -322,5 +338,48 @@ describe('a list that started later', () => {
 
       for (const day of datedForList) expect(day >= first).toBe(true);
     }
+  });
+});
+
+describe('the year review in the sitemap', () => {
+  const locs = () => allUrls.map((u) => u.loc);
+
+  it('advertises every year and list, in HTML', () => {
+    expect(locs()).toContain('/fr-FR/revue-de-l-annee-2026');
+    expect(locs()).toContain('/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias');
+    expect(locs()).toContain('/fr-FR/revue-de-l-annee-2025');
+  });
+
+  it('advertises no year the registry does not carry', () => {
+    expect(locs().join('\n')).not.toContain('revue-de-l-annee-2027');
+  });
+
+  it('still emits each review itself, and no Markdown one', () => {
+    const reviews = locs().filter((l) => l.includes('revue-de-l-annee'));
+    expect(reviews.filter((l) => !l.includes('?'))).toHaveLength(6);
+    expect(reviews.filter((l) => l.endsWith('.md'))).toEqual([]);
+  });
+
+  // Each view the review offers is an address a reader can be sent, so each
+  // is advertised. The bare six were the whole of it before.
+  it('advertises the views of the review, not only the review', () => {
+    const reviews = locs().filter((l) => /revue-de-l-annee|year-in-review/.test(l));
+    expect(reviews.filter((l) => l.includes('par=semaine')).length).toBeGreaterThan(40);
+    expect(reviews.filter((l) => l.includes('par=mois')).length).toBeGreaterThan(9);
+    expect(reviews.filter((l) => l.includes('onglet=carte&sujet=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('onglet=sujets&sujet=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('presse=')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => l.includes('detenteur=')).length).toBeGreaterThan(20);
+  });
+
+  it('advertises each address once', () => {
+    const reviews = locs().filter((l) => /revue-de-l-annee|year-in-review/.test(l));
+    expect(new Set(reviews).size).toBe(reviews.length);
+  });
+
+  it('never puts a ranking on a year-review address', () => {
+    locs()
+      .filter((l) => l.includes('revue-de-l-annee'))
+      .forEach((l) => expect(l).not.toContain('classement'));
   });
 });

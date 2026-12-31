@@ -71,7 +71,9 @@ type AccessibilityPageProps = {
 // because a service with no audit in valid form is non conforme whatever its
 // fixes have achieved, and claiming better would be the one failure on this
 // page that would actually mislead a reader. That still holds now that the
-// review finds every applicable criterion met: no known failure is not the
+// review finds every applicable criterion met — and the count of applicable
+// ones has grown, since a figure that can be dragged brought three criteria
+// into scope that an unmoving site had been able to call non applicable: no known failure is not the
 // same thing as an audit, and the page says which of the two it has. And the statement is voluntary:
 // the site is not among the bodies article 47 of the 2005 law binds, so it
 // claims no obligation and offers no formal recourse it cannot honour — it

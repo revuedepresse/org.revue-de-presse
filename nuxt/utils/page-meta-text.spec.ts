@@ -5,6 +5,8 @@ import {
   staticPageMeta,
   titleFor,
   titleWithHeadline,
+  yearReviewDescriptionFor,
+  yearReviewTitleFor,
 } from './page-meta-text';
 import type { DayVariant } from './addresses';
 
@@ -241,5 +243,66 @@ describe('the title the Markdown variant is offered under', () => {
   it('reads in the language of the edition offering it', () => {
     expect(markdownAlternateTitle('fr-FR')).toBe('Revue de presse — source Markdown');
     expect(markdownAlternateTitle('en-US')).toBe('Revue de presse — Markdown source');
+  });
+});
+describe('the year review', () => {
+  it('names the year, and the list only when it is not the default', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).toBe(
+      'Revue de presse — l’année 2026',
+    );
+    expect(yearReviewTitleFor({ year: 2026, list: 'medias-societaires-coop-medias' })).toBe(
+      'Revue de presse — l’année 2026 — Coop-médias',
+    );
+  });
+
+  it('gives each year and list a description of its own', () => {
+    const a = yearReviewDescriptionFor({ year: 2025, list: 'presse-francaise' });
+    const b = yearReviewDescriptionFor({ year: 2026, list: 'presse-francaise' });
+    const c = yearReviewDescriptionFor({ year: 2026, list: 'medias-societaires-coop-medias' });
+    expect(new Set([a, b, c]).size).toBe(3);
+    expect(a).toContain('2025');
+  });
+
+  it('promises no count, as the dated descriptions do not', () => {
+    expect(yearReviewDescriptionFor({ year: 2026, list: 'presse-francaise' })).not.toMatch(/\b10\b/);
+  });
+
+  it('never mentions a ranking, because the review has only one', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).not.toMatch(/journée|mesure/i);
+    expect(yearReviewDescriptionFor({ year: 2026, list: 'presse-francaise' })).not.toMatch(/première mesure/i);
+  });
+});
+
+describe('the year review head text', () => {
+  it('names the year and the list, so six addresses do not compete on one title', () => {
+    const fr = yearReviewTitleFor({ year: 2026, list: 'presse-francaise' });
+    const coop = yearReviewTitleFor({ year: 2026, list: 'medias-societaires-coop-medias' });
+    const prev = yearReviewTitleFor({ year: 2025, list: 'presse-francaise' });
+    expect(new Set([fr, coop, prev]).size).toBe(3);
+    expect(fr).toContain('2026');
+    expect(coop).toContain('Coop-médias');
+  });
+});
+
+describe('the review says its name in the edition it is read in', () => {
+  // Shared to WhatsApp and Delta Chat, the US review announced itself as
+  // "Revue de presse — l’année 2026 — US media" under an /en-US address.
+  it('names the US review in English', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'us' })).toBe(
+      'Revue de presse — 2026 in review — US media',
+    );
+  });
+
+  it('describes it in English too', () => {
+    const said = yearReviewDescriptionFor({ year: 2026, list: 'us' });
+
+    expect(said).toContain('2026');
+    expect(said).not.toMatch(/Les médias|palmarès|présences/);
+  });
+
+  it('leaves the French review in French', () => {
+    expect(yearReviewTitleFor({ year: 2026, list: 'presse-francaise' })).toBe(
+      'Revue de presse — l’année 2026',
+    );
   });
 });

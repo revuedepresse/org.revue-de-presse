@@ -89,7 +89,15 @@
           :href="sourcesHref ?? '/sources'"
           @click="async (event) => handleSourcesClick(event)"
           >{{ t("footer.about.sources") }}</a
-        ><br /><a
+        ><br />
+        <template v-if="!!yearReviewHref">
+          <a class="rdp-banner-about__outer-link" :href="yearReviewHref">{{
+            yearReviewLabel
+          }}</a>
+          <br />
+        </template>
+
+        <a
           class="rdp-banner-about__outer-link"
           data-testid="view-button"
           data-view="accessibility"
@@ -182,6 +190,8 @@ type BannerAboutProps = {
   supportHref?: string;
   sourcesHref?: string;
   accessibilityHref?: string;
+  yearReviewHref?: string;
+  yearReviewLabel?: string;
   sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;

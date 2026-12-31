@@ -73,6 +73,7 @@ export type NitroGlobals = {
   getQuery?: (event: StubEvent) => Record<string, string>;
   getCookie?: (event: StubEvent, name: string) => string | undefined;
   setHeader?: (event: StubEvent, name: string, value: string) => void;
+  setResponseHeader?: (event: StubEvent, name: string, value: string) => void;
   defineEventHandler?: <T>(handler: Handler<T>) => Handler<T>;
   createError?: (e: { statusCode?: number; statusMessage?: string }) => Error;
   $fetch?: unknown;

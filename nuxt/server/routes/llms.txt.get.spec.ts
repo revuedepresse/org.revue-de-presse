@@ -145,3 +145,53 @@ describe('the language each edition is described in', () => {
     expect(body).not.toContain('Markdown digest');
   });
 });
+
+// The US edition describes itself in English, in sections of its own: the top
+// ten, the archives, the sources, the legal pages. Its retrospective was the
+// one thing left under the French heading, named in French.
+describe('the retrospective each edition publishes', () => {
+  const day = '2026-12-26';
+
+  it('gives the US edition a retrospective of its own, in English', () => {
+    withFlag(true);
+    const body = renderLlmsTxt(day);
+
+    expect(body).toContain('## US media — year in review');
+    expect(body).toContain('/en-US/year-in-review-2026.md');
+    expect(body).toContain('/en-US/year-in-review-2025.md');
+  });
+
+  it('stops filing the US retrospective under the French heading', () => {
+    withFlag(true);
+    const french = renderLlmsTxt(day).split('## US media')[0] ?? '';
+
+    expect(french).toContain('## Revue de l’année');
+    expect(french).not.toContain('/en-US/year-in-review');
+    expect(french).not.toContain('L’année 2026 — US media');
+  });
+
+  it('names no US retrospective while the edition is unpublished', () => {
+    withFlag(false);
+    const body = renderLlmsTxt(day);
+
+    expect(body).not.toContain('year in review');
+    expect(body).not.toContain('/en-US/year-in-review');
+  });
+
+  // The views the sitemap advertises are reachable only through the address
+  // grammar: an agent reading this file otherwise knows the year and nothing
+  // inside it.
+  it('publishes the grammar of the retrospective’s own views', () => {
+    withFlag(true);
+    const body = renderLlmsTxt(day);
+
+    expect(body).toContain('onglet=');
+    expect(body).toMatch(/chronologie\|carte\|sujets|carte\|sujets\|chronologie/);
+    expect(body).toContain('par=');
+  });
+
+  it('publishes no such grammar while the views are not advertised', () => {
+    withFlag(false);
+    expect(renderLlmsTxt(day)).not.toContain('onglet=');
+  });
+});

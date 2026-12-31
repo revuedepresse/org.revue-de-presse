@@ -37,7 +37,8 @@
               width="48"
               height="48"
               loading="lazy"
-              :src="row.avatar"
+              @error="showDefaultFace"
+              :src="row.avatar || DEFAULT_AVATAR"
             /><span class="rdp-sources-page__meta"
               ><span class="rdp-sources-page__name">{{ row.displayName }}</span
               ><span class="rdp-sources-page__handle"
@@ -50,6 +51,10 @@
     </ul>
     <p id="rdp-sources-page-footnote" class="rdp-sources-page__footnote">
       {{ t("sources.footnote") }}
+      La popularité est déduite des partages des publications sur Bluesky :
+      «&nbsp;Fin de journée&nbsp;» compte ceux de toute la journée de
+      publication, «&nbsp;Première mesure&nbsp;» ceux relevés à la première
+      collecte de chaque publication.
     </p>
     
   </article>
@@ -57,6 +62,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { DEFAULT_AVATAR, showDefaultFace } from '../utils/default-avatar';
 
 import { t } from "../utils/i18n";
 import type { SourceRow } from "../utils/sources";

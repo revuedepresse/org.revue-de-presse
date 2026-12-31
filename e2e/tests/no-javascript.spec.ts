@@ -21,6 +21,7 @@ const CONTENT_ROUTES = [
   '/nous-soutenir',
   '/accessibilite',
   '/plan-du-site',
+  '/revue-de-l-annee-2026',
 ] as const;
 
 function visibleCounts(page: import('@playwright/test').Page) {
@@ -166,4 +167,21 @@ test('subscribing to the letter is a plain form post', async ({ page }) => {
     /.+/
   );
   await expect(page.locator('form.rdp-newsletter-page__form button[type="submit"]')).toBeVisible();
+});
+
+// What the review gives a reader with no script is one week of quotes, both
+// presses side by side, with every quote linking to the message it reproduces
+// — the comparison the page is for. Moving between weeks, and the two other
+// readings, need a script; the statement says so rather than implying more.
+test('the year review shows a week of both presses without JavaScript', async ({ page }) => {
+  await page.goto('/revue-de-l-annee-2026', { waitUntil: 'domcontentloaded' });
+
+  const quotes = page.locator('.rdp-presses__week [data-testid="post-card"] .rdp-bsky-post__body');
+  expect(await quotes.count(), 'no quote is served without JavaScript').toBeGreaterThan(3);
+
+  const sides = page.locator('.rdp-presses__side-label');
+  expect(await sides.count(), 'the two presses are not both served').toBeGreaterThanOrEqual(2);
+
+  const sourced = page.locator('.rdp-presses__week .rdp-bsky-post__bluesky[href]');
+  expect(await sourced.count(), 'the quotes lead nowhere').toBeGreaterThan(3);
 });

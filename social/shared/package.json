@@ -29,6 +29,7 @@
   "dependencies": {
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
-    "@revue-de-presse/addresses": "link:../../packages/addresses"
+    "@revue-de-presse/addresses": "link:../../packages/addresses",
+    "cheerio": "^1.2.0"
   }
 }

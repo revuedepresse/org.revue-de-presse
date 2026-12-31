@@ -15,11 +15,24 @@ import {
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { publishedFeedSourcesFor } from '~/utils/feeds';
-import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
+import { listForEdition, localeForList, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
 import { t } from '@design-system/utils/i18n';
-import { descriptionFor, markdownAlternateTitle, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
+import {
+  descriptionFor,
+  markdownAlternateTitle,
+  staticPageMeta,
+  titleFor,
+  yearReviewDescriptionFor,
+  yearReviewTitleFor,
+} from '~/utils/page-meta-text';
+import { yearReviewFromParam } from '~/utils/year-reviews';
+import {
+  canonicalForYearReview,
+  yearReviewMarkdownUrlFor,
+  type YearReviewVariant,
+} from '~/utils/addresses';
 import { selectedRankingChoice } from '~/utils/rankings';
 
 // One AppShell for every page. Pages only declare which view they show
@@ -87,6 +100,16 @@ const initialDate = computed(() => {
 // pages/[day].vue is the parent route and renders no <NuxtPage />: the child
 // at pages/[day]/actualites-du-[localizedDate].vue never mounts, so a
 // useHead() there would never run. The layout does render, on every route.
+// The year review's own variant, when this is one of its pages. Six addresses
+// the sitemap advertises separately, so each states its own year and list
+// rather than inheriting the site-wide title.
+const yearReviewVariant = computed<YearReviewVariant | undefined>(() => {
+  if (view.value !== 'year-review') return undefined;
+  const year = yearReviewFromParam(route.params.year);
+  if (year === undefined) return undefined;
+  return { year, list: publisherListFromQuery(route.query.liste) };
+});
+
 const datedVariant = computed<DayVariant | undefined>(() => {
   const parsed = parseDatedPath(route.path);
   if (!parsed || parsed.markdown) return undefined;
@@ -183,6 +206,29 @@ useHead(() => {
   if (!variant) {
     const home = homeVariant.value;
     if (!home) {
+      // The year review, whose text varies by year and list and so cannot
+      // come from the fixed table.
+      const review = yearReviewVariant.value;
+      if (review) {
+        const canonical = canonicalForYearReview(review);
+        return {
+          ...headTextFor(
+            yearReviewTitleFor(review),
+            yearReviewDescriptionFor(review),
+            canonical,
+          ),
+          link: [
+            { rel: 'canonical', href: canonical },
+            {
+              rel: 'alternate',
+              type: 'text/markdown',
+              href: yearReviewMarkdownUrlFor(review),
+              title: markdownAlternateTitle(localeForList(review.list)),
+            },
+          ],
+        };
+      }
+
       // Neither a day nor the home page: the legal pages, the sources, the
       // newsletter. Fixed text, keyed by the view the page declares.
       const fixed = staticPageMeta(view.value, sourcesList.value, editionLocale.value);

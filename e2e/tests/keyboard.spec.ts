@@ -18,6 +18,8 @@ const ROUTES = [
   '/nous-soutenir',
   '/lettre-quotidienne',
   '/contenu-introuvable',
+  '/revue-de-l-annee-2026',
+  '/revue-de-l-annee-2025',
   '/en-direct',
   '/2026-05-01/actualites-du-vendredi-1-mai-2026',
 ] as const;

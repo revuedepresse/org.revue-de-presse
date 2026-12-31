@@ -117,17 +117,33 @@ export default defineNuxtConfig({
     tiktokClientSecret: '',
     tiktokRefreshToken: '',
     tiktokRenderDir: '',
+    // Where the page reports its own faults (NUXT_ISSUE_LOG): a file the
+    // collector tails. Unset, nothing is written and the route 404s.
+    issueLog: process.env.NUXT_ISSUE_LOG ?? '',
     public: {
+      // On, the page reports its errors and warnings to /api/_issues
+      // (NUXT_PUBLIC_ISSUE_COLLECTOR=1). Off everywhere it is not set: a
+      // reader's browser reports nothing to anyone.
+      issueCollector: process.env.NUXT_PUBLIC_ISSUE_COLLECTOR ?? '',
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
       // it as selected.
       defaultRanking: DEFAULT_RANKING,
+      // Topic-map layout adapter: custom (default) or d3.
+      // The layoutEngine URL search query overrides this per request; an
+      // absent query uses this setting, and an invalid one selects custom.
+      layoutEngine: process.env.NUXT_PUBLIC_LAYOUT_ENGINE ?? 'custom',
       // The origin absolute addresses are built from (NUXT_PUBLIC_SITE_ORIGIN),
       // so a local or preview deployment links to itself rather than to
       // production.
       siteOrigin: SITE_ORIGIN,
       // How often the live view asks for the ranking again, in milliseconds.
       liveRefreshMs: Number(process.env.NUXT_PUBLIC_LIVE_REFRESH_MS ?? 60_000),
+      // Where our own copies of the posts' pictures are served from
+      // (NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL). Empty, a card reads the
+      // addresses the API gave us, which answer today and are nobody's
+      // promise.
+      illustrationsBaseUrl: process.env.NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL ?? '',
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
@@ -161,12 +177,24 @@ export default defineNuxtConfig({
   // (≈276 KiB of savings on the home route).
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
+    // The year review is deliberately NOT prerendered. Its path serves
+    // different content per ?liste=, and a prerendered file shadows the
+    // server route for every query string: /revue-de-l-annee-2026
+    // ?liste=coop-medias was served the French media's page, outlets and
+    // title and canonical included. A path whose content depends on a query
+    // cannot be a static file.
   },
 
   // netlify.toml's [[headers]] reach only what the CDN serves directly; a
   // rendered page comes from the function and would carry none of them.
   routeRules: {
     '/**': { headers: { ...SECURITY_HEADERS, 'X-Build-Commit': buildCommit } },
+    // A closed year cannot change and an open one changes once a day, so the
+    // HTML is cacheable at the edge either way. The Markdown variant sets its
+    // own, longer, header in the middleware.
+    '/revue-de-l-annee-**': {
+      headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400' },
+    },
   },
 
   alias: {

@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { createContext, runInContext } from 'node:vm';
+
+// The worker is a file the browser loads whole, not a module this build can
+// import, so it is read and run here with the globals a worker has. That is
+// what lets its decisions be tested as decisions rather than as text.
+const here = dirname(fileURLToPath(import.meta.url));
+const source = readFileSync(join(here, '..', 'public', 'sw.js'), 'utf8');
+
+type Plan = { strategy: string; store: string };
+type Lookup = { url: string; options?: { ignoreSearch?: boolean } };
+type Worker = {
+  planFor(url: string, origin: string, navigating: boolean): Plan;
+  staleStores(names: string[]): string[];
+  fromNetwork(request: { url: string }, store: string, navigating: boolean): Promise<unknown>;
+};
+
+const load = (kept: (lookup: Lookup) => unknown = () => undefined): { worker: Worker; asked: Lookup[] } => {
+  const asked: Lookup[] = [];
+  const context = createContext({
+    self: {
+      addEventListener: () => undefined,
+      // The worker stamps its stores from the build in its own address.
+      location: {
+        origin: 'https://revue-de-presse.org',
+        href: 'https://revue-de-presse.org/sw.js?build=test',
+      },
+    },
+    caches: {
+      open: async () => ({ put: async () => undefined }),
+      match: async (request: { url: string } | string, options?: { ignoreSearch?: boolean }) => {
+        const lookup = {
+          url: typeof request === 'string' ? request : request.url,
+          ...(options ? { options } : {}),
+        };
+        asked.push(lookup);
+        return kept(lookup);
+      },
+      keys: async () => [],
+    },
+    fetch: async () => {
+      throw new Error('no network');
+    },
+    Response: { error: () => ({ type: 'error' }) },
+    setTimeout,
+    Promise,
+    Error,
+    URL,
+  });
+  runInContext(`${source}\n;globalThis.__worker = { planFor, staleStores, fromNetwork };`, context);
+  return { worker: (context as { __worker: Worker }).__worker, asked };
+};
+
+const worker = load().worker;
+const ORIGIN = 'https://revue-de-presse.org';
+
+describe('what the worker does with each kind of address', () => {
+  it('keeps the build’s own assets for good: they carry their hash', () => {
+    expect(worker.planFor(`${ORIGIN}/_nuxt/entry.abc123.js`, ORIGIN, false).strategy).toBe(
+      'cache-first',
+    );
+  });
+
+  it('asks the network first for a page, so a reader sees today’s', () => {
+    expect(worker.planFor(`${ORIGIN}/revue-de-l-annee-2026`, ORIGIN, true)).toEqual({
+      strategy: 'network-first',
+      store: expect.stringContaining('rdp-pages'),
+    });
+  });
+
+  it('asks the network first for what a page reads, the review’s figures included', () => {
+    expect(worker.planFor(`${ORIGIN}/api/revue-de-l-annee/deux-presses`, ORIGIN, false).strategy).toBe(
+      'network-first',
+    );
+    expect(
+      worker.planFor(`${ORIGIN}/api/revue-de-l-annee/carte/publications?liste=fr`, ORIGIN, false)
+        .strategy,
+    ).toBe('network-first');
+  });
+
+  it('keeps the outlet faces the review draws, which never change under their address', () => {
+    expect(worker.planFor('https://cdn.bsky.app/img/avatar/plain/did:plc:a/x@jpeg', ORIGIN, false)).toEqual({
+      strategy: 'cache-first',
+      store: expect.stringContaining('rdp-avatars'),
+    });
+  });
+
+  it('leaves another origin’s page alone', () => {
+    expect(worker.planFor('https://bsky.app/profile/a/post/b', ORIGIN, true).strategy).toBe('pass');
+  });
+});
+
+describe('what the worker shows a reader with no network', () => {
+  it('shows the page it kept, even when the address carries a reading', async () => {
+    const page = { kept: 'the review' };
+    const { worker: offline, asked } = load((lookup) =>
+      lookup.options?.ignoreSearch === true ? page : undefined,
+    );
+    const answer = await offline.fromNetwork(
+      { url: `${ORIGIN}/revue-de-l-annee-2026?onglet=sujets&liste=coop-medias` },
+      'rdp-pages-v1',
+      true,
+    );
+    // The reading and the list are the page's state, not another page: a
+    // shared address must not fall through to the offline notice when the
+    // page itself is right there.
+    expect(answer).toBe(page);
+    expect(asked.some((lookup) => lookup.options?.ignoreSearch === true)).toBe(true);
+  });
+
+  it('still shows the offline page where nothing of that address was kept', async () => {
+    const fallback = { kept: 'the offline page' };
+    const { worker: offline } = load((lookup) => (lookup.url === '/offline' ? fallback : undefined));
+    const answer = await offline.fromNetwork(
+      { url: `${ORIGIN}/revue-de-l-annee-2026` },
+      'rdp-pages-v1',
+      true,
+    );
+    expect(answer).toBe(fallback);
+  });
+});
+
+describe('what the worker drops when a build replaces it', () => {
+  // Stores are stamped with the build that opened them, so every store of
+  // another build is stale and nobody else's is touched.
+  it('drops its own stores from other builds and nothing else', () => {
+    expect(
+      worker.staleStores([
+        'rdp-pages-test',
+        'rdp-pages-an-older-build',
+        'someone-elses-cache',
+      ]),
+    ).toEqual(['rdp-pages-an-older-build']);
+  });
+});

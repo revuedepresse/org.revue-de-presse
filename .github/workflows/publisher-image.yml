@@ -6,6 +6,7 @@ name: publisher image
 
 on:
   push:
+    branches: [main]
     paths:
       - social/tiktok/Dockerfile
       - social/pnpm-lock.yaml
@@ -16,6 +17,10 @@ on:
       - social/tiktok/Dockerfile
       - social/pnpm-lock.yaml
       - .github/workflows/publisher-image.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

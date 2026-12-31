@@ -2,6 +2,7 @@ SHELL:=/bin/bash
 .ONESHELL:
 .PHONY: help install \
         nuxt-dev nuxt-dev-tls nuxt-certs nuxt-build nuxt-verify-build nuxt-prod nuxt-test \
+        design-system-build design-system-test \
         nuxt-install-bubblewrap nuxt-update-twa nuxt-build-twa \
         chat-jwt-secret \
         install-bubblewrap update-twa build-twa \
@@ -13,6 +14,7 @@ SHELL:=/bin/bash
         bluesky-install bluesky-keygen bluesky-bootstrap bluesky-post bluesky-post-cron bluesky-post-dry bluesky-test bluesky-typecheck
 
 NUXT_DIR     := nuxt
+DS_DIR       := design-system
 E2E_DIR      := e2e
 SOCIAL_DIR   := social
 LINKEDIN_DIR := social/linkedin
@@ -48,8 +50,17 @@ nuxt-verify-build: ## Assert the last Nuxt build emitted every page (not just th
 nuxt-prod: ## Preview the Nuxt production build locally
 	@$(MAKE) -C $(NUXT_DIR) preview
 
+nuxt-year-review: ## Rebuild the year-review aggregates (SNAPSHOTS=<dir>)
+	@$(MAKE) -C nuxt year-review
+
 nuxt-test: ## Run Nuxt unit tests (Vitest)
 	@cd $(NUXT_DIR) && pnpm test:run
+
+design-system-build: ## Re-emit the Mitosis design system into output/
+	@cd $(DS_DIR) && pnpm build
+
+design-system-test: ## Run design-system unit tests (Vitest)
+	@cd $(DS_DIR) && pnpm test
 
 nuxt-install-bubblewrap: ## Install bubblewrap CLI for the Nuxt TWA
 	@$(MAKE) -C $(NUXT_DIR) install-bubblewrap
@@ -100,7 +111,7 @@ e2e-show-report: ## Open the last Playwright HTML report in a browser
 
 # -- Aggregates -----------------------------------------------------------
 
-test: nuxt-test linkedin-test tiktok-test bluesky-test e2e-test ## Run all tests (nuxt unit + linkedin unit + tiktok unit + bluesky unit + e2e)
+test: nuxt-test design-system-test linkedin-test tiktok-test bluesky-test e2e-test ## Run all tests (nuxt unit + design-system unit + linkedin unit + tiktok unit + bluesky unit + e2e)
 
 # -- LinkedIn -------------------------------------------------------------
 

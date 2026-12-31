@@ -30,16 +30,16 @@
   font-family: 'Signika Fallback';
   src: local('Arial');
   size-adjust: 94.68%;
-  ascent-override: 95.05%;
-  descent-override: 29.57%;
+  ascent-override: 95.374%;
+  descent-override: 29.89%;
   line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Roboto Fallback';
   src: local('Arial');
   size-adjust: 97.48%;
-  ascent-override: 105.66%;
-  descent-override: 28.72%;
+  ascent-override: 106.176%;
+  descent-override: 29.237%;
   line-gap-override: 0%;
 }
 html,

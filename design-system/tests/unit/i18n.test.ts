@@ -38,3 +38,43 @@ describe('i18n', () => {
     expect(valid2).toBe('en-GB');
   });
 });
+
+describe('one of a thing is not several', () => {
+  it('takes the singular key when the count is one', () => {
+    // "1 publications contiennent" is not French. A key may carry a form for
+    // one, and the plural stays where it is for every other count.
+    expect(t('topic-map.publications.tally-said', { count: 1, word: 'philosophe' }, 'fr-FR')).toBe(
+      '1 publication contient « philosophe ».',
+    );
+    expect(t('topic-map.publications.tally-said', { count: 7, word: 'Gaza' }, 'fr-FR')).toBe(
+      '7 publications contiennent « Gaza ».',
+    );
+  });
+
+  it('does the same in English', () => {
+    expect(t('topic-map.publications.tally-said', { count: 1, word: 'Gaza' }, 'en-GB')).toBe(
+      '1 publication contains “Gaza”.',
+    );
+  });
+});
+
+describe('every choice the map offers has its words', () => {
+  it('names an arrangement, a measure and a list in both tongues', () => {
+    const keys = [
+      ...['reading', 'families', 'volume'].flatMap((how) => [
+        `topic-map.arrangement.${how}`,
+        `topic-map.arrangement.${how}.hint`,
+        `topic-map.arrangement.${how}.short`,
+      ]),
+      ...['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias'].flatMap((list) => [
+        `topic-map.list.${list}.hint`,
+        `topic-map.list.${list}.short`,
+      ]),
+    ];
+    for (const key of keys) {
+      for (const locale of ['fr-FR', 'en-GB'] as Locale[]) {
+        expect(t(key, {}, locale), `${key} is missing from ${locale}`).not.toBe(key);
+      }
+    }
+  });
+});

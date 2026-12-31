@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-11T10:45:26.962Z",
+  "capturedAt": "2026-12-28T18:39:50.918Z",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -19,9 +19,9 @@
         "x": 0,
         "y": 0,
         "width": 1280,
-        "height": 1291.625
+        "height": 1756.03125
       },
-      "text": "Revue de presse\nMar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDi",
+      "text": "Aller au contenu principal\nRevue de presse\nEn direct\n→\nDim. 27 Dec. 2026\nDécembr",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -44,7 +44,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgb(235, 238, 240)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -57,7 +57,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "1280px",
-        "height": "1291.62px",
+        "height": "1756.03px",
         "maxWidth": "none",
         "minHeight": "800px",
         "boxShadow": "none"
@@ -72,7 +72,7 @@
         "width": 1280,
         "height": 65
       },
-      "text": "Revue de presse",
+      "text": "Revue de presse\nEn direct\n→",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -88,14 +88,14 @@
         "borderLeftWidth": "0px",
         "borderTopStyle": "none",
         "borderTopColor": "rgb(47, 57, 77)",
-        "borderBottomColor": "rgb(230, 230, 230)",
+        "borderBottomColor": "rgb(121, 139, 155)",
         "borderTopLeftRadius": "0px",
         "borderTopRightRadius": "0px",
         "borderBottomLeftRadius": "0px",
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -123,7 +123,7 @@
         "width": 952,
         "height": 64
       },
-      "text": "Revue de presse",
+      "text": "Revue de presse\nEn direct\n→",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -146,17 +146,17 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
         "letterSpacing": "normal",
         "textAlign": "start",
         "textDecorationLine": "none",
-        "display": "block",
+        "display": "flex",
         "flexDirection": "row",
         "gap": "normal",
-        "alignItems": "normal",
+        "alignItems": "center",
         "justifyContent": "normal",
         "width": "952px",
         "height": "64px",
@@ -197,7 +197,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Signika, sans-serif",
+        "fontFamily": "Signika, \"Signika Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -235,9 +235,9 @@
         "x": 180,
         "y": 81,
         "width": 336,
-        "height": 1194.625
+        "height": 1659.03125
       },
-      "text": "Mar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDim.\n26\t27\t28\t29\t3",
+      "text": "Dim. 27 Dec. 2026\nDécembre 2026\nPublications de décembre 2026\nLun.\tMar.\tMer.\tJeu",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -260,7 +260,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -273,7 +273,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "1194.62px",
+        "height": "1659.03px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -286,7 +286,7 @@
         "x": 532,
         "y": 81,
         "width": 568,
-        "height": 911
+        "height": 804.78125
       },
       "text": "revue_2_presse\n@revue-de-presse.org\n\nRevue-de-presse.org est un projet citoyen i",
       "styles": {
@@ -311,7 +311,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -324,7 +324,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "568px",
-        "height": "911px",
+        "height": "804.781px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -337,9 +337,9 @@
         "x": 532,
         "y": 260,
         "width": 568,
-        "height": 732
+        "height": 625.78125
       },
-      "text": "131\n443\nFranceculture\n@franceculture.fr\n\nSynthetic post 1 for 2026-11-10.\n\n09:00",
+      "text": "160\n430\nM\nMediapart\n@mediapart.fr\n\nSynthetic post 1 for 2026 – 12 – 27.\nune cita",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -362,7 +362,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -375,7 +375,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "568px",
-        "height": "732px",
+        "height": "625.781px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -388,9 +388,9 @@
         "x": 532,
         "y": 260,
         "width": 568,
-        "height": 171
+        "height": 196.59375
       },
-      "text": "131\n443\nFranceculture\n@franceculture.fr\n\nSynthetic post 1 for 2026-11-10.\n\n09:00",
+      "text": "160\n430\nM\nMediapart\n@mediapart.fr\n\nSynthetic post 1 for 2026 – 12 – 27.\nune cita",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -413,7 +413,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -426,7 +426,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "568px",
-        "height": "171px",
+        "height": "196.594px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -439,9 +439,9 @@
         "x": 180,
         "y": 81,
         "width": 336,
-        "height": 1194.625
+        "height": 1659.03125
       },
-      "text": "Mar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDim.\n26\t27\t28\t29\t3",
+      "text": "Dim. 27 Dec. 2026\nDécembre 2026\nPublications de décembre 2026\nLun.\tMar.\tMer.\tJeu",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -464,7 +464,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -477,7 +477,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "1194.62px",
+        "height": "1659.03px",
         "maxWidth": "100%",
         "minHeight": "0px",
         "boxShadow": "none"
@@ -490,9 +490,9 @@
         "x": 180,
         "y": 81,
         "width": 336,
-        "height": 361
+        "height": 375
       },
-      "text": "Mar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDim.\n26\t27\t28\t29\t3",
+      "text": "Dim. 27 Dec. 2026\nDécembre 2026\nPublications de décembre 2026\nLun.\tMar.\tMer.\tJeu",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -507,15 +507,15 @@
         "borderBottomWidth": "1px",
         "borderLeftWidth": "1px",
         "borderTopStyle": "solid",
-        "borderTopColor": "rgb(230, 230, 230)",
-        "borderBottomColor": "rgb(230, 230, 230)",
+        "borderTopColor": "rgb(121, 139, 155)",
+        "borderBottomColor": "rgb(121, 139, 155)",
         "borderTopLeftRadius": "8px",
         "borderTopRightRadius": "8px",
         "borderBottomLeftRadius": "8px",
         "borderBottomRightRadius": "8px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -528,7 +528,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "361px",
+        "height": "375px",
         "maxWidth": "100%",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -539,11 +539,11 @@
       "found": true,
       "box": {
         "x": 180,
-        "y": 585,
+        "y": 761,
         "width": 336,
-        "height": 690.625
+        "height": 979.03125
       },
-      "text": "@revue-de-presse.org\n\nRetrouver chaque jour les 10 publications médias ayant été",
+      "text": "@revue-de-presse.org\n\nRetrouver chaque jour 10 publications médias ayant été par",
       "styles": {
         "paddingTop": "16px",
         "paddingRight": "16px",
@@ -566,7 +566,7 @@
         "borderBottomRightRadius": "8px",
         "backgroundColor": "rgb(47, 57, 77)",
         "color": "rgb(230, 230, 230)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "22.4px",
@@ -579,7 +579,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "690.625px",
+        "height": "979.031px",
         "maxWidth": "100%",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -590,7 +590,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 601,
+        "y": 777,
         "width": 304,
         "height": 30
       },
@@ -617,7 +617,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Signika, sans-serif",
+        "fontFamily": "Signika, \"Signika Fallback\", sans-serif",
         "fontSize": "20px",
         "fontWeight": "700",
         "lineHeight": "30px",
@@ -641,7 +641,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 601,
+        "y": 777,
         "width": 304,
         "height": 30
       },
@@ -668,7 +668,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Signika, sans-serif",
+        "fontFamily": "Signika, \"Signika Fallback\", sans-serif",
         "fontSize": "20px",
         "fontWeight": "700",
         "lineHeight": "30px",
@@ -692,7 +692,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 852.90625,
+        "y": 1205.34375,
         "width": 304,
         "height": 30
       },
@@ -719,7 +719,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Signika, sans-serif",
+        "fontFamily": "Signika, \"Signika Fallback\", sans-serif",
         "fontSize": "20px",
         "fontWeight": "700",
         "lineHeight": "30px",
@@ -743,7 +743,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 1026.9375,
+        "y": 1491.34375,
         "width": 304,
         "height": 30
       },
@@ -770,7 +770,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Signika, sans-serif",
+        "fontFamily": "Signika, \"Signika Fallback\", sans-serif",
         "fontSize": "20px",
         "fontWeight": "700",
         "lineHeight": "30px",
@@ -794,7 +794,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 604,
+        "y": 780,
         "width": 24,
         "height": 24
       },
@@ -821,7 +821,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Signika, sans-serif",
+        "fontFamily": "Signika, \"Signika Fallback\", sans-serif",
         "fontSize": "20px",
         "fontWeight": "700",
         "lineHeight": "30px",
@@ -845,11 +845,11 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 639,
+        "y": 815,
         "width": 304,
-        "height": 189.90625
+        "height": 366.34375
       },
-      "text": "Retrouver chaque jour les 10 publications médias ayant été les plus relayés la v",
+      "text": "Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées l",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -872,7 +872,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(230, 230, 230)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "22.4px",
@@ -885,7 +885,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "304px",
-        "height": "189.906px",
+        "height": "366.344px",
         "maxWidth": "none",
         "minHeight": "0px",
         "boxShadow": "none"
@@ -896,11 +896,11 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 639,
+        "y": 815,
         "width": 304,
-        "height": 189.90625
+        "height": 366.34375
       },
-      "text": "Retrouver chaque jour les 10 publications médias ayant été les plus relayés la v",
+      "text": "Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées l",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -923,7 +923,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(230, 230, 230)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "22.4px",
@@ -936,7 +936,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "304px",
-        "height": "189.906px",
+        "height": "366.344px",
         "maxWidth": "none",
         "minHeight": "0px",
         "boxShadow": "none"
@@ -947,15 +947,15 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 890.90625,
+        "y": 1243.34375,
         "width": 185.296875,
-        "height": 22
+        "height": 28
       },
       "text": "Politique de confidentialité",
       "styles": {
-        "paddingTop": "0px",
+        "paddingTop": "2px",
         "paddingRight": "0px",
-        "paddingBottom": "0px",
+        "paddingBottom": "2px",
         "paddingLeft": "0px",
         "marginTop": "0px",
         "marginRight": "0px",
@@ -974,22 +974,22 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "22.4px",
         "letterSpacing": "normal",
         "textAlign": "start",
         "textDecorationLine": "underline",
-        "display": "inline",
+        "display": "inline-flex",
         "flexDirection": "row",
         "gap": "normal",
-        "alignItems": "normal",
+        "alignItems": "center",
         "justifyContent": "normal",
-        "width": "auto",
-        "height": "auto",
+        "width": "185.297px",
+        "height": "24px",
         "maxWidth": "none",
-        "minHeight": "0px",
+        "minHeight": "24px",
         "boxShadow": "none"
       }
     },
@@ -998,7 +998,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 712.21875,
+        "y": 910.625,
         "width": 179.40625,
         "height": 28.59375
       },
@@ -1025,7 +1025,7 @@
         "borderBottomRightRadius": "4px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "14px",
         "fontWeight": "700",
         "lineHeight": "19.6px",
@@ -1049,7 +1049,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 717.21875,
+        "y": 915.625,
         "width": 173.40625,
         "height": 19.59375
       },
@@ -1076,7 +1076,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "14px",
         "fontWeight": "700",
         "lineHeight": "19.6px",
@@ -1100,7 +1100,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 748.8125,
+        "y": 947.21875,
         "width": 193,
         "height": 74.6875
       },
@@ -1127,7 +1127,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "0px",
@@ -1151,7 +1151,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 748.8125,
+        "y": 947.21875,
         "width": 193,
         "height": 74.6875
       },
@@ -1178,7 +1178,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "0px",
@@ -1202,7 +1202,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 1135.015625,
+        "y": 1599.421875,
         "width": 20,
         "height": 20
       },
@@ -1229,7 +1229,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(230, 230, 230)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "22.4px",
@@ -1253,7 +1253,7 @@
       "found": true,
       "box": {
         "x": 196,
-        "y": 1223.828125,
+        "y": 1688.234375,
         "width": 304,
         "height": 32.796875
       },
@@ -1280,7 +1280,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "12px",
         "fontWeight": "400",
         "lineHeight": "16.8px",
@@ -1304,7 +1304,7 @@
       "found": true,
       "box": {
         "x": 242.890625,
-        "y": 1223.828125,
+        "y": 1688.234375,
         "width": 210.234375,
         "height": 16.796875
       },
@@ -1331,7 +1331,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(255, 255, 255)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "12px",
         "fontWeight": "400",
         "lineHeight": "16.8px",
@@ -1355,11 +1355,11 @@
       "found": true,
       "box": {
         "x": 532,
-        "y": 293,
+        "y": 293.59375,
         "width": 568,
-        "height": 138
+        "height": 163
       },
-      "text": "Franceculture\n@franceculture.fr\n\nSynthetic post 1 for 2026-11-10.\n\n09:00 · mardi",
+      "text": "M\nMediapart\n@mediapart.fr\n\nSynthetic post 1 for 2026 – 12 – 27.\nune citation ass",
       "styles": {
         "paddingTop": "16px",
         "paddingRight": "16px",
@@ -1374,15 +1374,15 @@
         "borderBottomWidth": "1px",
         "borderLeftWidth": "1px",
         "borderTopStyle": "solid",
-        "borderTopColor": "rgb(230, 230, 230)",
-        "borderBottomColor": "rgb(230, 230, 230)",
+        "borderTopColor": "rgb(121, 139, 155)",
+        "borderBottomColor": "rgb(121, 139, 155)",
         "borderTopLeftRadius": "8px",
         "borderTopRightRadius": "8px",
         "borderBottomLeftRadius": "8px",
         "borderBottomRightRadius": "8px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "19px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -1395,7 +1395,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "534px",
-        "height": "104px",
+        "height": "129px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -1406,11 +1406,11 @@
       "found": true,
       "box": {
         "x": 549,
-        "y": 310,
+        "y": 310.59375,
         "width": 48,
         "height": 48
       },
-      "text": "",
+      "text": "M",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1431,19 +1431,19 @@
         "borderTopRightRadius": "50%",
         "borderBottomLeftRadius": "50%",
         "borderBottomRightRadius": "50%",
-        "backgroundColor": "rgb(101, 119, 134)",
+        "backgroundColor": "rgb(89, 105, 119)",
         "color": "rgb(0, 0, 238)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "14px",
         "fontWeight": "400",
         "lineHeight": "normal",
         "letterSpacing": "normal",
         "textAlign": "start",
         "textDecorationLine": "none",
-        "display": "block",
+        "display": "grid",
         "flexDirection": "row",
         "gap": "normal",
-        "alignItems": "normal",
+        "alignItems": "center",
         "justifyContent": "normal",
         "width": "48px",
         "height": "48px",
@@ -1457,11 +1457,11 @@
       "found": true,
       "box": {
         "x": 605,
-        "y": 317.5,
-        "width": 90.703125,
+        "y": 318.09375,
+        "width": 75.21875,
         "height": 33
       },
-      "text": "Franceculture\n@franceculture.fr",
+      "text": "Mediapart\n@mediapart.fr",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1484,7 +1484,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "14px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -1496,7 +1496,7 @@
         "gap": "normal",
         "alignItems": "normal",
         "justifyContent": "normal",
-        "width": "90.7031px",
+        "width": "75.2188px",
         "height": "33px",
         "maxWidth": "none",
         "minHeight": "auto",
@@ -1508,11 +1508,11 @@
       "found": true,
       "box": {
         "x": 549,
-        "y": 366,
+        "y": 366.59375,
         "width": 534,
-        "height": 25
+        "height": 50
       },
-      "text": "Synthetic post 1 for 2026-11-10.",
+      "text": "Synthetic post 1 for 2026 – 12 – 27.\nune citation assez longue.",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1535,7 +1535,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "19px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -1548,7 +1548,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "534px",
-        "height": "25px",
+        "height": "50px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -1559,7 +1559,7 @@
       "found": true,
       "box": {
         "x": 1063,
-        "y": 310,
+        "y": 310.59375,
         "width": 20,
         "height": 20
       },
@@ -1586,7 +1586,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(29, 155, 240)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "19px",
         "fontWeight": "400",
         "lineHeight": "0px",
@@ -1609,12 +1609,12 @@
       "selector": ".rdp-metrics-bar",
       "found": true,
       "box": {
-        "x": 960.46875,
-        "y": 260,
-        "width": 123.53125,
+        "x": 902.71875,
+        "y": 260.296875,
+        "width": 181.28125,
         "height": 25
       },
-      "text": "131\n443",
+      "text": "160\n430",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1637,7 +1637,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1649,7 +1649,7 @@
         "gap": "16px",
         "alignItems": "normal",
         "justifyContent": "normal",
-        "width": "123.531px",
+        "width": "181.281px",
         "height": "25px",
         "maxWidth": "none",
         "minHeight": "auto",
@@ -1660,12 +1660,12 @@
       "selector": ".rdp-metrics-bar__pill--like",
       "found": true,
       "box": {
-        "x": 1030.234375,
-        "y": 260,
-        "width": 53.765625,
+        "x": 1001.359375,
+        "y": 260.296875,
+        "width": 82.640625,
         "height": 25
       },
-      "text": "443",
+      "text": "430",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1688,7 +1688,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1700,7 +1700,7 @@
         "gap": "5px",
         "alignItems": "center",
         "justifyContent": "normal",
-        "width": "53.7656px",
+        "width": "82.6406px",
         "height": "25px",
         "maxWidth": "none",
         "minHeight": "auto",
@@ -1711,8 +1711,8 @@
       "selector": ".rdp-metrics-bar__icon--like",
       "found": true,
       "box": {
-        "x": 1030.234375,
-        "y": 260.5,
+        "x": 1001.359375,
+        "y": 260.796875,
         "width": 24,
         "height": 24
       },
@@ -1739,7 +1739,7 @@
         "borderBottomRightRadius": "50%",
         "backgroundColor": "rgb(250, 197, 210)",
         "color": "rgb(133, 20, 48)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1762,12 +1762,12 @@
       "selector": ".rdp-metrics-bar__count--like",
       "found": true,
       "box": {
-        "x": 1059.234375,
-        "y": 260,
-        "width": 24.765625,
+        "x": 1030.359375,
+        "y": 260.296875,
+        "width": 53.640625,
         "height": 25
       },
-      "text": "443",
+      "text": "430",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1790,7 +1790,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(133, 20, 48)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1802,7 +1802,7 @@
         "gap": "normal",
         "alignItems": "normal",
         "justifyContent": "normal",
-        "width": "24.7656px",
+        "width": "53.6406px",
         "height": "25px",
         "maxWidth": "none",
         "minHeight": "auto",
@@ -1813,12 +1813,12 @@
       "selector": ".rdp-metrics-bar__pill--repost",
       "found": true,
       "box": {
-        "x": 960.46875,
-        "y": 260,
-        "width": 53.765625,
+        "x": 902.71875,
+        "y": 260.296875,
+        "width": 82.640625,
         "height": 25
       },
-      "text": "131",
+      "text": "160",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1841,7 +1841,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1853,7 +1853,7 @@
         "gap": "5px",
         "alignItems": "center",
         "justifyContent": "normal",
-        "width": "53.7656px",
+        "width": "82.6406px",
         "height": "25px",
         "maxWidth": "none",
         "minHeight": "auto",
@@ -1864,8 +1864,8 @@
       "selector": ".rdp-metrics-bar__icon--repost",
       "found": true,
       "box": {
-        "x": 960.46875,
-        "y": 260.5,
+        "x": 902.71875,
+        "y": 260.796875,
         "width": 24,
         "height": 24
       },
@@ -1892,7 +1892,7 @@
         "borderBottomRightRadius": "50%",
         "backgroundColor": "rgb(197, 233, 213)",
         "color": "rgb(9, 68, 44)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1915,12 +1915,12 @@
       "selector": ".rdp-metrics-bar__count--repost",
       "found": true,
       "box": {
-        "x": 989.46875,
-        "y": 260,
-        "width": 24.765625,
+        "x": 931.71875,
+        "y": 260.296875,
+        "width": 53.640625,
         "height": 25
       },
-      "text": "131",
+      "text": "160",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -1943,7 +1943,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(9, 68, 44)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "15px",
         "fontWeight": "400",
         "lineHeight": "25px",
@@ -1955,7 +1955,7 @@
         "gap": "normal",
         "alignItems": "normal",
         "justifyContent": "normal",
-        "width": "24.7656px",
+        "width": "53.6406px",
         "height": "25px",
         "maxWidth": "none",
         "minHeight": "auto",

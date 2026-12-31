@@ -2,69 +2,54 @@ name: tests
 
 on:
   push:
+    branches: [main]
+    tags: ['*']
   pull_request:
     branches: [main]
 
+# A branch pushed again while its checks are still running does not need the
+# answer about the commit it has just replaced.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    name: ${{ matrix.workspace }}
+  # The four workspaces and the build, in the image this repository defines.
+  #
+  # One job, not a matrix of four: the module runs them at once inside the
+  # engine and reports each with its own output. The point of running them
+  # here rather than on the runner's own node is that the same command, in the
+  # same image, is what a push runs before it leaves — so a pass in one place
+  # is a pass in the other, and a difference between the two machines shows up
+  # as a difference rather than as a mystery. It has already paid for itself:
+  # the lockfile carried no linux build of the native typechecker, the design
+  # system's tests read a file outside their workspace, and two scripts were
+  # proved only because the runner was not root.
+  checks:
+    name: workspaces and build
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - workspace: nuxt
-            test_script: test:run
-            typecheck: true
-          - workspace: design-system
-            test_script: test
-            typecheck: true
-          - workspace: packages/addresses
-            test_script: test:run
-            typecheck: true
-          # One job for the whole social workspace: its packages share a
-          # lockfile, so three jobs would install the same tree three times.
-          - workspace: social
-            test_script: test
-            typecheck: true
-    defaults:
-      run:
-        working-directory: ${{ matrix.workspace }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      # No `version:` — the pnpm release comes from the workspace's
-      # "packageManager" pin, so CI, developer machines and the deploy host all
-      # run the same one. Hardcoding 10 here meant CI never exercised pnpm 11's
-      # strictDepBuilds or its lockfile supply-chain policies.
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: ${{ matrix.workspace }}/package.json
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: ${{ matrix.workspace }}/.nvmrc
-          cache: pnpm
-          cache-dependency-path: ${{ matrix.workspace }}/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      # nuxt's typecheck reads design-system's SFCs, which import
-      # `vue` from that workspace. Without its node_modules those components
-      # lose every contextual type and the check fails with 82 implicit-any
-      # errors in code nuxt does not own. The e2e job installs across
-      # workspaces for the same reason.
-      - name: Install design-system deps
-        if: matrix.workspace == 'nuxt'
-        run: pnpm install --frozen-lockfile
-        working-directory: design-system
-      - name: Install ffmpeg
-        if: matrix.workspace == 'social'
-        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
-      - name: Prepare nuxt for the conformance spec
-        if: matrix.workspace == 'social'
-        run: pnpm install --frozen-lockfile && pnpm exec nuxt prepare
-        working-directory: nuxt
-      - name: Typecheck
-        if: matrix.typecheck
-        run: pnpm typecheck
-      - run: pnpm ${{ matrix.test_script }}
+      - name: Install Dagger
+        # Pinned to the release the module records in dagger.json: the CLI
+        # provisions the engine, and a CLI older than the module cannot.
+        run: |
+          curl -fsSL https://dl.dagger.io/dagger/install.sh \
+            | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
+      - name: What the image holds
+        run: dagger call versions --published="$BASE_IMAGE"
+        env:
+          DAGGER_NO_NAG: '1'
+          BASE_IMAGE: ${{ vars.CI_BASE_IMAGE }}
+      - name: The workspaces and the build
+        run: dagger call all --source=. --published="$BASE_IMAGE"
+        env:
+          DAGGER_NO_NAG: '1'
+          # Set this repository variable to a published base and the runner
+          # pulls it instead of assembling node, pnpm and ffmpeg on every run.
+          # Unset, the image is assembled, which is correct and slower.
+          BASE_IMAGE: ${{ vars.CI_BASE_IMAGE }}
 
   # The checks that run before a push are themselves code, and nothing ran
   # their tests: a hook that stops covering a workspace, or passes a push it
@@ -84,52 +69,24 @@ jobs:
           done
           exit "$status"
 
+
+  # In Playwright's own image, the same call a push runs before it leaves.
+  # Assembling node, pnpm and a browser on the runner answered about this
+  # runner; the image answers about the image, and both ends now ask it.
   e2e:
     name: e2e
     runs-on: ubuntu-latest
-    env:
-      NUXT_API_BASE_URL: http://localhost:4000
-      NUXT_API_CLIENT_SECRET: mock-client-secret
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      # Version comes from the workspace "packageManager" pin — see the note in
-      # the `test` job above.
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: e2e/package.json
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: e2e/.nvmrc
-          cache: pnpm
-          cache-dependency-path: |
-            nuxt/pnpm-lock.yaml
-            e2e/pnpm-lock.yaml
-      - name: Install nuxt deps
-        run: pnpm install --frozen-lockfile
-        working-directory: nuxt
-      - name: Install e2e deps
-        run: pnpm install --frozen-lockfile
-        working-directory: e2e
-      # Ahead of the build: a type error in the specs is cheaper to surface
-      # than after a full Nuxt build and a browser download.
-      - name: Typecheck
-        run: pnpm typecheck
-        working-directory: e2e
-      - name: Build Nuxt app
-        run: pnpm build
-        working-directory: nuxt
-      # `nuxt build` exits 0 even when it resolved no pages at all, so a green
-      # build is not evidence that the app exists. Assert the routes were
-      # emitted before anything downstream trusts this output.
-      - name: Verify build output
-        run: pnpm verify:build
-        working-directory: nuxt
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-        working-directory: e2e
-      - name: Run e2e functional suite
-        run: pnpm test:functional
-        working-directory: e2e
+      - name: Install Dagger
+        run: |
+          curl -fsSL https://dl.dagger.io/dagger/install.sh \
+            | DAGGER_VERSION=0.21.7 BIN_DIR=/usr/local/bin sh
+      - name: The browser suite
+        run: dagger call browser-suite --source=.
+        env:
+          DAGGER_NO_NAG: '1'
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v6

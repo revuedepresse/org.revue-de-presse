@@ -83,11 +83,11 @@ useHead({
   margin: 0 auto;
   padding: 2rem 1rem;
   color: #fff;
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
   line-height: 1.5;
 }
 h1 {
-  font-family: 'Signika', sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 1.5rem;
 }
 textarea {

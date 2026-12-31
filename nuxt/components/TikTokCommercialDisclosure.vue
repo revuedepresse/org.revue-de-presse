@@ -22,10 +22,10 @@ const declaration = computed(() => {
     return null;
   }
   if (props.brandedContent) {
-    return 'Cette publication sera étiquetée « Contenu sponsorisé ».';
+    return 'Cette publication sera étiquetée « Contenu sponsorisé ».';
   }
   if (props.yourBrand) {
-    return 'Cette publication sera étiquetée « Contenu promotionnel ».';
+    return 'Cette publication sera étiquetée « Contenu promotionnel ».';
   }
 
   return 'Indiquez de quel type de contenu commercial il s’agit.';
@@ -110,7 +110,7 @@ const checkedIn = (event: Event): boolean =>
 .disclosure__legend {
   padding: 0;
   margin-bottom: 0.625rem;
-  font-family: Signika, sans-serif;
+  font-family: Signika, 'Signika Fallback', sans-serif;
   font-size: 0.9375rem;
   color: var(--color-content-text);
 }

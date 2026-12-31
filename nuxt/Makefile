@@ -83,5 +83,40 @@ chat-jwt-secret: ## Generate a fresh 256-bit API_JWT_SECRET; print to stdout (do
 	printf '    3. Netlify env vars for the Nuxt site     (Nuxt signer, prod)\n\n'; \
 	printf '⚠  Rotating invalidates every active chat session. Deploy API first, Nuxt second.\n'
 
+year-review: ## Rebuild the year-review aggregates (SNAPSHOTS=<dir> holding the daily snapshots)
+	@set -eu; \
+	if [ -z "$${SNAPSHOTS:-}" ]; then \
+		printf '✗ SNAPSHOTS is not set.\n\n'; \
+		printf '  Point it at a local directory of daily snapshots:\n'; \
+		printf '    make year-review SNAPSHOTS=/path/to/a/local/copy\n\n'; \
+		exit 1; \
+	fi; \
+	printf '\nBuilding the year-review aggregates...\n\n'; \
+	pnpm exec tsx scripts/build-year-review.ts --snapshots "$$SNAPSHOTS"; \
+	printf '\n✓ Wrote server/assets/revue-de-l-annee/\n\n'
+
+topic-corpus: ## Write the cleaned article corpus for the offline embedding tool (SNAPSHOTS=<dir> OUT=<file.jsonl>)
+	@set -eu; \
+	if [ -z "$${SNAPSHOTS:-}" ] || [ -z "$${OUT:-}" ]; then \
+		printf '✗ SNAPSHOTS and OUT are both required.\n\n'; \
+		printf '    make topic-corpus SNAPSHOTS=/path/to/a/local/copy OUT=/path/to/corpus.jsonl\n\n'; \
+		exit 1; \
+	fi; \
+	printf '\nReading the corpus...\n\n'; \
+	pnpm exec tsx scripts/build-topic-corpus.ts --snapshots "$$SNAPSHOTS" --out "$$OUT"
+
+topic-map: ## Rebuild the map of subjects (VECTORS=<file.jsonl> POSITIONS=<file.json> [CLUSTERS=60] [NAMES=<file.json>])
+	@set -eu; \
+	if [ -z "$${VECTORS:-}" ] || [ -z "$${POSITIONS:-}" ]; then \
+		printf '✗ VECTORS and POSITIONS are both required.\n\n'; \
+		printf '  Both come from the offline embedding tool, which reads the corpus\n'; \
+		printf '  written by `make topic-corpus`.\n\n'; \
+		exit 1; \
+	fi; \
+	printf '\nBuilding the map of subjects...\n\n'; \
+	pnpm exec tsx scripts/build-topic-map.ts \
+		--vectors "$$VECTORS" --positions "$$POSITIONS" \
+		$${CLUSTERS:+--clusters "$$CLUSTERS"} $${NAMES:+--names "$$NAMES"}
+
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'

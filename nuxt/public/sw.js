@@ -135,6 +135,9 @@ async function fromNetwork(request, store, navigating) {
     }
 
     if (navigating) {
+      const same = await caches.match(request, { ignoreSearch: true });
+      if (same !== undefined) return same;
+
       const page = await caches.match(FALLBACK);
       if (page !== undefined) return page;
     }

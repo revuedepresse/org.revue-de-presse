@@ -1,18 +1,16 @@
 import { websiteFor } from '../websiteFor.ts';
-import { handleToMatchingName } from '@revue-de-presse/social-shared/displayNames';
 import { PUBLISHER_WEBSITES } from './publisherWebsites.ts';
 import type { PlatformDescriptor } from './platforms.ts';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
 import {
   DECLARATION_PATHS,
-  pageDeclaresWebsite,
   registrableDomain,
-  sameAsUsernames,
-  usernamesIn,
   type Declaration,
   type Evidence,
   type Resolution,
 } from './evidence.ts';
+import type { HtmlReader } from './htmlReader.ts';
+import { defaultHtmlReader } from './htmlReaders.ts';
 
 export const USER_AGENT = 'Mozilla/5.0 (compatible; revue-de-presse-account-check/1.0)';
 
@@ -86,6 +84,7 @@ export async function probeProfileBacklink(
   username: string,
   descriptor: PlatformDescriptor,
   fetchImpl: Fetcher = fetch,
+  reader: HtmlReader = defaultHtmlReader,
 ): Promise<void> {
   const { profilePageUrlFor } = descriptor;
   if (profilePageUrlFor === undefined || evidence.website === null) return;
@@ -106,7 +105,7 @@ export async function probeProfileBacklink(
     const html = await response.text();
     evidence.backlinks.push({
       username,
-      declaresWebsite: pageDeclaresWebsite(html, evidence.website),
+      declaresWebsite: reader.pageDeclaresWebsite(html, evidence.website),
       profileUrl,
     });
   } catch {
@@ -142,25 +141,15 @@ export function guessedFromHandle(publisherHandle: string): string {
   return publisherHandle.split('.')[0]?.replace(/[^a-z0-9_]/gi, '').toLowerCase() ?? '';
 }
 
-// A page confirms an address when it prints the publisher's name, which is
-// what stops a wrong entry in the lookup from vetting another outlet's
-// account.
-export function pageNamesPublisher(html: string, publisherHandle: string): boolean {
-  const name = handleToMatchingName(publisherHandle).toLowerCase();
-  if (name.length < 4) return false;
-
-  const flattened = html.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-  return flattened.includes(name.replace(/[^a-z0-9]+/g, ' ').trim());
-}
-
 function noteDeclarations(
   declared: Map<string, Declaration>,
   html: string,
   url: string,
   descriptor: PlatformDescriptor,
+  reader: HtmlReader,
 ): void {
-  const strong = new Set(sameAsUsernames(html, descriptor));
-  for (const username of usernamesIn(html, descriptor)) {
+  const strong = new Set(reader.sameAsUsernames(html, descriptor));
+  for (const username of reader.usernamesIn(html, descriptor)) {
     const seen = declared.get(username);
     if (seen === undefined) {
       declared.set(username, { username, declaredOn: url, inSameAs: strong.has(username) });
@@ -176,6 +165,7 @@ export async function gatherEvidence(
   descriptors: readonly PlatformDescriptor[],
   fetchImpl: Fetcher = fetch,
   alsoProbe: readonly string[] = [],
+  reader: HtmlReader = defaultHtmlReader,
 ): Promise<Map<SocialPlatform, Evidence>> {
   const fromHandle = websiteFor(publisherHandle);
   const website = fromHandle ?? PUBLISHER_WEBSITES[publisherHandle] ?? null;
@@ -197,7 +187,7 @@ export async function gatherEvidence(
       continue;
     }
     pagesRead.push(url);
-    if (pageNamesPublisher(html, publisherHandle)) {
+    if (reader.pageNamesPublisher(html, publisherHandle)) {
       pagesNamedPublisher = true;
       if (websiteSource === 'mapping') {
         websiteNamesPublisher = true;
@@ -205,7 +195,7 @@ export async function gatherEvidence(
     }
 
     for (const { descriptor, declared } of platforms) {
-      noteDeclarations(declared, html, url, descriptor);
+      noteDeclarations(declared, html, url, descriptor, reader);
     }
   }
 

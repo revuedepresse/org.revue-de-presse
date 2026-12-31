@@ -24,6 +24,18 @@ export function formatCount(n: number, locale: Locale): string {
 // Mirrors the legacy publication-date component: a 2-digit hour-minute
 // stamp (24h locale, no seconds), used as the left half of the post-card
 // timestamp ("HH:MM · vendredi 1 mai 2026").
+// The whole number, grouped: for a figure that states what it was read from,
+// where formatCount's compact form ("6,5 k") loses the reader the count.
+export function formatExactCount(n: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale).format(n);
+}
+
+// A move, with the sign that says which way it went: a column of "+54" and
+// "-46" is read at a glance, where "147" beside "101" has to be subtracted.
+export function formatSigned(n: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale, { signDisplay: 'exceptZero' }).format(n);
+}
+
 export function formatTime(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, {
     hour: '2-digit',

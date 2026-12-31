@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-11T10:45:28.706Z",
+  "capturedAt": "2026-12-28T18:39:52.598Z",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -15,9 +15,9 @@
         "x": 0,
         "y": 0,
         "width": 1280,
-        "height": 4083
+        "height": 4203
       },
-      "text": "Revue de presse\nMar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDi",
+      "text": "Aller au contenu principal\nRevue de presse\nDim. 27 Dec. 2026\nDécembre 2026\nPubli",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -40,7 +40,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgb(235, 238, 240)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -53,7 +53,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "1280px",
-        "height": "4083px",
+        "height": "4203px",
         "maxWidth": "none",
         "minHeight": "800px",
         "boxShadow": "none"
@@ -84,14 +84,14 @@
         "borderLeftWidth": "0px",
         "borderTopStyle": "none",
         "borderTopColor": "rgb(47, 57, 77)",
-        "borderBottomColor": "rgb(230, 230, 230)",
+        "borderBottomColor": "rgb(121, 139, 155)",
         "borderTopLeftRadius": "0px",
         "borderTopRightRadius": "0px",
         "borderBottomLeftRadius": "0px",
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgb(255, 255, 255)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -117,9 +117,9 @@
         "x": 180,
         "y": 81,
         "width": 336,
-        "height": 1194.625
+        "height": 1659.03125
       },
-      "text": "Mar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDim.\n26\t27\t28\t29\t3",
+      "text": "Dim. 27 Dec. 2026\nDécembre 2026\nPublications de décembre 2026\nLun.\tMar.\tMer.\tJeu",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -142,7 +142,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -155,7 +155,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "1194.62px",
+        "height": "1659.03px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -168,7 +168,7 @@
         "x": 532,
         "y": 81,
         "width": 568,
-        "height": 3986
+        "height": 4106
       },
       "text": "← Retour aux publications\nSources des brèves\n\nLes brèves de publications sont  t",
       "styles": {
@@ -193,7 +193,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -206,7 +206,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "568px",
-        "height": "3986px",
+        "height": "4106px",
         "maxWidth": "none",
         "minHeight": "auto",
         "boxShadow": "none"
@@ -219,9 +219,9 @@
         "x": 180,
         "y": 81,
         "width": 336,
-        "height": 1194.625
+        "height": 1659.03125
       },
-      "text": "Mar. 10 Nov. 2026\nNovembre 2026\nLun.\tMar.\tMer.\tJeu.\tVen.\tSam.\tDim.\n26\t27\t28\t29\t3",
+      "text": "Dim. 27 Dec. 2026\nDécembre 2026\nPublications de décembre 2026\nLun.\tMar.\tMer.\tJeu",
       "styles": {
         "paddingTop": "0px",
         "paddingRight": "0px",
@@ -244,7 +244,7 @@
         "borderBottomRightRadius": "0px",
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "color": "rgb(47, 57, 77)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "normal",
@@ -257,7 +257,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "1194.62px",
+        "height": "1659.03px",
         "maxWidth": "100%",
         "minHeight": "0px",
         "boxShadow": "none"
@@ -268,11 +268,11 @@
       "found": true,
       "box": {
         "x": 180,
-        "y": 585,
+        "y": 761,
         "width": 336,
-        "height": 690.625
+        "height": 979.03125
       },
-      "text": "@revue-de-presse.org\n\nRetrouver chaque jour les 10 publications médias ayant été",
+      "text": "@revue-de-presse.org\n\nRetrouver chaque jour 10 publications médias ayant été par",
       "styles": {
         "paddingTop": "16px",
         "paddingRight": "16px",
@@ -295,7 +295,7 @@
         "borderBottomRightRadius": "8px",
         "backgroundColor": "rgb(47, 57, 77)",
         "color": "rgb(230, 230, 230)",
-        "fontFamily": "Roboto, sans-serif",
+        "fontFamily": "Roboto, \"Roboto Fallback\", sans-serif",
         "fontSize": "16px",
         "fontWeight": "400",
         "lineHeight": "22.4px",
@@ -308,7 +308,7 @@
         "alignItems": "normal",
         "justifyContent": "normal",
         "width": "336px",
-        "height": "690.625px",
+        "height": "979.031px",
         "maxWidth": "100%",
         "minHeight": "auto",
         "boxShadow": "none"
