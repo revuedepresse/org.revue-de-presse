@@ -67,7 +67,7 @@ function makeHydraBody(items: HydraItem[]) {
 
 describe('GET /api/highlights (Nitro proxy)', () => {
   it('lets the edge keep a settled day, so a crawler does not reach upstream twice', async () => {
-    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{ screenName: 'a', text: 'hi' }]));
     vi.doMock('../utils/apiToken', () => ({
       getApiToken: vi.fn(async () => 'test-bearer'),
       refreshApiToken: vi.fn(async () => 'fresh-bearer'),
@@ -77,6 +77,19 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     await handing(handler, event);
     expect(event.__headers['cache-control']).toContain('max-age=2592000');
     expect(event.__headers['netlify-cdn-cache-control']).toContain('max-age=2592000');
+  });
+
+  it('holds a settled day without posts only briefly, because it may be a fault', async () => {
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'test-bearer'),
+      refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+    }));
+    const handler = (await import('./highlights.get')).default;
+    const event = makeEvent({ startDate: '2025-05-01', endDate: '2025-05-01' });
+    await handing(handler, event);
+    expect(event.__headers['cache-control']).toContain('max-age=900');
+    expect(event.__headers['netlify-cdn-cache-control']).toContain('max-age=900');
   });
 
   it('holds today only briefly, because it is still being measured', async () => {
