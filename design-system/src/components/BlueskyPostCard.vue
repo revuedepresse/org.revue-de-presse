@@ -95,7 +95,7 @@ import  { refinePostText } from '../utils/post-text';
 import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
 import  { t, getLocale } from '../utils/i18n';
-import  { formatDate, formatTime } from '../utils/intl';
+import  { formatDate, formatTime, homeTimeZone } from '../utils/intl';
 import  MetricsBar from './MetricsBar.vue';
 import  MediaPlaceholder from './MediaPlaceholder.vue';
 import type { Locale } from '../utils/i18n';
@@ -140,11 +140,16 @@ const faceShown = ref(false);
 
 const face = ref<HTMLImageElement | null>(null);
 
+// The edition's zone until the card is mounted, then the reader's own: the
+// server and the first render in the browser have to write the same hour.
+const zone = ref<string | undefined>(homeTimeZone(props.locale ?? getLocale()));
+
 onMounted(() => {
   // A picture the browser already holds fired its load event before this
   // card was hydrated, so the handler on the element waits for an event
   // that has been and gone: ask the element instead of waiting for it.
   if (face.value?.complete && face.value.naturalWidth > 0) faceShown.value = true;
+  zone.value = undefined;
 });
 
 const faceInitial = computed(() => (props.post.authorName.trim()[0] ?? '?').toUpperCase());
@@ -159,9 +164,10 @@ watch(
 );
 
 const written = computed(() => {
-  const day = formatDate(props.post.publishedAt, 'longDay', props.locale ?? getLocale());
-  if (props.post.dayOnly) return day;
-  return `${formatTime(props.post.publishedAt, props.locale ?? getLocale())} · ${day}`;
+  const locale = props.locale ?? getLocale();
+  if (props.post.dayOnly) return formatDate(props.post.publishedAt, 'longDay', locale);
+  const day = formatDate(props.post.publishedAt, 'longDay', locale, zone.value);
+  return `${formatTime(props.post.publishedAt, locale, zone.value)} · ${day}`;
 });
 
 const profileUrl = computed(() => {
