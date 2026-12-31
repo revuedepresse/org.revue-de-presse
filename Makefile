@@ -147,8 +147,10 @@ tiktok-bootstrap-studio: ## Bootstrap with the Direct Post scope the studio page
 tiktok-bootstrap-begin: ## Print the authorize URL and remember the PKCE verifier (no prompt)
 	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-begin
 
+unexport CALLBACK_URL
+tiktok-bootstrap-complete: export TIKTOK_CALLBACK_URL = $(value CALLBACK_URL)
 tiktok-bootstrap-complete: ## Finish the bootstrap: CALLBACK_URL=... (no prompt)
-	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-complete CALLBACK_URL='$(CALLBACK_URL)'
+	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-complete
 
 tiktok-post: ## Cron entry: render scroll capture + publish to TikTok
 	@$(MAKE) -C $(TIKTOK_DIR) post

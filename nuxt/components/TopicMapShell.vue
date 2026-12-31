@@ -73,6 +73,15 @@ const { data: topics, status: topicsStatus } = await useFetch<TopicMapArtifact |
   },
 );
 
+const held = useReviewHeld();
+watch(
+  topics,
+  (map) => {
+    if (map) held.value = map;
+  },
+  { immediate: true },
+);
+
 // The review of a year reads that year. The corpus holds the year before it
 // as well, which the figures used to switch between; the switch is gone and
 // the year is the one in the address.

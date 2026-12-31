@@ -6,6 +6,7 @@ describe('path segments follow the edition they belong to', () => {
     expect(segmentsFor('fr-FR')).toEqual({
       highlights: 'actualites-du-',
       live: 'en-direct',
+      newsletter: 'lettre-quotidienne',
       sources: 'sources',
       legal: 'mentions-legales',
       terms: 'conditions-utilisation',
@@ -21,6 +22,7 @@ describe('path segments follow the edition they belong to', () => {
     expect(segmentsFor('en-US')).toEqual({
       highlights: 'news-of-',
       live: 'live',
+      newsletter: 'daily-newsletter',
       sources: 'sources',
       legal: 'legal-notice',
       terms: 'terms-of-use',

@@ -1,6 +1,7 @@
 import type { Ref } from 'vue';
 import { illustrationsOfStatus } from '~/utils/highlight-pictures';
 import { isDefaultList, type PublisherListId } from '~/utils/publisher-lists';
+import { httpAddress } from '@design-system/utils/http-address';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { renderPostBody } from '../utils/clean-text';
 import { formatYmd } from '../utils/dates';
@@ -58,7 +59,7 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
     id,
     authorName: deriveAuthorName(handle),
     authorHandle: handle,
-    authorAvatarUrl: item.avatar_url,
+    authorAvatarUrl: httpAddress(item.avatar_url),
     body: renderPostBody(item.text ?? ''),
     publishedAt: new Date(item.date ?? fallbackDate),
     metrics: {
@@ -68,8 +69,8 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
     },
     illustrations: shown,
     hasMedia: shown !== undefined,
-    publicationUrl: item.url,
-    linkUrl: item.link_url ?? undefined,
+    publicationUrl: httpAddress(item.url),
+    linkUrl: httpAddress(item.link_url),
     // The card's headline arrives as the publisher wrote it, escapes and
     // all, exactly as the body does, so it is cleaned the same way.
     linkTitle: item.link_title ? renderPostBody(item.link_title) : undefined,

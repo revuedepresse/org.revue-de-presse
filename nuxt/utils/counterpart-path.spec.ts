@@ -47,7 +47,13 @@ describe('counterpartPath', () => {
   it('answers the home page for an address it cannot map', () => {
     expect(counterpartPath('/2026-12-26/actualites-du-samedi-26-decembre-2026', 'en-US')).toBe('/en-US');
     expect(counterpartPath('/en-US/2026-12-26/news-of-saturday-december-26-2026', 'fr-FR')).toBe('/fr-FR');
-    // The newsletter is French-only: its signup names the French lists.
-    expect(counterpartPath('/lettre-quotidienne', 'en-US')).toBe('/en-US');
+    // The Coop-médias letter exists in one edition only: no counterpart.
+    expect(counterpartPath('/fr-FR/lettre-quotidienne-coop-medias', 'en-US')).toBe('/en-US');
+  });
+
+  it('carries the newsletter across, under each edition’s own word', () => {
+    expect(counterpartPath('/fr-FR/lettre-quotidienne', 'en-US')).toBe('/en-US/daily-newsletter');
+    expect(counterpartPath('/lettre-quotidienne', 'en-US')).toBe('/en-US/daily-newsletter');
+    expect(counterpartPath('/en-US/daily-newsletter', 'fr-FR')).toBe('/fr-FR/lettre-quotidienne');
   });
 });

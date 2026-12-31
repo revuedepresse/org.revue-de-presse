@@ -7,5 +7,6 @@ export * from './htmlReaders.ts';
 export * from './informative.ts';
 export * from './judge.ts';
 export * from './platforms.ts';
+export * from './publicFetch.ts';
 export * from './publisherWebsites.ts';
 export * from './roster.ts';

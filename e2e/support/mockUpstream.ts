@@ -75,6 +75,7 @@ export function startMockUpstream(): Promise<Server> {
             replies: s.replies,
             date: s.date,
             url: s.url,
+            ...(s.link_url ? { linkUrl: s.link_url, linkTitle: s.link_title } : {}),
             ...(s.illustrations ? { illustrations: s.illustrations } : {}),
           })),
         };

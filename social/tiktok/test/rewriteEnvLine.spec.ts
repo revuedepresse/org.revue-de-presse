@@ -1,5 +1,14 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, statSync, chmodSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rewriteEnvLine } from '../src/tiktok/rewriteEnvLine.ts';
@@ -70,6 +79,36 @@ describe('rewriteEnvLine', () => {
     await rewriteEnvLine(path, 'TIKTOK_REFRESH_TOKEN', 'new');
 
     expect(() => statSync(`${path}.tmp`)).toThrow();
+  });
+
+  it('tightens a file others could read', async () => {
+    writeFileSync(path, 'TIKTOK_REFRESH_TOKEN=old\n');
+    chmodSync(path, 0o644);
+
+    await rewriteEnvLine(path, 'TIKTOK_REFRESH_TOKEN', 'new');
+
+    expect(statSync(path).mode & 0o777).toBe(0o600);
+  });
+
+  it('writes through no file somebody left in its way', async () => {
+    const elsewhere = join(dir, 'elsewhere');
+    writeFileSync(elsewhere, 'untouched');
+    symlinkSync(elsewhere, `${path}.tmp`);
+    writeFileSync(path, 'TIKTOK_REFRESH_TOKEN=old\n');
+
+    await rewriteEnvLine(path, 'TIKTOK_REFRESH_TOKEN', 'new');
+
+    expect(readFileSync(elsewhere, 'utf-8')).toBe('untouched');
+    expect(readFileSync(path, 'utf-8')).toBe('TIKTOK_REFRESH_TOKEN=new\n');
+    expect(readdirSync(dir)).toHaveLength(3);
+  });
+
+  it('keeps a value that reads like a replacement pattern', async () => {
+    writeFileSync(path, 'TIKTOK_REFRESH_TOKEN=old\n');
+
+    await rewriteEnvLine(path, 'TIKTOK_REFRESH_TOKEN', "a$&b$'c");
+
+    expect(readFileSync(path, 'utf-8')).toBe("TIKTOK_REFRESH_TOKEN=a$&b$'c\n");
   });
 
   it('safely handles regex-significant characters in the key', async () => {

@@ -75,6 +75,7 @@ export type EditionSegments = {
   /** What the year is written after: the review of a year, per edition. */
   review: string;
   live: string;
+  newsletter: string;
   sources: string;
   legal: string;
   terms: string;
@@ -92,6 +93,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
     highlights: 'actualites-du-',
     review: 'revue-de-l-annee-',
     live: 'en-direct',
+    newsletter: 'lettre-quotidienne',
     sources: 'sources',
     legal: 'mentions-legales',
     terms: 'conditions-utilisation',
@@ -104,6 +106,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
     highlights: 'news-of-',
     review: 'year-in-review-',
     live: 'live',
+    newsletter: 'daily-newsletter',
     sources: 'sources',
     legal: 'legal-notice',
     terms: 'terms-of-use',
@@ -114,10 +117,10 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
   },
 };
 
-// The pages that exist in every edition under a name of their own. The
-// newsletter is deliberately absent: its signup offers the French lists by
-// name, and the US edition has one list of its own, so an English page there
-// would offer subscriptions that do not exist.
+// The pages that exist in every edition under a name of their own, each
+// edition spelling the name itself. The Coop-médias letter is deliberately
+// absent: it exists in the French edition only, so no counterpart carries a
+// reader to it.
 export type EditionPage = keyof Omit<EditionSegments, 'highlights' | 'review'>;
 
 export function pathForPage(

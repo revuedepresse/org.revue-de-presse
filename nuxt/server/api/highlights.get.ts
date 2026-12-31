@@ -6,6 +6,7 @@ import {
   isKnownPublisherListId,
   publisherListFromKnownId,
   uidForList, isDefaultList } from '../../utils/publisher-lists';
+import { dayIsReal } from '../../utils/addresses';
 import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
 import { logger } from '../utils/logger';
@@ -58,12 +59,28 @@ type HydraCollection<T> = {
 // A ranking is forwarded only when asked for, so the API's configured default
 // applies otherwise.
 
+const MOST_DAYS = 31;
+
+const spansDays = (from: unknown, to: unknown): boolean => {
+  if (typeof from !== 'string' || typeof to !== 'string') return false;
+  if (!dayIsReal(from) || !dayIsReal(to)) return false;
+
+  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000;
+  return days >= 0 && days < MOST_DAYS;
+};
+
 export default defineEventHandler(async (event) => {
   const { startDate, endDate, list, ranking } = getQuery(event) as Record<string, string | undefined>;
   if (!startDate || !endDate) {
     throw createError({
       statusCode: 400,
       statusMessage: 'startDate and endDate query params are required',
+    });
+  }
+  if (!spansDays(startDate, endDate)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: `startDate and endDate must be days, at most ${MOST_DAYS} apart`,
     });
   }
   if (ranking !== undefined && !isRanking(ranking)) {
@@ -110,23 +127,29 @@ export default defineEventHandler(async (event) => {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
     });
 
+  const read = async (): Promise<HydraCollection<HydraHighlight>> => {
+    try {
+      return await callOnce(await getApiToken());
+    } catch (err: unknown) {
+      if (statusOf(err) !== 401) throw err;
+      log.info({ startDate, endDate }, 'upstream highlights returned 401 — refreshing token');
+      return callOnce(await refreshApiToken());
+    }
+  };
+
   let body: HydraCollection<HydraHighlight>;
   try {
-    body = await callOnce(await getApiToken());
+    body = await read();
   } catch (err: unknown) {
-    if (statusOf(err) === 401) {
-      log.info({ startDate, endDate }, 'upstream highlights returned 401 — refreshing token');
-      body = await callOnce(await refreshApiToken());
-    } else {
-      log.warn(
-        { startDate, endDate, status: statusOf(err), err: messageOf(err) },
-        'upstream highlights fetch failed',
-      );
-      throw createError({
-        statusCode: statusOf(err) ?? 502,
-        statusMessage: `Upstream highlights fetch failed: ${messageOf(err) ?? 'unknown error'}`,
-      });
-    }
+    const status = statusOf(err);
+    log.warn(
+      { startDate, endDate, status, err: messageOf(err) },
+      'upstream highlights fetch failed',
+    );
+    throw createError({
+      statusCode: status !== undefined && status >= 500 ? status : 502,
+      statusMessage: 'Upstream highlights fetch failed',
+    });
   }
 
   // A settled day cannot change again, so the edge may keep it and a crawler

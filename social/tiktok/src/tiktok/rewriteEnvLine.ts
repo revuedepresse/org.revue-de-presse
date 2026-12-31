@@ -1,4 +1,5 @@
-import { readFile, writeFile, rename, stat, chmod } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 // The file this rewrites holds credentials, and nothing but the owner has
@@ -20,7 +21,7 @@ export async function rewriteEnvLine(
 
   let next: string;
   if (pattern.test(current)) {
-    next = current.replace(pattern, line);
+    next = current.replace(pattern, () => line);
   } else if (current.length === 0) {
     next = `${line}\n`;
   } else if (current.endsWith('\n')) {
@@ -29,12 +30,14 @@ export async function rewriteEnvLine(
     next = `${current}\n${line}\n`;
   }
 
-  const mode = existsSync(path) ? (await stat(path)).mode & 0o777 : OWNER_ONLY;
-
-  const tmp = `${path}.tmp`;
-  await writeFile(tmp, next, 'utf-8');
-  // Tightened before the rename rather than after: the replacement is the
-  // live file from the instant it lands.
-  await chmod(tmp, mode);
-  await rename(tmp, path);
+  const tmp = `${path}.${randomUUID()}.tmp`;
+  try {
+    // Tightened before the rename rather than after: the replacement is the
+    // live file from the instant it lands.
+    await writeFile(tmp, next, { encoding: 'utf-8', mode: OWNER_ONLY, flag: 'wx' });
+    await rename(tmp, path);
+  } catch (error) {
+    await rm(tmp, { force: true });
+    throw error;
+  }
 }

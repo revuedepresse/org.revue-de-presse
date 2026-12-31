@@ -57,5 +57,8 @@ export const HOLDER_NAMES: Record<string, string> = {
   "xavier-niel": "Xavier Niel"
 };
 
+/** Whether an id is one of the holders recorded. */
+export const isHolder = (id: string): boolean => Object.hasOwn(HOLDER_NAMES, id);
+
 /** The name an id stands for, or the id when it stands for nobody recorded. */
-export const holderNameOf = (id: string): string => HOLDER_NAMES[id] ?? id;
+export const holderNameOf = (id: string): string => (isHolder(id) ? HOLDER_NAMES[id]! : id);

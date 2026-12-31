@@ -184,6 +184,28 @@ describe('reaching the vetted accounts through the API', () => {
     expect(accounts['lemonde.fr']?.username).toBe('lemonde-elsewhere');
   });
 
+  it('keeps a person’s word that a publisher has no account, until a person says otherwise', async () => {
+    const committed = {
+      'labreche.bsky.social': { username: null, verified: false },
+      'unsure.example': { username: 'unsure', verified: false },
+    };
+    const found = { username: 'labreche', evidenceUrl: 'https://labreche.example/', lastPostedOn: '2026-12-28' };
+    const served = async (over: object = {}) =>
+      loadAccounts(
+        {
+          fetchVettedAccounts: async () => [
+            { publisherHandle: 'labreche.bsky.social', ...found, ...over },
+            { publisherHandle: 'unsure.example', ...found },
+          ],
+        },
+        committed,
+      );
+
+    expect((await served())['labreche.bsky.social']?.username).toBeNull();
+    expect((await served())['unsure.example']?.username).toBe('labreche');
+    expect((await served({ confirmedOn: '2026-12-28' }))['labreche.bsky.social']?.username).toBe('labreche');
+  });
+
   it('falls back to the committed map when the API will not answer', async () => {
     const seen: unknown[] = [];
     const accounts = await loadAccounts(

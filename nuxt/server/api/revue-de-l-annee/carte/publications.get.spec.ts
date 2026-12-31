@@ -82,3 +82,22 @@ describe('GET /api/revue-de-l-annee/carte/publications', () => {
     });
   });
 });
+
+describe('GET /api/revue-de-l-annee/carte/publications, asked for too much', () => {
+  it('lists a publication once however often its subject is named', async () => {
+    const body = await call({ sujets: '0,0,0', liste: 'presse-francaise' });
+    expect(body.posts).toHaveLength(1);
+  });
+
+  it('passes over a subject it does not hold', async () => {
+    const body = await call({ sujets: '0,99', liste: 'presse-francaise' });
+    expect(body.posts).toHaveLength(1);
+  });
+
+  it('refuses more subjects than any map draws', async () => {
+    const sujets = Array.from({ length: 1000 }, (_, i) => i % 3).join(',');
+    await expect(call({ sujets, liste: 'presse-francaise' })).rejects.toMatchObject({
+      statusCode: 400,
+    });
+  });
+});

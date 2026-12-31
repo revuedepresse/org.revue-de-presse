@@ -64,6 +64,9 @@ const INSTALL_APP: Record<Locale, (url: string) => string> = {
   'en-US': (url) => `Install the app on your Android phone: ${url}`,
 };
 
+// As long as Bluesky lets a display name be.
+const LONGEST_NAME = 64;
+
 export function renderPost(
   highlights: Highlight[],
   isoDate: string,
@@ -80,7 +83,8 @@ export function renderPost(
     const rank = String(i + 1).padStart(2, ' ');
     const text = escape(cleanText(h.text).replace(/\s+/g, ' ').trim());
     // A handle is a domain, which LinkedIn turns into a link, shortened once long.
-    const name = h.displayName?.trim() || h.screenName;
+    const given = h.displayName?.replace(/[\s\p{Cc}]+/gu, ' ').trim() ?? '';
+    const name = given !== '' && [...given].length <= LONGEST_NAME ? given : h.screenName;
     const lines = [`${rank}. ${escape(name)}`];
     if (text) lines.push(`    ${text}`);
     lines.push(`    ${escape(h.url)}`);

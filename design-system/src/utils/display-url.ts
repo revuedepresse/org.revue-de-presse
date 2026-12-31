@@ -9,17 +9,31 @@
 
 export const URL_DISPLAY_MAX = 48;
 
-export function displayUrl(url: string): string {
-  const bare = url
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/\/$/, '');
+type Shown = { host: string; rest: string };
 
-  if (bare.length <= URL_DISPLAY_MAX) {
-    return bare;
+// The host as the address resolves it, never as it is spelled: what stands
+// before an @ is a name, not a place. The rest is kept as it was written.
+function shownParts(url: string): Shown | undefined {
+  const bare = url.replace(/^https?:\/\//i, '');
+  try {
+    const { host } = new URL(`https://${bare}`);
+    const authority = /^[^/?#\\]*/.exec(bare)?.[0] ?? '';
+
+    return { host: host.replace(/^www\./, ''), rest: bare.slice(authority.length) };
+  } catch {
+    return undefined;
+  }
+}
+
+export function displayUrl(url: string): string {
+  const { host, rest } = shownParts(url) ?? { host: '', rest: url };
+  const path = rest.replace(/\/$/, '');
+
+  if (host.length + path.length <= URL_DISPLAY_MAX) {
+    return `${host}${path}`;
   }
 
-  return `${bare.slice(0, URL_DISPLAY_MAX - 1)}…`;
+  return `${host}${path.slice(0, Math.max(0, URL_DISPLAY_MAX - 1 - host.length))}…`;
 }
 
 export function isTruncatedUrl(candidate: string): boolean {
@@ -30,7 +44,5 @@ export function isTruncatedUrl(candidate: string): boolean {
 // link card's headline: when the anchor is the article's title, this is the
 // only way to see where the link goes before following it.
 export function urlHost(url: string): string {
-  const bare = url.replace(/^https?:\/\//, '').replace(/^www\./, '');
-
-  return bare.split(/[/?#]/)[0] ?? '';
+  return shownParts(url)?.host ?? '';
 }

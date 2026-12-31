@@ -126,3 +126,42 @@ describe('locateLinks', () => {
     expect(range.byteStart).toBeGreaterThan(Buffer.byteLength('3. @disclose.ngo', 'utf8'));
   });
 });
+
+describe('a link facet that is not what it shows', () => {
+  const linksOf = async (display: string, uri: string) => {
+    const record = {
+      text: display,
+      facets: [
+        {
+          index: { byteStart: 0, byteEnd: Buffer.byteLength(display, 'utf8') },
+          features: [{ $type: 'app.bsky.richtext.facet#link', uri }],
+        },
+      ],
+    };
+    const resolver = createUpstreamLinkResolver({
+      resolveHandle: vi.fn().mockResolvedValue({ data: { did: 'did:plc:x' } }),
+      getPosts: vi.fn().mockResolvedValue({ data: { posts: [{ record }] } }),
+    } as never);
+    return resolver.linksFor('https://bsky.app/profile/disclose.ngo/post/3n4dcn3kye22w');
+  };
+
+  it.each([
+    ['a script', 'lire', 'javascript:alert(1)'],
+    ['an address that is none', 'lire', 'not an address'],
+    ['another host than the one shown', 'lemonde.fr/article/d...', 'https://evil.example/article/d'],
+    ['a host hidden behind the one shown', 'https://lemonde.fr', 'https://lemonde.fr@evil.example/'],
+    ['a longer host than the one shown', 'lemonde.fr', 'https://lemonde.fr.evil.example/'],
+  ])('is dropped when it leads to %s', async (_name, display, uri) => {
+    expect(await linksOf(display, uri)).toEqual([]);
+  });
+
+  it.each([
+    ['lemonde.fr/article/d...', 'https://www.lemonde.fr/article/dix'],
+    ['www.lemonde.fr/article…', 'https://www.lemonde.fr/article/dix'],
+    ['https://lemonde.fr', 'https://lemonde.fr/'],
+    ['LeMonde.fr/Une', 'https://lemonde.fr/Une'],
+    ['à lire ici', 'https://lemonde.fr/article'],
+  ])('is kept when %s leads where it says', async (display, uri) => {
+    expect(await linksOf(display, uri)).toEqual([{ display, uri }]);
+  });
+});

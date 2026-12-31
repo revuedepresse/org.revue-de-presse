@@ -32,9 +32,14 @@ let writeSeq = 0;
 // separates the processes, the counter separates calls within one. Which write
 // lands last is the lock's business, not this function's.
 export async function writeTokenFile(path: string, token: TokenFile): Promise<void> {
+  await writeSecretFile(path, JSON.stringify(token, null, 2));
+}
+
+/** Puts a secret in place in one move, readable by its owner alone. */
+export async function writeSecretFile(path: string, content: string): Promise<void> {
   const tmp = `${path}.tmp.${process.pid}.${++writeSeq}`;
   try {
-    await writeFile(tmp, JSON.stringify(token, null, 2), { mode: 0o600 });
+    await writeFile(tmp, content, { mode: 0o600, flag: 'wx' });
     await chmod(tmp, 0o600);
     await rename(tmp, path);
   } catch (err) {

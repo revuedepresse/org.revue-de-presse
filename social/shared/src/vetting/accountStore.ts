@@ -24,6 +24,10 @@ export function accountsFromVetted(
   return accounts;
 }
 
+// A person looked and found that a publisher has no account of its own.
+const isRefusal = (account: MentionedAccount | undefined): boolean =>
+  account?.verified === false && account.username === null;
+
 // The committed map is the seed and the fallback: an API that cannot be
 // reached must not silently drop every mention from a caption. The caller
 // supplies it, so this knows how to vet accounts without knowing whose.
@@ -35,7 +39,12 @@ export async function loadAccounts(
   if (client === undefined) return committed;
 
   try {
-    return { ...committed, ...accountsFromVetted(await client.fetchVettedAccounts()) };
+    const vetted = Object.entries(accountsFromVetted(await client.fetchVettedAccounts()));
+    const standing = vetted.filter(
+      ([handle, { confirmedOn }]) => confirmedOn !== undefined || !isRefusal(committed[handle]),
+    );
+
+    return { ...committed, ...Object.fromEntries(standing) };
   } catch (error) {
     onFallback?.(error);
     return committed;

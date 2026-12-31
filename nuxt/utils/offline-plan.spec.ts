@@ -136,3 +136,54 @@ describe('what the worker drops when a build replaces it', () => {
     ).toEqual(['rdp-pages-an-older-build']);
   });
 });
+
+describe('what the worker keeps has an end', () => {
+  const stored = async (store: string, addresses: string[]): Promise<string[]> => {
+    const kept: string[] = [];
+    const context = createContext({
+      self: {
+        addEventListener: () => undefined,
+        location: {
+          origin: 'https://revue-de-presse.org',
+          href: 'https://revue-de-presse.org/sw.js?build=test',
+        },
+      },
+      caches: {
+        match: async () => undefined,
+        open: async () => ({
+          put: async (request: { url: string }) => {
+            const at = kept.indexOf(request.url);
+            if (at !== -1) kept.splice(at, 1);
+            kept.push(request.url);
+          },
+          keys: async () => kept.map((url) => ({ url })),
+          delete: async (request: { url: string }) => {
+            kept.splice(kept.indexOf(request.url), 1);
+            return true;
+          },
+        }),
+      },
+      fetch: async () => ({ ok: true, clone: () => ({}) }),
+      URL,
+      setTimeout,
+    });
+    runInContext(source, context);
+    const ask = store.startsWith('rdp-pages') ? 'fromNetwork' : 'fromStore';
+    for (const url of addresses) {
+      await runInContext(`${ask}(${JSON.stringify({ url })}, '${store}', true)`, context);
+    }
+    return kept;
+  };
+
+  it.each(['rdp-pages-test', 'rdp-assets-test', 'rdp-avatars-test'])(
+    'and %s drops what it kept first',
+    async (store) => {
+      const addresses = Array.from({ length: 600 }, (_, i) => `https://revue-de-presse.org/${i}`);
+      const kept = await stored(store, addresses);
+      expect(kept.length).toBeLessThan(600);
+      expect(kept.length).toBeGreaterThan(50);
+      expect(kept.at(-1)).toBe(addresses.at(-1));
+      expect(kept).not.toContain(addresses[0]);
+    },
+  );
+});

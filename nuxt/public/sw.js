@@ -13,6 +13,7 @@ const KEPT = [
   '/logo-revue-de-presse.svg',
 ];
 const TIMEOUT = 5000;
+const MOST_KEPT = { [PAGES]: 120, [ASSETS]: 400, [AVATARS]: 150 };
 const AVATAR_PREFIX = 'https://cdn.bsky.app/img/';
 
 function planFor(url, origin, navigating) {
@@ -91,14 +92,25 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+// A store lists what it holds oldest first, and what is put again goes last.
+async function put(store, request, answer) {
+  const open = await caches.open(store);
+  await open.put(request, answer);
+
+  const most = MOST_KEPT[store];
+  if (most === undefined) return;
+
+  const kept = await open.keys();
+  await Promise.all(kept.slice(0, Math.max(0, kept.length - most)).map((old) => open.delete(old)));
+}
+
 async function fromStore(request, store) {
   const kept = await caches.match(request);
   if (kept !== undefined) return kept;
 
   const answer = await fetch(request);
   if (answer.ok || answer.type === 'opaque') {
-    const open = await caches.open(store);
-    await open.put(request, answer.clone());
+    await put(store, request, answer.clone());
   }
 
   return answer;
@@ -106,8 +118,7 @@ async function fromStore(request, store) {
 
 async function keepIfOk(request, answer, store) {
   if (answer.ok) {
-    const open = await caches.open(store);
-    await open.put(request, answer.clone());
+    await put(store, request, answer.clone());
   }
 
   return answer;

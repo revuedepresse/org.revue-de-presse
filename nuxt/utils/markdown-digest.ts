@@ -12,6 +12,7 @@ import { SITE_ORIGIN, htmlUrlFor, markdownUrlFor, type DayVariant } from './addr
 import { PUBLISHER_LISTS } from './publisher-lists';
 import { RANKING_CHOICES } from './rankings';
 import { cleanText } from './clean-text';
+import { httpAddress } from '@design-system/utils/http-address';
 
 export type DigestPost = {
   handle: string;
@@ -60,7 +61,14 @@ const HANDLE_RE = /(?<!\w)@[a-zA-Z0-9][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9-]*
 // ordinary sentence full stops out: the Bluesky post card's own linkifier draws
 // the line in the same place, so the two representations agree on what a link
 // is. A scheme-less match is linked as https.
-const URL_RE = /(?<![@\w])(?:https?:\/\/[^\s)]+|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9-]*)+\/[^\s)]*)/g;
+const URL_RE = /(?<![@\w])(?:https?:\/\/[^\s)<>]+|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9-]*)+\/[^\s)<>]*)/g;
+
+// A post's words are words: whatever would open a link, a tag, an emphasis, a
+// heading or a list is written so that it does not.
+const asText = (words: string): string =>
+  words
+    .replace(/[\\`*_[\]<>]/g, '\\$&')
+    .replace(/^(\s*)([#+\-=~])/gm, '$1\\$2');
 
 export const linkifyForMarkdown = (text: string): string => {
   type Span = { start: number; end: number; md: string };
@@ -74,7 +82,7 @@ export const linkifyForMarkdown = (text: string): string => {
       end: (m.index ?? 0) + value.length,
       // An autolink when the text already is the URL; a labelled link when a
       // scheme had to be added, so the rendered text still matches the post.
-      md: href === value ? `<${value}>` : `[${value}](${href})`,
+      md: href === value ? `<${value}>` : `[${asText(value)}](${href.replace(/[\\(]/g, encodeURIComponent)})`,
     });
   }
   for (const m of text.matchAll(HANDLE_RE)) {
@@ -93,19 +101,26 @@ export const linkifyForMarkdown = (text: string): string => {
   let pos = 0;
   for (const s of spans) {
     if (s.start < pos) continue;
-    out += text.slice(pos, s.start) + s.md;
+    out += asText(text.slice(pos, s.start)) + s.md;
     pos = s.end;
   }
-  return out + text.slice(pos);
+  return out + asText(text.slice(pos));
 };
 
 // A post's text as a Markdown blockquote, every line prefixed so a blank line
 // inside it does not end the quote.
 const blockquote = (text: string): string =>
   text
-    .split('\n')
+    .split(/\r\n|[\n\r\v\f\u0085\u2028\u2029]/)
     .map((line) => (line.trim() === '' ? '>' : `> ${line}`))
     .join('\n');
+
+const WRITTEN_AT = /^\d{4}-\d{2}-\d{2}[\dT:.+Z -]*$/;
+
+const handleOf = (post: DigestPost): string => post.handle.split(/\s/)[0]?.replace(/[^\w.:-]/g, '') ?? '';
+
+const addressOf = (post: DigestPost): string | undefined =>
+  /[\s<>]/.test(post.url) ? undefined : httpAddress(post.url);
 
 export const renderMarkdownDigest = (opts: {
   variant: DayVariant;
@@ -146,16 +161,17 @@ export const renderMarkdownDigest = (opts: {
   const body = posts
     .map((post, index) => {
       const text = linkifyForMarkdown(cleanText(post.text));
+      const address = addressOf(post);
       const metrics = `- Reposts : ${post.reposts} · Mentions J'aime : ${post.likes} · Réponses : ${post.replies}`;
       const lines = [
-        `## ${index + 1}. @${post.handle}`,
+        `## ${index + 1}. @${handleOf(post)}`,
         '',
         blockquote(text),
         '',
-        `- Publication : ${post.url}`,
+        ...(address === undefined ? [] : [`- Publication : ${address}`]),
         metrics,
       ];
-      if (post.date) lines.push(`- Publié : ${post.date}`);
+      if (post.date && WRITTEN_AT.test(post.date)) lines.push(`- Publié : ${post.date}`);
       return lines.join('\n');
     })
     .join('\n\n');
