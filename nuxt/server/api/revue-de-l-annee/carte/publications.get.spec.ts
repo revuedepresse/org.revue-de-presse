@@ -100,4 +100,32 @@ describe('GET /api/revue-de-l-annee/carte/publications, asked for too much', () 
       statusCode: 400,
     });
   });
+
+  it('caps the answer at the most travelled posts', async () => {
+    const many = {
+      ...artifact,
+      posts: Array.from({ length: 6000 }, (_, i) => ({
+        handle: 'a.fr',
+        text: `post ${i}`,
+        at: '2026-01-02T19:00:00',
+        likes: 6000 - i,
+        reposts: 0,
+      })),
+      lists: [
+        {
+          list: 'presse-francaise',
+          regions: { '0': Array.from({ length: 6000 }, (_, i) => i) },
+        },
+      ],
+    };
+    vi.doMock('../../../utils/year-review-bundle', () => ({
+      readTopicPublications: async () => many,
+    }));
+    vi.resetModules();
+
+    const body = await call({ sujet: '0', liste: 'presse-francaise' });
+
+    expect(body.posts).toHaveLength(5000);
+    expect(body.posts[0]?.likes).toBe(6000);
+  });
 });
