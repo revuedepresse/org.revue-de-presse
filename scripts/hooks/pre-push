@@ -8,7 +8,8 @@
 # Skipping it is the author's call, not a script's: git push can be told to
 # bypass its hooks.
 #
-# Two halves, for a reason:
+# Nothing new may be taken on trust first (pre-push-types), then two halves,
+# for a reason:
 #
 #   * Everything that answers the same on any machine — the four workspaces
 #     and the build — runs in the image the build runs, through
@@ -84,6 +85,10 @@ abreast_of_base() {
 }
 
 abreast_of_base || exit 1
+
+# Ahead of everything else, and of the queue: it takes seconds.
+printf '\n▸ no new `as`, `any` or `unknown`\n'
+"${root}/scripts/hooks/pre-push-types" || { printf '\n✘ not pushing\n'; exit 1; }
 
 source "${root}/scripts/hooks/pre-push-one-at-a-time"
 one_at_a_time
