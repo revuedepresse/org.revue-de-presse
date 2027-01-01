@@ -1,6 +1,6 @@
 import { setResponseHeader } from 'h3';
-import { messageOf, statusOf } from '../utils/upstream';
-import { BRIEF_CACHE_CONTROL, cacheControlFor } from '../utils/freshness';
+import { ONE_SHORT_TRY, isTrouble, messageOf, statusOf } from '../utils/upstream';
+import { BRIEF_CACHE_CONTROL, STAND_IN_CACHE_CONTROL, cacheControlFor } from '../utils/freshness';
 import {
   PUBLISHER_LIST_IDS,
   isKnownPublisherListId,
@@ -61,16 +61,30 @@ type HydraCollection<T> = {
 // applies otherwise.
 
 const MOST_DAYS = 31;
+const MOST_READINGS = 200;
 
 type Reading = {
   body: HydraCollection<HydraHighlight>;
   // Said by the API with each reading, so it is always the one that answered.
   version?: string;
+  // An earlier answer, given because the API could not give one now.
+  standIn?: true;
 };
 
 // A page rendered here asks without passing through the edge, so the readings
 // it asks for are shared here too.
-const readings = brieflyHeld<Reading>({ forMs: 60_000, most: 200 });
+const readings = brieflyHeld<Reading>({ forMs: 60_000, most: MOST_READINGS });
+
+// The last answer to each address, for when the API is in trouble. Held like
+// any other, so that an API in trouble is asked once a minute, not by everyone.
+const lastGood = new Map<string, Reading>();
+
+const remember = (address: string, reading: Reading): void => {
+  lastGood.delete(address);
+  lastGood.set(address, reading);
+  const [oldest] = lastGood.keys();
+  if (lastGood.size > MOST_READINGS && oldest !== undefined) lastGood.delete(oldest);
+};
 
 const spansDays = (from: unknown, to: unknown): boolean => {
   if (typeof from !== 'string' || typeof to !== 'string') return false;
@@ -137,6 +151,7 @@ export default defineEventHandler(async (event) => {
     let version: string | undefined;
     const body = await $fetch<HydraCollection<HydraHighlight>>(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
+      ...ONE_SHORT_TRY,
       onResponse: ({ response }) => {
         version = response.headers.get('x-api-version') ?? undefined;
       },
@@ -155,9 +170,26 @@ export default defineEventHandler(async (event) => {
     }
   };
 
+  const address = url.toString();
+  const readOrStandIn = async (): Promise<Reading> => {
+    try {
+      const reading = await read();
+      remember(address, reading);
+
+      return reading;
+    } catch (err: unknown) {
+      const earlier = lastGood.get(address);
+      const status = statusOf(err);
+      if (earlier === undefined || !isTrouble(status)) throw err;
+      log.warn({ startDate, endDate, status, err: messageOf(err) }, 'upstream in trouble — giving the last reading');
+
+      return { ...earlier, standIn: true };
+    }
+  };
+
   let answered: Reading | undefined;
   try {
-    answered = await readings(url.toString(), read);
+    answered = await readings(address, readOrStandIn);
   } catch (err: unknown) {
     const status = statusOf(err);
     log.warn(
@@ -176,7 +208,8 @@ export default defineEventHandler(async (event) => {
   // So is a settled day without posts, which may be a fault upstream.
   const reading = adaptHydraToLegacyShape(answered?.body ?? {}, answered?.version);
   if (startDate === endDate) {
-    const cacheControl = reading.statuses.length > 0 ? cacheControlFor(startDate) : BRIEF_CACHE_CONTROL;
+    const settledOrBrief = reading.statuses.length > 0 ? cacheControlFor(startDate) : BRIEF_CACHE_CONTROL;
+    const cacheControl = answered?.standIn ? STAND_IN_CACHE_CONTROL : settledOrBrief;
     setResponseHeader(event, 'cache-control', cacheControl);
     setResponseHeader(event, 'netlify-cdn-cache-control', `${cacheControl}, durable`);
   }

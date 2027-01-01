@@ -11,7 +11,7 @@
 // default.
 
 import { getApiToken, refreshApiToken } from './apiToken';
-import { membersOf, messageOf, shapedLike, statusOf } from './upstream';
+import { ONE_SHORT_TRY, membersOf, messageOf, shapedLike, statusOf } from './upstream';
 import { uidForList, isDefaultList } from '../../utils/publisher-lists';
 import { logger } from './logger';
 import type { DigestPost } from '../../utils/markdown-digest';
@@ -78,6 +78,7 @@ export const fetchDigestPosts = async (opts: {
   const callOnce = async (token: string): Promise<unknown> =>
     $fetch<unknown>(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
+      ...ONE_SHORT_TRY,
     });
 
   try {

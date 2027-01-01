@@ -1,3 +1,5 @@
+import { ONE_SHORT_TRY } from './upstream';
+
 type CachedToken = { value: string; expiresAt: number };
 
 let cached: CachedToken | null = null;
@@ -50,6 +52,7 @@ async function mintToken(): Promise<CachedToken> {
     url.toString(),
     {
       method: 'POST',
+      ...ONE_SHORT_TRY,
       headers: { authorization: authHeader, accept: 'application/json' },
     },
   );

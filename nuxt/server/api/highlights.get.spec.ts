@@ -149,6 +149,67 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     }
   });
 
+  describe('when the API is in trouble', () => {
+    const query = { startDate: '2026-05-01', endDate: '2026-05-01' };
+    const failing = (statusCode?: number) => Object.assign(new Error('trouble'), { statusCode });
+    const load = async (upstream: ReturnType<typeof vi.fn>) => {
+      serverGlobals.$fetch = upstream;
+      vi.doMock('../utils/apiToken', () => ({
+        getApiToken: vi.fn(async () => 'test-bearer'),
+        refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+      }));
+      return (await import('./highlights.get')).default;
+    };
+
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('waits three seconds at most, and asks once', async () => {
+      const upstream = vi.fn(async () => makeHydraBody([]));
+      await handing(await load(upstream), makeEvent(query));
+      expect(upstream).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ timeout: 3000, retry: 0 }));
+    });
+
+    it.each([undefined, 429, 503])('gives the last reading, and asks once a minute (%s)', async (status) => {
+      const upstream = vi.fn(async () => makeHydraBody([{ screenName: 'a', text: 'hi' }]));
+      const handler = await load(upstream);
+      const before = await handingBody(handler, makeEvent(query));
+
+      upstream.mockRejectedValue(failing(status));
+      vi.advanceTimersByTime(60_001);
+      const event = makeEvent(query);
+      expect(await handingBody(handler, event)).toEqual(before);
+      expect(await handingBody(handler, makeEvent(query))).toEqual(before);
+      expect(upstream).toHaveBeenCalledTimes(2);
+      expect(event.__headers['cache-control']).toBe('public, max-age=60, s-maxage=60');
+      expect(event.__headers['netlify-cdn-cache-control']).toContain('max-age=60,');
+    });
+
+    it('gives the new reading once the API is back', async () => {
+      const upstream = vi.fn()
+        .mockResolvedValueOnce(makeHydraBody([{ screenName: 'a', text: 'hi' }]))
+        .mockRejectedValueOnce(failing(503))
+        .mockResolvedValue(makeHydraBody([{ screenName: 'b', text: 'ho' }]));
+      const handler = await load(upstream);
+      await handing(handler, makeEvent(query));
+      vi.advanceTimersByTime(60_001);
+      await handing(handler, makeEvent(query));
+      vi.advanceTimersByTime(60_001);
+      const event = makeEvent(query);
+      expect((await handingBody(handler, event)).statuses?.[0]?.screen_name).toBe('b');
+      expect(event.__headers['cache-control']).toContain('max-age=2592000');
+    });
+
+    it('does not cover for a request the API refuses', async () => {
+      const upstream = vi.fn(async () => makeHydraBody([{ screenName: 'a', text: 'hi' }]));
+      const handler = await load(upstream);
+      await handing(handler, makeEvent(query));
+      upstream.mockRejectedValue(failing(400));
+      vi.advanceTimersByTime(60_001);
+      await expect(handing(handler, makeEvent(query))).rejects.toMatchObject({ statusCode: 502 });
+    });
+  });
+
   it('does not hold a failure', async () => {
     const upstream = vi
       .fn()

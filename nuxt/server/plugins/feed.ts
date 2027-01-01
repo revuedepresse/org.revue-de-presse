@@ -16,7 +16,7 @@
 // feed still renders with channel metadata and zero items rather than 5xx.
 
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
-import { legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '../utils/upstream';
+import { ONE_SHORT_TRY, legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '../utils/upstream';
 import { isDefaultList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
@@ -217,6 +217,7 @@ export default defineNitroPlugin((nitroApp) => {
     const callOnce = async (token: string): Promise<unknown> =>
       $fetch<unknown>(url.toString(), {
         headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
+        ...ONE_SHORT_TRY,
       });
 
     let upstream: unknown;
