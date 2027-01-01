@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetOf, issueFrom, ISSUE_TEXT_LIMIT, patternOf, readerIssue, worthSaying, type Issue } from './issue-report';
+import { budgetOf, isAmongReporting, issueFrom, ISSUE_TEXT_LIMIT, patternOf, readerIssue, worthSaying, type Issue } from './issue-report';
 
 const seen = {
   at: '2026-12-26T10:00:00.000Z',
@@ -107,6 +107,25 @@ describe('what is kept of a fault a reader met', () => {
     ['no viewport', { viewport: '<b>' }],
   ])('refuses %s', (_what, over) => {
     expect(readerIssue(met(over), 'example.org')).toBeUndefined();
+  });
+});
+
+describe('the share of page loads that report', () => {
+  const among = (share: string | number): number =>
+    Array.from({ length: 100 }, (_, at) => at / 100).filter((draw) => isAmongReporting(share, draw)).length;
+
+  it.each([
+    [1, 100],
+    ['1', 100],
+    [0, 0],
+    ['0', 0],
+    [0.25, 25],
+  ])('is the one asked for: %o', (share, count) => {
+    expect(among(share)).toBe(count);
+  });
+
+  it.each(['', 'all', '5%', 5, -1])('is one in twenty where %o says nothing usable', (share) => {
+    expect(among(share)).toBe(5);
   });
 });
 

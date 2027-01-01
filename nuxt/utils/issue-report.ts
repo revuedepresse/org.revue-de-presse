@@ -90,6 +90,15 @@ export const issueReceived = (body: unknown): Issue | undefined => {
 /** The setting under which readers' browsers report, rather than our own. */
 export const FROM_READERS = 'readers';
 
+const USUAL_SHARE = 0.05;
+
+/** Whether this page load is among the share that reports; `draw` is from 0 up to 1. */
+export const isAmongReporting = (share: string | number, draw: number): boolean => {
+  const asked = share === '' ? Number.NaN : Number(share);
+
+  return draw < (asked >= 0 && asked <= 1 ? asked : USUAL_SHARE);
+};
+
 /** What is kept of a fault a reader met: nothing that says who they are. */
 export type ReaderIssue = Pick<Issue, 'kind' | 'message' | 'name' | 'stack' | 'viewport'> & {
   /** The path alone: a query can carry what a reader typed or was sent. */

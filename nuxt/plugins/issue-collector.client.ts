@@ -2,18 +2,20 @@
 //
 // A phone has no console: a fault met while reading the review on one leaves
 // no trace at all unless the page itself says so. Off unless
-// NUXT_PUBLIC_ISSUE_COLLECTOR is set: to `readers`, every browser reports its
-// errors, a few per page; to anything else, a page says everything, warnings
-// included, for whoever is working on it.
+// NUXT_PUBLIC_ISSUE_COLLECTOR is set: to `readers`, a share of page loads
+// report their errors, a few each; to anything else, a page says everything,
+// warnings included, for whoever is working on it.
 //
 // I/O only: what a report holds lives in utils/issue-report.ts.
 
-import { FROM_READERS, issueFrom, worthSaying, type IssueSource } from '../utils/issue-report';
+import { FROM_READERS, isAmongReporting, issueFrom, worthSaying, type IssueSource } from '../utils/issue-report';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { public: shared } = useRuntimeConfig();
   if (!shared.issueCollector) return;
   const fromReaders = shared.issueCollector === FROM_READERS;
+  if (fromReaders && !isAmongReporting(shared.issueCollectorShare, Math.random())) return;
+
   const isWorthSaying = worthSaying();
 
   const send = (source: IssueSource): void => {
