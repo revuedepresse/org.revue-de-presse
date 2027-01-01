@@ -266,6 +266,14 @@
           font-size: var(--font-size-status-text);
           line-height: 1.35;
         }
+        .rdp-topic-map__reading--open {
+          /* A screen's height from the press on, or what a short list takes, so
+             what follows leaves with the press and not when the list lands. */
+          min-block-size: max(
+            var(--reading-standing, 0px),
+            min(100svh, var(--expected, 99) * 15rem)
+          );
+        }
         .rdp-topic-map__reading > p {
           margin: 0;
         }
@@ -1315,6 +1323,11 @@
           text-align: start;
           padding-block: var(--separation-1) var(--separation-2);
         }
+        /* On a cell, a height is the least it stands. */
+        .rdp-topic-map__publications-row td.rdp-topic-map__cell--open {
+          block-size: min(100svh, var(--expected, 99) * 15rem);
+          vertical-align: top;
+        }
         .rdp-topic-map__publications {
           margin: 0;
           padding: 0;
@@ -1351,7 +1364,31 @@
   border-color: currentColor;
 }
 
-.rdp-topic-map__publications-loading {
+.rdp-topic-map__publications-said {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          position: relative;
+        }
+        .rdp-topic-map__publications-said > p {
+          margin: 0;
+        }
+        @media (max-width: 40rem) {
+          .rdp-topic-map__publications-said > .rdp-topic-map__publications-loading {
+            position: absolute;
+            inset-block-end: -0.3rem;
+            inset-inline-start: 0;
+          }
+          .rdp-topic-map__publications-loading > span:last-child {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+          }
+        }
+        .rdp-topic-map__publications-loading {
           display: flex;
           align-items: center;
           gap: 0.5rem;
@@ -2551,6 +2588,13 @@
   padding: 0.75rem var(--review-gutter) 0;
   font-size: var(--font-size-status-text);
 }
+@media (max-width: 30rem) {
+  /* A row each, whatever the font's widths: the row that just fits in one
+     font and not in the other moves the page when the font lands. */
+  .rdp-review-frame__back {
+    flex-basis: 100%;
+  }
+}
 .rdp-review-frame__back {
   display: inline-flex;
   align-items: center;
@@ -2595,6 +2639,9 @@
 
 .rdp-presses__title {
   margin: 0;
+  /* Wider than either font draws it, so the note beside it stays put when
+     the font lands. */
+  min-inline-size: 11.75em;
   font-size: clamp(1.2rem, 2.2vw, 1.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;
