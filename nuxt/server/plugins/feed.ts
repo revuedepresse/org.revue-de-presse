@@ -18,7 +18,7 @@
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 import { ONE_SHORT_TRY, legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '../utils/upstream';
 import { blueskyProfileUrl, smallAvatar } from '@revue-de-presse/addresses/bluesky-hosts';
-import { isDefaultList } from '../../utils/publisher-lists';
+import { isDefaultList, uidForList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
 import { httpAddress } from '@design-system/utils/http-address';
@@ -171,7 +171,7 @@ export const buildUpstreamUrl = (
   url.searchParams.set('startDate', day);
   url.searchParams.set('endDate', day);
   if (!isDefaultList(list)) {
-    url.searchParams.set('list', list);
+    url.searchParams.set('list', uidForList(list));
   }
   return url;
 };
