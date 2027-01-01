@@ -1,5 +1,7 @@
+import { bskyPostUrl } from './bluesky-posts';
 import type { PublisherListId } from './publisher-lists';
 import { periodKeyOf } from './timeline-address';
+import type { PublicationRecord } from './topic-publications';
 import { twoPressesOf, type PressDay, type PressPeriod } from './two-presses';
 
 // The two lists share no outlet: one is the established press, the other the
@@ -54,6 +56,29 @@ export const buildTwoPresses = (
     weeks,
     months,
   };
+};
+
+// The snapshots record no picture: the map's publications, which hold every
+// article shown here, do.
+export const withPictures = (
+  artifact: TwoPressesArtifact,
+  publications: Pick<PublicationRecord, 'url' | 'media'>[],
+): TwoPressesArtifact => {
+  const recorded = new Map(publications.map(({ url, media }) => [url, media]));
+  const mediaAt = (url: string | undefined) => (url === undefined ? undefined : recorded.get(url));
+  const pictured = (periods: PressPeriod[]): PressPeriod[] =>
+    periods.map((period) => ({
+      ...period,
+      sides: period.sides.map((side) => ({
+        ...side,
+        articles: side.articles.map(({ media: _, ...article }) => {
+          const media = mediaAt(bskyPostUrl(article.uri));
+          return media === undefined ? article : { ...article, media };
+        }),
+      })),
+    }));
+
+  return { ...artifact, weeks: pictured(artifact.weeks), months: pictured(artifact.months) };
 };
 
 // A period is named by its grain, its year and its number: the three that

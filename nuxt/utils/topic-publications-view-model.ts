@@ -7,7 +7,7 @@
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { avatarThumbnail } from './bluesky-posts';
 import { renderPostBody } from './clean-text';
-import { keptAt } from './post-media';
+import { picturesOnCard } from './post-illustrations';
 import { readableText } from './publication-text';
 import type { PublisherListId } from './publisher-lists';
 import type { PublicationRecord, TopicPublicationsArtifact } from './topic-publications';
@@ -58,35 +58,6 @@ export const deriveAuthorName = (handle: string): string => {
   return stem.charAt(0).toUpperCase() + stem.slice(1);
 };
 
-/**
- * Where our own copies of the pictures are served from. Empty, the card
- * reads the addresses the API gave us, which answer today and are nobody's
- * promise; given a base, it reads the copies we keep.
- */
-const illustrationsOf = (
-  record: PublicationRecord,
-  base?: string,
-): BlueskyPost['illustrations'] => {
-  const pictures = record.media;
-
-  if (pictures === undefined || pictures.length === 0) return undefined;
-
-  return pictures.map((picture) => {
-    const thumb = base === undefined || base === '' ? undefined : keptAt(picture.thumb);
-    const full = base === undefined || base === '' ? undefined : keptAt(picture.full);
-
-    return {
-      src: thumb === undefined ? picture.thumb : `${base}/${thumb}`,
-      full: full === undefined ? picture.full : `${base}/${full}`,
-      alt: picture.alt,
-      kind: picture.kind,
-      blur: picture.blur,
-      width: picture.width,
-      height: picture.height,
-    };
-  });
-};
-
 export const publicationCards = (
   records: PublicationRecord[],
   only?: number,
@@ -102,9 +73,6 @@ export const publicationCards = (
     body: renderPostBody(readableText(record.text)),
     publishedAt: new Date(record.at),
     metrics: { replies: 0, reposts: record.reposts, likes: record.likes },
-    hasMedia: (record.media ?? []).length > 0,
-    ...(illustrationsOf(record, illustrationsBase) === undefined
-      ? {}
-      : { illustrations: illustrationsOf(record, illustrationsBase) }),
-      ...(record.url ? { publicationUrl: record.url } : {}),
+    ...picturesOnCard(record.media, illustrationsBase),
+    ...(record.url ? { publicationUrl: record.url } : {}),
     }));

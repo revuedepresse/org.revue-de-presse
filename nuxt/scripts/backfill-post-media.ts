@@ -5,19 +5,17 @@
 // public API for them, newest first, so a run stopped at any point has
 // already done the most recent year.
 //
-//   pnpm exec tsx scripts/backfill-post-media.ts [--write] [--take 500]
+//   pnpm exec tsx scripts/backfill-post-media.ts [--write] [--take 500] [--edition us]
 //
 // Only a picture that states its shape is recorded: without one a card
 // cannot reserve its room, which is the fault this exists to fix.
 
 import { BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { atUriOf, mediaOf, newestFirst, type PostMedia } from '../utils/post-media';
+import { publicationsFile } from './publications-file';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const AT = join(HERE, '../server/assets/revue-de-l-annee/topic-map-publications.json');
+const AT = publicationsFile();
 const BATCH = 25;
 const AGENT = 'RevueDePresseMediaBackfill/1.0 (year review; contact via repository)';
 

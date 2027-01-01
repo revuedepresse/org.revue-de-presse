@@ -1,3 +1,4 @@
+import type { PostMedia } from './post-media';
 import { plainText } from './quotes';
 import type { SnapshotRecord } from './year-review';
 import { dateOfYmd, isoWeekOf, isoWeekYearOf, mondayOf, ymdOf } from './weeks';
@@ -20,6 +21,7 @@ export type PressArticle = {
   // post beyond its author's followers, a like does not.
   reposts: number;
   likes: number;
+  media?: PostMedia[];
 };
 
 export type PressSide = {
