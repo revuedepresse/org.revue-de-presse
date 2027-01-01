@@ -46,16 +46,13 @@ const shapeOf = (picture: ServedPicture): { width?: number; height?: number } =>
     : {};
 };
 
-const WIDTHS = [400, 500, 600, 700, 800];
+const WIDTHS = [400, 500, 600, 700, 800, 1000];
 const ENCODED = 'fm=avif&q=50';
 
 /** Smaller copies of a picture, made by the host's image service. */
 export const resizedCopies = (address: string): string | undefined =>
   isResizablePicture(address)
-    ? [
-        ...WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width}&${ENCODED} ${width}w`),
-        `${address} 1000w`,
-      ].join(', ')
+    ? WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width}&${ENCODED} ${width}w`).join(', ')
     : undefined;
 
 const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean): CardPicture | undefined => {

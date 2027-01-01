@@ -101,7 +101,8 @@ describe('the pictures a highlight carries', () => {
     expect(illustrationsOfStatus({ illustrations }, 'https://pictures.example')?.[0]).not.toHaveProperty('srcset');
     const [first, second] = illustrationsOfStatus({ illustrations }, 'https://pictures.example', true) ?? [];
     expect(first?.srcset).toContain(`/.netlify/images?url=${encodeURIComponent(thumb)}&w=400&fm=avif&q=50 400w, `);
-    expect(first?.srcset).toContain(`${thumb} 1000w`);
+    expect(first?.srcset).toContain('&w=1000&fm=avif&q=50 1000w');
+    expect(first?.srcset, 'the original is only the fallback').not.toContain(`${thumb} `);
     expect(second).not.toHaveProperty('srcset');
   });
 });
