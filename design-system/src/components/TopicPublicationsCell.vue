@@ -1,5 +1,10 @@
 <template>
-  <td data-test="publications-cell" :colspan="colspan">
+  <td
+    data-test="publications-cell"
+    :colspan="colspan"
+    :class="{ 'rdp-topic-map__cell--open': pending || cards.length > 0 }"
+    :style="expected === undefined ? undefined : { '--expected': expected }"
+  >
     <p v-if="press" class="rdp-topic-map__cell-source">
       <SourceName :handle="press" />
     </p>
@@ -38,6 +43,8 @@ defineProps<{
   year?: number;
   failed?: boolean;
   attributed?: number;
+  /** How many publications the row says it holds, to keep them room. */
+  expected?: number;
   // Set where a face opened the list: whose publications these are.
   press?: string;
   // Set where a holder opened the list: all the titles it holds, and its name.

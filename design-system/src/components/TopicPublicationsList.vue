@@ -46,30 +46,32 @@
       }}
     </p>
     <template v-else>
-      <p data-test="publications-tally" class="rdp-topic-map__publications-state">
-        {{
-          holder
-            ? t('topic-map.publications.tally-held', { count: tally, holder }, locale)
-            : holdsMore
-              ? t(
-                  'topic-map.publications.tally-of',
-                  { count: tally, held: held, word: said },
-                  locale,
-                )
-              : said
-                ? t('topic-map.publications.tally-said', { count: tally, word: said }, locale)
-                : t('topic-map.publications.tally', { count: tally }, locale)
-        }}
-      </p>
-      <p
-        v-if="waiting"
-        data-test="publications-loading"
-        class="rdp-topic-map__publications-loading"
-        role="status"
-      >
-        <span class="rdp-topic-map__publications-bar" aria-hidden="true"></span>
-        {{ t('topic-map.publications.pending', {}, locale) }}
-      </p>
+      <div class="rdp-topic-map__publications-said">
+        <p data-test="publications-tally" class="rdp-topic-map__publications-state">
+          {{
+            holder
+              ? t('topic-map.publications.tally-held', { count: tally, holder }, locale)
+              : holdsMore
+                ? t(
+                    'topic-map.publications.tally-of',
+                    { count: tally, held: held, word: said },
+                    locale,
+                  )
+                : said
+                  ? t('topic-map.publications.tally-said', { count: tally, word: said }, locale)
+                  : t('topic-map.publications.tally', { count: tally }, locale)
+          }}
+        </p>
+        <p
+          v-if="waiting"
+          data-test="publications-loading"
+          class="rdp-topic-map__publications-loading"
+          role="status"
+        >
+          <span class="rdp-topic-map__publications-bar" aria-hidden="true"></span>
+          <span>{{ t('topic-map.publications.pending', {}, locale) }}</span>
+        </p>
+      </div>
       <ol
         :id="listId"
         data-test="publications"

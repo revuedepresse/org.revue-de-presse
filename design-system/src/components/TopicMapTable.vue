@@ -248,6 +248,7 @@
                   :cards="cardsOf(subjectKey(row.id))"
                   :words="wordsOf(row)"
                   :attributed="openedCountOf(row)"
+                  :expected="expectedOn(row)"
                   :press="pressOpenedOn(row)"
                   :pending="pending"
                   :year="year"
@@ -452,6 +453,13 @@ const pressOpenedOn = (row: Row): string | undefined => {
   if (open.value?.key !== subjectKey(row.id)) return undefined;
   const cell = open.value.cell;
   return row.outlets.some((outlet) => outlet.handle === cell) ? cell : undefined;
+};
+
+const expectedOn = (row: Row): number | undefined => {
+  const press = pressOpenedOn(row);
+  return press === undefined
+    ? openedCountOf(row)
+    : row.outlets.find((outlet) => outlet.handle === press)?.articles;
 };
 
 // A face whose picture never arrived: the record keeps the address an outlet
