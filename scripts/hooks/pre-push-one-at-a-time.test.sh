@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Two pushes from two worktrees share one engine. The second waits for the
-# first, says so, and is let through the moment the first is gone, however
-# the first went.
+# Two pushes share one engine, from two worktrees or from two repositories. The
+# second waits for the first, says so, and is let through the moment the first
+# is gone, however the first went.
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,6 +11,10 @@ hook="${here}/pre-push"
 work="$(mktemp -d)"
 holder=''
 trap '[ -n "${holder}" ] && kill -9 "${holder}" 2>/dev/null; rm -rf "${work}"' EXIT
+
+# The lock of this machine is not the test's to take.
+export HOME="${work}/home"
+mkdir -p "${HOME}"
 
 ok=0
 fail=0
@@ -41,6 +45,7 @@ until_there() {
   git add .
   git commit --quiet -m 'one'
   git worktree add --quiet -b other ../two
+  git init --quiet --initial-branch=elsewhere ../another
 ) || { echo 'could not build the fixture'; exit 1; }
 
 # The body replaces the shell, so that killing the holder kills what holds.
@@ -62,6 +67,10 @@ seen="$(asks 2)"
 check "$(printf '%s' "${seen}" | grep -c 'through')" '0' 'another worktree is pushing: held back'
 check "$(printf '%s' "${seen}" | grep -c 'waiting')" '1' 'and told what it is waiting for'
 check "$(printf '%s' "${seen}" | grep -c 'main')" '1' 'and which branch is ahead of it'
+
+seen="$(cd "${work}/another" && timeout 2 bash -c "source '${queue}'; one_at_a_time; echo through" 2>&1)"
+check "$(printf '%s' "${seen}" | grep -c 'through')" '0' 'another repository is held back too'
+check "$(printf '%s' "${seen}" | grep -c 'waiting')" '1' 'and told so'
 
 # The hook itself asks, rather than only this file knowing how.
 seen="$(cd "${work}/two" && printf 'refs/heads/other %s refs/heads/other %s\n' \

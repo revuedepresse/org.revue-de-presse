@@ -8,7 +8,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Short, because gpg's agent listens on a socket and its path has a limit.
 work="$(mktemp -d /tmp/certXXXXXX)"
-export GNUPGHOME="${work}/keys"
+export GNUPGHOME="${work}/keys" HOME="${work}"
 trap 'gpgconf --kill gpg-agent 2>/dev/null; rm -rf "${work}"' EXIT
 
 ok=0
