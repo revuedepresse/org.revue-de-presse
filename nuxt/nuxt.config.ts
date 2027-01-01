@@ -133,6 +133,9 @@ export default defineNuxtConfig({
       // for everything a page says, kept in NUXT_ISSUE_LOG. Unset, a browser
       // reports nothing to anyone.
       issueCollector: process.env.NUXT_PUBLIC_ISSUE_COLLECTOR ?? '',
+      // The share of page loads that report, from 0 to 1, under `readers`
+      // (NUXT_PUBLIC_ISSUE_COLLECTOR_SHARE). Unset, one in twenty.
+      issueCollectorShare: process.env.NUXT_PUBLIC_ISSUE_COLLECTOR_SHARE ?? '',
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
       // it as selected.
