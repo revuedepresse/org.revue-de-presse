@@ -1,6 +1,6 @@
 SHELL:=/bin/bash
 .ONESHELL:
-.PHONY: install dev dev-tls certs build preview install-bubblewrap update-twa build-twa twa-fingerprint chat-jwt-secret help
+.PHONY: install dev dev-tls certs build preview install-bubblewrap update-twa build-twa twa-fingerprint chat-jwt-secret page-errors help
 
 install: ## Install Node dependencies (delegates to pnpm)
 	@pnpm install
@@ -117,6 +117,22 @@ topic-map: ## Rebuild the map of subjects (VECTORS=<file.jsonl> POSITIONS=<file.
 	pnpm exec tsx scripts/build-topic-map.ts \
 		--vectors "$$VECTORS" --positions "$$POSITIONS" \
 		$${CLUSTERS:+--clusters "$$CLUSTERS"} $${NAMES:+--names "$$NAMES"}
+
+page-errors: ## Collect the errors readers' pages reported, merged by pattern, with their stacks (SINCE=24h)
+	@set -euo pipefail; \
+	command -v netlify >/dev/null 2>&1 || { printf '✗ netlify not found: npm install -g netlify-cli\n' >&2; exit 1; }; \
+	if [ -z "$${NETLIFY_SITE_ID:-}" ] && [ ! -f .netlify/state.json ]; then \
+		printf '✗ Which site? Run `netlify link` here once, or set NETLIFY_SITE_ID.\n' >&2; \
+		exit 1; \
+	fi; \
+	since="$${SINCE:-24h}"; \
+	if [[ ! "$$since" =~ ^[0-9]+[mhd]$$ && ! "$$since" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$$ ]]; then \
+		printf '✗ SINCE is a length of time (30m, 24h, 7d) or a UTC time (2027-01-01T00:00:00Z).\n' >&2; \
+		exit 1; \
+	fi; \
+	printf 'Reading the log since %s, which can take a minute or two...\n' "$$since" >&2; \
+	log="$$(netlify logs --since "$$since" --source functions --json)"; \
+	printf '%s\n' "$$log" | pnpm --silent errors:merge
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
