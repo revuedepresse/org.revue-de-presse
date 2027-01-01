@@ -167,7 +167,7 @@ const layout = useState<'desktop' | 'mobile'>('rdp-layout', () =>
 );
 
 function yesterday(): Date {
-  const d = new Date();
+  const d = new Date(props.siteToday ?? Date.now());
   d.setDate(d.getDate() - 1);
   d.setHours(0, 0, 0, 0);
   return d;
@@ -266,7 +266,7 @@ const dayNavigation = computed(() => {
 const minDate = computed(() => firstDayOf(selectedListId.value));
 const yearRange = computed(() => ({
   min: minDate.value.getFullYear(),
-  max: new Date().getFullYear(),
+  max: siteTodayRef.value.getFullYear(),
 }));
 
 // The year review, when this is one of its pages. The bundle comes from a

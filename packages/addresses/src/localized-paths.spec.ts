@@ -41,6 +41,19 @@ describe('path segments follow the edition they belong to', () => {
     expect(localizeDateIn('2026-12-26', 'en-US')).toBe('saturday-december-26-2026');
   });
 
+  it('writes the same slug wherever it is written', () => {
+    const was = process.env.TZ;
+    try {
+      for (const zone of ['America/Los_Angeles', 'UTC', 'Europe/Paris', 'Pacific/Auckland']) {
+        process.env.TZ = zone;
+        expect(localizeDateIn('2026-12-26', 'en-US'), zone).toBe('saturday-december-26-2026');
+      }
+    } finally {
+      if (was === undefined) delete process.env.TZ;
+      else process.env.TZ = was;
+    }
+  });
+
   it('spells the ranking segment in the edition language', () => {
     expect(rankingSegment('premiere-mesure', 'fr-FR')).toBe('premiere-mesure');
     expect(rankingSegment('fin-de-journee', 'fr-FR')).toBe('fin-de-journee');

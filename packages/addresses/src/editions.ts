@@ -4,7 +4,6 @@ import {
   type PublisherList,
   type PublisherListId,
 } from './publisher-lists';
-import { setTimezone } from './dates';
 import { RANKING_CHOICES, type RankingChoice } from './rankings';
 
 export type Locale = 'fr-FR' | 'en-US';
@@ -157,10 +156,15 @@ export function segmentsFor(locale: Locale): EditionSegments {
 // words and their order, so en-US yields "saturday-december-26-2026" where
 // fr-FR yields "samedi-26-decembre-2026".
 export function localizeDateIn(date: string, locale: Locale): string {
-  const event = setTimezone(new Date(date));
   const diacritics = /[\u0300-\u036f]/g;
-  return event
-    .toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(date)
+    .toLocaleDateString(locale, {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    })
     .normalize('NFD')
     .replace(diacritics, '')
     .toLowerCase()

@@ -199,6 +199,8 @@ type BannerAboutProps = {
   yearReviewHref?: string;
   yearReviewLabel?: string;
   sitemapHref?: string;
+  /** The site's year, which the reader's clock may not agree with. */
+  year?: number;
   subscribeHref?: string;
   newsletterHref?: string;
   // The US edition follows one list, so the pitch names that letter rather
@@ -218,9 +220,7 @@ type BannerAboutProps = {
 
 const props = defineProps<BannerAboutProps>();
 
-const year = computed(() => {
-  return new Date().getFullYear();
-});
+const year = computed(() => props.year ?? new Date().getFullYear());
 
 function handleLegalClick(event: MouseEvent) {
   if (props.onLegalNoticeClick) {

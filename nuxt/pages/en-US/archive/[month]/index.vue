@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { archiveIsHeld } from '~/utils/archive-pages';
+import { useArchiveMonth } from '~/composables/useArchiveMonth';
 
 definePageMeta({
   view: 'archive',
-  validate: (route) => archiveIsHeld(route.path),
+  validate: (route) => useArchiveMonth(route.path),
 });
 </script>
 
