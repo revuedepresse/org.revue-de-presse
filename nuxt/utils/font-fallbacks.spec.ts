@@ -29,6 +29,19 @@ describe('metric-matched fallback faces', () => {
     expect(face![0]).toMatch(/descent-override:/);
   });
 
+  it.each(PAIRS)('has a local font for $fallback on every system, Arial tried first', ({ fallback }) => {
+    const sources = [...appVue.matchAll(/@font-face\s*\{([^}]*)\}/g)]
+      .map((face) => face[1] ?? '')
+      .filter((face) => face.includes(`'${fallback}'`))
+      .map((face) => [...face.matchAll(/local\('([^']+)'\)/g)].map((local) => local[1]));
+
+    // The later face of a name is tried first.
+    expect(sources).toEqual([
+      ['Roboto', 'Roboto Regular', 'Roboto-Regular'],
+      ['Arial', 'Liberation Sans', 'Arimo'],
+    ]);
+  });
+
   it.each(PAIRS)('names $fallback wherever $web is used', ({ web, fallback }) => {
     const stacks = [
       ...appVue.matchAll(/font-family:([^;}]+)[;}]/g),
