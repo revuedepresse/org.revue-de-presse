@@ -101,7 +101,7 @@ describe('buildLegacySitemapUrls', () => {
     expect(urls[0]?.lastmod).toBeDefined();
   });
 
-  it('includes the fixed pages with their legacy lastmods', async () => {
+  it('includes the fixed pages with the day each last changed', async () => {
     const urls = allUrls;
     const byLoc = new Map(urls.map((u) => [u.loc, u]));
     expect(byLoc.get('/fr-FR/mentions-legales')?.lastmod).toBe(
@@ -117,7 +117,7 @@ describe('buildLegacySitemapUrls', () => {
       new Date('2023-03-07').toISOString(),
     );
     expect(byLoc.get('/fr-FR/sources')?.lastmod).toBe(
-      new Date('2025-03-08').toISOString(),
+      new Date('2027-01-01').toISOString(),
     );
   });
 
