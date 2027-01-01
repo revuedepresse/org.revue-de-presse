@@ -43,7 +43,7 @@ const ROSTER: { handle: string; displayName: string }[] = [
   { handle: 'larevuedesmedias.ina.fr',     displayName: 'La Revue des médias' },
   { handle: 'leparisien.fr',               displayName: 'Le Parisien' },
   { handle: 'lexpress.fr',                 displayName: 'L’Express' },
-  { handle: 'lvslmedia.bsky.social',       displayName: 'Le Vent Se Lève' },
+  { handle: 'integrale.fr',                displayName: 'L’Intégrale' },
   { handle: 'numerama.com',                displayName: 'Numerama' },
   { handle: 'radiofrance.fr',              displayName: 'Radio France' },
   { handle: 'sudouest.fr',                 displayName: 'Sud Ouest' },

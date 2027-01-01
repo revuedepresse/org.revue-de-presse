@@ -62,7 +62,7 @@ const FRENCH_MEDIA: SourceRow[] = [
   { handle: 'larevuedesmedias.ina.fr', displayName: 'La Revue des médias', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:g6bs5amikddbqgq2idp5yo5d/bafkreif7dnriwkj6fyfyuuj6ynkpfjhtlk5b5vfupfwttk2tqdfuoqjnxy' },
   { handle: 'leparisien.fr', displayName: 'Le Parisien', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:anpfslmr5xhyw7oqzai3dprd/bafkreicj43s3lywac7idfkad2yqnk64hnh73gsnc5wf5zp4lcyf53vqq3m' },
   { handle: 'lexpress.fr', displayName: 'L’Express', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:fpambcnvhstbckgv23fh7rem/bafkreifvlmhy6tcv7lehnsm7brbcxgu534oohzyxafc45jcnundpwvwjei' },
-  { handle: 'lvslmedia.bsky.social', displayName: 'Le Vent Se Lève', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:6b66t3n65h3v2rdz3yjoombc/bafkreigfrhxna6sx3gw6nadsctzyek53kptiwqtxmkbvsptx6wjd3pewge' },
+  { handle: 'integrale.fr', displayName: 'L’Intégrale', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:6b66t3n65h3v2rdz3yjoombc/bafkreigfrhxna6sx3gw6nadsctzyek53kptiwqtxmkbvsptx6wjd3pewge' },
   { handle: 'numerama.com', displayName: 'Numerama', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:kc53xgnevbecrg7xaimmfexh/bafkreieiinpdqezrxehcc5xjwx3c5tua3iy44rgp5gmm56ndivdowptznq' },
   { handle: 'radiofrance.fr', displayName: 'Radio France', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:xmxueyzsdchqowossr24xsjw/bafkreifl2dspy7nqiaejbkushkbd7ner364esinhxumbsnl7gupt7x23oe' },
   { handle: 'sudouest.fr', displayName: 'Sud Ouest', avatar: 'https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:qtupmmogj72y37n7pl4u736w/bafkreicmucosl2v2lvuetye2p6fccp52roz74wc7xwoaznbpuhuqnjcis4' },
