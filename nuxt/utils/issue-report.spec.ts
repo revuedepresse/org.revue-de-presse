@@ -151,9 +151,16 @@ describe('the pattern of a fault', () => {
     expect(of('a', 'TypeError')).not.toBe(of('a', 'RangeError'));
   });
 
+  it('tells apart the properties a script failed to reach', () => {
+    const reading = (key: string): string => of(`Cannot read properties of undefined (reading '${key}')`);
+    expect(reading('title')).toBe('Error: Cannot read properties of undefined (reading title)');
+    expect(reading('title')).not.toBe(reading('author'));
+    expect(reading('0')).toBe(reading('12'));
+  });
+
   it('takes no time on a message made to slow it down', () => {
     const began = performance.now();
-    for (const piece of ['"', "'", '`', 'a', '1', '1.', 'a-', 'http://', '/_nuxt/', '«', ' ', 'abcdef12-']) {
+    for (const piece of ['"', "'", '`', 'a', '1', '1.', 'a-', 'http://', '/_nuxt/', '«', ' ', 'abcdef12-', "(reading '"]) {
       of(piece.repeat(ISSUE_TEXT_LIMIT));
     }
     expect(performance.now() - began).toBeLessThan(500);

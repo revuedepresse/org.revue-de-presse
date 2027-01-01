@@ -127,6 +127,8 @@ export const readerIssue = (issue: Issue, host: string): ReaderIssue | undefined
 };
 
 const QUOTED = /"[^"]*"|`[^`]*`|“[^”]*”|«[^»]*»|(?<![\p{L}\p{N}])'[^']*'(?![\p{L}\p{N}])/gu;
+// The property a script failed to reach is named by the code, not by a value.
+const PROPERTY = /\((reading|setting) '([\w$]{1,60})'\)/g;
 const UUID = /\b[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\b/gi;
 
 /**
@@ -137,6 +139,7 @@ const UUID = /\b[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\b/gi;
 export const patternOf = ({ name, message }: Pick<Issue, 'name' | 'message'>): string =>
   `${name ?? 'Error'}: ${message}`
     .replace(/\bhttps?:\/\/\S+|\/_nuxt\/\S+/gi, '<address>')
+    .replace(PROPERTY, '($1 $2)')
     .replace(QUOTED, '<text>')
     .replace(UUID, '<id>')
     .replace(/\b(?=[a-z_]*\d)\w{8,}\b/gi, '<id>')
