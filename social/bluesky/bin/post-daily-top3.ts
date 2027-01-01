@@ -9,7 +9,7 @@ import {
   createRevueDePresseClient,
   UpstreamError,
 } from '@revue-de-presse/social-shared/revueDePresseClient';
-import { renderThread, graphemeLength, truncateGraphemes } from '../src/renderThread.ts';
+import { renderThread, graphemeLength, linksShownIn, truncateGraphemes } from '../src/renderThread.ts';
 import { createMentionResolver } from '../src/mentionResolver.ts';
 import { createEmbedBuilder } from '../src/embedBuilder.ts';
 import { createUpstreamLinkResolver } from '../src/upstreamLinks.ts';
@@ -283,12 +283,14 @@ async function main(): Promise<number> {
         ]);
 
         let text = r.text;
+        let ownLinks = r.links;
         let linkFacet: unknown | null = null;
         if (!embed) {
           const suffix = `\n${r.embedUri}`;
           const maxTextLen = 300 - graphemeLength(suffix);
           if (graphemeLength(text) > maxTextLen) {
             text = truncateGraphemes(text, maxTextLen);
+            ownLinks = linksShownIn(text, r.fullText);
           }
           const linkStart = Buffer.byteLength(text, 'utf8') + 1;
           text = `${text}${suffix}`;
@@ -319,7 +321,7 @@ async function main(): Promise<number> {
         const linkRanges = linkRangesForReply({
           text,
           maxByte: truncatedByteLen,
-          ownLinks: r.links,
+          ownLinks,
           upstream,
         });
         for (const l of linkRanges) {

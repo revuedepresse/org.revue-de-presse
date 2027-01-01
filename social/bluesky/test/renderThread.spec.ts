@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { renderThread, graphemeLength, truncateGraphemes } from '../src/renderThread.ts';
-import type { Highlight } from '../src/types.ts';
+import { renderThread, graphemeLength, linksShownIn, truncateGraphemes } from '../src/renderThread.ts';
+import type { Highlight, LinkRange } from '../src/types.ts';
 
 const H = (i: number, screen = `outlet${i}.bsky.social`, text = `Headline ${i}`): Highlight => ({
   screenName: screen,
@@ -272,5 +272,52 @@ describe('truncateGraphemes (URL-append degradation budget)', () => {
 
     expect(thread.lead.text).toContain('Top 3 des publications de presse parmi les plus relayées sur Bluesky le 26 décembre 2026 :');
     expect(thread.closing?.text).toContain("Pour recevoir chaque matin le top 10 des médias français par e-mail, inscrivez-vous à la lettre d'information : https://n");
+  });
+});
+
+describe('a link the shortening cuts', () => {
+  const ADDRESS = 'https://www.wired.com/story/leak-exposes-members-of-peter-thiels-secretive-dialog-society/';
+
+  function replyTo(text: string) {
+    const highlight = H(1, 'wired.com', text);
+    return renderThread([highlight, highlight, highlight], '2026-12-31', { list: 'us' }).replies[0];
+  }
+
+  const covers = (text: string, link: LinkRange) =>
+    Buffer.from(text, 'utf8').subarray(link.byteStart, link.byteEnd).toString('utf8');
+
+  it('leads to the whole address, under the part that is shown', () => {
+    const reply = replyTo(`${'é'.repeat(200)} ${ADDRESS}`);
+    expect(reply.text.endsWith('…')).toBe(true);
+    expect(reply.links.map((l) => l.uri)).toEqual([ADDRESS]);
+    expect(covers(reply.text, reply.links[0])).toMatch(/^https:\/\/www\.wired\.com\/story\/.*…$/);
+  });
+
+  it('is left out when its host is not shown whole', () => {
+    const host = `${'very-long-label.'.repeat(8)}example.org`;
+    const reply = replyTo(`${'a'.repeat(200)} https://${host}/story`);
+    expect(reply.text).toContain('https://very-long-label.');
+    expect(reply.links).toEqual([]);
+  });
+
+  it('keeps the links that come before it, and those shown whole', () => {
+    const reply = replyTo(`https://example.org/one ${'a'.repeat(190)} ${ADDRESS}`);
+    expect(reply.links.map((l) => l.uri)).toEqual(['https://example.org/one', ADDRESS]);
+    expect(covers(reply.text, reply.links[0])).toBe('https://example.org/one');
+    const whole = replyTo(`Read ${ADDRESS}`);
+    expect(covers(whole.text, whole.links[0])).toBe(ADDRESS);
+  });
+
+  it('is never made of an address that reached us already cut', () => {
+    expect(replyTo('Read https://example.org/a-long-sto…').links).toEqual([]);
+    expect(replyTo('Read https://example.org/a-long-sto...').links).toEqual([]);
+  });
+
+  it('still leads there when the text is shortened a second time', () => {
+    const reply = replyTo(`${'a'.repeat(180)} ${ADDRESS}`);
+    const shorter = truncateGraphemes(reply.text, 250);
+    const [link] = linksShownIn(shorter, reply.fullText);
+    expect(link.uri).toBe(ADDRESS);
+    expect(covers(shorter, link)).toMatch(/^https:\/\/www\.wired\.com\/.*…$/);
   });
 });
