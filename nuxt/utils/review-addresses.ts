@@ -1,46 +1,13 @@
-import { SITE_ORIGIN, yearReviewHtmlPathFor, type YearReviewVariant } from './addresses';
+import { SITE_ORIGIN } from './addresses';
 import { isHolder } from './holder-names';
-import { openedInAddress } from './opened-in-address';
+import { openedInAddress, type Opened } from './opened-in-address';
+import { grainOfKey, parseReviewPath, reviewAddressPath, type ReviewAddress } from './review-path';
 import { periodFromQuery } from './timeline-address';
+import { READINGS, type Reading } from './year-readings';
+import { listOfReviewAt } from './year-review-read';
 
-/** The tab a review opens on, which therefore names itself in no address. */
-export const DEFAULT_READING = 'chronologie';
-
-export type Reading = 'chronologie' | 'carte' | 'sujets';
-
-/** A period of the timeline: a week by its Monday, a month by its month. */
-export type Period = { grain: 'semaine' | 'mois'; key: string };
-
-/** What the map or the table has open: one subject, outlet or investor. */
-export type Opened = { kind: 'sujet' | 'presse' | 'detenteur'; name: string };
-
-export type ReviewAddress = YearReviewVariant & {
-  tab?: Reading;
-  period?: Period;
-  opened?: Opened;
-};
-
-/**
- * The address of one view of the review, written as a reader would receive
- * it: the defaults the page already applies are left out, so the address of
- * the review itself stays the bare path it has always been.
- */
-export const reviewAddressPath = (address: ReviewAddress): string => {
-  const path = yearReviewHtmlPathFor({ year: address.year, list: address.list });
-  const query = new URLSearchParams();
-
-  if (address.tab !== undefined && address.tab !== DEFAULT_READING) {
-    query.set('onglet', address.tab);
-  }
-  if (address.period !== undefined) {
-    query.set('par', address.period.grain);
-    query.set('semaine', address.period.key);
-  }
-  if (address.opened !== undefined) query.set(address.opened.kind, address.opened.name);
-
-  const written = query.toString();
-  return written === '' ? path : `${path}?${written}`;
-};
+export { reviewAddressPath, type Period, type ReviewAddress } from './review-path';
+export type { Opened } from './opened-in-address';
 
 /**
  * What the address says it is. Itself, always: a view the sitemap advertises
@@ -74,37 +41,52 @@ export const heldBy =
       : (map.outlets?.some((outlet) => outlet.handle === name) ?? false);
   };
 
-const READINGS: Reading[] = ['chronologie', 'carte', 'sujets'];
+/** The query parameters that named a view before its path did. */
+const RETIRED = ['onglet', 'par', 'semaine', 'sujet', 'presse', 'detenteur', 'liste', 'classement'];
+
+/** What a query carries that is not the review's own. */
+export const queryBesideReview = <V>(query: Record<string, V>): Record<string, V> =>
+  Object.fromEntries(Object.entries(query).filter(([name]) => !RETIRED.includes(name)));
 
 const readingOf = (said: unknown): Reading | undefined =>
-  READINGS.find((reading) => reading === said);
+  READINGS.find((reading) => reading === (Array.isArray(said) ? said[0] : said));
 
-const periodOf = (query: Record<string, unknown>): Period | undefined => {
-  const key = periodFromQuery(query.semaine);
-  if (key === undefined) return undefined;
-
-  return { grain: query.par === 'mois' ? 'mois' : 'semaine', key };
-};
+/** Whether a path names more than a review and its list. */
+export const namesAView = ({ tab, grain, period, opened }: ReviewAddress): boolean =>
+  [tab, grain, period, opened].some((part) => part !== undefined);
 
 /**
- * The view of the review an address names, read the way the page reads it,
- * so the head a reader is served and the address the sitemap advertises are
- * the same thing rather than two descriptions that drift apart. What it opens
- * is named only where the map holds it: an address is anyone's to write.
+ * The view of the review an address names, or undefined when it names none.
+ *
+ * The path answers alone once it names a view. A bare review is still read
+ * with the query that used to name one: the host in front puts back the query
+ * a redirect dropped, and a page kept offline is reached with it.
  */
-export const reviewAddressFrom = (
-  variant: YearReviewVariant,
-  query: Record<string, unknown>,
-  holds: (opened: Opened) => boolean,
-): ReviewAddress => {
-  const address: ReviewAddress = { year: variant.year, list: variant.list };
+export const reviewAddressAt = (
+  path: string,
+  query: Record<string, unknown> = {},
+): ReviewAddress | undefined => {
+  const read = parseReviewPath(path);
+  if (read === undefined || namesAView(read)) return read;
+
+  const address: ReviewAddress = { year: read.year, list: listOfReviewAt(path, query.liste) };
   const tab = readingOf(query.onglet);
-  const period = periodOf(query);
+  const key = periodFromQuery(query.semaine);
   const opened = openedInAddress(query);
 
   if (tab !== undefined) address.tab = tab;
-  if (period !== undefined) address.period = period;
-  if (opened !== undefined && holds(opened)) address.opened = opened;
+  if (key !== undefined) address.period = { grain: grainOfKey(key), key };
+  else if (query.par === 'mois' || query.par === 'month') address.grain = 'mois';
+  if (opened !== undefined) address.opened = opened;
 
   return address;
 };
+
+/**
+ * The view an address may call itself: what it opens is named only where the
+ * map holds it, since an address is anyone's to write.
+ */
+export const statedAddress = (
+  { grain: _chosen, opened, ...address }: ReviewAddress,
+  holds: (opened: Opened) => boolean,
+): ReviewAddress => (opened !== undefined && holds(opened) ? { ...address, opened } : address);

@@ -194,7 +194,9 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
     YEAR_REVIEW_VARIANTS,
     reviewSourcesFromArtifacts(),
     yearReviewLastmod,
-  ).map((address) => ({ loc: address.path, lastmod: address.lastmod }));
+  )
+    // The sitemap module escapes what it is given.
+    .map((address) => ({ loc: decodeURI(address.path), lastmod: address.lastmod }));
 
   return [...fixed, ...yearReviews, ...dynamic];
 };

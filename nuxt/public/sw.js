@@ -32,6 +32,7 @@ const KNOWN_NAVIGATION = [
   /^\/(?:(?:fr-FR|en-US)\/?)?$/,
   /^\/(?:fr-FR\/|en-US\/)?\d{4}-\d{2}-\d{2}\/(?:actualites-du-|news-of-)[^/]+(?:\/[^/]+)*$/,
   /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?(?:\.md)?$/,
+  /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?\/(?:chronologie|carte|sujets|timeline|map|topics)(?:\/(?:semaine\/\d{4}-\d{2}-\d{2}|week\/\d{4}-\d{2}-\d{2}|(?:mois|month)(?:\/\d{4}-\d{2})?))?(?:\/(?:mot-clef|media|actionnaire|keyword|outlet|shareholder)\/[^/]+)?$/,
   /^\/(?:fr-FR\/)?en-direct(?:\/[^/]+)?$/,
   /^\/en-US\/live\/?$/,
   /^\/(?:fr-FR\/|en-US\/)?sources(?:\/[^/]+)?$/,
@@ -99,6 +100,23 @@ function navigationKey(url, origin) {
     .join('&');
 
   return query === '' ? origin + path : `${origin}${path}?${query}`;
+}
+
+// A page of the same review as this address: every view of one is drawn from
+// the same figures, so whichever was kept can show the view asked for.
+async function anyViewOf(url, origin) {
+  const review = /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?=\/|$)/;
+  const asked = review.exec(pathOf(url, origin))?.[0];
+  if (asked === undefined) return undefined;
+
+  const open = await caches.open(PAGES);
+  const kept = (await open.keys()).filter(
+    ({ url: held }) =>
+      review.exec(pathOf(held, origin))?.[0] === asked && !pathOf(held, origin).endsWith('.md'),
+  );
+  const last = kept[kept.length - 1];
+
+  return last === undefined ? undefined : open.match(last);
 }
 
 function pathOf(url, origin) {
@@ -221,6 +239,9 @@ async function fromNetwork(request, store, navigating) {
     if (navigating) {
       const same = await caches.match(key, { ignoreSearch: true });
       if (same !== undefined) return same;
+
+      const view = await anyViewOf(request.url, self.location.origin);
+      if (view !== undefined) return view;
 
       const page = await caches.match(FALLBACK);
       if (page !== undefined) return page;

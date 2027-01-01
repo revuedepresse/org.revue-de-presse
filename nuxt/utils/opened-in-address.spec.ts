@@ -5,20 +5,25 @@ describe('what the address says is open', () => {
   it('names a keyword by the word itself, not by its number', () => {
     // A number is this build's; a word is the reader's, and survives the
     // map being drawn again from other publications.
-    expect(addressOfOpened({ key: 'sujet-12', label: 'dessin' })).toEqual({ sujet: 'dessin' });
+    expect(addressOfOpened({ key: 'sujet-12', label: 'dessin' })).toEqual({
+      kind: 'sujet',
+      name: 'dessin',
+    });
   });
 
   it('names a press by its handle and a holder by its own name', () => {
     expect(addressOfOpened({ key: 'presse-lemonde.fr', label: 'Le Monde' })).toEqual({
-      presse: 'lemonde.fr',
+      kind: 'presse',
+      name: 'lemonde.fr',
     });
     expect(addressOfOpened({ key: 'detenteur-xavier-niel', label: 'Xavier Niel' })).toEqual({
-      detenteur: 'xavier-niel',
+      kind: 'detenteur',
+      name: 'xavier-niel',
     });
   });
 
   it('says nothing when nothing is open, so the address stays clean', () => {
-    expect(addressOfOpened(undefined)).toEqual({});
+    expect(addressOfOpened(undefined)).toBeUndefined();
   });
 
   it('reads back what it wrote', () => {

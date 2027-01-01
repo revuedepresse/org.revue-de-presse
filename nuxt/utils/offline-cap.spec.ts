@@ -79,6 +79,16 @@ describe('what a navigation is kept under', () => {
     ).toBe(`${ORIGIN}/fr-FR/2026-12-11/actualites-du-jeudi-11-decembre-2026?classement=fin-de-journee`);
   });
 
+  it.each([
+    '/fr-FR/revue-de-l-annee-2026/carte',
+    '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias/carte/mois/2026-01/mot-clef/Macron',
+    '/fr-FR/revue-de-l-annee-2026/sujets/mot-clef/d%C3%A9c%C3%A8s',
+    '/en-US/year-in-review-2026/timeline/week/2026-11-02/keyword/court',
+    '/en-US/year-in-review-2026/timeline/month',
+  ])('keeps a view of the review at %s', (view) => {
+    expect(worker.navigationKey(`${ORIGIN}${view}`, ORIGIN)).toBe(`${ORIGIN}${view}`);
+  });
+
   it('names no key for an address the site does not publish', () => {
     expect(worker.navigationKey(`${ORIGIN}/studio/tiktok`, ORIGIN)).toBeUndefined();
     expect(worker.navigationKey(`${ORIGIN}/ce-n-existe-pas?x=1`, ORIGIN)).toBeUndefined();

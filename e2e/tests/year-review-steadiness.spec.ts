@@ -13,7 +13,7 @@ test.describe('the year review, pressing one keyword after another', () => {
       await route.continue();
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 
@@ -96,7 +96,7 @@ test.describe('the year review, holding the place of its choices', () => {
 
   for (const tab of ['carte', 'sujets'] as const) {
     test(`reserves the height a bar of choices takes: ${tab}`, async ({ page }) => {
-      await page.goto(`/revue-de-l-annee-2026?onglet=${tab}&liste=fr`, { waitUntil: 'load' });
+      await page.goto(`/revue-de-l-annee-2026/${tab}`, { waitUntil: 'load' });
       const bar = page.locator('.rdp-choice-bar').first();
       await expect(bar).toBeAttached();
 
@@ -125,7 +125,7 @@ test.describe('the year review, filtering the table of keywords', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('does not move the table while it answers', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=sujets&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/sujets');
     await expect(page.locator('[data-test="subject-row"]').first()).toBeAttached();
     await page.waitForTimeout(2000);
 
@@ -185,7 +185,7 @@ test.describe('the year review, reading one node after another', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('changes the cards in one step, with no blank in between', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 
@@ -239,7 +239,7 @@ test.describe('the year review, while the next list is on its way', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('moves nothing inside the panel while it holds its height', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 

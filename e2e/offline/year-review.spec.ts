@@ -51,9 +51,22 @@ test.describe('the year review with the network gone', () => {
     await expect(page.locator('#contenu-principal')).toBeVisible();
     // The list was never fetched: the page opens on the one it holds, and the
     // address says so rather than naming a list that is not on screen.
-    await expect(page).toHaveURL(/onglet=sujets/);
-    await expect(page).not.toHaveURL(/liste=/);
+    await expect(page).toHaveURL(/revue-de-l-annee-2026\/sujets$/);
     await expect(page.locator('.rdp-offline-notice')).toBeVisible();
+    await context.setOffline(false);
+  });
+
+  test('is still read at a view that was never opened', async ({ page, context }) => {
+    await settle(page, REVIEW);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(1500);
+
+    await context.setOffline(true);
+    await page.goto(`${REVIEW}/carte`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1000);
+
+    await expect(page).toHaveURL(/revue-de-l-annee-2026\/carte$/);
+    await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveText(/carte/i);
     await context.setOffline(false);
   });
 

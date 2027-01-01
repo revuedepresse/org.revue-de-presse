@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { OutletSource, ReviewSources, SubjectSource } from './review-urls';
+import { periodKeyOf } from '../utils/timeline-address';
+import type { OutletSource, PeriodSource, ReviewSources, SubjectSource } from './review-urls';
 
 // The artifacts the review is built from. Read at build time from the same
 // files the server reads at run time, so the sitemap advertises the views the
 // pages can actually show rather than a second, drifting list of them.
 const ARTIFACTS = join(dirname(fileURLToPath(import.meta.url)), '../server/assets/revue-de-l-annee');
 
-type Period = { start: string };
+type Period = { grain: string; start: string; year: number };
 type TwoPresses = { weeks: Period[]; months: Period[] };
 type Region = { label: string; from?: string; to?: string };
 type Outlet = { handle: string; years?: { year: number; articles: number }[] };
@@ -23,9 +24,13 @@ const read = <T>(name: string): T | undefined => {
   }
 };
 
-const periodsOf = (artifact: TwoPresses | undefined): { weeks: string[]; months: string[] } => ({
-  weeks: (artifact?.weeks ?? []).map((period) => period.start),
-  months: (artifact?.months ?? []).map((period) => period.start.slice(0, 7)),
+const sourceOf = (period: Period): PeriodSource => ({ key: periodKeyOf(period), year: period.year });
+
+const periodsOf = (
+  artifact: TwoPresses | undefined,
+): { weeks: PeriodSource[]; months: PeriodSource[] } => ({
+  weeks: (artifact?.weeks ?? []).map(sourceOf),
+  months: (artifact?.months ?? []).map(sourceOf),
 });
 
 const subjectsOf = (regions: Region[]): SubjectSource[] =>

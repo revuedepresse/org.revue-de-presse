@@ -5,8 +5,11 @@ import { reviewAddressPath, type ReviewAddress } from '../utils/review-addresses
 export type SubjectSource = { label: string; from: string; to: string };
 export type OutletSource = { handle: string; years: number[] };
 
+/** A period and the year that reads it, which is not always the year it starts in. */
+export type PeriodSource = { key: string; year: number };
+
 export type ReviewSources = {
-  periods: Partial<Record<string, { weeks: string[]; months: string[] }>>;
+  periods: Partial<Record<string, { weeks: PeriodSource[]; months: PeriodSource[] }>>;
   maps: Partial<
     Record<string, { subjects: SubjectSource[]; outlets: OutletSource[]; holders: string[] }>
   >;
@@ -17,8 +20,8 @@ export type AdvertisedAddress = { path: string; lastmod: string };
 const spans = (subject: SubjectSource, year: number): boolean =>
   Number(subject.from.slice(0, 4)) <= year && year <= Number(subject.to.slice(0, 4));
 
-const inYear = (keys: string[], year: number): string[] =>
-  keys.filter((key) => key.startsWith(`${year}-`));
+const inYear = (periods: PeriodSource[], year: number): string[] =>
+  periods.filter((period) => period.year === year).map((period) => period.key);
 
 /**
  * Every view of one year of one list that stands for itself.

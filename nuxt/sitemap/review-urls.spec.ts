@@ -8,10 +8,17 @@ import { reviewSitemapAddresses, type ReviewSources } from './review-urls';
 const sources: ReviewSources = {
   periods: {
     'presse-francaise': {
-      weeks: ['2025-03-03', '2025-03-10', '2026-01-05'],
-      months: ['2025-03', '2026-01'],
+      weeks: [
+        { key: '2025-03-03', year: 2025 },
+        { key: '2025-12-29', year: 2026 },
+        { key: '2026-01-05', year: 2026 },
+      ],
+      months: [
+        { key: '2025-03', year: 2025 },
+        { key: '2026-01', year: 2026 },
+      ],
     },
-    us: { weeks: ['2026-01-05'], months: ['2026-01'] },
+    us: { weeks: [{ key: '2026-01-05', year: 2026 }], months: [{ key: '2026-01', year: 2026 }] },
   },
   maps: {
     'presse-francaise': {
@@ -37,47 +44,49 @@ describe('the views of the review the sitemap advertises', () => {
 
   it('advertises each week of that year, and no other year’s', () => {
     const paths = pathsFor(2026, 'presse-francaise');
-    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026?par=semaine&semaine=2026-01-05');
-    expect(paths.filter((p) => p.includes('par=semaine'))).toHaveLength(1);
+    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2026-01-05');
+    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2025-12-29');
+    expect(paths.filter((p) => p.includes('/semaine/'))).toHaveLength(2);
+    expect(pathsFor(2025, 'presse-francaise').filter((p) => p.includes('/semaine/'))).toHaveLength(1);
   });
 
   it('advertises each month of that year', () => {
     expect(pathsFor(2025, 'presse-francaise')).toContain(
-      '/fr-FR/revue-de-l-annee-2025?par=mois&semaine=2025-03',
+      '/fr-FR/revue-de-l-annee-2025/chronologie/mois/2025-03',
     );
   });
 
   it('advertises a keyword on the map and in the publications feed', () => {
     const paths = pathsFor(2026, 'presse-francaise');
-    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026?onglet=carte&sujet=dessin');
-    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026?onglet=sujets&sujet=dessin');
+    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/carte/mot-clef/dessin');
+    expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/sujets/mot-clef/dessin');
   });
 
   it('advertises an outlet only for a year it carried something', () => {
     expect(pathsFor(2026, 'presse-francaise')).toContain(
-      '/fr-FR/revue-de-l-annee-2026?onglet=carte&presse=mediapart.fr',
+      '/fr-FR/revue-de-l-annee-2026/carte/media/mediapart.fr',
     );
     expect(pathsFor(2025, 'presse-francaise')).not.toContain(
-      '/fr-FR/revue-de-l-annee-2025?onglet=carte&presse=mediapart.fr',
+      '/fr-FR/revue-de-l-annee-2025/carte/media/mediapart.fr',
     );
   });
 
   it('advertises a keyword only for a year it spans', () => {
-    expect(pathsFor(2025, 'us').filter((p) => p.includes('sujet='))).toEqual([]);
+    expect(pathsFor(2025, 'us').filter((p) => p.includes('/keyword/'))).toEqual([]);
   });
 
   it('advertises an investor where the holdings are recorded', () => {
     expect(pathsFor(2026, 'presse-francaise')).toContain(
-      '/fr-FR/revue-de-l-annee-2026?onglet=carte&detenteur=vincent-bollore',
+      '/fr-FR/revue-de-l-annee-2026/carte/actionnaire/vincent-bollore',
     );
   });
 
   it('advertises no investor for an edition with no holdings recorded', () => {
-    expect(pathsFor(2026, 'us').filter((p) => p.includes('detenteur='))).toEqual([]);
+    expect(pathsFor(2026, 'us').filter((p) => p.includes('/shareholder/'))).toEqual([]);
   });
 
   it('writes the US edition in its own words', () => {
-    expect(pathsFor(2026, 'us')).toContain('/en-US/year-in-review-2026?onglet=carte&sujet=housing');
+    expect(pathsFor(2026, 'us')).toContain('/en-US/year-in-review-2026/map/keyword/housing');
   });
 
   it('advertises each address once', () => {

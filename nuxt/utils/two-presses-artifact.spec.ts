@@ -137,11 +137,11 @@ describe('what the page has to carry to show one week', () => {
 });
 
 describe('the opening of a review that reads one year', () => {
-  const periodOf = (grain: 'week' | 'month', year: number, index: number) => ({
+  const periodOf = (grain: 'week' | 'month', year: number, index: number, start = `${year}-01-05`) => ({
     grain,
     year,
     index,
-    start: `${year}-01-05`,
+    start,
     sides: [
       { articles: [], articles_count: 1, engagement: 1 },
       { articles: [], articles_count: 1, engagement: 1 },
@@ -154,7 +154,12 @@ describe('the opening of a review that reads one year', () => {
       { list: 'presse-francaise', label: 'A' },
       { list: 'medias-societaires-coop-medias', label: 'B' },
     ],
-    weeks: [periodOf('week', 2025, 10), periodOf('week', 2026, 1), periodOf('week', 2026, 2)],
+    weeks: [
+      periodOf('week', 2025, 10),
+      periodOf('week', 2026, 1),
+      periodOf('week', 2026, 2),
+      periodOf('week', 2026, 10, '2026-03-02'),
+    ],
     months: [periodOf('month', 2025, 3), periodOf('month', 2026, 1)],
   } as never;
 
@@ -162,6 +167,13 @@ describe('the opening of a review that reads one year', () => {
     expect(openingPeriods(artifact, 2026)).toContain('week-2026-1');
     expect(openingPeriods(artifact, 2026)).toContain('month-2026-1');
     expect(openingPeriods(artifact, 2026)).not.toContain('week-2025-10');
+  });
+
+  it('keeps the quotes of the period an address names, and of its echo', () => {
+    expect(openingPeriods(artifact, 2026, '2026-03-02')).toEqual(
+      expect.arrayContaining(['week-2026-10', 'week-2025-10', 'month-2026-1']),
+    );
+    expect(openingPeriods(artifact, 2026, '2019-01-07')).toContain('week-2026-1');
   });
 
   it('keeps the period that one echoes a year earlier', () => {

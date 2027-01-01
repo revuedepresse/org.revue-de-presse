@@ -39,7 +39,7 @@ test.describe('the year review, at every width it claims to fit', () => {
   for (const width of WIDTHS) {
     test(`reads down and never sideways at ${width} points`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+      await page.goto('/revue-de-l-annee-2026/carte');
       await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
 
       // The map, with a keyword open: the reading panel is the widest thing
@@ -100,7 +100,7 @@ test.describe('the year review, centred on its own measure', () => {
   for (const width of [1440, 1280, 1100]) {
     test(`stands in the middle of a ${width} point window`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/revue-de-l-annee-2026?onglet=chronologie&liste=fr');
+      await page.goto('/revue-de-l-annee-2026');
       await expect(page.locator('h1')).toBeVisible();
 
       const boxes = await page.evaluate(() => {
@@ -148,7 +148,7 @@ test.describe('the choices in a bar are cut to one width', () => {
   for (const width of [1280, 768]) {
     test(`stand equal at ${width} points`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+      await page.goto('/revue-de-l-annee-2026/carte');
       await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
 
       const bars = await page.evaluate(() =>
@@ -269,7 +269,7 @@ test.describe('the list picker', () => {
   for (const width of [320, 360, 393, 432, 640, 768, 1280]) {
     test(`fills its bar with one row of choices at ${width} points`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/revue-de-l-annee-2026?onglet=carte');
+      await page.goto('/revue-de-l-annee-2026/carte');
       const bar = page.locator('.rdp-topic-map__lists').first();
       await expect(bar).toBeVisible();
 
@@ -294,7 +294,7 @@ test.describe('the list picker', () => {
 test.describe('the map, given the whole screen', () => {
   test('widens the review when asked, and gives the width back', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
 
     const widthOf = async (what: string): Promise<number> =>
@@ -326,7 +326,7 @@ test.describe('the map, given the whole screen', () => {
 
   test('offers no room where there is none to offer', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
 
     await expect(page.locator('[data-test="spread"]')).toBeHidden();
@@ -334,7 +334,7 @@ test.describe('the map, given the whole screen', () => {
 
   test('hands the room back when the reader leaves the map', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
     await page.locator('[data-test="spread"]').click();
     await page.waitForTimeout(300);

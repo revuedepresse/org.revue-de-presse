@@ -16,7 +16,7 @@ test.describe('the year review, under the reader’s thumb', () => {
     }));
 
   test('answers every tab', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[role="tab"][aria-selected="true"]')).toBeAttached();
 
     for (const tab of ['Chronologie', 'Mots-clefs', 'Carte']) {
@@ -44,7 +44,7 @@ test.describe('the year review, under the reader’s thumb', () => {
   });
 
   test('answers every control', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(1500);
 
@@ -66,7 +66,7 @@ test.describe('the year review, under the reader’s thumb', () => {
   });
 
   test('presses a tab and a control without shifting what is on screen', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2000);
 
@@ -128,7 +128,7 @@ test.describe('the year review, arranged by who holds the titles', () => {
     });
 
   test('keeps the subjects spread over the drawing', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="dot"]').first()).toBeVisible();
     await page.waitForTimeout(4000);
 
@@ -154,7 +154,7 @@ test.describe('a holder stands by the titles it holds', () => {
   test('its ties stay short, in every arrangement', async ({ page }) => {
     // A holder drawn far from its own titles reads as unrelated to them,
     // which is the one thing the drawing exists to say.
-    await page.goto('/fr-FR/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/fr-FR/revue-de-l-annee-2026/carte');
     await page.waitForSelector('[data-test="holder"]');
     await page.waitForTimeout(5000);
 

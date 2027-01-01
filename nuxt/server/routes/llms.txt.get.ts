@@ -23,6 +23,7 @@ import {
   rankingSegment,
   segmentsFor,
   usEditionEnabled,
+  type Locale,
 } from '@revue-de-presse/addresses';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
 
@@ -33,6 +34,52 @@ import { publishedFeedSources } from '../../utils/feeds';
 import { PUBLISHER_LISTS, type PublisherListId } from '../../utils/publisher-lists';
 import { YEAR_REVIEWS } from '../../utils/year-reviews';
 import { yearReviewMarkdownPathFor } from '../../utils/addresses';
+import { KINDS, type Opened } from '../../utils/opened-in-address';
+import { REVIEW_WORDS, reviewAddressPath } from '../../utils/review-path';
+
+type Wording = {
+  views: string;
+  year: string;
+  list: string;
+  timeline: string;
+  week: string;
+  map: string;
+  names: Partial<Record<Opened['kind'], string>>;
+  example: string;
+  all: string;
+  day: string;
+};
+
+// A keyword both editions follow, in each one's word for it.
+const EXAMPLE: Record<Locale, string> = { 'fr-FR': 'tribunal', 'en-US': 'court' };
+
+const viewGrammar = (locale: Locale, said: Wording): string[] => {
+  const { tabs, grains, kinds } = REVIEW_WORDS[locale];
+  const colon = locale === 'fr-FR' ? ' :' : ':';
+  const lists = listsForLocale(locale);
+  const review = `${editionRoot(locale)}/${segmentsFor(locale).review}{${said.year}}`;
+  const list = lists.length > 1 ? `[/{${said.list}}]` : '';
+  const month = `{${said.year}-MM}`;
+  const named = KINDS.flatMap((kind) => {
+    const name = said.names[kind];
+    return name === undefined ? [] : [`\`/${kinds[kind]}/{${name}}\``];
+  });
+  const first = lists[0]!.id;
+  const example = reviewAddressPath({
+    year: YEAR_REVIEWS.filter((entry) => entry.lists.includes(first)).at(-1)!.year,
+    list: first,
+    tab: 'sujets',
+    opened: { kind: 'sujet', name: EXAMPLE[locale] },
+  });
+
+  return [
+    `- ${said.views}${colon} \`${review}${list}/{${tabs.carte}|${tabs.sujets}}\``,
+    `- ${said.timeline}${colon} \`/${tabs.chronologie}/${grains.semaine}/{${said.year}-MM-${said.day}}\`, \`/${tabs.chronologie}/${grains.mois}/${month}\`, ${said.week}`,
+    `- ${said.map}${colon} ${named.join(', ')}`,
+    `- ${said.example}${colon} ${SITE_ORIGIN}${example}`,
+    `- ${said.all}${colon} ${SITE_ORIGIN}/sitemap.xml`,
+  ];
+};
 
 export const renderLlmsTxt = (day: string): string => {
   // Only what the site publishes: an edition still behind its flag answers at
@@ -93,9 +140,18 @@ export const renderLlmsTxt = (day: string): string => {
   lines.push('');
   if (usEditionEnabled()) {
     lines.push(
-      `- Motif des vues : \`${editionRoot(DEFAULT_LOCALE)}/${segmentsFor(DEFAULT_LOCALE).review}{AAAA}[/{liste}]?onglet={chronologie|carte|sujets}\``,
-      '- Chronologie : `?par={semaine|mois}&semaine={AAAA-MM-JJ|AAAA-MM}`, la semaine nommée par son lundi',
-      '- Carte et mots-clefs : `?sujet={mot-clef}`, `?presse={domaine}`, `?detenteur={actionnaire}`',
+      ...viewGrammar(DEFAULT_LOCALE, {
+        views: 'Motif des vues',
+        year: 'AAAA',
+        list: 'liste',
+        timeline: 'Chronologie',
+        week: 'la semaine nommée par son lundi',
+        map: 'Carte et mots-clefs',
+        names: { sujet: 'mot-clef', presse: 'domaine', detenteur: 'actionnaire' },
+        example: 'Exemple',
+        all: 'Toutes les vues publiées, mot-clef par mot-clef',
+        day: 'JJ',
+      }),
       '- Chaque vue est une adresse à part entière : elle se partage et se cite comme telle.',
     );
   }
@@ -170,9 +226,18 @@ export const renderLlmsTxt = (day: string): string => {
     }
     lines.push(
       '',
-      `- Views: \`${root}/${segments.review}{YYYY}?onglet={chronologie|carte|sujets}\``,
-      '- Timeline: `?par={semaine|mois}&semaine={YYYY-MM-DD|YYYY-MM}`, a week named by its Monday',
-      '- Map and keywords: `?sujet={keyword}`, `?presse={domain}`',
+      ...viewGrammar(list.locale, {
+        views: 'Views',
+        year: 'YYYY',
+        list: 'list',
+        timeline: 'Timeline',
+        week: 'a week named by its Monday',
+        map: 'Map and keywords',
+        names: { sujet: 'keyword', presse: 'domain' },
+        example: 'Example',
+        all: 'Every published view, keyword by keyword',
+        day: 'DD',
+      }),
       '- Each view is an address in its own right: it can be shared and cited as one.',
       '',
       'Aggregates only: no text and no publication identifier. One measure, `end-of-day`.',

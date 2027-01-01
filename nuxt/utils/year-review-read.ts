@@ -1,7 +1,7 @@
 // Which list a review page reads, from its own address first.
 
 import { localeForList } from '@revue-de-presse/addresses';
-import { parseYearReviewPath } from './addresses';
+import { parseReviewPath } from './review-path';
 import { publisherListFromQuery, type PublisherListId } from './publisher-lists';
 import { listsOfferedOnReview } from './year-review-editions';
 
@@ -14,7 +14,7 @@ export const listOfReviewAt = (
   path: string,
   liste: unknown,
 ): PublisherListId => {
-  const read = parseYearReviewPath(path);
+  const read = parseReviewPath(path.replace(/\.md$/, ''));
   const asked = publisherListFromQuery(liste);
   if (read === undefined) return asked;
   // An absent query is not a choice: publisherListFromQuery answers with the

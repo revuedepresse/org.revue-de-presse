@@ -26,7 +26,7 @@ describe('a year of the review under its own domain', () => {
 
         expect(rule, `no rule for ${scheme} ${year}`).toBeDefined();
         expect(rule!.to).toBe(
-          `https://revue-de-presse.org/fr-FR/revue-de-l-annee-${year}?onglet=chronologie`,
+          `https://revue-de-presse.org/fr-FR/revue-de-l-annee-${year}`,
         );
         expect(rule!.status).toBe('301');
         // Without force, a path that the site happens to serve wins over the
@@ -52,7 +52,7 @@ describe('a year of the review under its own domain', () => {
 
       expect(us, `no rule for ${scheme}`).toBeGreaterThan(-1);
       expect(all[us]).toMatchObject({
-        to: 'https://revue-de-presse.org/en-US/year-in-review-2026?onglet=chronologie',
+        to: 'https://revue-de-presse.org/en-US/year-in-review-2026',
         status: '301',
         force: 'true',
       });

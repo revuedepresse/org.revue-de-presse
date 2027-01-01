@@ -11,7 +11,7 @@ test.describe('the year review, when a list cannot be fetched', () => {
       return route.continue();
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2000);
 
@@ -37,7 +37,7 @@ test.describe('the year review, when a list cannot be fetched', () => {
   });
 
   test('says nothing about a keyword that is only pointed at', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2000);
 
@@ -53,7 +53,7 @@ test.describe('the year review, when a list cannot be fetched', () => {
   });
 
   test('states one count for a keyword, the one its list holds', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 
@@ -83,7 +83,7 @@ test.describe('the year review, listing only its own year', () => {
 
   for (const year of [2026, 2025]) {
     test(`lists only publications of ${year} under a keyword`, async ({ page }) => {
-      await page.goto(`/revue-de-l-annee-${year}?onglet=carte&liste=fr`);
+      await page.goto(`/revue-de-l-annee-${year}/carte`);
       await expect(page.locator('[data-test="target"]').first()).toBeAttached();
       await page.waitForTimeout(2500);
 
@@ -111,7 +111,7 @@ test.describe('the year review, naming what it lists', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('keeps the name, the sentence and the list on the same keyword', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="target"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 
@@ -167,7 +167,7 @@ test.describe('the year review, pressed by its words', () => {
       if (call.url().includes('/carte/publications')) asked.push(call.url());
     });
 
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="label"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 
@@ -193,7 +193,7 @@ test.describe('the year review, counting what it lists', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('says of a keyword the number its own list holds', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2026?onglet=carte&liste=fr');
+    await page.goto('/revue-de-l-annee-2026/carte');
     await expect(page.locator('[data-test="label"]').first()).toBeAttached();
     await page.waitForTimeout(2500);
 
@@ -243,7 +243,7 @@ test.describe('the year review, changing the list under an open keyword', () => 
     Number((text.match(/^[\d\u202f\u00a0 ]+/)?.[0] ?? '').replace(/[^0-9]/g, ''));
 
   test('re-asks for what is open when the list changes', async ({ page }) => {
-    await page.goto('/revue-de-l-annee-2025?onglet=sujets&liste=fr');
+    await page.goto('/revue-de-l-annee-2025/sujets');
     await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
 
     await page.locator('[data-test="open-publications"]').first().click();

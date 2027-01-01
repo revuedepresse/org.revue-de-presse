@@ -1,13 +1,17 @@
-import { parseYearReviewPath } from './addresses';
-import { listOfReviewAt } from './year-review-read';
+import { listsForLocale, localeForList } from '@revue-de-presse/addresses';
+import { reviewAddressPath } from './review-path';
+import { reviewAddressAt } from './review-addresses';
 
 /** The key a review's two presses are held under, one per list and year. */
 export const twoPressesKey = (list: string, year: number | undefined): string =>
   `two-presses-${list}-${year ?? 'tout'}`;
 
 type Asked = {
+  /** The address in the bar, which the kept page may not have been served at. */
   path: string;
   query: Record<string, unknown>;
+  /** The path the page on screen was rendered at. */
+  shown: string;
   offline: boolean;
   /** The keys of what the page on screen was served with. */
   carried: readonly string[];
@@ -16,25 +20,28 @@ type Asked = {
 };
 
 /**
- * The query to read a review with when the list it names was never kept and
- * nothing can be fetched: the page's own list, which it carries. Undefined
- * where the address can stand.
+ * The path to read a kept review at when nothing can be fetched: the view the
+ * address names, on the list the page carries when its own was never kept.
+ * Undefined where the page can stand as it is.
  */
 export const addressToRead = async ({
   path,
   query,
+  shown,
   offline,
   carried,
   read,
-}: Asked): Promise<Record<string, unknown> | undefined> => {
-  const year = parseYearReviewPath(path)?.year;
-  if (!offline || year === undefined || query.liste === undefined) return undefined;
+}: Asked): Promise<string | undefined> => {
+  const address = offline ? reviewAddressAt(path, query) : undefined;
+  if (address === undefined) return undefined;
 
-  const list = listOfReviewAt(path, query.liste);
-  if (carried.includes(twoPressesKey(list, year))) return undefined;
-  if (!carried.includes(twoPressesKey(listOfReviewAt(path, undefined), year))) return undefined;
-  if (await read(list, year)) return undefined;
+  const holds = (list: string): boolean => carried.includes(twoPressesKey(list, address.year));
+  const kept = listsForLocale(localeForList(address.list)).find((list) => holds(list.id))?.id;
+  if (kept === undefined) return undefined;
 
-  const { liste: _unread, ...rest } = query;
-  return rest;
+  const list =
+    holds(address.list) || (await read(address.list, address.year)) ? address.list : kept;
+  const target = reviewAddressPath({ ...address, list });
+
+  return target === shown ? undefined : target;
 };

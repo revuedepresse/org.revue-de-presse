@@ -5,9 +5,9 @@
 
 import { listsForLocale, localeForList, type Locale } from '@revue-de-presse/addresses';
 import type { PublisherListId } from './publisher-lists';
-import { yearReviewHtmlPathFor } from './addresses';
 import { isYearReviewAvailable } from './year-reviews';
-import { READINGS, type Reading } from './year-readings';
+import { counterpartKeyword } from './keyword-counterparts';
+import { reviewAddressPath, type ReviewAddress } from './review-path';
 
 /**
  * The lists this review lets a reader choose between: those of its own
@@ -23,14 +23,12 @@ export const listsOfferedOnReview = (list: PublisherListId): PublisherListId[] =
  * The same year in the other edition, when that edition reviews it. Undefined
  * otherwise: a link to a review that was never built is a link to a 404.
  *
- * The reading travels with the reader: both editions name their three
- * readings alike, so the third tab here opens the third tab there. The one a
- * review opens with is left unnamed, which keeps the plain address plain.
+ * The tab and the period travel with the reader, both editions having the
+ * same ones. A keyword travels when the other edition follows it too, under
+ * that edition's word for it. Outlets and investors stay behind.
  */
 export const otherEditionReview = (
-  year: number,
-  list: PublisherListId,
-  reading?: Reading,
+  { year, list, tab, grain, period, opened }: ReviewAddress,
 ): { href: string; locale: Locale } | undefined => {
   const here = localeForList(list);
   const there: Locale = here === 'fr-FR' ? 'en-US' : 'fr-FR';
@@ -38,8 +36,9 @@ export const otherEditionReview = (
   if (theirs === undefined) return undefined;
   if (!isYearReviewAvailable(year, theirs)) return undefined;
 
-  const path = yearReviewHtmlPathFor({ year, list: theirs });
-  const named = reading !== undefined && reading !== READINGS[0];
+  const word = opened?.kind === 'sujet' ? counterpartKeyword(opened.name, there) : undefined;
+  const address: ReviewAddress = { year, list: theirs, tab, grain, period };
+  if (word !== undefined) address.opened = { kind: 'sujet', name: word };
 
-  return { href: named ? `${path}?onglet=${reading}` : path, locale: there };
+  return { href: reviewAddressPath(address), locale: there };
 };
