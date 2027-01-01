@@ -8,6 +8,7 @@
 // page: a YAML frontmatter block carrying the page's metadata, then the
 // rendered prose. "Serve the fully-rendered Markdown, not the source-of-source."
 
+import { localeForList, pathForPage, type Locale } from '@revue-de-presse/addresses';
 import { BLUESKY_SITE, blueskyProfileUrl } from '@revue-de-presse/addresses/bluesky-hosts';
 import { SITE_ORIGIN, htmlUrlFor, markdownUrlFor, type DayVariant } from './addresses';
 import { PUBLISHER_LISTS } from './publisher-lists';
@@ -29,8 +30,44 @@ const listLabel = (variant: DayVariant): string =>
   PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
 
 const rankingLabel = (variant: DayVariant): string =>
-  RANKING_CHOICES.find((c) => c.id === variant.ranking)?.label ??
-  RANKING_CHOICES[0].label;
+  (RANKING_CHOICES.find((c) => c.id === variant.ranking) ?? RANKING_CHOICES[0]).label;
+
+type Wording = {
+  name: string;
+  termsPath: string;
+  ranking: (variant: DayVariant) => string;
+  intro: (count: number, list: string, day: string, ranking: string) => string;
+  empty: (list: string, day: string) => string;
+  publication: string;
+  published: string;
+  metrics: (post: DigestPost) => string;
+};
+
+const WORDING: Record<Locale, Wording> = {
+  'fr-FR': {
+    name: 'Revue de presse',
+    termsPath: '/conditions-utilisation',
+    ranking: rankingLabel,
+    intro: (count, list, day, ranking) =>
+      `${count} publications de ${list} parmi les plus relayées sur Bluesky le ${day}, classées par ${ranking.toLowerCase()}.`,
+    empty: (list, day) => `Aucune publication de ${list} n'a été relevée sur Bluesky le ${day}.`,
+    publication: 'Publication :',
+    published: 'Publié :',
+    metrics: (post) =>
+      `Reposts : ${post.reposts} · Mentions J'aime : ${post.likes} · Réponses : ${post.replies}`,
+  },
+  'en-US': {
+    name: 'Press review',
+    termsPath: pathForPage('terms', 'en-US'),
+    ranking: (variant) => (variant.ranking === 'premiere-mesure' ? 'First count' : 'End-of-day count'),
+    intro: (count, list, day, ranking) =>
+      `${count} ${list} posts among the most shared on Bluesky on ${day}, ranked by ${ranking.toLowerCase()}.`,
+    empty: (list, day) => `No ${list} posts were recorded on Bluesky on ${day}.`,
+    publication: 'Post:',
+    published: 'Published:',
+    metrics: (post) => `Reposts: ${post.reposts} · Likes: ${post.likes} · Replies: ${post.replies}`,
+  },
+};
 
 // "2026-12-11" -> "jeudi 11 décembre 2026", with the accents the address drops.
 export const readableDate = (day: string, locale: string = 'fr-FR'): string =>
@@ -128,11 +165,14 @@ export const renderMarkdownDigest = (opts: {
   posts: DigestPost[];
 }): string => {
   const { variant, posts } = opts;
-  const human = readableDate(variant.day);
+  const locale = localeForList(variant.list);
+  const say = WORDING[locale];
+  const ranking = say.ranking(variant);
+  const human = readableDate(variant.day, locale);
   const label = listLabel(variant);
   // The title names the variant, so a file fetched without its query string
   // and a file keyed by title alone still say which of the six they are.
-  const title = `Revue de presse — ${human} — ${label} — ${rankingLabel(variant)}`;
+  const title = `${say.name} — ${human} — ${label} — ${ranking}`;
 
   const frontmatter = [
     '---',
@@ -143,36 +183,33 @@ export const renderMarkdownDigest = (opts: {
     `list: ${variant.list}`,
     `list_label: ${yamlString(label)}`,
     `ranking: ${variant.ranking ?? RANKING_CHOICES[0].id}`,
-    `ranking_label: ${yamlString(rankingLabel(variant))}`,
+    `ranking_label: ${yamlString(ranking)}`,
     `updated: ${dayClose(variant.day)}`,
     `item_count: ${posts.length}`,
     `source: ${BLUESKY_SITE}`,
     // Deliberately no `licence:` field. The repository's GPL covers the code;
     // the post text below belongs to the outlets that published it, and the
     // site makes no licensing claim over it. See /conditions-utilisation.
-    `terms: ${SITE_ORIGIN}/conditions-utilisation`,
+    `terms: ${SITE_ORIGIN}${say.termsPath}`,
     '---',
   ].join('\n');
 
   const intro =
-    posts.length > 0
-      ? `${posts.length} publications de ${label} parmi les plus relayées sur Bluesky le ${human}, classées par ${rankingLabel(variant).toLowerCase()}.`
-      : `Aucune publication de ${label} n'a été relevée sur Bluesky le ${human}.`;
+    posts.length > 0 ? say.intro(posts.length, label, human, ranking) : say.empty(label, human);
 
   const body = posts
     .map((post, index) => {
       const text = linkifyForMarkdown(cleanText(post.text));
       const address = addressOf(post);
-      const metrics = `- Reposts : ${post.reposts} · Mentions J'aime : ${post.likes} · Réponses : ${post.replies}`;
       const lines = [
         `## ${index + 1}. @${handleOf(post)}`,
         '',
         blockquote(text),
         '',
-        ...(address === undefined ? [] : [`- Publication : ${address}`]),
-        metrics,
+        ...(address === undefined ? [] : [`- ${say.publication} ${address}`]),
+        `- ${say.metrics(post)}`,
       ];
-      if (post.date && WRITTEN_AT.test(post.date)) lines.push(`- Publié : ${post.date}`);
+      if (post.date && WRITTEN_AT.test(post.date)) lines.push(`- ${say.published} ${post.date}`);
       return lines.join('\n');
     })
     .join('\n\n');

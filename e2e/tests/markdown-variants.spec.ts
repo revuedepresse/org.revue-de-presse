@@ -74,6 +74,21 @@ test.describe('Markdown variants', () => {
     void baseURL;
   });
 
+  for (const reading of ['', '/first-measure']) {
+    test(`the US edition serves the Markdown its page advertises${reading}`, async ({ page, request }) => {
+      await page.goto(`/en-US/${DAY}/news-of-friday-may-1-2026${reading}`);
+      const href = await page
+        .locator('link[rel="alternate"][type="text/markdown"]')
+        .getAttribute('href');
+      expect(href).toBeTruthy();
+
+      const response = await request.get(new URL(String(href)).pathname);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8');
+      expect(await response.text()).toContain('# Press review — Friday, May 1, 2026 — US media');
+    });
+  }
+
   test('each list and ranking is a Markdown address of its own', async ({ request }) => {
     const variants = [
       '',
