@@ -182,8 +182,8 @@
 </template>
 
 <script setup lang="ts">
-import googlePlayBadge from "../images/google-play-badge.png?no-inline";
-import netlifyMark from "../images/netlify-mark.png?no-inline";
+import googlePlayBadge from "../images/google-play-badge.webp?no-inline";
+import netlifyMark from "../images/netlify-mark.webp?no-inline";
 import { computed } from "vue";
 
 import { t } from "../utils/i18n";
