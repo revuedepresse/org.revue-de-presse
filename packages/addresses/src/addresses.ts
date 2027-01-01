@@ -285,7 +285,7 @@ export const datedPathIsWellFormed = (path: string): boolean => {
   if (!parsed) return false;
   const day = new Date(`${parsed.day}T00:00:00`);
   if (Number.isNaN(day.getTime()) || formatYmd(day) !== parsed.day) return false;
-  return parsed.localizedDate === localizeDate(parsed.day);
+  return parsed.localizedDate === localizeDateIn(parsed.day, localeForList(parsed.list));
 };
 
 export type ArchiveMonth = { month: string; list: PublisherListId };
