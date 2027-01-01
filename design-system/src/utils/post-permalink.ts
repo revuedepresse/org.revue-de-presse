@@ -1,8 +1,9 @@
 // Where a post's timestamp sends a reader.
 
+import { blueskyProfile } from './bluesky';
 import { httpAddress } from './http-address';
 
-const BSKY = 'https://bsky.app/profile/';
+const BSKY = blueskyProfile('');
 
 // A page of our own, named from the root, is as good as an address.
 const leadsSomewhere = (url: string): boolean =>

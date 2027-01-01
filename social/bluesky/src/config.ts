@@ -1,3 +1,4 @@
+import { BLUESKY_ACCOUNT_HOST } from '@revue-de-presse/addresses/bluesky-hosts';
 import { PUBLISHER_LISTS, type Config, type PublisherList } from './types.ts';
 
 const BASE_REQUIRED_KEYS = [
@@ -45,7 +46,7 @@ export function loadConfig(): Config {
     blueskyHandle: process.env.BLUESKY_HANDLE!,
     blueskyClientMetadataUrl: process.env.BLUESKY_CLIENT_METADATA_URL!,
     blueskyRedirectUri: process.env.BLUESKY_REDIRECT_URI!,
-    blueskyPdsUrl: process.env.BLUESKY_PDS_URL ?? 'https://bsky.social',
+    blueskyPdsUrl: process.env.BLUESKY_PDS_URL ?? BLUESKY_ACCOUNT_HOST,
     blueskySessionFile: process.env.BLUESKY_SESSION_FILE ?? './.bluesky-session.json',
     blueskyStateFile: process.env.BLUESKY_STATE_FILE ?? './.bluesky-state.json',
     blueskyOauthSessionEnv: oauthSessionEnv,

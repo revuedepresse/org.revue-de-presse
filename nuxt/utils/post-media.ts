@@ -1,3 +1,5 @@
+import { PICTURE_HOST, pathOnHost } from '@revue-de-presse/addresses/bluesky-hosts';
+
 /**
  * A picture a post shows.
  *
@@ -117,7 +119,9 @@ export const newestFirst = <T extends { at: string }>(posts: T[]): T[] =>
  * its own.
  */
 export const keptAt = (url: string): string | undefined => {
-  const said = /^https:\/\/cdn\.bsky\.app\/img\/feed_(thumbnail|fullsize)\/plain\/(did:[^/]+)\/([^/@?]+)$/.exec(url);
+  const said = /^\/img\/feed_(thumbnail|fullsize)\/plain\/(did:[^/]+)\/([^/@?]+)$/.exec(
+    pathOnHost(PICTURE_HOST, url) ?? '',
+  );
 
   return said === null ? undefined : `${said[1]}/${said[2]}/${said[3]}.jpeg`;
 };

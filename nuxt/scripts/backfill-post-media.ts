@@ -10,6 +10,7 @@
 // Only a picture that states its shape is recorded: without one a card
 // cannot reserve its room, which is the fault this exists to fix.
 
+import { BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +24,7 @@ const AGENT = 'RevueDePresseMediaBackfill/1.0 (year review; contact via reposito
 type Post = { url: string; at: string; media?: PostMedia[]; noMedia?: true };
 
 const asked = async (uris: string[]): Promise<Record<string, unknown>[]> => {
-  const where = `https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts?${uris
+  const where = `${BLUESKY_PUBLIC_API}/xrpc/app.bsky.feed.getPosts?${uris
     .map((uri) => `uris=${encodeURIComponent(uri)}`)
     .join('&')}`;
 

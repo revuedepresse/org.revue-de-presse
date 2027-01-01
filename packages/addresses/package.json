@@ -8,6 +8,7 @@
     "./addresses": "./src/addresses.ts",
     "./dates": "./src/dates.ts",
     "./editions": "./src/editions.ts",
+    "./bluesky-hosts": "./src/bluesky-hosts.ts",
     "./publisher-lists": "./src/publisher-lists.ts",
     "./rankings": "./src/rankings.ts"
   },

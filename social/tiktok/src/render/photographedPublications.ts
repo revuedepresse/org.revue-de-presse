@@ -1,9 +1,10 @@
+import { blueskyProfileUrl } from '@revue-de-presse/addresses/bluesky-hosts';
 import type { PublisherList } from '../types.ts';
 import { RenderInvariantError } from './recordScroll.ts';
 
 // The address BlueskyPostCard builds from a publication's handle, and
 // nothing else: `profileUrl`.
-export const PROFILE_URL_PREFIX = 'https://bsky.app/profile/';
+export const PROFILE_URL_PREFIX = blueskyProfileUrl('');
 
 export class PageMarkupError extends RenderInvariantError {
   constructor(message: string) {

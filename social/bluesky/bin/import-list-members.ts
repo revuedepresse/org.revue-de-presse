@@ -2,14 +2,13 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { Agent, AtpAgent } from '@atproto/api';
+import { BLUESKY_ACCOUNT_HOST, BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 import { loadConfig } from '../src/config.ts';
 import { membersToAdd, membersToRemove, type PresentMember, type WantedMember } from '../src/listMembership.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
 
-const PUBLIC_APPVIEW_URL = 'https://public.api.bsky.app';
-
 async function resolveHandles(handles: readonly string[]): Promise<WantedMember[]> {
-  const appview = new Agent(PUBLIC_APPVIEW_URL);
+  const appview = new Agent(BLUESKY_PUBLIC_API);
   const resolved: WantedMember[] = [];
   for (const handle of handles) {
     try {
@@ -23,7 +22,7 @@ async function resolveHandles(handles: readonly string[]): Promise<WantedMember[
 }
 
 async function readList(uri: string): Promise<PresentMember[]> {
-  const appview = new Agent(PUBLIC_APPVIEW_URL);
+  const appview = new Agent(BLUESKY_PUBLIC_API);
   const present: PresentMember[] = [];
   let cursor: string | undefined;
   do {
@@ -75,7 +74,7 @@ async function main(): Promise<number> {
     logger.error('BLUESKY_APP_PASSWORD is not set — add it to .env.local');
     return 78;
   }
-  const agent = new AtpAgent({ service: cfg.blueskyPdsUrl ?? 'https://bsky.social' });
+  const agent = new AtpAgent({ service: cfg.blueskyPdsUrl ?? BLUESKY_ACCOUNT_HOST });
   await agent.login({ identifier: cfg.blueskyHandle, password });
   const did = agent.did as string;
 

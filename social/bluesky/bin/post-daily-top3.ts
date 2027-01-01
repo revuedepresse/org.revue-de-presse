@@ -1,4 +1,5 @@
 #!/usr/bin/env -S node --env-file=.env.local --import tsx
+import { BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 import { readFile, writeFile, chmod, rename } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { Agent } from '@atproto/api';
@@ -61,7 +62,6 @@ async function readDidSummary(sessionFile: string): Promise<string | null> {
 // Reading a quoted post's facets needs no session: the public AppView answers
 // `resolveHandle` and `getPosts` unauthenticated. That is what lets --dry-run
 // preview real facets without a bootstrap and without writing anything.
-const PUBLIC_APPVIEW_URL = 'https://public.api.bsky.app';
 
 async function main(): Promise<number> {
   const { values } = parseArgs({
@@ -230,7 +230,7 @@ async function main(): Promise<number> {
 
     if (values['dry-run']) {
       const say = (text: string): void => void process.stdout.write(printable(text));
-      const previewLinks = createUpstreamLinkResolver(new Agent(PUBLIC_APPVIEW_URL));
+      const previewLinks = createUpstreamLinkResolver(new Agent(BLUESKY_PUBLIC_API));
       say(`=== ${list} ===\n--- LEAD (${graphemeLength(draft.lead.text)} graphemes) ---\n${draft.lead.text}\n\n`);
       for (let i = 0; i < draft.replies.length; i += 1) {
         const r = draft.replies[i];

@@ -9,13 +9,14 @@
 //
 // Without --write it reports and changes nothing.
 
+import { BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 import { avatarAddress, avatarsIn, repointed } from '../utils/avatar-fields';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ASSETS = 'server/assets/revue-de-l-annee';
-const PROFILE = 'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile';
+const PROFILE = `${BLUESKY_PUBLIC_API}/xrpc/app.bsky.actor.getProfile`;
 
 
 const answers = async (url: string): Promise<boolean> => {

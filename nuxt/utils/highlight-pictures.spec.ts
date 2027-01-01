@@ -73,6 +73,18 @@ describe('the pictures a highlight carries', () => {
     expect(at(served, 'https://evil.example/one.jpg')?.[0]?.full).toBe(served);
   });
 
+  it('takes the still of a video, and offers it smaller', () => {
+    const thumb = 'https://video.bsky.app/watch/did:plc:a/video/thumbnail.jpg';
+    const illustrations = [{ thumb, full: thumb, alt: '', kind: 'picture', width: 1080, height: 1920 }];
+
+    expect(illustrationsOfStatus({ illustrations })).toEqual([
+      { src: thumb, full: thumb, alt: '', kind: 'picture', width: 1080, height: 1920 },
+    ]);
+    expect(illustrationsOfStatus({ illustrations }, '', true)?.[0]?.srcset).toContain(
+      `/.netlify/images?url=${encodeURIComponent(thumb)}&w=400`,
+    );
+  });
+
   it('takes our own copies from where they are said to be served', () => {
     const illustrations = [{ thumb: 'https://pictures.example/a/one.jpg', alt: '', kind: 'picture' }];
 

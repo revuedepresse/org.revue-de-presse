@@ -1,3 +1,5 @@
+import { PICTURE_ORIGINS } from '@revue-de-presse/addresses/bluesky-hosts';
+
 /**
  * The response headers the site serves on every route.
  *
@@ -16,7 +18,7 @@ export const REPORT_ONLY_CSP = [
   "default-src 'self'",
   "script-src 'self' 'report-sample'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://cdn.bsky.app",
+  `img-src 'self' data: ${PICTURE_ORIGINS.join(' ')}`,
   "font-src 'self'",
   "connect-src 'self' https://api.revue-de-presse.org",
   "manifest-src 'self'",

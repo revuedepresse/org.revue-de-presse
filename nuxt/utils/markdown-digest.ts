@@ -8,6 +8,7 @@
 // page: a YAML frontmatter block carrying the page's metadata, then the
 // rendered prose. "Serve the fully-rendered Markdown, not the source-of-source."
 
+import { BLUESKY_SITE, blueskyProfileUrl } from '@revue-de-presse/addresses/bluesky-hosts';
 import { SITE_ORIGIN, htmlUrlFor, markdownUrlFor, type DayVariant } from './addresses';
 import { PUBLISHER_LISTS } from './publisher-lists';
 import { RANKING_CHOICES } from './rankings';
@@ -92,7 +93,7 @@ export const linkifyForMarkdown = (text: string): string => {
     spans.push({
       start,
       end,
-      md: `[${m[0]}](https://bsky.app/profile/${m[0].slice(1)})`,
+      md: `[${m[0]}](${blueskyProfileUrl(m[0].slice(1))})`,
     });
   }
 
@@ -145,7 +146,7 @@ export const renderMarkdownDigest = (opts: {
     `ranking_label: ${yamlString(rankingLabel(variant))}`,
     `updated: ${dayClose(variant.day)}`,
     `item_count: ${posts.length}`,
-    `source: https://bsky.app`,
+    `source: ${BLUESKY_SITE}`,
     // Deliberately no `licence:` field. The repository's GPL covers the code;
     // the post text below belongs to the outlets that published it, and the
     // site makes no licensing claim over it. See /conditions-utilisation.
