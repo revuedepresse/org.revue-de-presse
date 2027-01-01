@@ -2,8 +2,12 @@
   <aside
     ref="panel"
     class="rdp-topic-map__reading"
-    :class="{ 'rdp-topic-map__reading--open': listing }"
-    v-bind="listing ? { style: { '--expected': at?.articles } } : {}"
+    :class="{
+      'rdp-topic-map__reading--open': listing,
+      'rdp-topic-map__reading--awaited': awaited,
+      'rdp-topic-map__reading--settling': awaited || settling,
+    }"
+    v-bind="listing && at?.articles ? { style: { '--expected': at.articles } } : {}"
     data-test="reading"
     :aria-label="t('topic-map.reading', {}, locale)"
   >
@@ -111,6 +115,26 @@ const cards = computed(() => props.cards ?? []);
 const listing = computed(
   () => props.at !== undefined && (props.pending || cards.value.length > 0),
 );
+
+/** A list is on its way, with none on screen. */
+const awaited = computed(() => listing.value && cards.value.length === 0);
+
+// Cards out of view stand at a guessed height until the browser draws the
+// ones near the reader, a frame after they land.
+const FRAMES = 3;
+const settling = ref(false);
+
+watch(awaited, (now, before) => {
+  settling.value = before && !now;
+  if (!settling.value) return;
+  let left = FRAMES;
+  const step = (): void => {
+    left -= 1;
+    if (left > 0) requestAnimationFrame(step);
+    else settling.value = false;
+  };
+  requestAnimationFrame(step);
+});
 
 // The panel holds the height it had while the next list is fetched.
 const panel = ref<HTMLElement | null>(null);

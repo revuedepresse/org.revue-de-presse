@@ -385,6 +385,9 @@ const props = defineProps<{
   // Passed through to the panel, which says what happened.
   year?: number;
   failed?: boolean;
+  /** The key of the list being fetched, which an address may ask for before
+   *  a reader has pointed at anything. */
+  asking?: string;
   pending?: boolean;
   locale?: Locale;
 }>();
@@ -1132,7 +1135,7 @@ const readKey = computed(() => {
   const press = chosen.value;
   if (typeof press === 'number') return keyOfSubject(press);
   if (typeof press === 'string') return keyOfPress(press);
-  return held.value?.key;
+  return props.asking ?? held.value?.key;
 });
 
 const readDot = computed(() => {
@@ -1147,7 +1150,8 @@ const openedHolder = ref<string | undefined>(undefined);
 
 const readHeld = computed(() => {
   const key = props.publications?.key;
-  const id = key === undefined ? openedHolder.value : heldOfKey(key);
+  const asking = props.asking === undefined ? undefined : heldOfKey(props.asking);
+  const id = key === undefined ? (openedHolder.value ?? asking) : heldOfKey(key);
 
   return id === undefined ? undefined : holderNodes.value.find((one) => one.id === id);
 });

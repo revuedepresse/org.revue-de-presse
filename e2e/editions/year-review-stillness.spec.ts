@@ -156,6 +156,45 @@ test.describe('the year review stands still', () => {
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
+    for (const opened of [
+      '/fr-FR/revue-de-l-annee-2026/carte/mot-clef/Russie',
+      '/fr-FR/revue-de-l-annee-2026/carte/media/liberation.fr',
+      '/fr-FR/revue-de-l-annee-2026/carte/actionnaire/xavier-niel',
+    ]) {
+      for (const from of ['the panel', 'the end of the list']) {
+        test(`when ${opened} is reloaded from ${from}, at ${size.width} points`, async ({ page }) => {
+          await page.setViewportSize(size);
+          await page.addInitScript(() => {
+            const moved: number[] = [];
+            Object.assign(window, { moved });
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) moved.push(Number(Reflect.get(entry, 'value')));
+            }).observe({ type: 'layout-shift', buffered: true });
+          });
+          await page.goto(opened);
+          await expect(page.locator('[data-test="publications"] li').first()).toBeAttached();
+          await page.evaluate((to) => {
+            const panel = document.querySelector('[data-test="reading"]')?.getBoundingClientRect();
+            window.scrollBy(0, to === 'the panel' ? (panel?.top ?? 0) - window.innerHeight * 0.7 : (panel?.bottom ?? 0));
+          }, from);
+          await page.waitForTimeout(300);
+
+          await page.reload();
+          await expect(page.locator('[data-test="publications"] li').first()).toBeAttached();
+          await page.waitForTimeout(800);
+
+          const moved: number[] = await page.evaluate(() => Reflect.get(window, 'moved'));
+          expect(moved.reduce((sum, one) => sum + one, 0)).toBeLessThan(0.01);
+          await expect(page.locator('.rdp-review-frame__foot')).toBeVisible();
+        });
+      }
+    }
+  }
+
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
     for (const table of TABLES) {
       test(`when a row's publications land on ${table}, at ${size.width} points`, async ({ page }) => {
         await page.setViewportSize(size);
