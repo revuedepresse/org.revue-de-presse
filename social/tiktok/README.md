@@ -111,6 +111,10 @@ is not enough: the publisher claims the account in `sameAs`, or the profile's
 own page names the publisher's address. Anything else, a matching name
 included, is left to a person.
 
+An account a person vouches for is committed, in `src/tiktokMentions.ts` or
+`src/threadsAccounts.ts`. The run records it even where the crawl found no
+account or could read no page, unless the platform proves the account gone.
+
 TikTok's API cannot help here: `is_verified` is exposed only through the
 Research API, which is restricted to approved academic access. oEmbed proves
 a handle exists and gives its canonical spelling; it says nothing about who

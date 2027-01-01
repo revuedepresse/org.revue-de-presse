@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chosenUsernames, confirmChosenAccount } from './confirmChoice.ts';
+import { chosenUsernames, confirmChosenAccount, isPersonsChoice } from './confirmChoice.ts';
 import type { Evidence } from './evidence.ts';
 import type { Proposal } from './judge.ts';
 import type { MentionedAccount } from '../mentionedAccount.ts';
@@ -94,6 +94,59 @@ describe('confirming the account a person chose', () => {
         CHOSEN, TIKTOK,
       ),
     ).toBeNull();
+  });
+
+  const silent: Proposal = {
+    ...undecided,
+    username: null,
+    official: false,
+    evidenceUrl: null,
+    needsJudgement: false,
+    alternatives: [],
+    reason: 'none of its pages could be read',
+  };
+
+  it('keeps the choice where the crawl found no account at all', () => {
+    const confirmed = confirmChosenAccount(
+      silent,
+      evidenceWith([{ username: 'artefr', exists: true }]),
+      CHOSEN,
+      THREADS,
+    );
+
+    expect(confirmed).toMatchObject({
+      username: 'artefr',
+      official: true,
+      evidenceUrl: 'https://www.arte.tv/fr/',
+      needsJudgement: false,
+    });
+    expect(confirmed?.reason).toBe(
+      'a person chose @artefr, and the account still answers; the crawl: none of its pages could be read',
+    );
+  });
+
+  it('drops the choice with the account, where the crawl found none either', () => {
+    expect(
+      confirmChosenAccount(silent, evidenceWith([{ username: 'artefr', exists: false }]), CHOSEN, TIKTOK),
+    ).toBeNull();
+  });
+
+  it('confirms no account a person recorded without vouching for it', () => {
+    const unsure = { 'artefr.bsky.social': { username: 'artefr', verified: false } };
+
+    expect(
+      confirmChosenAccount(silent, evidenceWith([{ username: 'artefr', exists: true }]), unsure, THREADS),
+    ).toBeNull();
+  });
+
+  it('tells a verdict a person stands behind from one that is only the crawl\u2019s', () => {
+    const official = { ...undecided, username: 'artefr', needsJudgement: false };
+
+    expect(isPersonsChoice(official, CHOSEN)).toBe(true);
+    expect(isPersonsChoice({ ...official, username: 'artetv_en' }, CHOSEN)).toBe(false);
+    expect(isPersonsChoice({ ...official, needsJudgement: true }, CHOSEN)).toBe(false);
+    expect(isPersonsChoice({ ...official, official: false }, CHOSEN)).toBe(false);
+    expect(isPersonsChoice(official, {})).toBe(false);
   });
 
   it('names the chosen account so the gatherer probes it', () => {

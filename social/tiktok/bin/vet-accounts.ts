@@ -20,15 +20,21 @@ import {
 } from '@revue-de-presse/social-shared/vetting';
 import { DAYS_SURVEYED, rankedRoster } from '@revue-de-presse/social-shared/vetting';
 import { proposeVerdict } from '@revue-de-presse/social-shared/vetting';
-import { chosenUsernames, confirmChosenAccount } from '@revue-de-presse/social-shared/vetting';
+import { chosenUsernames, confirmChosenAccount, isPersonsChoice } from '@revue-de-presse/social-shared/vetting';
 import { withholdsVerdict } from '@revue-de-presse/social-shared/vetting';
 import { DESCRIPTORS, THREADS, TIKTOK } from '@revue-de-presse/social-shared/vetting';
 import { THREADS_ACCOUNTS } from '../src/threadsAccounts.ts';
 import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 
+import type { MentionedAccount } from '@revue-de-presse/social-shared/mentionedAccount';
 import type { Evidence } from '@revue-de-presse/social-shared/vetting';
 import type { Proposal } from '@revue-de-presse/social-shared/vetting';
 import type { SocialPlatform } from '@revue-de-presse/social-shared/revueDePresseClient';
+
+const COMMITTED: Record<SocialPlatform, Record<string, MentionedAccount>> = {
+  tiktok: TIKTOK_ACCOUNTS,
+  threads: THREADS_ACCOUNTS,
+};
 
 type Judged = { evidence: Evidence; proposal: Proposal };
 
@@ -124,7 +130,9 @@ async function record(
   platform: SocialPlatform,
   proposals: readonly Judged[],
 ): Promise<void> {
-  const withheld = proposals.filter(({ evidence }) => withholdsVerdict(evidence));
+  const isWithheld = ({ proposal, evidence }: Judged): boolean =>
+    withholdsVerdict(evidence) && !isPersonsChoice(proposal, COMMITTED[platform]);
+  const withheld = proposals.filter(isWithheld);
   for (const { proposal, evidence } of withheld) {
     logger.warn(
       { publisher: proposal.publisherHandle, pagesRead: evidence.pagesRead.length },
@@ -134,7 +142,7 @@ async function record(
     );
   }
 
-  const reported = proposals.filter(({ evidence }) => !withholdsVerdict(evidence));
+  const reported = proposals.filter((judged) => !isWithheld(judged));
   const undecided = reported.filter(({ proposal }) => proposal.needsJudgement);
   for (const { proposal } of undecided) {
     logger.warn(
