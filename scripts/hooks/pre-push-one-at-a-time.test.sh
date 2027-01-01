@@ -77,7 +77,7 @@ seen="$(cd "${work}/two" && printf 'refs/heads/other %s refs/heads/other %s\n' \
   "$(git -C "${work}/two" rev-parse HEAD)" '0000000000000000000000000000000000000000' \
   | timeout 5 bash "${hook}" origin nowhere 2>&1)"
 check "$(printf '%s' "${seen}" | grep -c 'waiting')" '1' 'the hook waits its turn'
-check "$(printf '%s' "${seen}" | grep -c 'the workspaces and the build')" '0' 'and checks nothing meanwhile'
+check "$(printf '%s' "${seen}" | grep -c 'the workspaces')" '0' 'and checks nothing meanwhile'
 
 kill -9 "${holder}" 2>/dev/null
 wait "${holder}" 2>/dev/null

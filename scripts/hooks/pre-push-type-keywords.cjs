@@ -60,7 +60,7 @@ const typeKeywordsIn = (source, file, { parse, babelParse }) => {
     const typescript = ['typescript', { dts: file.endsWith('.d.ts') }];
     const tree = babelParse(code, {
       sourceType: 'module',
-      plugins: [typescript, 'decorators', ...(file.endsWith('.tsx') ? ['jsx'] : [])],
+      plugins: [typescript, 'decorators-legacy', ...(file.endsWith('.tsx') ? ['jsx'] : [])],
       allowReturnOutsideFunction: true,
       allowAwaitOutsideFunction: true,
     });

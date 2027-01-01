@@ -225,10 +225,10 @@ export class Ci {
   }
 
   /**
-   * Every check that answers the same anywhere: the four workspaces, then the
-   * build. The workspaces run at once, because nothing one of them does is
+   * The four workspaces. They run at once, because nothing one of them does is
    * visible to another, and each is reported with its own output rather than
-   * interleaved.
+   * interleaved. The build is the browser suite's: it makes the app it reads,
+   * and checks what was written.
    */
   @func()
   async all(
@@ -253,13 +253,6 @@ export class Ci {
 
     if (failed.length > 0) {
       throw new Error(`${report.join('')}\nfailed: ${failed.join(', ')}`);
-    }
-
-    try {
-      await this.build(source, published);
-      report.push('\n✓ nuxt · build\n');
-    } catch (wrong) {
-      throw new Error(`${report.join('')}\n✘ nuxt · build\n${String(wrong)}`);
     }
 
     return report.join('');

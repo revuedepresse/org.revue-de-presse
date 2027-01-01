@@ -69,6 +69,13 @@ on; printf 'export const a = b;\nexport const c: any = 1;\n' > old.ts; asks
 check "$?" 1 'taking one keyword out does not pay for another'
 says '`any` — 1 more'
 
+on; printf '@object()\nexport class C {\n  @func()\n  of(@argument({ ignore: [] }) a: A) { return a; }\n}\n' > decorated.ts; asks
+check "$?" 0 'a decorated parameter can be read'
+
+on; printf 'export class C {\n  of(@argument() a: any) { return a; }\n}\n' > decorated.ts; asks
+check "$?" 1 'and its type still counts'
+says 'decorated.ts:2'
+
 on; printf 'const = ;\n' > broken.ts; asks
 check "$?" 2 'a file that cannot be read is not passed over'
 
@@ -84,7 +91,7 @@ printf 'refs/heads/topic %s refs/heads/topic %s\n' "$(git rev-parse HEAD)" \
   | timeout 60 bash "${hook}" origin "${work}/remote" > "${work}/said" 2>&1
 check "$?" 1 'the hook refuses the push'
 says 'new.ts:1  export type A = unknown;'
-check "$(grep -c 'the workspaces and the build' "${work}/said")" 0 'before the slow checks start'
+check "$(grep -c 'the workspaces' "${work}/said")" 0 'before the slow checks start'
 
 if [ "${fail}" -gt 0 ]; then
   printf '\nnot ok: %d of %d checks failed\n' "${fail}" "$((ok + fail))"
