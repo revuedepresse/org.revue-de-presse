@@ -151,7 +151,8 @@ test.describe('how the map is drawn is in its address', () => {
   test('a map somebody sends opens as it was drawn', async ({ page }) => {
     await page.goto('/en-US/year-in-review-2026/map/by-volume');
     await drawn(page, 'volume');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/year-in-review-2026\/map$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/year-in-review-2026$/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/year-in-review-2026\/map$/);
 
     await page.goto('/fr-FR/revue-de-l-annee-2026/carte/par-actionnaire');
     await drawn(page, 'holders');
@@ -197,7 +198,7 @@ test('a retired query left behind the path is cleared, and what is not the revie
   await expect(page).toHaveURL(/\/en-US\/year-in-review-2026$/);
 });
 
-// The sitemap's own list is held against the redirects and the maps, one view
+// The list of views is held against the redirects and the maps, one view
 // at a time, by nuxt/sitemap/review-coverage.spec.ts. This asks the server for
 // one of each kind.
 test('one view of each kind is served at its own address', async ({ request }) => {
@@ -213,6 +214,9 @@ test('one view of each kind is served at its own address', async ({ request }) =
   ]) {
     const answer = await request.get(path, { maxRedirects: 0 });
     expect(answer.status(), path).toBe(200);
-    expect(await answer.text(), path).toContain(`rel="canonical" href="https://revue-de-presse.org${path}"`);
+    const html = await answer.text();
+    expect(html, path).toContain(`property="og:url" content="https://revue-de-presse.org${path}"`);
+    const kept = /\/(?:semaine|mois|week|month)\//.test(path) ? path : path.replace(/(-20\d\d(?:\/medias-[^/]+)?)\/.*/, '$1');
+    expect(html, path).toContain(`rel="canonical" href="https://revue-de-presse.org${kept}"`);
   }
 });

@@ -11,7 +11,7 @@ import {
 } from '~/utils/addresses';
 import { yearReviewTitleFor } from '~/utils/page-meta-text';
 import { reviewAddressDescription, reviewAddressTitle } from '~/utils/review-address-meta';
-import { canonicalForReviewAddress, heldBy, statedAddress } from '~/utils/review-addresses';
+import { canonicalForReviewAddress, heldBy, statedAddress, urlForReviewAddress } from '~/utils/review-addresses';
 import { yearReviewFromParam } from '~/utils/year-reviews';
 import { otherEditionReview } from '~/utils/year-review-editions';
 import { editionHome, localeForList, pathForPage } from '@revue-de-presse/addresses';
@@ -43,8 +43,8 @@ const shareText = computed(() => (variant.value ? yearReviewTitleFor(variant.val
 useHead(() => {
   const review = variant.value;
   if (!review || !address.value) return {};
-  // The view the reader is on, not the review it belongs to: each advertised
-  // address answers for itself, and the bare one answers as it always did.
+  // The title and the share name the view the reader is on; the canonical
+  // names the document a crawler should keep.
   const stated = statedAddress(address.value, heldBy(held.value));
   const canonical = canonicalForReviewAddress(stated);
   const title = reviewAddressTitle(stated);
@@ -55,7 +55,7 @@ useHead(() => {
       { name: 'description', content: description },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
-      { property: 'og:url', content: canonical },
+      { property: 'og:url', content: urlForReviewAddress(stated) },
       { name: 'twitter:title', content: title },
       { name: 'twitter:description', content: description },
     ],

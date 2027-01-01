@@ -76,6 +76,36 @@ test.describe('a crawler reading a dated page', () => {
   });
 });
 
+test.describe('the way through the archive without a script', () => {
+  test('a day leads to the days around it and to its month, at any width', async ({ request }) => {
+    const html = await (await request.get(OTHER_DAY)).text();
+    const nav = /<nav class="rdp-day-navigation".*?<\/nav>/s.exec(html)?.[0] ?? '';
+    expect(nav).toContain(`href="${DAY}"`);
+    expect(nav).toContain('href="/2025-03-06/actualites-du-jeudi-6-mars-2025"');
+    expect(nav).toContain('href="/archives/2025-03"');
+  });
+
+  test('the first day leads to no day before it', async ({ request }) => {
+    const html = await (await request.get(DAY)).text();
+    expect(html).not.toContain('actualites-du-lundi-3-mars-2025');
+  });
+
+  test('a month leads to each of its days', async ({ request }) => {
+    const answer = await request.get('/archives/2025-03/medias-societaires-coop-medias');
+    expect(answer.status()).toBe(200);
+    const html = await answer.text();
+    expect(html).toContain(`href="${DAY}/medias-societaires-coop-medias"`);
+    expect(html).toContain('href="/2025-03-31/actualites-du-lundi-31-mars-2025/medias-societaires-coop-medias"');
+    expect(html).toContain('rel="canonical" href="https://revue-de-presse.org/archives/2025-03/medias-societaires-coop-medias"');
+  });
+
+  test('a month the archive does not hold is not a page', async ({ request }) => {
+    for (const path of ['/archives/2025-02', '/archives/2025-13', '/archives/2025-03/inconnue']) {
+      expect((await request.get(path)).status(), path).toBe(404);
+    }
+  });
+});
+
 test.describe('the titles and descriptions a search result would show', () => {
   test('give each day a title of its own', async ({ page }) => {
     await page.goto(DAY);

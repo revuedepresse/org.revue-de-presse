@@ -33,7 +33,7 @@ describe('changing edition does not reload the document', () => {
 
   it('is routed by the shell rather than followed', () => {
     expect(shell).toMatch(/router\.push\(href\)/);
-    expect(shell).toMatch(/:on-edition-switch="goToOtherEdition"/);
+    expect(shell).toMatch(/:on-edition-switch="goTo"/);
   });
 });
 

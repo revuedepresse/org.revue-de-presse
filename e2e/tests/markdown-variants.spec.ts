@@ -175,11 +175,7 @@ test.describe('the home page', () => {
 
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveCount(1);
-    // The dated page it is showing, not `/` itself. The two serve the same
-    // ranking, and only the dated address still means this one tomorrow.
-    expect(await canonical.getAttribute('href')).toMatch(
-      new RegExp(`^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+$`),
-    );
+    expect(await canonical.getAttribute('href')).toBe(`${SITE_ORIGIN}/`);
 
     const alternate = page.locator('link[rel="alternate"][type="text/markdown"]');
     await expect(alternate).toHaveCount(1);

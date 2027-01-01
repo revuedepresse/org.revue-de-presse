@@ -9,13 +9,20 @@ import { listOfReviewAt } from './year-review-read';
 export { reviewAddressPath, type Period, type ReviewAddress } from './review-path';
 export type { Opened } from './opened-in-address';
 
-/**
- * What the address says it is. Itself, always: a view the sitemap advertises
- * and that a reader can be sent has to answer for itself, and naming the bare
- * review instead asked a crawler to keep that one and drop this.
- */
-export const canonicalForReviewAddress = (address: ReviewAddress): string =>
+/** Where a view is found, and what a share of it names. */
+export const urlForReviewAddress = (address: ReviewAddress): string =>
   `${SITE_ORIGIN}${reviewAddressPath(address)}`;
+
+/**
+ * The view a crawler should keep: the period, when one is named, and the
+ * review itself otherwise. What the map or the table has open is drawn in the
+ * browser, so the server sends the same document for each of them.
+ */
+export const indexedReviewAddress = ({ year, list, period }: ReviewAddress): ReviewAddress =>
+  period === undefined ? { year, list } : { year, list, period };
+
+export const canonicalForReviewAddress = (address: ReviewAddress): string =>
+  urlForReviewAddress(indexedReviewAddress(address));
 
 /** The part of the map that says what can be opened on it. */
 export type HeldMap = {

@@ -1,9 +1,8 @@
-// What the sitemap advertises of the review: every view that stands for
-// itself. A view is advertised only where the data behind it exists, so the
-// sitemap never sends a crawler to a keyword that year never carried.
+// The views of the review a reader can be sent, each only where the data
+// behind it exists, and which of them the sitemap advertises.
 
 import { describe, expect, it } from 'vitest';
-import { reviewSitemapAddresses, type ReviewSources } from './review-urls';
+import { reviewSitemapAddresses, reviewViewAddresses, type ReviewSources } from './review-urls';
 
 const sources: ReviewSources = {
   periods: {
@@ -35,14 +34,26 @@ const sources: ReviewSources = {
 };
 
 const pathsFor = (year: number, list: string): string[] =>
-  reviewSitemapAddresses([{ year, list }], sources).map((a) => a.path);
+  reviewViewAddresses([{ year, list }], sources).map((a) => a.path);
 
 describe('the views of the review the sitemap advertises', () => {
-  it('advertises the review itself', () => {
+  it('are the review and its periods, each its own canonical', () => {
+    const paths = reviewSitemapAddresses([{ year: 2026, list: 'presse-francaise' }], sources).map((a) => a.path);
+    expect(paths).toEqual([
+      '/fr-FR/revue-de-l-annee-2026',
+      '/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2025-12-29',
+      '/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2026-01-05',
+      '/fr-FR/revue-de-l-annee-2026/chronologie/mois/2026-01',
+    ]);
+  });
+});
+
+describe('the views of the review', () => {
+  it('lists the review itself', () => {
     expect(pathsFor(2026, 'presse-francaise')).toContain('/fr-FR/revue-de-l-annee-2026');
   });
 
-  it('advertises each week of that year, and no other year’s', () => {
+  it('lists each week of that year, and no other year’s', () => {
     const paths = pathsFor(2026, 'presse-francaise');
     expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2026-01-05');
     expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/chronologie/semaine/2025-12-29');
@@ -50,19 +61,19 @@ describe('the views of the review the sitemap advertises', () => {
     expect(pathsFor(2025, 'presse-francaise').filter((p) => p.includes('/semaine/'))).toHaveLength(1);
   });
 
-  it('advertises each month of that year', () => {
+  it('lists each month of that year', () => {
     expect(pathsFor(2025, 'presse-francaise')).toContain(
       '/fr-FR/revue-de-l-annee-2025/chronologie/mois/2025-03',
     );
   });
 
-  it('advertises a keyword on the map and in the publications feed', () => {
+  it('lists a keyword on the map and in the publications feed', () => {
     const paths = pathsFor(2026, 'presse-francaise');
     expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/carte/mot-clef/dessin');
     expect(paths).toContain('/fr-FR/revue-de-l-annee-2026/sujets/mot-clef/dessin');
   });
 
-  it('advertises an outlet only for a year it carried something', () => {
+  it('lists an outlet only for a year it carried something', () => {
     expect(pathsFor(2026, 'presse-francaise')).toContain(
       '/fr-FR/revue-de-l-annee-2026/carte/media/mediapart.fr',
     );
@@ -71,17 +82,17 @@ describe('the views of the review the sitemap advertises', () => {
     );
   });
 
-  it('advertises a keyword only for a year it spans', () => {
+  it('lists a keyword only for a year it spans', () => {
     expect(pathsFor(2025, 'us').filter((p) => p.includes('/keyword/'))).toEqual([]);
   });
 
-  it('advertises an investor where the holdings are recorded', () => {
+  it('lists an investor where the holdings are recorded', () => {
     expect(pathsFor(2026, 'presse-francaise')).toContain(
       '/fr-FR/revue-de-l-annee-2026/carte/actionnaire/vincent-bollore',
     );
   });
 
-  it('advertises no investor for an edition with no holdings recorded', () => {
+  it('lists no investor for an edition with no holdings recorded', () => {
     expect(pathsFor(2026, 'us').filter((p) => p.includes('/shareholder/'))).toEqual([]);
   });
 
@@ -89,7 +100,7 @@ describe('the views of the review the sitemap advertises', () => {
     expect(pathsFor(2026, 'us')).toContain('/en-US/year-in-review-2026/map/keyword/housing');
   });
 
-  it('advertises each address once', () => {
+  it('lists each address once', () => {
     const paths = reviewSitemapAddresses(
       [
         { year: 2025, list: 'presse-francaise' },

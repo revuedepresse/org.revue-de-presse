@@ -47,6 +47,15 @@ describe('editionPrefixRedirectFor, with the edition published', () => {
     );
   });
 
+  it('moves a month of the archive under the prefix', () => {
+    expect(movedTo('/archives/2026-05')).toBe('/fr-FR/archives/2026-05');
+    expect(movedTo('/archives/2026-05/medias-societaires-coop-medias/')).toBe(
+      '/fr-FR/archives/2026-05/medias-societaires-coop-medias',
+    );
+    expect(movedTo('/fr-FR/archives/2026-05')).toBeUndefined();
+    expect(movedTo('/en-US/archive/2026-05')).toBeUndefined();
+  });
+
   it('resolves a trailing slash', () => {
     expect(movedTo('/nous-contacter/', {})).toBe('/fr-FR/nous-contacter');
   });

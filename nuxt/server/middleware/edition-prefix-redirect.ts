@@ -9,7 +9,9 @@
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
 import {
   DEFAULT_LOCALE,
+  localeFromPrefix,
   pageForSegment,
+  parseArchivePath,
   pathForPage,
   prefixForLocale,
   usEditionEnabled,
@@ -131,6 +133,10 @@ export const editionPrefixRedirectFor = (
   // A name carrying a dot is a file, not a page; the rest belong to no
   // edition. Either way the address stays where it is.
   if (head === '' || head.includes('.') || UNMOVED.includes(head)) return undefined;
+
+  if (localeFromPrefix(head) === undefined && parseArchivePath(withoutSlash) !== undefined) {
+    return { to: `${PREFIX}${withoutSlash}${survivingQuery(query)}`, status: 301 };
+  }
 
   // Only a single-segment address moves from here, and only one naming a page
   // that has no gate of its own.

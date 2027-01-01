@@ -24,6 +24,14 @@
           </template>
         </ul>
       </li>
+      <li v-if="(months ?? []).length > 0">
+        {{ t("sitemap.publications.months") }}&nbsp;:
+        <ul class="rdp-sitemap-page__days">
+          <li v-for="month in months" :key="month.href">
+            <a :href="month.href">{{ month.label }}</a>
+          </li>
+        </ul>
+      </li>
       <li>
         {{
           t(
@@ -161,6 +169,8 @@ export type SitemapLinks = {
 
 export interface SitemapPageProps {
   recentDays?: SitemapDay[];
+  // Each month of the archive, which between them lead to every day.
+  months?: SitemapDay[];
   lists?: SitemapList[];
   links?: SitemapLinks;
   yearReviews?: SitemapList[];

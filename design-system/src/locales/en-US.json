@@ -546,5 +546,14 @@
   "year-review.nav.label": "{year} in review",
   "topic-map.sort.by": "Sort by {column}",
   "topic-map.sort.reverse": "Sort by {column}, the other way",
-  "topic-map.sort.clear": "Back to the order the map gave"
+  "topic-map.sort.clear": "Back to the order the map gave",
+  "archive.heading": "Archive: {month}",
+  "archive.intro": "Up to ten posts a day, from among the most shared on Bluesky.",
+  "archive.list": "List: {list}.",
+  "archive.link": "Archive: {month}",
+  "archive.meta.title": "Archive: {month} — US press review",
+  "archive.meta.title.list": "Archive: {month} — {list} — Press review",
+  "archive.meta.description": "Every day of {month}: the {list} posts among the most shared on Bluesky, day by day.",
+  "day-navigation.aria-label": "Other days",
+  "sitemap.publications.months": "Every day, month by month"
 }

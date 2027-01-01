@@ -37,6 +37,8 @@ const unadvertised = (locale: Locale, prefix: string): string[] => [
   `${prefix}/${segmentsFor(locale).live}/**`,
   `${prefix}/[day]`,
   `${prefix}/[day]/**`,
+  `${prefix}/${segmentsFor(locale).archive}/[month]`,
+  `${prefix}/${segmentsFor(locale).archive}/[month]/**`,
   ...NEWSLETTER_SEGMENTS[locale].map((segment) => `${prefix}/${segment}`),
 ];
 

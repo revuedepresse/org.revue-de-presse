@@ -12,7 +12,7 @@ import { SITE_ORIGIN } from '../../utils/addresses';
 import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
 import { FEED_SOURCES } from '../../utils/feeds';
 
-export const SITEMAP_URL = `${SITE_ORIGIN}/sitemap.xml`;
+export const SITEMAP_URL = `${SITE_ORIGIN}/sitemap_index.xml`;
 
 // The editions no list publishes yet, as the addresses they answer at. An
 // edition whose prefix is empty is never disallowed: that would close the

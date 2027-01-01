@@ -17,7 +17,7 @@ import {
 import { applyConnectivity } from '~/utils/connectivity';
 import { editionHomePath } from '~/utils/edition-home';
 import { emptyMessageKeyFor, UNREADABLE_DAY_KEY } from '~/utils/empty-state';
-import { counterpartPath, datedPath, listForEdition, listsForLocale, localeForList, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
+import { archiveDays, archiveMonths, archivePath, counterpartPath, dateFromYmd, datedPath, parseArchivePath, readableMonth, listForEdition, listsForLocale, localeForList, pathForPage, splitEdition, usEditionEnabled } from '@revue-de-presse/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -106,7 +106,7 @@ const editionSwitchHref = computed(() =>
 // document again and the reader waits through a cold render for a page the
 // app could have drawn itself. The locale plugin already follows every route
 // change, so the new edition's language arrives with the route.
-const goToOtherEdition = (href: string): void => {
+const goTo = (href: string): void => {
   void router.push(href);
 };
 
@@ -131,7 +131,9 @@ const lists = computed(() =>
 const datedHere = computed(() => parseDatedPath(route.path));
 const sourcesHere = computed(() => parseSourcesPath(route.path));
 const liveHere = computed(() => parseLivePath(route.path));
+const archiveHere = computed(() => parseArchivePath(route.path));
 const selectedListId = computed<PublisherListId>(() => {
+  if (archiveHere.value) return archiveHere.value.list;
   if (datedHere.value) return datedHere.value.list;
   if (sourcesHere.value) return sourcesHere.value.list;
   if (liveHere.value) return liveHere.value.list;
@@ -191,9 +193,73 @@ const recentDays = computed(() => {
     const d = new Date(start);
     d.setDate(d.getDate() - i);
     if (d < minDate.value) break;
-    out.push({ href: datedUrlFor(d), label: readableDate(ymd(d), editionLocale.value) });
+    out.push(dayLink(d));
   }
   return out;
+});
+
+const dayLink = (d: Date): { href: string; label: string } => ({
+  href: datedUrlFor(d),
+  label: readableDate(ymd(d), editionLocale.value),
+});
+
+const monthLink = (month: string): { href: string; label: string } => ({
+  href: archivePath({ month, list: selectedListId.value }),
+  label: readableMonth(month, editionLocale.value),
+});
+
+const lastSettledDay = computed(() => {
+  const day = new Date(siteTodayRef.value);
+  day.setDate(day.getDate() - 1);
+  return day;
+});
+
+const settledMonths = computed(() => archiveMonths(selectedListId.value, lastSettledDay.value));
+const sitemapMonths = computed(() => [...settledMonths.value].reverse().map(monthLink));
+
+const archive = computed(() => {
+  const named = archiveHere.value;
+  if (!named) return undefined;
+  const at = settledMonths.value.indexOf(named.month);
+  const before = settledMonths.value[at - 1];
+  const after = settledMonths.value[at + 1];
+  return {
+    month: readableMonth(named.month, editionLocale.value),
+    listLabel: lists.value.length > 1 ? liveListLabel.value : undefined,
+    days: archiveDays(named, lastSettledDay.value).flatMap((day) => {
+      const date = dateFromYmd(day);
+      return date ? [dayLink(date)] : [];
+    }),
+    previous: before ? monthLink(before) : undefined,
+    next: after ? monthLink(after) : undefined,
+  };
+});
+
+const dayNavigation = computed(() => {
+  if ((props.initialView ?? 'main') !== 'main' || props.live === true || props.noticeMessageKey) {
+    return undefined;
+  }
+  const around = (offset: number): Date => {
+    const d = new Date(pickedDate.value);
+    d.setDate(d.getDate() + offset);
+    return d;
+  };
+  const settled = (d: Date): boolean => d >= minDate.value && ymd(d) <= ymd(lastSettledDay.value);
+  const month = ymd(pickedDate.value).slice(0, 7);
+  return {
+    previous: settled(around(-1)) ? dayLink(around(-1)) : undefined,
+    next: settled(around(1)) ? dayLink(around(1)) : undefined,
+    archive: settledMonths.value.includes(month)
+      ? {
+          href: archivePath({ month, list: selectedListId.value }),
+          label: t(
+            'archive.link',
+            { month: readableMonth(month, editionLocale.value) },
+            editionLocale.value,
+          ),
+        }
+      : undefined,
+  };
 });
 
 // The calendar starts on the selected list's first collected day.
@@ -687,6 +753,7 @@ function hrefForList(id: string): string {
   const listId = publisherListFromQuery(id);
   // The sources page names its roster in the path, and carries no ranking.
   if (sourcesHere.value) return sourcesPath(listId);
+  if (archiveHere.value) return archivePath({ month: archiveHere.value.month, list: listId });
 
   // The live view has no date in its address and no ranking to carry: picking
   // a list there changes which list is live, and must not send the reader to
@@ -769,7 +836,8 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :locale="editionLocale"
     :edition-switch-href="editionSwitchHref"
     :edition-switch-target="editionSwitchTarget"
-    :on-edition-switch="goToOtherEdition"
+    :on-edition-switch="goTo"
+    :on-navigate="goTo"
     :page-links="pageLinks"
     :layout="layout"
     :offline="offline"
@@ -788,6 +856,9 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :href-for-list="hrefForList"
     :href-for-ranking="hrefForRanking"
     :recent-days="recentDays"
+    :sitemap-months="sitemapMonths"
+    :day-navigation="dayNavigation"
+    :archive="archive"
     :sitemap-lists="sitemapLists"
     :animate-reorder="props.live === true"
     :rankings-disabled="props.live === true"

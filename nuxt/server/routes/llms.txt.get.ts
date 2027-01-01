@@ -80,7 +80,7 @@ const viewGrammar = (locale: Locale, said: Wording): string[] => {
     `- ${said.map}${colon} ${named.join(', ')}`,
     `- ${said.drawn}${colon} ${drawn.map((word) => `\`/${tabs.carte}/${word}\``).join(', ')}`,
     `- ${said.example}${colon} ${SITE_ORIGIN}${example}`,
-    `- ${said.all}${colon} ${SITE_ORIGIN}/sitemap.xml`,
+    `- ${said.all}${colon} ${SITE_ORIGIN}/sitemap_index.xml`,
   ];
 };
 
@@ -153,7 +153,7 @@ export const renderLlmsTxt = (day: string): string => {
         names: { sujet: 'mot-clef', presse: 'domaine', detenteur: 'actionnaire' },
         drawn: 'Disposition de la carte',
         example: 'Exemple',
-        all: 'Toutes les vues publiées, mot-clef par mot-clef',
+        all: 'Toutes les semaines et tous les mois publiés',
         day: 'JJ',
       }),
       '- Chaque vue est une adresse à part entière : elle se partage et se cite comme telle.',
@@ -168,7 +168,7 @@ export const renderLlmsTxt = (day: string): string => {
   lines.push(
     '## Archives',
     '',
-    '- [Plan du site](/sitemap.xml): toutes les journées, HTML et Markdown, depuis mars 2025.',
+    '- [Plan du site](/sitemap_index.xml): toutes les journées, HTML et Markdown, depuis mars 2025.',
     `- Motif des adresses : \`${french}/{AAAA-MM-JJ}/actualites-du-{date-en-francais}[/{liste}][/{classement}][.md]\``,
     `- Listes : \`${frenchLists.filter((l) => l.slug !== '').map((l) => l.slug).join('|')}\`, omise pour ${frenchDefault?.label ?? ''}`,
     `- Classements : \`${RANKING_CHOICES.filter((c) => c.id !== DEFAULT_SLUG).map((c) => c.id).join('|')}\`, omis pour ${(RANKING_CHOICES.find((c) => c.id === DEFAULT_SLUG) ?? RANKING_CHOICES[0]).label.toLowerCase()}`,
@@ -240,7 +240,7 @@ export const renderLlmsTxt = (day: string): string => {
         names: { sujet: 'keyword', presse: 'domain' },
         drawn: 'Arrangement of the map',
         example: 'Example',
-        all: 'Every published view, keyword by keyword',
+        all: 'Every published week and month',
         day: 'DD',
       }),
       '- Each view is an address in its own right: it can be shared and cited as one.',

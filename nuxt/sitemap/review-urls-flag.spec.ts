@@ -27,8 +27,7 @@ const pathsWith = (enabled: boolean): string[] =>
 describe('advertising the views of the review', () => {
   it('advertises them once the edition flag is on', () => {
     const paths = pathsWith(true);
-    expect(paths.filter((p) => /-2026\//.test(p)).length).toBeGreaterThan(4);
-    expect(paths.some((p) => p.includes('/actionnaire/'))).toBe(true);
+    expect(paths.filter((p) => /-2026\//.test(p))).toHaveLength(2);
   });
 
   // The spelling of the prefix is the flag's too, and comes from the ambient

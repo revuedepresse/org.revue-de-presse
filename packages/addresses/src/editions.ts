@@ -74,6 +74,8 @@ export type EditionSegments = {
   highlights: string;
   /** What the year is written after: the review of a year, per edition. */
   review: string;
+  /** What the months of the archive are filed under. */
+  archive: string;
   live: string;
   newsletter: string;
   sources: string;
@@ -92,6 +94,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
   'fr-FR': {
     highlights: 'actualites-du-',
     review: 'revue-de-l-annee-',
+    archive: 'archives',
     live: 'en-direct',
     newsletter: 'lettre-quotidienne',
     sources: 'sources',
@@ -105,6 +108,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
   'en-US': {
     highlights: 'news-of-',
     review: 'year-in-review-',
+    archive: 'archive',
     live: 'live',
     newsletter: 'daily-newsletter',
     sources: 'sources',
@@ -121,7 +125,7 @@ const SEGMENTS: Record<Locale, EditionSegments> = {
 // edition spelling the name itself. The Coop-médias letter is deliberately
 // absent: it exists in the French edition only, so no counterpart carries a
 // reader to it.
-export type EditionPage = keyof Omit<EditionSegments, 'highlights' | 'review'>;
+export type EditionPage = keyof Omit<EditionSegments, 'highlights' | 'review' | 'archive'>;
 
 export function pathForPage(
   page: EditionPage,
@@ -138,7 +142,10 @@ export function pageForSegment(segment: string, locale: Locale): EditionPage | u
 
   return (Object.keys(segments) as (keyof EditionSegments)[]).find(
     (page): page is EditionPage =>
-      page !== 'highlights' && page !== 'review' && segments[page] === segment,
+      page !== 'highlights' &&
+      page !== 'review' &&
+      page !== 'archive' &&
+      segments[page] === segment,
   );
 }
 

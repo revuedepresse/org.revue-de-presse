@@ -1,5 +1,6 @@
 export type ViewKey =
   | 'main'
+  | 'archive'
   | 'legal'
   | 'terms'
   | 'contact'

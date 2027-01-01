@@ -128,6 +128,29 @@ describe('redirectTargetFor', () => {
   });
 });
 
+describe('a bare day under its edition', () => {
+  it('goes to the dated address of that edition, in one hop', () => {
+    for (const slash of ['', '/']) {
+      expect(redirectTargetFor(`/fr-FR/${DAY}${slash}`, {})).toBe(DATED);
+      expect(redirectTargetFor(`/en-US/2026-12-26${slash}`, {})).toBe(
+        '/en-US/2026-12-26/news-of-saturday-december-26-2026',
+      );
+    }
+  });
+
+  it('takes a list from the query only where the edition has it', () => {
+    const query = { liste: 'medias-societaires-coop-medias' };
+    expect(redirectTargetFor(`/fr-FR/${DAY}`, query)).toBe(`${DATED}/medias-societaires-coop-medias`);
+    expect(redirectTargetFor('/en-US/2026-12-26', query)).toBe(
+      '/en-US/2026-12-26/news-of-saturday-december-26-2026',
+    );
+  });
+
+  it('declines a day the calendar does not have', () => {
+    expect(redirectTargetFor('/fr-FR/2026-02-31', {})).toBeUndefined();
+  });
+});
+
 describe('an edition keeps its own address', () => {
   it('does not rewrite a US reading into a French one', () => {
     expect(

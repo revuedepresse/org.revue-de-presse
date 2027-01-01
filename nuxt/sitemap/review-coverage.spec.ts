@@ -1,4 +1,4 @@
-// Every view the sitemap advertises, held against what answers it: the page,
+// Every view a reader can be sent, held against what answers it: the page,
 // the redirect from its retired spelling, and the way to the other edition.
 
 import { describe, expect, it } from 'vitest';
@@ -15,7 +15,7 @@ import { parseReviewPath, type ReviewAddress } from '../utils/review-path';
 import { otherEditionReview } from '../utils/year-review-editions';
 import { YEAR_REVIEW_VARIANTS } from './build-urls';
 import { reviewSourcesFromArtifacts } from './review-sources';
-import { reviewSitemapAddresses } from './review-urls';
+import { reviewViewAddresses } from './review-urls';
 
 const maps = {
   lists: [...inSiteVocabulary(frenchMap).lists, ...inSiteVocabulary(usMap).lists],
@@ -26,7 +26,7 @@ const holdings = async (list: PublisherListId) =>
 const answer = (path: string, query: Record<string, string> = {}) =>
   reviewPathAnswerFor(path, query, holdings);
 
-const advertised = reviewSitemapAddresses(YEAR_REVIEW_VARIANTS, reviewSourcesFromArtifacts()).map(
+const advertised = reviewViewAddresses(YEAR_REVIEW_VARIANTS, reviewSourcesFromArtifacts()).map(
   ({ path }) => {
     const view = parseReviewPath(path);
     if (view === undefined) throw new Error(`no view at ${path}`);
@@ -40,8 +40,8 @@ const retiredQuery = ({ tab, period, opened }: ReviewAddress): Record<string, st
   ...(opened === undefined ? {} : { [opened.kind]: opened.name }),
 });
 
-describe('every view of the review the sitemap advertises', () => {
-  it('is served at the address advertised', async () => {
+describe('every view of the review', () => {
+  it('is served at its address', async () => {
     expect(advertised.length).toBeGreaterThan(1500);
     for (const { path, view } of advertised) {
       expect(await answer(path), path).toBeUndefined();
@@ -74,7 +74,7 @@ describe('every view of the review the sitemap advertises', () => {
 });
 
 describe('every period, keyword and outlet the review holds', () => {
-  it('is advertised by some address', () => {
+  it('has some address', () => {
     const periods = new Set(advertised.map(({ view }) => `${view.list === 'us'} ${view.period?.key}`));
     const names = new Set(advertised.map(({ view }) => `${view.list} ${view.opened?.name}`));
 
