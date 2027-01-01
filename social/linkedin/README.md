@@ -171,7 +171,7 @@ Audit checklist when forking:
    the day and the list it is rendering, so the sentence that promises the
    press review cannot open something else.
    Media are named by their Bluesky display name, looked up on
-   `BLUESKY_PUBLIC_API_URL` (default `https://public.api.bsky.app`), or by
+   `BLUESKY_PUBLIC_API_URL` (blank, the network's own), or by
    their handle when that fails.
    `NEWSLETTER_URL_FR`, `NEWSLETTER_URL_COOP_MEDIAS` and `NEWSLETTER_URL_US`
    are each list's newsletter sign-up page, invited to right before the

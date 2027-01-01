@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BLUESKY } from '@design-system/utils/bluesky';
+import { BLUESKY, PICTURES } from '@design-system/utils/bluesky';
 import { BLUESKY_SITE, PICTURE_HOST, PICTURE_ORIGINS, RESIZABLE_PICTURES } from '@revue-de-presse/addresses/bluesky-hosts';
 import { SECURITY_HEADERS } from './security-headers';
 
@@ -44,8 +44,9 @@ describe('one source of truth', () => {
     expect(worker).toContain(`const AVATAR_PREFIX = '${PICTURE_HOST}/img/';`);
   });
 
-  it('the design system opens Bluesky where the rest of the site does', () => {
+  it('the design system names the hosts the rest of the site does', () => {
     expect(BLUESKY).toBe(BLUESKY_SITE);
+    expect(PICTURES).toBe(PICTURE_HOST);
   });
 
   it('does not pin HSTS, which the platform already sends', () => {
