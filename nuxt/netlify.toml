@@ -15,6 +15,9 @@
   NITRO_PRESET = "netlify"
   NUXT_PWA_ENABLED = "true"
 
+[[plugins]]
+  package = "/netlify/plugins/open-pages"
+
 # One destination for every spelling of the origin: the apex over HTTPS, which
 # is the address the pages name as canonical. Plain HTTP on www took two hops
 # to get there — the automatic HTTPS upgrade keeps the host, so it became an
