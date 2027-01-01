@@ -41,6 +41,8 @@ const { data: presses } = await useAsyncData<TwoPressesArtifact | null>(
   { watch: [only, list] },
 );
 
+useReviewReading(presses);
+
 const WHOLE_YEAR = '/api/revue-de-l-annee/deux-presses';
 
 const asked = ref(false);
