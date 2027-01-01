@@ -96,6 +96,64 @@ test.describe('the year review stands still', () => {
 
   for (const size of [
     { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+  ]) {
+    for (const map of MAPS) {
+      test(`when the pointer goes from node to node on ${map}, at ${size.width} points`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await page.goto(map);
+        await expect(page.locator('[data-test="target"]').first()).toBeAttached();
+        await page.waitForTimeout(2500);
+        await page.evaluate(() => {
+          const panel = document.querySelector('[data-test="reading"]');
+          window.scrollBy(0, (panel?.getBoundingClientRect().y ?? 0) - window.innerHeight * 0.6);
+        });
+        await page.waitForTimeout(600);
+
+        await page.evaluate(() => {
+          const moved: string[] = [];
+          Object.assign(window, { moved });
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) moved.push(JSON.stringify(entry));
+          }).observe({ type: 'layout-shift' });
+        });
+        const height = () =>
+          page.locator('[data-test="reading"]').evaluate((panel) => panel.getBoundingClientRect().height);
+        const within = (what: string) =>
+          page.locator(what).evaluateAll((drawn) =>
+            drawn
+              .map((node) => node.getBoundingClientRect())
+              .map((box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 }))
+              .filter(({ y }) => y > 10 && y < window.innerHeight * 0.55)
+              .slice(0, 6),
+          );
+        const keywords = await within('[data-test="target"]');
+        const holders = await within('.rdp-topic-map__holder-mark');
+        const nodes = keywords.flatMap((keyword, at) => [keyword, ...holders.slice(at, at + 1)]);
+        expect(nodes.length).toBeGreaterThan(2);
+
+        const heights = new Set([await height()]);
+        const names = new Set<string>();
+        for (const { x, y } of nodes) {
+          await page.mouse.move(x, y);
+          await page.waitForTimeout(100);
+          heights.add(await height());
+          names.add(await page.locator('[data-test="reading"]').innerText());
+          await page.mouse.move(2, 2);
+          await page.waitForTimeout(100);
+          heights.add(await height());
+        }
+
+        expect(names.size, 'the panel followed the pointer').toBeGreaterThan(2);
+        expect([...heights], 'the panel keeps one height').toHaveLength(1);
+        expect(await page.evaluate(() => Reflect.get(window, 'moved')), 'nothing moved').toEqual([]);
+      });
+    }
+  }
+
+  for (const size of [
+    { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
     for (const table of TABLES) {
