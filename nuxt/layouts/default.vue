@@ -10,16 +10,17 @@ import {
   type DayVariant,
   LIVE_PATH,
   livePath,
-  liveUrlFor,
   parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { publishedFeedSourcesFor } from '~/utils/feeds';
 import { archivePath, listForEdition, localeForList, parseArchivePath, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
+import { headTextFor } from '~/utils/head-text';
 import { languageAlternatesFor } from '~/utils/language-alternates';
+import { liveHeadFor } from '~/utils/live-head';
 import { t } from '@design-system/utils/i18n';
-import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
+import { publisherListFromQuery } from '~/utils/publisher-lists';
 import {
   archiveDescriptionFor,
   archiveTitleFor,
@@ -77,12 +78,6 @@ const isLive = computed(() => parseLivePath(route.path) !== undefined);
 const liveHref = computed(() =>
   livePath(sourcesList.value ?? listForEdition(editionLocale.value, route.query.liste)),
 );
-
-const liveListLabel = computed(() => {
-  const id = parseLivePath(route.path)?.list ?? publisherListFromQuery(route.query.liste);
-
-  return PUBLISHER_LISTS.find((list) => list.id === id)?.label ?? PUBLISHER_LISTS[0].label;
-});
 
 const initialDate = computed(() => {
   // The live view is the day that has not finished yet: the one after the day
@@ -155,23 +150,6 @@ const homeVariant = computed<DayVariant | undefined>(() => {
 // Which roster this is decides its title and its description as well as its address.
 const sourcesList = computed(() => parseSourcesPath(route.path)?.list);
 
-// Title, description and the social-card tags that mirror them, for whichever
-// of the three kinds of page this is. nuxt.config.ts supplies the same four
-// strings as a site-wide default, and Unhead replaces a meta tag of the same
-// name or property, so naming them here is what stops every address sharing
-// one title and one snippet.
-const headTextFor = (title: string, description: string, canonical: string) => ({
-  title,
-  meta: [
-    { name: 'description', content: description },
-    { property: 'og:title', content: title },
-    { property: 'og:description', content: description },
-    { property: 'og:url', content: canonical },
-    { name: 'twitter:title', content: title },
-    { name: 'twitter:description', content: description },
-  ],
-});
-
 // The document's language is the edition's: a screen reader and a search
 // engine both take this at its word.
 useHead(() => ({ htmlAttrs: { lang: editionLocale.value === 'en-US' ? 'en' : 'fr' } }));
@@ -199,22 +177,8 @@ useHead(() => {
     };
   }
 
-  if (isLive.value) {
-    const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
-
-    return {
-      ...headTextFor(
-        t('live.title', { list: liveListLabel.value }, editionLocale.value),
-        t('live.description', undefined, editionLocale.value),
-        canonical,
-      ),
-      link: [{ rel: 'canonical', href: canonical }],
-      // A page whose content changes under the reader has nothing stable to
-      // offer an index, and would compete with the dated page that settles the
-      // same day. It is excluded from the sitemap for the same reason.
-      meta: [{ name: 'robots', content: 'noindex, follow' }],
-    };
-  }
+  const live = parseLivePath(route.path);
+  if (live) return liveHeadFor(live.list);
 
   const variant = datedVariant.value;
   if (!variant) {
