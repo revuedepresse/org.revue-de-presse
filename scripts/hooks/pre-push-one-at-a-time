@@ -4,6 +4,7 @@
 # The lock is the kernel's, on a descriptor this shell keeps open and its
 # children inherit. It goes when the last of them does, killed or not.
 
+# With `now`, answers 1 instead of waiting when somebody else has it.
 one_at_a_time() {
   local lock="${HOME}/.cache/dagger-engine.lock"
 
@@ -16,6 +17,7 @@ one_at_a_time() {
   exec 9>> "${lock}" || return 0
 
   if ! perl -e 'use Fcntl ":flock"; open(my $l, ">&=", 9) or exit 1; flock($l, LOCK_EX | LOCK_NB) or exit 1'; then
+    [ "${1:-}" != now ] || { exec 9>&-; return 1; }
     printf '\n▸ waiting for another push to finish its checks: %s\n' "$(cat "${lock}" 2>/dev/null)"
     perl -e 'use Fcntl ":flock"; open(my $l, ">&=", 9) or exit 1; flock($l, LOCK_EX) or exit 1' || return 0
   fi

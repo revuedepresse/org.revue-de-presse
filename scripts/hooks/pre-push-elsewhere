@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#
+# Another push is using this machine's engine. Can the checks run elsewhere?
+#
+#   pre-push-elsewhere <tree> <function>...
+#
+# Only where the author names a command of their own that does it:
+#   git config --global checks.elsewhere /path/to/command
+#
+# The command is given the laid-out tree and the Dagger functions to call on
+# it, in the images the build uses. It answers 0 when every one passed, 1 when
+# one failed, and anything else when it cannot tell, which is also the answer
+# here when there is no such command: the push then waits for its turn.
+set -uo pipefail
+
+command="$(git config --type=path --get checks.elsewhere)" || exit 75
+[ -x "${command}" ] && [ -f "$1/dagger.json" ] || exit 75
+
+printf '\n▸ another push is using the engine here: asking for the checks elsewhere\n'
+"${command}" "$@" < /dev/null
+case $? in
+  0) exit 0 ;;
+  1) exit 1 ;;
+  *) printf '  no answer from there, so they run here\n'; exit 75 ;;
+esac

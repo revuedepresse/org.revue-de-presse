@@ -90,17 +90,25 @@ abreast_of_base || exit 1
 printf '\n▸ no new `as`, `any` or `unknown`\n'
 "${root}/scripts/hooks/pre-push-types" || { printf '\n✘ not pushing\n'; exit 1; }
 
-source "${root}/scripts/hooks/pre-push-one-at-a-time"
-one_at_a_time
-
-# Asked again: the base may have moved while this push waited.
-abreast_of_base || exit 1
-
 # The commit, laid out on its own: what lies about in this checkout, tracked or
 # not, is no part of the answer, and neither is an edit made meanwhile.
 checked="$(mktemp -d)"
 trap 'rm -rf "${checked}"' EXIT
 git archive "${head}" | tar -x -C "${checked}" || exit 1
+
+source "${root}/scripts/hooks/pre-push-one-at-a-time"
+elsewhere=''
+if ! one_at_a_time now; then
+  "${root}/scripts/hooks/pre-push-elsewhere" "${checked}" all browser-suite
+  case $? in
+    0) elsewhere='yes' ;;
+    1) printf '\n✘ not pushing — the checks failed elsewhere, as shown above\n'; exit 1 ;;
+    *) one_at_a_time ;;
+  esac
+fi
+
+# Asked again: the base may have moved while this push waited.
+abreast_of_base || exit 1
 
 contained() {
   printf "\n▸ the workspaces, in the build's own image\n"
@@ -163,7 +171,9 @@ directly() {
 }
 
 in_the_image=''
-if "${root}/scripts/hooks/pre-push-can-contain"; then
+if [ -n "${elsewhere}" ]; then
+  in_the_image='yes'
+elif "${root}/scripts/hooks/pre-push-can-contain"; then
   in_the_image='yes'
   contained
 else
@@ -191,7 +201,9 @@ done
 # and the operating system that answered are then the same in both places,
 # and the app the suite reads is built beside it rather than found lying
 # about. The second pass over only the failures is inside the container too.
-if [ -n "${in_the_image}" ]; then
+if [ -n "${elsewhere}" ]; then
+  printf '  ✓ both passed elsewhere\n'
+elif [ -n "${in_the_image}" ]; then
   if ! ( cd "${checked}" && DAGGER_NO_NAG=1 dagger call browser-suite --source=. ); then
     failed+=('e2e · build and functional suite, in the browser image')
   fi
@@ -222,6 +234,8 @@ fi
 if [ ${#failed[@]} -gt 0 ]; then
   printf '\n▸ Lighthouse: not run, something above failed\n'
 elif "${root}/scripts/hooks/pre-push-pagespeed" needed; then
+  # It measures time on this machine, which another push must not be using.
+  [ -z "${elsewhere}" ] || one_at_a_time
   printf '\n▸ Lighthouse on a phone, one page of each kind\n'
   "${root}/scripts/hooks/pre-push-pagespeed" run "${checked}" || failed+=('Lighthouse · scores or console errors')
 else
