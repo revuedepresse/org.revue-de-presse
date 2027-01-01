@@ -9,24 +9,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Alain_Weill",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "altice",
-    "label": "Altice",
-    "kind": "group",
-    "holds": [
-      {
-        "what": "fonds-de-dotation-pour-une-presse-independante"
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "wikipedia": "https://fr.wikipedia.org/wiki/Altice",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "ard-zdf",
@@ -38,9 +24,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "arte-deutschland-tv-gmbh",
@@ -52,10 +38,10 @@
         "share": 50
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Arte_Deutschland_TV",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "arte-france",
@@ -67,10 +53,10 @@
         "share": 50
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Arte_France",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "artemis",
@@ -82,10 +68,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Art%C3%A9mis",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "association-gunter-holzmann",
@@ -99,7 +85,7 @@
     ],
     "source": "https://github.com/mdiplo/Medias_francais",
     "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "bayard",
@@ -111,24 +97,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Bayard",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "berlys-media",
-    "label": "Berlys Media",
-    "kind": "group",
-    "holds": [
-      {
-        "what": "le-monde-libre",
-        "share": 27
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "bernard-arnault",
@@ -140,10 +112,10 @@
         "share": 47
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Bernard_Arnault",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "cma-cgm",
@@ -155,10 +127,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/CMA_CGM",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "combat-solutions",
@@ -170,39 +142,39 @@
         "share": 15
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "credit-agricole",
-    "label": "Crédit Agricole",
-    "kind": "group",
-    "holds": [
-      {
-        "what": "groupe-rossel-la-voix",
-        "share": 25
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "wikipedia": "https://fr.wikipedia.org/wiki/Cr%C3%A9dit_agricole",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "credit-mutuel",
     "label": "Crédit Mutuel",
-    "kind": "group",
+    "kind": "cooperative",
     "holds": [
       {
         "what": "groupe-ebra",
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Cr%C3%A9dit_mutuel",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
+  },
+  {
+    "id": "daniel-kretinsky",
+    "label": "Daniel Křetínský",
+    "kind": "person",
+    "holds": [
+      {
+        "what": "presse-independante-sas",
+        "tie": "finance"
+      }
+    ],
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "wikipedia": "https://fr.wikipedia.org/wiki/Daniel_K%C5%99et%C3%ADnsk%C3%BD",
+    "recorded": "2027-01-01"
   },
   {
     "id": "famille-dassault",
@@ -214,10 +186,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Famille_Dassault",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "famille-hurbain",
@@ -225,54 +197,27 @@
     "kind": "family",
     "holds": [
       {
-        "what": "groupe-rossel"
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "famille-lemoine",
-    "label": "Famille Lemoine",
-    "kind": "family",
-    "holds": [
-      {
-        "what": "groupe-sud-ouest-france",
-        "share": 80
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "fonds-de-dotation-pour-une-presse-independante",
-    "label": "Fonds de Dotation pour une Presse Indépendante",
-    "kind": "non-profit",
-    "holds": [
-      {
-        "what": "liberation.fr",
+        "what": "rossel-france",
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "fonds-pour-l-independance-de-la-presse",
-    "label": "Fonds pour l'indépendance de la presse",
-    "kind": "group",
+    "label": "Fonds pour l’indépendance de la presse",
+    "kind": "non-profit",
     "holds": [
       {
-        "what": "njj",
+        "what": "le-monde-libre",
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "france-medias-monde",
@@ -282,12 +227,16 @@
       {
         "what": "france24.com",
         "share": 100
+      },
+      {
+        "what": "rfi.fr",
+        "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/France_M%C3%A9dias_Monde",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "france-television",
@@ -298,10 +247,10 @@
         "what": "franceinfo.fr"
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/France_T%C3%A9l%C3%A9visions",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "francois-pinault",
@@ -310,13 +259,13 @@
     "holds": [
       {
         "what": "artemis",
-        "share": 57
+        "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Pinault",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "groupe-dassault",
@@ -328,9 +277,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "groupe-ebra",
@@ -342,10 +291,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Groupe_EBRA",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "groupe-le-monde",
@@ -373,10 +322,10 @@
         "share": 85
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Groupe_Le_Monde",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "groupe-les-echos-le-parisien",
@@ -392,38 +341,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "groupe-rossel",
-    "label": "Groupe Rossel",
-    "kind": "group",
-    "holds": [
-      {
-        "what": "groupe-rossel-la-voix",
-        "share": 73
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "wikipedia": "https://fr.wikipedia.org/wiki/Groupe_Rossel",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "groupe-rossel-la-voix",
-    "label": "Groupe Rossel La Voix",
-    "kind": "group",
-    "holds": [
-      {
-        "what": "la-voix-du-nord-sa",
-        "share": 96
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "groupe-sebdo-le-point",
@@ -435,9 +355,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "groupe-sud-ouest-france",
@@ -449,9 +369,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "humanoid",
@@ -463,9 +383,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "la-voix-du-nord-sa",
@@ -473,13 +393,26 @@
     "kind": "group",
     "holds": [
       {
-        "what": "lavoixdunord.fr",
+        "what": "lavoixdunord.fr"
+      }
+    ],
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
+  },
+  {
+    "id": "lander-de-republique-federale-d-allemagne",
+    "label": "Länder de République fédérale d’Allemagne",
+    "kind": "public",
+    "holds": [
+      {
+        "what": "ard-zdf",
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "le-monde-libre",
@@ -492,13 +425,13 @@
       },
       {
         "what": "nouvelobs.com",
-        "share": 98
+        "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Le_Monde_libre",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "les-amis-du-monde-diplomatique",
@@ -513,7 +446,7 @@
     "source": "https://github.com/mdiplo/Medias_francais",
     "asOf": "2024-12-17",
     "wikipedia": "https://fr.wikipedia.org/wiki/Amis_du_Monde_diplomatique",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "les-augustins-de-l-assomption",
@@ -525,9 +458,9 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "lvmh",
@@ -539,25 +472,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/LVMH_-_Mo%C3%ABt_Hennessy_Louis_Vuitton",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "madison-cox",
-    "label": "Madison Cox",
-    "kind": "person",
-    "holds": [
-      {
-        "what": "berlys-media",
-        "share": 100
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "wikipedia": "https://fr.wikipedia.org/wiki/Madison_Cox",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "matthieu-pigasse",
@@ -569,40 +487,24 @@
         "share": 78
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Matthieu_Pigasse",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
-    "id": "njj",
-    "label": "NJJ",
+    "id": "presse-independante-sas",
+    "label": "Presse indépendante SAS",
     "kind": "group",
     "holds": [
       {
-        "what": "le-monde-libre",
-        "share": 53
+        "what": "liberation.fr",
+        "share": 99
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "wikipedia": "https://fr.wikipedia.org/wiki/NJJ",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "patrick-drahi",
-    "label": "Patrick Drahi",
-    "kind": "person",
-    "holds": [
-      {
-        "what": "altice",
-        "share": 92
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "wikipedia": "https://fr.wikipedia.org/wiki/Patrick_Drahi",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "radio-france",
@@ -621,23 +523,10 @@
         "share": 100
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Radio_France",
-    "recorded": "2026-12-29"
-  },
-  {
-    "id": "republique-federale-d-allemagne",
-    "label": "République fédérale d’Allemagne",
-    "kind": "group",
-    "holds": [
-      {
-        "what": "ard-zdf"
-      }
-    ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   },
   {
     "id": "republique-francaise",
@@ -657,9 +546,9 @@
         "what": "france-television"
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
-    "recorded": "2026-12-29"
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "rodolphe-saade",
@@ -671,10 +560,28 @@
         "share": 73
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Rodolphe_Saad%C3%A9",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
+  },
+  {
+    "id": "rossel-france",
+    "label": "Rossel France",
+    "kind": "group",
+    "holds": [
+      {
+        "what": "groupe-sud-ouest-france",
+        "share": 80
+      },
+      {
+        "what": "la-voix-du-nord-sa",
+        "share": 100
+      }
+    ],
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
+    "recorded": "2027-01-01"
   },
   {
     "id": "xavier-niel",
@@ -683,14 +590,11 @@
     "holds": [
       {
         "what": "fonds-pour-l-independance-de-la-presse"
-      },
-      {
-        "what": "njj"
       }
     ],
-    "source": "https://github.com/mdiplo/Medias_francais",
-    "asOf": "2024-12-17",
+    "source": "https://www.monde-diplomatique.fr/cartes/PPA",
+    "asOf": "2027-01-01",
     "wikipedia": "https://fr.wikipedia.org/wiki/Xavier_Niel",
-    "recorded": "2026-12-29"
+    "recorded": "2027-01-01"
   }
 ]
