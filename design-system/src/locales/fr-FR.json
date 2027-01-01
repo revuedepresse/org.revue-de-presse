@@ -383,7 +383,7 @@
   "topic-map.holding": "Actionnaires",
   "topic-map.holding.hidden": "Sans les actionnaires",
   "topic-map.holding.hidden.hint": "Les titres seuls, sans qui les tient.",
-  "topic-map.holding.credit": "Qui détient les titres : d’après Le Monde diplomatique, « Médias français, qui possède quoi ? », état de {asOf}.",
+  "topic-map.holding.credit": "Qui détient les titres : d’après Le Monde diplomatique, « Médias français, qui possède quoi ? », état de {asOf}.",
   "topic-map.holding.table": "Qui détient quoi",
   "topic-map.holding.none": "Aucune cette année",
   "topic-map.holding.heading.holder": "Actionnaire",

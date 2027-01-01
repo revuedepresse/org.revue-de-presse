@@ -274,6 +274,24 @@
             min(100svh, var(--expected, 99) * 15rem)
           );
         }
+        .rdp-topic-map__reading--awaited {
+          /* As long as the list is expected to be, so a page reloaded half way
+             down it has somewhere to come back to. */
+          min-block-size: max(var(--reading-standing, 0px), var(--expected, 99) * 15rem);
+        }
+        /* What follows a list on its way is not shown until the list says where
+           it stands. With no script no list comes, and it stays in view. */
+        @media (scripting: enabled) {
+          .rdp-review-frame:has(.rdp-topic-map__reading--settling)
+            :is(
+              .rdp-topic-map__publications-others-control,
+              .rdp-presses__about,
+              .rdp-review-frame__share,
+              .rdp-review-frame__foot
+            ) {
+            visibility: hidden;
+          }
+        }
         .rdp-topic-map__reading > p {
           margin: 0;
         }

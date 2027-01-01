@@ -142,6 +142,8 @@ const openSubject = async ({
   failed.value = false;
   lastAsked.value = { key, subjects, cell };
   pending.value = true;
+  // The page is served with the wait on it; the reader's browser asks.
+  if (import.meta.server) return;
   const asked = asking.ask();
   try {
     const answer = await $fetch<{ posts: PublicationRecord[] }>(
@@ -319,6 +321,7 @@ const subjectsAt = computed((): string => {
     :families="model.groups"
     :publications="opened"
     :pending="pending"
+    :asking="lastAsked?.key"
     :year="only"
     :failed="failed"
     :subjects-at="subjectsAt"
