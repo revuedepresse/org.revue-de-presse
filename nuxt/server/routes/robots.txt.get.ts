@@ -11,6 +11,7 @@ import { editionRoot, isPublished, usEditionEnabled } from '@revue-de-presse/add
 import { SITE_ORIGIN } from '../../utils/addresses';
 import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
 import { FEED_SOURCES } from '../../utils/feeds';
+import { readRules } from '../../utils/refused-crawlers';
 
 export const SITEMAP_URL = `${SITE_ORIGIN}/sitemap_index.xml`;
 
@@ -27,13 +28,22 @@ const unpublishedEditions = (enabled: boolean): string[] => {
 const unpublishedFeeds = (enabled: boolean): string[] =>
   FEED_SOURCES.filter((source) => !isPublished(source.list, enabled)).map(({ path }) => path);
 
-export const renderRobotsTxt = (enabled: boolean = usEditionEnabled()): string => {
+const refusedCrawlers = (): readonly string[] => readRules(process.env.REFUSAL_RULES).crawlers;
+
+const closedTo = (crawlers: readonly string[]): string[] =>
+  crawlers.length === 0 ? [] : [...crawlers.map((name) => `User-agent: ${name}`), 'Disallow: /', ''];
+
+export const renderRobotsTxt = (
+  enabled: boolean = usEditionEnabled(),
+  crawlers: readonly string[] = refusedCrawlers(),
+): string => {
   const disallowed = [...unpublishedEditions(enabled), ...unpublishedFeeds(enabled)];
 
   // Disallow before Allow: a crawler reading the original convention takes the
   // first rule that matches, and `Allow: /` placed first would answer for
   // every path and leave the rules below dead.
   return [
+    ...closedTo(crawlers),
     'User-agent: *',
     ...disallowed.map((path) => `Disallow: ${path}`),
     'Allow: /',

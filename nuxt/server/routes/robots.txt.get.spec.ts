@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRobotsTxt, SITEMAP_URL } from './robots.txt.get';
 
 const lines = (body: string): string[] => body.split('\n');
+const forEveryone = (body: string): string => body.slice(body.indexOf('User-agent: *'));
 const disallowed = (body: string): string[] =>
-  lines(body).filter((line) => line.startsWith('Disallow: ')).map((line) => line.slice(10));
+  lines(forEveryone(body)).filter((line) => line.startsWith('Disallow: ')).map((line) => line.slice(10));
 
 // The suite runs with the edition flag set (vitest.config.ts); a test about the
 // unflagged site clears it and the flag goes back afterwards.
@@ -12,9 +13,25 @@ const withFlag = (enabled: boolean) => {
   else delete process.env.NUXT_PUBLIC_US_EDITION_ENABLED;
 };
 
-afterEach(() => withFlag(true));
+afterEach(() => {
+  withFlag(true);
+  vi.unstubAllEnvs();
+});
 
 describe('robots.txt', () => {
+  it('closes the site to each refused crawler, and to no other', () => {
+    vi.stubEnv('REFUSAL_RULES', '{"crawlers":["ExampleCrawler","ExampleCopier"],"refused":["ExampleScanner"]}');
+
+    expect(renderRobotsTxt(true)).toMatch(
+      /^User-agent: ExampleCrawler\nUser-agent: ExampleCopier\nDisallow: \/\n\nUser-agent: \*\n/,
+    );
+    expect(renderRobotsTxt(true)).not.toContain('ExampleScanner');
+  });
+
+  it('closes the site to nobody when the settings name nobody', () => {
+    expect(renderRobotsTxt(true)).toMatch(/^User-agent: \*\nAllow: \/\n/);
+  });
+
   it('always names the sitemap', () => {
     for (const enabled of [false, true]) {
       expect(renderRobotsTxt(enabled)).toContain(`Sitemap: ${SITEMAP_URL}`);
