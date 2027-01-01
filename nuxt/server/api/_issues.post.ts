@@ -1,11 +1,23 @@
-// Writes a page's own fault reports to the file the collector tails.
+// Keeps the faults pages report.
 //
-// Only where NUXT_ISSUE_LOG names one: unset, the route is not there. One
-// JSON object per line, appended, so `tail -f` reads it as it arrives.
+// Where NUXT_ISSUE_LOG names a file, one JSON object per line, appended, so
+// `tail -f` reads it as it arrives. Where readers report, in the server's own
+// log and nowhere else: nothing here calls the API or waits on anything.
+// Where neither is set, the route is not there.
 
 import { appendFile, stat } from 'node:fs/promises';
-import { MOST_LOGGED, MOST_REPORTED, issueReceived } from '../../utils/issue-report';
+import {
+  FROM_READERS,
+  MOST_LOGGED,
+  MOST_REPORTED,
+  budgetOf,
+  issueReceived,
+  readerIssue,
+} from '../../utils/issue-report';
+import { logger } from '../utils/logger';
 import { askedFromOurPages } from '../utils/same-origin';
+
+const mayKeep = budgetOf(30, 60_000);
 
 const sizeOf = async (path: string): Promise<number> => {
   try {
@@ -16,8 +28,9 @@ const sizeOf = async (path: string): Promise<number> => {
 };
 
 export default defineEventHandler(async (event) => {
-  const log = useRuntimeConfig(event).issueLog;
-  if (!log) {
+  const { issueLog: log, public: shared } = useRuntimeConfig(event);
+  const fromReaders = !log && shared.issueCollector === FROM_READERS;
+  if (!log && !fromReaders) {
     throw createError({ statusCode: 404, statusMessage: 'No collector' });
   }
   if (!askedFromOurPages((name) => getHeader(event, name))) {
@@ -32,9 +45,29 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 413, statusMessage: 'Report too long' });
   }
 
+  if (fromReaders) {
+    // A page of another site cannot send this type without asking first.
+    if (!/^application\/json\b/i.test(getHeader(event, 'content-type') ?? '')) {
+      throw createError({ statusCode: 415, statusMessage: 'JSON expected' });
+    }
+    const { kept, last } = mayKeep(Date.now());
+    if (last) logger.warn('page errors over budget, the rest of this minute is dropped');
+    if (!kept) throw createError({ statusCode: 429, statusMessage: 'Too many reports' });
+  }
+
   const issue = issueReceived(await readBody<unknown>(event));
   if (issue === undefined) {
     throw createError({ statusCode: 400, statusMessage: 'Report expected' });
+  }
+  if (fromReaders) {
+    const host = getHeader(event, 'x-forwarded-host') ?? getHeader(event, 'host') ?? '';
+    const pageError = readerIssue(issue, host);
+    if (pageError === undefined) {
+      throw createError({ statusCode: 400, statusMessage: 'Report expected' });
+    }
+    logger.error({ pageError }, 'page error');
+    setResponseStatus(event, 204);
+    return null;
   }
   if ((await sizeOf(log)) >= MOST_LOGGED) {
     throw createError({ statusCode: 507, statusMessage: 'Log full' });

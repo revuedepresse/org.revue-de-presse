@@ -1,16 +1,20 @@
-// Reports what the page could not do, to a collector this machine runs.
+// Reports what the page could not do.
 //
 // A phone has no console: a fault met while reading the review on one leaves
 // no trace at all unless the page itself says so. Off unless
-// NUXT_PUBLIC_ISSUE_COLLECTOR is set, so a reader's browser reports to nobody.
+// NUXT_PUBLIC_ISSUE_COLLECTOR is set: to `readers`, every browser reports its
+// errors, a few per page; to anything else, a page says everything, warnings
+// included, for whoever is working on it.
 //
 // I/O only: what a report holds lives in utils/issue-report.ts.
 
-import { issueFrom, type IssueSource } from '../utils/issue-report';
+import { FROM_READERS, issueFrom, worthSaying, type IssueSource } from '../utils/issue-report';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { public: shared } = useRuntimeConfig();
   if (!shared.issueCollector) return;
+  const fromReaders = shared.issueCollector === FROM_READERS;
+  const isWorthSaying = worthSaying();
 
   const send = (source: IssueSource): void => {
     const issue = issueFrom(source, {
@@ -19,6 +23,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       agent: navigator.userAgent,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
+    if (fromReaders && !isWorthSaying(issue)) return;
     const body = JSON.stringify(issue);
     // A page that is going away still reports: sendBeacon survives the
     // navigation that fetch would be cancelled by.
@@ -41,6 +46,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   nuxtApp.hook('vue:error', (error) => send({ kind: 'error', error }));
   nuxtApp.hook('app:error', (error) => send({ kind: 'error', error }));
+
+  if (fromReaders) return;
 
   // console.warn and console.error, which is where Vue puts hydration
   // mismatches: kept in the console as well, so the page behaves as before.

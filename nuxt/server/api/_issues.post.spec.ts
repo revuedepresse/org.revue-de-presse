@@ -8,6 +8,10 @@ import { handingNothing, refusing, serverGlobals } from '../../test/nitro';
 let log = '';
 let headers: Record<string, string> = {};
 let body: unknown;
+let collector = '';
+const written = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn() }));
+
+vi.mock('../utils/logger', () => ({ logger: written }));
 
 const report = async (): Promise<unknown> =>
   handingNothing((await import('./_issues.post')).default);
@@ -18,7 +22,8 @@ beforeEach(() => {
   headers = { 'sec-fetch-site': 'same-origin', 'content-length': '200' };
   body = { kind: 'error', message: 'x', at: 'now', page: '/', agent: 'a', viewport: '1×1' };
   vi.stubGlobal('defineEventHandler', (handler: unknown) => handler);
-  vi.stubGlobal('useRuntimeConfig', () => ({ issueLog: log }));
+  collector = '';
+  vi.stubGlobal('useRuntimeConfig', () => ({ issueLog: log, public: { issueCollector: collector } }));
   vi.stubGlobal('createError', (e: { statusCode?: number; statusMessage?: string }) =>
     refusing(e.statusMessage ?? 'err', e.statusCode));
   vi.stubGlobal('getHeader', (_event: unknown, name: string) => headers[name]);
@@ -66,5 +71,52 @@ describe('a report a page sends', () => {
   it('is refused once the log is full', async () => {
     writeFileSync(log, Buffer.alloc(MOST_LOGGED));
     await expect(report()).rejects.toMatchObject({ statusCode: 507 });
+  });
+});
+
+describe('a fault a reader met', () => {
+  beforeEach(() => {
+    log = '';
+    collector = 'readers';
+    written.error.mockClear();
+    written.warn.mockClear();
+    vi.stubGlobal('$fetch', vi.fn());
+    headers = {
+      'sec-fetch-site': 'same-origin',
+      'content-length': '200',
+      'content-type': 'application/json',
+      host: 'example.org',
+    };
+    body = { kind: 'error', message: 'x', page: 'https://example.org/live?q=1', agent: 'a', viewport: '1×1', planted: 1 };
+  });
+
+  it('is kept in the server’s log, and asks nothing of the API', async () => {
+    await report();
+    expect(written.error.mock.calls).toEqual([
+      [{ pageError: { kind: 'error', message: 'x', path: '/live', agent: 'a', viewport: '1×1' } }, 'page error'],
+    ]);
+    expect($fetch).not.toHaveBeenCalled();
+  });
+
+  it('is kept thirty times a minute, and the drop is said once', async () => {
+    const sent = await Promise.allSettled(Array.from({ length: 200 }, () => report()));
+    expect(sent.filter(({ status }) => status === 'fulfilled')).toHaveLength(30);
+    expect(written.error).toHaveBeenCalledTimes(30);
+    expect(written.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['another site', { 'sec-fetch-site': 'cross-site' }, 403],
+    ['a form', { 'content-type': 'text/plain' }, 415],
+    ['too great a length', { 'content-length': String(MOST_REPORTED + 1) }, 413],
+  ])('is refused from %s', async (_name, sent, statusCode) => {
+    headers = { ...headers, ...sent };
+    await expect(report()).rejects.toMatchObject({ statusCode });
+    expect(written.error).not.toHaveBeenCalled();
+  });
+
+  it('is refused where nobody asked for reports', async () => {
+    collector = '';
+    await expect(report()).rejects.toMatchObject({ statusCode: 404 });
   });
 });
