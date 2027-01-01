@@ -69,6 +69,13 @@ on; printf 'export const a = b;\nexport const c: any = 1;\n' > old.ts; asks
 check "$?" 1 'taking one keyword out does not pay for another'
 says '`any` — 1 more'
 
+on; printf '@object()\nexport class C {\n  @func()\n  of(@argument({ ignore: [] }) a: A) { return a; }\n}\n' > decorated.ts; asks
+check "$?" 0 'a decorated parameter can be read'
+
+on; printf 'export class C {\n  of(@argument() a: any) { return a; }\n}\n' > decorated.ts; asks
+check "$?" 1 'and its type still counts'
+says 'decorated.ts:2'
+
 on; printf 'const = ;\n' > broken.ts; asks
 check "$?" 2 'a file that cannot be read is not passed over'
 
