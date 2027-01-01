@@ -14,7 +14,7 @@ export function confirmChosenAccount(
   accounts: Record<string, MentionedAccount>,
   descriptor: PlatformDescriptor,
 ): Proposal | null {
-  if (!proposal.needsJudgement) return null;
+  if (!proposal.needsJudgement && proposal.username !== null) return null;
 
   const chosen = accounts[proposal.publisherHandle];
   const username = chosen?.username;
@@ -30,18 +30,35 @@ export function confirmChosenAccount(
   const evidenceUrl = chosen.evidence ?? evidence.website;
   if (evidenceUrl === null || evidenceUrl === undefined) return null;
 
+  const candidates = [proposal.username, ...proposal.alternatives]
+    .filter((candidate): candidate is string => candidate !== null)
+    .map((candidate) => `@${candidate}`)
+    .join(' and ');
+
   return {
     publisherHandle: proposal.publisherHandle,
     username,
     official: true,
     evidenceUrl,
-    reason: `a person chose @${username} among ${[proposal.username, ...proposal.alternatives]
-      .filter((candidate): candidate is string => candidate !== null)
-      .map((candidate) => `@${candidate}`)
-      .join(' and ')}${answers ? ', and the account still answers' : ''}`,
+    reason:
+      `a person chose @${username}${candidates === '' ? '' : ` among ${candidates}`}` +
+      (answers ? ', and the account still answers' : '') +
+      (proposal.username === null ? `; the crawl: ${proposal.reason}` : ''),
     needsJudgement: false,
     alternatives: [],
   };
+}
+
+/** Whether the verdict names the very account a person vouched for. */
+export function isPersonsChoice(
+  proposal: Proposal,
+  accounts: Record<string, MentionedAccount>,
+): boolean {
+  return (
+    proposal.official &&
+    !proposal.needsJudgement &&
+    chosenUsernames(proposal.publisherHandle, accounts).some((chosen) => chosen === proposal.username)
+  );
 }
 
 /** The accounts a person has chosen, which a run confirms rather than re-decides. */
