@@ -114,6 +114,6 @@ describe('the views of the review', () => {
 
   it('says when each view last changed', () => {
     const [first] = reviewSitemapAddresses([{ year: 2025, list: 'presse-francaise' }], sources);
-    expect(first?.lastmod).toBe('2026-12-31T00:00:00.000Z');
+    expect(first?.lastmod).toBe('2027-01-01T00:00:00.000Z');
   });
 });

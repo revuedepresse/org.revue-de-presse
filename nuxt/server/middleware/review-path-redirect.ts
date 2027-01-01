@@ -8,6 +8,7 @@
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
 import { DEFAULT_LOCALE, listsForLocale, localeForList, type PublisherListId } from '@revue-de-presse/addresses';
 import type { Opened } from '../../utils/opened-in-address';
+import { FORMER_HOLDERS } from '../../utils/holder-names';
 import { currentKeyword } from '../../utils/keyword-renames';
 import {
   heldBy,
@@ -94,6 +95,16 @@ export const reviewPathAnswerFor = async (
   if (address.opened?.kind === 'sujet') {
     const name = currentKeyword(address.opened.name, localeForList(address.list));
     address.opened = { kind: 'sujet', name };
+  }
+
+  if (
+    address.opened?.kind === 'detenteur' &&
+    localeForList(address.list) === DEFAULT_LOCALE &&
+    Object.hasOwn(FORMER_HOLDERS, address.opened.name)
+  ) {
+    const name = FORMER_HOLDERS[address.opened.name];
+    if (name === undefined) delete address.opened;
+    else address.opened = { kind: 'detenteur', name };
   }
 
   if (address.period !== undefined || address.opened !== undefined) {

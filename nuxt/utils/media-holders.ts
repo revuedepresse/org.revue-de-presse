@@ -16,6 +16,8 @@ export type Holding = {
   what: string;
   /** Percentage, where the source states one. "contrôle" states none. */
   share?: number;
+  /** Set where the source says the holder funds it rather than owns it. */
+  tie?: 'finance';
 };
 
 export type MediaHolder = {

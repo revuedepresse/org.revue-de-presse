@@ -1,21 +1,39 @@
-// The holdings behind the French titles the review carries, from the open
-// dataset Le Monde diplomatique and Acrimed publish behind their map
-// "Médias français, qui possède quoi ?".
+// The holdings behind the French titles the review carries, transcribed from
+// the map Le Monde diplomatique and Acrimed publish, "Médias français, qui
+// possède quoi ?".
 //
-//     pnpm tsx scripts/build-media-holders.ts <checkout of mdiplo/Medias_francais>
+//     pnpm tsx scripts/build-media-holders.ts
 //
-// The dataset is a set of edges between people, organisations and titles.
-// The record this writes is holder-centric and keeps only what reaches a
-// title the review carries, which is a small part of the whole.
+// Each edition under scripts/media-holders/ is a set of edges between people,
+// organisations and titles. The record this writes is holder-centric and
+// keeps only what reaches a title the review carries, which is a small part
+// of the whole.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { HolderKind, MediaHolder, Holding } from '../utils/media-holders';
 
-const SOURCE = 'https://github.com/mdiplo/Medias_francais';
-// The day the source itself last changed, which is what says how old the
-// claims are. Read it from the upstream repository when re-importing.
-const SOURCE_AS_OF = '2024-12-17';
+type Edition = {
+  file: string;
+  /** Where a reader can check the claim. */
+  source: string;
+  /** The day the source itself was last revised. */
+  asOf: string;
+};
+
+/** Newest first. An older edition holds only the holdings the newer one
+ *  leaves out without contradicting them. */
+const EDITIONS: Edition[] = [
+  {
+    file: '2027-01.tsv',
+    source: 'https://www.monde-diplomatique.fr/cartes/PPA',
+    asOf: '2027-01-01',
+  },
+  {
+    file: '2024-12.tsv',
+    source: 'https://github.com/mdiplo/Medias_francais',
+    asOf: '2024-12-17',
+  },
+];
 
 // The page describing each holder, kept here rather than looked up on every
 // build. Only where the title is the holder's own name, or a plain rename of
@@ -25,7 +43,7 @@ const PAGES: Record<string, string> = JSON.parse(
   readFileSync(new URL('./media-holder-pages.json', import.meta.url), 'utf8'),
 ) as Record<string, string>;
 
-/** The dataset's name for each handle the review carries. Titles it does not
+/** The map's name for each handle the review carries. Titles it does not
  *  cover — the independent and alternative press, and the wire — are absent
  *  by the map's own stated choice, not by oversight. */
 const TITLES: Record<string, string> = {
@@ -34,12 +52,13 @@ const TITLES: Record<string, string> = {
   'franceculture.fr': 'France Culture',
   'artefr.bsky.social': 'Arte',
   'france24.com': 'France 24',
+  'rfi.fr': 'RFI',
   'franceinfo.fr': 'France Info',
   'leparisien.fr': 'Le Parisien',
   'telerama.bsky.social': 'Télérama',
   'monde-diplomatique.fr': 'Le Monde diplomatique',
   'franceinter.fr': 'France Inter',
-  'nouvelobs.com': 'L’Obs',
+  'nouvelobs.com': 'Le Nouvel Obs',
   'la-croix.com': 'La Croix',
   'courrierinter.bsky.social': 'Courrier international',
   'sudouest.fr': 'Sud Ouest',
@@ -58,17 +77,15 @@ const KINDS: Record<string, HolderKind> = {
   'République française': 'public',
   'Länder de République fédérale d’Allemagne': 'public',
   'ARD / ZDF': 'public',
-  'Fonds de Dotation pour une Presse Indépendante': 'non-profit',
   'Fonds pour l’indépendance de la presse': 'non-profit',
   'Les Augustins de l’Assomption': 'non-profit',
   'Fondation Varenne': 'non-profit',
-  'Crédit mutuel': 'cooperative',
-  'Crédit agricole': 'cooperative',
+  'Crédit Mutuel': 'cooperative',
 };
 
 type Row = Record<string, string>;
 
-const rows = (at: string): Row[] => {
+const rows = (at: URL): Row[] => {
   const [head, ...rest] = readFileSync(at, 'utf8').replace(/\r/g, '').trim().split('\n');
   const names = (head ?? '').split('\t');
 
@@ -94,19 +111,19 @@ const share = (stated: string): number | undefined => {
 };
 
 const main = (): void => {
-  const from = process.argv[2];
+  const editionOf = new Map<string, Edition>();
+  const edges = EDITIONS.flatMap((edition) => {
+    const read = rows(new URL(`./media-holders/${edition.file}`, import.meta.url));
 
-  if (from === undefined) throw new Error('give the path of a checkout of the dataset');
+    for (const edge of read) {
+      const origin = edge['origine'] ?? '';
 
-  const at = (name: string): string => join(from, name);
-  const people = new Set(rows(at('personnes.tsv')).map((row) => row['Nom'] ?? ''));
+      if (!editionOf.has(origin)) editionOf.set(origin, edition);
+    }
 
-  const edges = [
-    ...rows(at('organisation-media.tsv')),
-    ...rows(at('personne-media.tsv')),
-    ...rows(at('organisation-organisation.tsv')),
-    ...rows(at('personne-organisation.tsv')),
-  ];
+    return read;
+  });
+  const natureOf = new Map(edges.map((edge) => [edge['origine'], edge['nature']]));
 
   const handleOf = new Map(Object.entries(TITLES).map(([handle, name]) => [name, handle]));
   const into = new Map<string, Row[]>();
@@ -136,7 +153,11 @@ const main = (): void => {
       if (!already) {
         const stated = share(edge['valeur'] ?? '');
 
-        taken.push(stated === undefined ? { what: held } : { what: held, share: stated });
+        taken.push({
+          what: held,
+          ...(stated === undefined ? {} : { share: stated }),
+          ...(edge['qualificatif'] === 'finance' ? { tie: 'finance' as const } : {}),
+        });
         holds.set(origin, taken);
       }
 
@@ -151,9 +172,9 @@ const main = (): void => {
 
   const kindOf = (name: string): HolderKind => {
     if (KINDS[name] !== undefined) return KINDS[name];
-    if (name.startsWith('Famille ')) return 'family';
+    if (natureOf.get(name) === 'famille') return 'family';
 
-    return people.has(name) ? 'person' : 'group';
+    return natureOf.get(name) === 'personne' ? 'person' : 'group';
   };
 
   const carried = new Set(Object.keys(TITLES));
@@ -164,8 +185,8 @@ const main = (): void => {
       label: name,
       kind: kindOf(name),
       holds: what.map((one) => (carried.has(one.what) ? one : { ...one, what: slug(one.what) })),
-      source: SOURCE,
-      asOf: SOURCE_AS_OF,
+      source: editionOf.get(name)!.source,
+      asOf: editionOf.get(name)!.asOf,
       ...(PAGES[name] === undefined ? {} : { wikipedia: PAGES[name] }),
       recorded,
     }))

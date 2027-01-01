@@ -256,12 +256,17 @@
 
 
     <p
-      v-if="holderCredit !== undefined"
+      v-for="(credit, at) in holderCredits"
+      :key="`${credit.source} ${credit.asOf}`"
       class="rdp-topic-map__credit"
       data-test="holding-credit"
     >
-      {{ t('topic-map.holding.credit', { asOf: holderCredit.asOf }, locale) }}
-      <a :href="holderCredit.source" rel="noreferrer nofollow noopener" target="_blank">{{
+      {{
+        at === 0
+          ? t('topic-map.holding.credit', { asOf: credit.asOf }, locale)
+          : t('topic-map.holding.credit.older', credit, locale)
+      }}
+      <a :href="credit.source" rel="noreferrer nofollow noopener" target="_blank">{{
         t('topic-map.holding.credit.source', {}, locale)
       }}</a>
     </p>
@@ -291,7 +296,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { HOLDER_MARK, holderMarks, type Holder, type HolderMark } from '../utils/holder-marks';
+import { creditsOf, financedTitles, HOLDER_MARK, holderMarks, type Holder, type HolderMark } from '../utils/holder-marks';
 import { enclosing } from '../utils/family-ring';
 import { fieldOf, spreadAcross, type Field } from '../utils/plot-field';
 import { heatAt, SETTLING, type ForceNode, type LayoutEngine } from '../utils/ports/layout';
@@ -533,8 +538,8 @@ const holderTies = computed(() =>
           kind: holder.kind,
           says:
             chain.length === 0
-              ? `${holder.label} → ${handle}`
-              : `${holder.label} → ${chain.join(' → ')} → ${handle}`,
+              ? `${holder.label} → ${titleSaid(holder.id, handle)}`
+              : `${holder.label} → ${chain.join(' → ')} → ${titleSaid(holder.id, handle)}`,
           x1: holder.x,
           y1: holder.y,
           x2: outlet.cx,
@@ -545,32 +550,39 @@ const holderTies = computed(() =>
   ),
 );
 
+const holderCredits = computed(() =>
+  creditsOf(props.holders ?? []).map(({ source, asOf, holders }) => {
+    // Split rather than parsed whole: `new Date('2024-12-17')` is UTC midnight,
+    // which reads as November west of Greenwich.
+    const [year, month, day] = asOf.split('-').map(Number);
+
+    return {
+      source,
+      holders: holders.join(', '),
+      asOf: formatDate(
+        new Date(year ?? 0, (month ?? 1) - 1, day ?? 1),
+        'monthYear',
+        props.locale ?? getLocale(),
+      ),
+    };
+  }),
+);
+
+// A title as its holder is said to reach it: funding is not owning.
+const titleSaid = (id: string, handle: string): string =>
+  financedTitles(props.holders ?? [], id).includes(handle)
+    ? t('topic-map.holding.financed', { title: handle }, props.locale)
+    : handle;
+
 // What a holder holds, and through what, in the reader's own words.
-const holderCredit = computed(() => {
-  const [first] = props.holders ?? [];
-
-  if (first === undefined) return undefined;
-
-  // Split rather than parsed whole: `new Date('2024-12-17')` is UTC midnight,
-  // which reads as November west of Greenwich.
-  const [year, month, day] = first.asOf.split('-').map(Number);
-
-  return {
-    source: first.source,
-    asOf: formatDate(
-      new Date(year ?? 0, (month ?? 1) - 1, day ?? 1),
-      'monthYear',
-      props.locale ?? getLocale(),
-    ),
-  };
-});
-
 const holderSays = (holder: HolderMark): string =>
   holder.holds
     .map((handle) => {
       const chain = holder.through[handle] ?? [];
 
-      return chain.length === 0 ? handle : `${handle} (via ${chain.join(' → ')})`;
+      const title = titleSaid(holder.id, handle);
+
+      return chain.length === 0 ? title : `${title} (via ${chain.join(' → ')})`;
     })
     .join(', ');
 

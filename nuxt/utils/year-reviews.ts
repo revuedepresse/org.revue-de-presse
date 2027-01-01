@@ -30,8 +30,8 @@ const FRENCH_LISTS = listsForLocale('fr-FR').map((list) => list.id);
 const US_LISTS = listsForLocale('en-US').map((list) => list.id);
 
 export const YEAR_REVIEWS: [YearReviewAvailability, ...YearReviewAvailability[]] = [
-  { year: 2025, lists: [...FRENCH_LISTS, ...US_LISTS], changed: '2026-12-31' },
-  { year: 2026, lists: [...FRENCH_LISTS, ...US_LISTS], changed: '2026-12-31' },
+  { year: 2025, lists: [...FRENCH_LISTS, ...US_LISTS], changed: '2027-01-01' },
+  { year: 2026, lists: [...FRENCH_LISTS, ...US_LISTS], changed: '2027-01-01' },
 ];
 
 export const YEAR_REVIEW_YEARS: number[] = YEAR_REVIEWS.map((entry) => entry.year);

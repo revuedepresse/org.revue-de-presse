@@ -308,7 +308,7 @@
               <template v-else>{{ holder.label }}</template>
             </th>
             <td>{{ t(`topic-map.holding.kind.${holder.kind}`, {}, locale) }}</td>
-            <td>{{ holder.titles.join(', ') }}</td>
+            <td>{{ holder.said.join(', ') }}</td>
             <td>
               <button
                 v-if="holder.subjects.length > 0"
@@ -350,7 +350,7 @@
 
 <script setup lang="ts">
 import { blueskyProfile } from '../utils/bluesky';
-import { heldTitles, subjectsHeldBy, type Holder } from '../utils/holder-marks';
+import { financedTitles, heldTitles, subjectsHeldBy, type Holder } from '../utils/holder-marks';
 import { computed, nextTick, onMounted, ref, watch, onBeforeUnmount } from 'vue';
 import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
@@ -827,11 +827,21 @@ const stillness = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The titles as their holder is said to reach them: funding is not owning.
+const titlesSaid = (id: string): string[] => {
+  const financed = financedTitles(props.holders ?? [], id);
+
+  return heldTitles(props.holders ?? [], id).map((title) =>
+    financed.includes(title) ? t('topic-map.holding.financed', { title }, props.locale) : title,
+  );
+};
+
 // The holders, as rows. The drawing offers these at the point of a pointer
 // and is aria-hidden; this is where they are read and opened otherwise.
 const holderRows = computed(() =>
   (props.holders ?? [])
     .map((holder) => ({
+      said: titlesSaid(holder.id),
       id: holder.id,
       label: holder.label,
       kind: holder.kind,

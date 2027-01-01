@@ -12,7 +12,12 @@ export type HolderKind =
   | 'non-profit'
   | 'employees';
 
-export type Holding = { what: string; share?: number };
+export type Holding = {
+  what: string;
+  share?: number;
+  /** Set where the source says the holder funds it rather than owns it. */
+  tie?: 'finance';
+};
 
 export type Holder = {
   id: string;
@@ -85,6 +90,41 @@ export const heldTitles = (holders: Holder[], id: string): string[] => {
   walk(id);
 
   return titles;
+};
+
+/** The titles a holder reaches only by funding something on the way. */
+export const financedTitles = (holders: Holder[], id: string): string[] => {
+  const byId = new Map(holders.map((holder) => [holder.id, holder]));
+  const owned = new Set<string>();
+
+  const walk = (at: string): void => {
+    if (owned.has(at)) return;
+
+    owned.add(at);
+
+    for (const { what, tie } of byId.get(at)?.holds ?? []) if (tie !== 'finance') walk(what);
+  };
+
+  walk(id);
+
+  return heldTitles(holders, id).filter((title) => !owned.has(title));
+};
+
+export type Credit = { source: string; asOf: string; holders: string[] };
+
+/** The sources the holdings were read from, newest first, and whose holdings
+ *  each one vouches for. */
+export const creditsOf = (holders: Holder[]): Credit[] => {
+  const credits: Credit[] = [];
+
+  for (const { source, asOf, label } of holders) {
+    const known = credits.find((one) => one.source === source && one.asOf === asOf);
+
+    if (known === undefined) credits.push({ source, asOf, holders: [label] });
+    else known.holders.push(label);
+  }
+
+  return credits.sort((one, other) => other.asOf.localeCompare(one.asOf));
 };
 
 /** The side of the square a holder is drawn as, in the drawing's units. */
