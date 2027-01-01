@@ -7,8 +7,8 @@ import { htmlUrlFor } from './siteAddresses.ts';
 import { localeForPublisherList, longDateIn, type Locale } from '@revue-de-presse/social-shared/publisherLocale';
 
 const STATIC_HASHTAGS: Record<Locale, string[]> = {
-  'fr-FR': ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'],
-  'en-US': ['#PressReview', '#Media', '#Bluesky', '#News', '#Press', '#Journalism'],
+  'fr-FR': ['#RevueDePresse', '#Bluesky', '#Actu', '#Presse', '#Journalisme'],
+  'en-US': ['#PressReview', '#Bluesky', '#News', '#Press', '#Journalism'],
 };
 const COOP_MEMBERS_URL = 'https://coop-medias.org/les-medias-independants/';
 
