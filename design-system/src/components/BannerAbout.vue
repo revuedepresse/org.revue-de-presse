@@ -9,7 +9,7 @@
         class="rdp-banner-about__subscribe-to"
         rel="noreferrer nofollow noopener"
         target="_blank"
-        :href="subscribeHref ?? 'https://bsky.app/profile/revue-de-presse.org'"
+        :href="subscribeHref ?? blueskyProfile('revue-de-presse.org')"
         ><span class="rdp-banner-about__subscription-label">{{
           t("footer.subscribe-to.label")
         }}</span></a
@@ -124,7 +124,7 @@
       {{ t("footer.pro-bono.body.before-author1")
       }}<a
         class="rdp-banner-about__outer-link"
-        href="https://bsky.app/profile/sylvainegarderet.bsky.social"
+        :href="blueskyProfile('sylvainegarderet.bsky.social')"
         rel="noreferrer nofollow noopener"
         target="_blank"
       >
@@ -132,7 +132,7 @@
       >{{ t("footer.pro-bono.body.between-authors")
       }}<a
         class="rdp-banner-about__outer-link"
-        href="https://bsky.app/profile/thierry.marianne.io"
+        :href="blueskyProfile('thierry.marianne.io')"
         rel="noreferrer nofollow noopener"
         target="_blank"
       >
@@ -186,6 +186,7 @@ import googlePlayBadge from "../images/google-play-badge.webp?no-inline";
 import netlifyMark from "../images/netlify-mark.webp?no-inline";
 import { computed } from "vue";
 
+import { blueskyProfile } from "../utils/bluesky";
 import { t } from "../utils/i18n";
 import Icon from "./Icon.vue";
 

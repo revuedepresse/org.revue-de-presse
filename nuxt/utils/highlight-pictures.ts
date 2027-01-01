@@ -1,3 +1,5 @@
+import { PICTURE_HOST, VIDEO_HOST, isResizablePicture } from '@revue-de-presse/addresses/bluesky-hosts';
+
 /**
  * The pictures a highlight carries, named the way the card asks for them.
  *
@@ -24,8 +26,6 @@ export type CardPicture = {
   srcset?: string;
 };
 
-const CDN = 'https://cdn.bsky.app';
-const VIDEO = 'https://video.bsky.app';
 const PLAIN_ADDRESS = /^https?:\/\/[\w.-]+(:\d+)?\/[\w./:@+-]*$/;
 
 const originOf = (address: string): string | undefined =>
@@ -35,7 +35,7 @@ const originOf = (address: string): string | undefined =>
 const isServed = (address: unknown, ownCopies: string): address is string => {
   if (typeof address !== 'string' || !PLAIN_ADDRESS.test(address)) return false;
 
-  return [CDN, VIDEO, originOf(ownCopies)].includes(originOf(address));
+  return [PICTURE_HOST, VIDEO_HOST, originOf(ownCopies)].includes(originOf(address));
 };
 
 const shapeOf = (picture: ServedPicture): { width?: number; height?: number } => {
@@ -46,16 +46,12 @@ const shapeOf = (picture: ServedPicture): { width?: number; height?: number } =>
     : {};
 };
 
-const isResizable = (address: string): boolean =>
-  address.startsWith(`${CDN}/img/feed_thumbnail/`) ||
-  (address.startsWith(`${VIDEO}/watch/`) && address.endsWith('/thumbnail.jpg'));
-
 const WIDTHS = [400, 500, 600, 700, 800];
 const ENCODED = 'fm=avif&q=50';
 
 /** Smaller copies of a picture, made by the host's image service. */
 export const resizedCopies = (address: string): string | undefined =>
-  isResizable(address)
+  isResizablePicture(address)
     ? [
         ...WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width}&${ENCODED} ${width}w`),
         `${address} 1000w`,

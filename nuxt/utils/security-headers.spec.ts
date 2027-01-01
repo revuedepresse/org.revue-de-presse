@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { BLUESKY } from '@design-system/utils/bluesky';
+import { BLUESKY_SITE, PICTURE_HOST, PICTURE_ORIGINS, RESIZABLE_PICTURES } from '@revue-de-presse/addresses/bluesky-hosts';
 import { SECURITY_HEADERS } from './security-headers';
 
 // netlify.toml in nuxt/ is the file Netlify reads, not the repository root's.
@@ -28,6 +30,22 @@ describe('one source of truth', () => {
     // a file the CDN serves directly takes them from netlify.toml. They have
     // to agree, or a policy holds on assets and not on the page itself.
     expect(tomlHeaders()).toEqual({ ...SECURITY_HEADERS });
+  });
+
+  it('netlify.toml resizes exactly the pictures the site asks to resize', () => {
+    const stated = /remote_images = \[([^\]]*)\]/.exec(netlifyToml)?.[1] ?? '';
+
+    expect([...stated.matchAll(/"([^"]*)"/g)].map((one) => one[1]?.replaceAll('\\\\', '\\'))).toEqual(RESIZABLE_PICTURES);
+  });
+
+  it('the service worker keeps the pictures of the host the site reads', () => {
+    const worker = readFileSync(fileURLToPath(new URL('../public/sw.js', import.meta.url)), 'utf8');
+
+    expect(worker).toContain(`const AVATAR_PREFIX = '${PICTURE_HOST}/img/';`);
+  });
+
+  it('the design system opens Bluesky where the rest of the site does', () => {
+    expect(BLUESKY).toBe(BLUESKY_SITE);
   });
 
   it('does not pin HSTS, which the platform already sends', () => {
@@ -73,7 +91,9 @@ describe('report-only CSP', () => {
   it('allows the origins the browser really loads from', () => {
     // Avatars come from the Bluesky CDN and the client fetches the API; a
     // policy that omitted either would report false breakage on every visit.
-    expect(reportOnly()).toMatch(/img-src[^;]*https:\/\/cdn\.bsky\.app/);
+    for (const origin of PICTURE_ORIGINS) {
+      expect(reportOnly()).toMatch(new RegExp(`img-src[^;]*${RegExp.escape(origin)}(?=[ ;])`));
+    }
     expect(reportOnly()).toMatch(/connect-src[^;]*https:\/\/api\.revue-de-presse\.org/);
     // Vite inlines assets under its 4 kB limit as base64 PNGs, which the
     // server-rendered HTML carries; without data: they are refused as images.

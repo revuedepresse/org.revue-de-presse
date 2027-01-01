@@ -17,6 +17,7 @@
 
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 import { ONE_SHORT_TRY, legacyStatusesOf, membersOf, messageOf, shapedLike, statusOf } from '../utils/upstream';
+import { blueskyProfileUrl, smallAvatar } from '@revue-de-presse/addresses/bluesky-hosts';
 import { isDefaultList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
@@ -61,8 +62,7 @@ const AVATAR_PX = 48;
 //   /img/avatar_thumbnail/plain/... ~150px,  <15KB
 // The feed only needs a small inline image, so we route to the thumbnail.
 // Non-Bluesky URLs are passed through unchanged.
-export const shrinkBlueskyAvatar = (url: string): string =>
-  url.replace('cdn.bsky.app/img/avatar/', 'cdn.bsky.app/img/avatar_thumbnail/');
+export const shrinkBlueskyAvatar = smallAvatar;
 
 // Bluesky handles are domain-shaped (@franceculture.fr, @user.bsky.social),
 // which linkifyjs's built-in mention plugin (Twitter-style @name) does not
@@ -97,7 +97,7 @@ export const linkifyForFeed = (text: string): string => {
     spans.push({
       start: hm.index,
       end: hm.index + handle.length,
-      html: `<a href="https://bsky.app/profile/${handle.slice(1)}">${handle}</a>`,
+      html: `<a href="${blueskyProfileUrl(handle.slice(1))}">${handle}</a>`,
     });
   }
 

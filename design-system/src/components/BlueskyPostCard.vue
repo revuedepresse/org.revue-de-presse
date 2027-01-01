@@ -95,6 +95,7 @@
 
 
   import  { displayUrl, isTruncatedUrl, urlHost } from '../utils/display-url';
+import  { blueskyProfile } from '../utils/bluesky';
 import  { httpAddress } from '../utils/http-address';
 import  { refinePostText } from '../utils/post-text';
 import  { postPermalink } from '../utils/post-permalink';
@@ -192,7 +193,7 @@ const written = computed(() => {
 });
 
 const profileUrl = computed(() => {
-return `https://bsky.app/profile/${props.post.authorHandle}`;
+return blueskyProfile(props.post.authorHandle);
 })
 const publicationUrl = computed(() =>
   postPermalink(props.post.publicationUrl, props.post.authorHandle),
@@ -228,7 +229,7 @@ if (matched.charAt(0) === '@') {
   out.push({
     kind: 'mention',
     value: `@${handle}`,
-    href: `https://bsky.app/profile/${handle}`
+    href: blueskyProfile(handle)
   });
   const trailing = matched.length - 1 - handle.length;
   if (trailing > 0) {

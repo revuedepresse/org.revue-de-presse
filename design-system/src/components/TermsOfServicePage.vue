@@ -24,7 +24,7 @@
       <li>
         {{ t("terms.accounts.bluesky") }}&nbsp;:
         <a
-          href="https://bsky.app/profile/revue-de-presse.org"
+          :href="blueskyProfile('revue-de-presse.org')"
           rel="noreferrer nofollow noopener"
           target="_blank"
         >
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import { blueskyProfile } from "../utils/bluesky";
 import { t } from "../utils/i18n";
 
 type TermsOfServicePageProps = {

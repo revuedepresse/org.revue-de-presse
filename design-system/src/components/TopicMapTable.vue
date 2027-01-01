@@ -171,7 +171,7 @@
                         class="rdp-topic-map__carrier-link"
                         rel="noreferrer nofollow noopener"
                         target="_blank"
-                        :href="`https://bsky.app/profile/${outlet.handle}`"
+                        :href="blueskyProfile(outlet.handle)"
                         :title="outlet.handle"
                       >
                         <img
@@ -349,6 +349,7 @@
 </template>
 
 <script setup lang="ts">
+import { blueskyProfile } from '../utils/bluesky';
 import { heldTitles, subjectsHeldBy, type Holder } from '../utils/holder-marks';
 import { computed, nextTick, onMounted, ref, watch, onBeforeUnmount } from 'vue';
 import { facesLost } from '../utils/faces';

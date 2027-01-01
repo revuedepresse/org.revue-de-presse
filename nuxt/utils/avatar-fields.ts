@@ -1,3 +1,5 @@
+import { PICTURE_HOST, pathOnHost } from '@revue-de-presse/addresses/bluesky-hosts';
+
 /** The keys under which a stored list records a picture of an account. */
 export const AVATAR_KEYS = ['avatar', 'avatarUrl', 'authorAvatar'] as const;
 
@@ -33,12 +35,12 @@ export const avatarsIn = (
   for (const one of Object.values(entry)) avatarsIn(one, seen);
 };
 
-const ON_THE_CDN =
-  /^https:\/\/cdn\.bsky\.app\/img\/avatar(?:_thumbnail)?\/plain\/did:[a-z0-9]+:[\w.:-]+\/[\w@.-]+$/;
+const AVATAR_PATH =
+  /^\/img\/avatar(?:_thumbnail)?\/plain\/did:[a-z0-9]+:[\w.:-]+\/[\w@.-]+$/;
 
 /** An address of a picture of an account, or nothing when it is any other. */
 export const avatarAddress = (value: unknown): string | undefined =>
-  typeof value === 'string' && ON_THE_CDN.test(value) ? value : undefined;
+  typeof value === 'string' && AVATAR_PATH.test(pathOnHost(PICTURE_HOST, value) ?? '') ? value : undefined;
 
 /** A stored file with each address replaced where it is a value of its own. */
 export const repointed = (file: string, swap: ReadonlyMap<string, string>): string => {

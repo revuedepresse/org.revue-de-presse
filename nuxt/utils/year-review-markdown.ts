@@ -10,6 +10,7 @@
 // agent that can read a dated digest can read this without learning a second
 // shape.
 
+import { BLUESKY_SITE } from '@revue-de-presse/addresses/bluesky-hosts';
 import {
   SITE_ORIGIN,
   yearReviewHtmlUrlFor,
@@ -165,7 +166,7 @@ export const renderYearReviewMarkdown = (opts: {
     `collected_days: ${aggregate.coverage.collectedDays}`,
     `appearances: ${aggregate.coverage.appearances}`,
     `outlets: ${aggregate.standings.length}`,
-    `source: https://bsky.app`,
+    `source: ${BLUESKY_SITE}`,
     // No `licence:` field, for the reason the dated digests record: the GPL
     // covers the code, not the publication record these counts describe.
     `terms: ${SITE_ORIGIN}${termsPathFor(locale)}`,

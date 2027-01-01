@@ -74,7 +74,7 @@ describe('a handle written anywhere leads to the account', () => {
     // An @ without the address it stands for is a decoration: a reader who
     // sees a handle is one press from the account it names.
     const blind = written
-      .filter(([, text]) => !text.includes('https://bsky.app/profile/'))
+      .filter(([, text]) => !/:href="blueskyProfile\(/.test(text))
       .map(([file]) => file);
     expect(blind).toEqual([]);
   });

@@ -30,7 +30,7 @@
             class="rdp-sources-page__row"
             rel="noreferrer nofollow noopener"
             target="_blank"
-            :href="`https://bsky.app/profile/${row.handle}`"
+            :href="blueskyProfile(row.handle)"
             ><img
               class="rdp-sources-page__avatar"
               alt=""
@@ -62,6 +62,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { blueskyProfile } from '../utils/bluesky';
 import { DEFAULT_AVATAR, showDefaultFace } from '../utils/default-avatar';
 
 import { t } from "../utils/i18n";

@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import { BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 import { PUBLISHER_LISTS, type Config, type PublisherList } from './types.ts';
 
 dotenv.config({ path: '.env.local' });
@@ -72,7 +73,7 @@ export function loadConfig(): Config {
       'fr-FR': process.env.POST_HASHTAG ?? '#RevueDePresse',
       'en-US': process.env.POST_HASHTAG_EN_US ?? '#PressReview',
     },
-    blueskyPublicApiUrl: process.env.BLUESKY_PUBLIC_API_URL ?? 'https://public.api.bsky.app',
+    blueskyPublicApiUrl: process.env.BLUESKY_PUBLIC_API_URL ?? BLUESKY_PUBLIC_API,
     publishLists: publishLists(process.env.LINKEDIN_PUBLISH_LISTS),
     newsletterUrls: {
       fr: process.env.NEWSLETTER_URL_FR ?? 'https://revue-de-presse.org/lettre-quotidienne',

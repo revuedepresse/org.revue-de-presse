@@ -70,6 +70,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { BLUESKY } from '../utils/bluesky';
 import { t } from '../utils/i18n';
 import type { Locale } from '../utils/i18n';
 
@@ -128,7 +129,7 @@ const ways = computed(() => {
   const said = encodeURIComponent(`${props.text}\n\n${url}`);
   const subject = encodeURIComponent(props.text);
   const addresses: Record<string, string> = {
-    bluesky: `https://bsky.app/intent/compose?text=${said}`,
+    bluesky: `${BLUESKY}/intent/compose?text=${said}`,
     mastodon: `https://mastodonshare.com/?text=${said}`,
     whatsapp: `https://wa.me/?text=${said}`,
     // Signal and Delta Chat have no web intent: these open the app where it
