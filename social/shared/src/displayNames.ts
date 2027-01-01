@@ -119,6 +119,7 @@ const WRITTEN_NAMES: Record<string, string> = {
   'rue89lyon.fr':                   'Rue89 Lyon',
   'rue89strasbourg.com':            'Rue89 Strasbourg',
   'socialter.bsky.social':          'Socialter',
+  'socialter.fr':                   'Socialter',
   'splann.org':                     'Splann !',
   'unboutdesmedias.bsky.social':    'Un Bout Des Médias',
   'vert.eco':                       'Vert',
