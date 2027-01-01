@@ -100,6 +100,7 @@ import  { httpAddress } from '../utils/http-address';
 import  { refinePostText } from '../utils/post-text';
 import  { postPermalink } from '../utils/post-permalink';
 import  { faceLoads } from '../utils/faces';
+import  { LONE_PICTURE, PICTURE_AMONG_OTHERS } from '../utils/picture-sizes';
 import  { t, getLocale } from '../utils/i18n';
 import  { formatDate, formatTime, homeTimeZone } from '../utils/intl';
 import  MetricsBar from './MetricsBar.vue';
@@ -153,9 +154,7 @@ const pictures = ref<HTMLImageElement[]>([]);
 const unresized = ref(new Set<string>());
 const keepWhole = (src: string) => { unresized.value.add(src); };
 const pictureSizes = computed(() =>
-  (props.post.illustrations?.length ?? 0) > 1
-    ? '(min-width: 40rem) 270px, 45vw'
-    : '(min-width: 40rem) 540px, calc(100vw - 68px)',
+  (props.post.illustrations?.length ?? 0) > 1 ? PICTURE_AMONG_OTHERS : LONE_PICTURE,
 );
 
 // The edition's zone until the card is mounted, then the reader's own: the
