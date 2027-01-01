@@ -3,7 +3,7 @@
     ref="panel"
     class="rdp-topic-map__reading"
     :class="{ 'rdp-topic-map__reading--open': listing }"
-    :style="listing ? { '--expected': at?.articles } : undefined"
+    v-bind="listing ? { style: { '--expected': at?.articles } } : {}"
     data-test="reading"
     :aria-label="t('topic-map.reading', {}, locale)"
   >
