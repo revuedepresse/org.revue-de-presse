@@ -101,6 +101,18 @@ describe('what an advertised address describes', () => {
     );
   });
 
+  it('counts one press in the US edition, which follows one list', () => {
+    const us = (period: ReviewAddress['period']): string =>
+      reviewAddressDescription({ year: 2026, list: 'us', period });
+
+    expect(us({ grain: 'semaine', key: '2026-03-02' })).toBe(
+      'The press in the week of March 2, 2026, as shared by US media on Bluesky.',
+    );
+    expect(us({ grain: 'mois', key: '2026-03' })).toBe(
+      'The press in March 2026, as shared by US media on Bluesky.',
+    );
+  });
+
   it('distinguishes the publications of a keyword from the map of it', () => {
     const onMap = reviewAddressDescription(
       fr({ tab: 'carte', opened: { kind: 'sujet', name: 'dessin' } }),
