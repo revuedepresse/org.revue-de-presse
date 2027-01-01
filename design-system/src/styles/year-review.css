@@ -376,8 +376,15 @@
             position: static;
           }
         }
+        .rdp-topic-map__reading-hint,
+        .rdp-topic-map__reading-name {
+          grid-area: 1 / 1;
+        }
         .rdp-topic-map__reading-hint {
           opacity: 0.75;
+        }
+        .rdp-topic-map__reading-hint--behind {
+          visibility: hidden;
         }
         .rdp-topic-map__reading-name {
           font-weight: 700;

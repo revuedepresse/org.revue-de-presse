@@ -7,11 +7,16 @@
     data-test="reading"
     :aria-label="t('topic-map.reading', {}, locale)"
   >
-    <p v-if="!at" class="rdp-topic-map__reading-hint">
+    <!-- Still laid out behind a name: the panel keeps one height. -->
+    <p
+      v-if="!listing"
+      class="rdp-topic-map__reading-hint"
+      :class="{ 'rdp-topic-map__reading-hint--behind': at }"
+    >
       {{ t('topic-map.reading.hint', {}, locale) }}
     </p>
-    <template v-else>
-      <p class="rdp-topic-map__reading-name">
+    <template v-if="at">
+      <p :key="at.name" class="rdp-topic-map__reading-name">
         <SourceName v-if="press" :handle="press" />
         <a
           v-else-if="holderPage"
