@@ -34,7 +34,7 @@ import { publishedFeedSources } from '../../utils/feeds';
 import { PUBLISHER_LISTS, type PublisherListId } from '../../utils/publisher-lists';
 import { YEAR_REVIEWS } from '../../utils/year-reviews';
 import { yearReviewMarkdownPathFor } from '../../utils/addresses';
-import type { Opened } from '../../utils/opened-in-address';
+import { KINDS, type Opened } from '../../utils/opened-in-address';
 import { REVIEW_WORDS, reviewAddressPath } from '../../utils/review-path';
 
 type Wording = {
@@ -60,9 +60,10 @@ const viewGrammar = (locale: Locale, said: Wording): string[] => {
   const review = `${editionRoot(locale)}/${segmentsFor(locale).review}{${said.year}}`;
   const list = lists.length > 1 ? `[/{${said.list}}]` : '';
   const month = `{${said.year}-MM}`;
-  const named = Object.entries(said.names).map(
-    ([kind, name]) => `\`/${kinds[kind as Opened['kind']]}/{${name}}\``,
-  );
+  const named = KINDS.flatMap((kind) => {
+    const name = said.names[kind];
+    return name === undefined ? [] : [`\`/${kinds[kind]}/{${name}}\``];
+  });
   const first = lists[0]!.id;
   const example = reviewAddressPath({
     year: YEAR_REVIEWS.filter((entry) => entry.lists.includes(first)).at(-1)!.year,

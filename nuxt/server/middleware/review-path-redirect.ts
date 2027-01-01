@@ -6,7 +6,7 @@
 // take precedence over the Nuxt pages.
 
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
-import { DEFAULT_LOCALE, localeForList, type PublisherListId } from '@revue-de-presse/addresses';
+import { DEFAULT_LOCALE, listsForLocale, localeForList, type PublisherListId } from '@revue-de-presse/addresses';
 import type { Opened } from '../../utils/opened-in-address';
 import {
   heldBy,
@@ -49,7 +49,7 @@ export const holdingsFrom = (
 ): ReviewHoldings => {
   const locale = localeForList(list);
   const held = (maps?.lists ?? [])
-    .filter((entry) => localeForList(entry.list as PublisherListId) === locale)
+    .filter((entry) => listsForLocale(locale).some((one) => one.id === entry.list))
     .map((entry) => heldBy({ lists: [entry] }));
 
   return {
@@ -112,7 +112,7 @@ export const reviewPathAnswerFor = async (
 export default defineEventHandler(async (event) => {
   const answer = await reviewPathAnswerFor(
     requestPathFor(event),
-    getQuery(event) as Record<string, unknown>,
+    getQuery(event),
     async (list) => holdingsFrom(list, await readTopicMap(), await readTwoPresses(list)),
   );
   if (answer === undefined) return;

@@ -6,7 +6,7 @@ import TopicMapPlot from '@design-system/components/TopicMapPlot.vue';
 import TopicMapTable from '@design-system/components/TopicMapTable.vue';
 import ChoiceBar from '@design-system/components/ChoiceBar.vue';
 import { t } from '@design-system/utils/i18n';
-import { reviewLabelOf, type PublisherListId } from '~/utils/publisher-lists';
+import { reviewLabelOf } from '~/utils/publisher-lists';
 import { listOfReviewAt } from '~/utils/year-review-read';
 import { listsOfferedOnReview } from '~/utils/year-review-editions';
 import { yearReviewFromParam } from '~/utils/year-reviews';
@@ -190,7 +190,8 @@ const listChoices = listsOfferedOnReview(chosenList.value).map((id) => ({
   short: t(`topic-map.list.${id}.short`),
 }));
 const chooseList = (id: string): void => {
-  go({ list: id as PublisherListId });
+  const list = listsOfferedOnReview(chosenList.value).find((offered) => offered === id);
+  if (list !== undefined) go({ list });
 };
 
 // An address that names something open opens it, once the map it refers to

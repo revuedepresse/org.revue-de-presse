@@ -5,12 +5,11 @@ import frenchPresses from '../assets/revue-de-l-annee/two-presses.json';
 import usPresses from '../assets/revue-de-l-annee/two-presses.us.json';
 import { inSiteVocabulary } from '../../utils/artifact-vocabulary';
 import type { PublisherListId } from '../../utils/publisher-lists';
-import type { TopicMapArtifact } from '../../utils/topic-map-artifact';
-import { mergeTopicMaps } from '../../utils/topic-map-merge';
 import { holdingsFrom, reviewPathAnswerFor } from './review-path-redirect';
 
-const mapOf = (artifact: unknown) => inSiteVocabulary(artifact as TopicMapArtifact);
-const maps = mergeTopicMaps(mapOf(frenchMap), mapOf(usMap));
+const maps = {
+  lists: [...inSiteVocabulary(frenchMap).lists, ...inSiteVocabulary(usMap).lists],
+};
 const holdings = async (list: PublisherListId) =>
   holdingsFrom(list, maps, list === 'us' ? usPresses : frenchPresses);
 

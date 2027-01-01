@@ -4,7 +4,7 @@ import type { Grain } from '~/utils/review-path';
 import TwoPresses from '@design-system/components/TwoPresses.vue';
 import type { TwoPressesArtifact } from '~/utils/two-presses-artifact';
 import { twoPressesViewModel } from '~/utils/two-presses-view-model';
-import { READINGS, type Reading } from '~/utils/year-readings';
+import { READINGS, readingFromQuery, type Reading } from '~/utils/year-readings';
 import { YEAR_REVIEW_YEARS, yearReviewFromParam } from '~/utils/year-reviews';
 
 // Served with the figures of every period and the quotes of the one on
@@ -67,7 +67,7 @@ const model = computed(() =>
 
 const reading = computed<Reading>(() => address.value?.tab ?? READINGS[0]);
 
-const read = (tab: string): void => go({ tab: tab as Reading });
+const read = (tab: string): void => go({ tab: readingFromQuery(tab) });
 
 // The year is chosen once for the whole review: it lives in the address, so
 // the tab and the list a reader is on travel with it.

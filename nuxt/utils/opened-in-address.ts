@@ -6,7 +6,7 @@
  */
 export type Opened = { kind: 'sujet' | 'presse' | 'detenteur'; name: string };
 
-const KINDS = ['sujet', 'presse', 'detenteur'] as const;
+export const KINDS = ['sujet', 'presse', 'detenteur'] as const;
 
 /** What to put in the address for what is open; nothing, when nothing is. */
 export const addressOfOpened = (

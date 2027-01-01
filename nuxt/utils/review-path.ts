@@ -12,7 +12,7 @@ import {
   type Locale,
 } from '@revue-de-presse/addresses';
 import { splitEdition, yearReviewHtmlPathFor, type YearReviewVariant } from './addresses';
-import type { Opened } from './opened-in-address';
+import { KINDS, type Opened } from './opened-in-address';
 import { periodFromQuery } from './timeline-address';
 import { READINGS, type Reading } from './year-readings';
 
@@ -49,8 +49,13 @@ export const REVIEW_WORDS: Record<Locale, Words> = {
   },
 };
 
-const named = <K extends string>(words: Record<K, string>, segment: string | undefined): K | undefined =>
-  (Object.keys(words) as K[]).find((key) => words[key] === segment);
+const GRAINS: readonly Grain[] = ['semaine', 'mois'];
+
+const named = <K extends string>(
+  keys: readonly K[],
+  words: Record<K, string>,
+  segment: string | undefined,
+): K | undefined => keys.find((key) => words[key] === segment);
 
 export const grainOfKey = (key: string): Grain => (key.length === 7 ? 'mois' : 'semaine');
 
@@ -108,12 +113,12 @@ export const parseReviewPath = (path: string): ReviewAddress | undefined => {
     segments.shift();
   }
 
-  const tab = named(words.tabs, segments[0]);
+  const tab = named(READINGS, words.tabs, segments[0]);
   if (tab === undefined) return segments.length === 0 ? address : undefined;
   address.tab = tab;
   segments.shift();
 
-  const grain = named(words.grains, segments[0]);
+  const grain = named(GRAINS, words.grains, segments[0]);
   if (grain !== undefined) {
     segments.shift();
     const key = periodFromQuery(segments[0]);
@@ -128,7 +133,7 @@ export const parseReviewPath = (path: string): ReviewAddress | undefined => {
     }
   }
 
-  const kind = named(words.kinds, segments[0]);
+  const kind = named(KINDS, words.kinds, segments[0]);
   if (kind !== undefined) {
     const name = segments[1];
     if (name === undefined) return undefined;
