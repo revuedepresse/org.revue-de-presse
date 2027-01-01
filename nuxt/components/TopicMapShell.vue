@@ -74,6 +74,8 @@ const { data: topics, status: topicsStatus } = await useFetch<TopicMapArtifact |
   },
 );
 
+useReviewReading(topics);
+
 const held = useReviewHeld();
 watch(
   topics,
