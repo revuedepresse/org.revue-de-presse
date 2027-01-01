@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetOf, issueFrom, ISSUE_TEXT_LIMIT, readerIssue, worthSaying, type Issue } from './issue-report';
+import { budgetOf, issueFrom, ISSUE_TEXT_LIMIT, patternOf, readerIssue, worthSaying, type Issue } from './issue-report';
 
 const seen = {
   at: '2026-12-26T10:00:00.000Z',
@@ -111,12 +111,14 @@ describe('what is kept of a fault a reader met', () => {
 });
 
 describe('what a reader’s page sends', () => {
-  it('is each fault once, and five at most', () => {
+  it('is each pattern once, and five at most', () => {
     const isWorthSaying = worthSaying();
     expect(isWorthSaying(met())).toBe(true);
     expect(isWorthSaying(met())).toBe(false);
-    const sent = Array.from({ length: 50 }, (_, at) => isWorthSaying(met({ message: `fault ${at}` })));
-    expect(sent.filter(Boolean)).toHaveLength(4);
+    expect(isWorthSaying(met({ message: 'post 1' }))).toBe(true);
+    expect(isWorthSaying(met({ message: 'post 2' }))).toBe(false);
+    const sent = Array.from({ length: 50 }, (_, at) => isWorthSaying(met({ message: `fault ${'z'.repeat(at)}` })));
+    expect(sent.filter(Boolean)).toHaveLength(3);
   });
 
   it.each([
@@ -129,15 +131,52 @@ describe('what a reader’s page sends', () => {
   });
 });
 
+describe('the pattern of a fault', () => {
+  const of = (message: string, name = 'Error'): string => patternOf({ name, message });
+
+  it.each([
+    ['numbers', 'Failed to load post 123', 'Failed to load post 4,567.8'],
+    ['addresses', 'GET https://a.org/x/1 failed', 'GET https://b.org/y failed'],
+    ['script files', 'no module /_nuxt/Bx3f.js', 'no module /_nuxt/Zk_a-9.js'],
+    ['quoted values', "No list named 'fr'", "No list named 'us'"],
+    ['identifiers', 'no 0b8f1c9e-aaaa-4bbb-8ccc-123456789abc', 'no abcdefab-1234-4bbb-8ccc-abcdefabcdef'],
+    ['record keys', 'no record 3lbcwg7qq3z2h', 'no record 3mymhj5akx32w'],
+  ])('is the same whatever the %s', (_what, one, other) => {
+    expect(of(one)).toBe(of(other));
+  });
+
+  it('tells apart other messages and other types', () => {
+    expect(of("Can't read, won't write")).toBe("Error: Can't read, won't write");
+    expect(of('a')).not.toBe(of('b'));
+    expect(of('a', 'TypeError')).not.toBe(of('a', 'RangeError'));
+  });
+
+  it('takes no time on a message made to slow it down', () => {
+    const began = performance.now();
+    for (const piece of ['"', "'", '`', 'a', '1', '1.', 'a-', 'http://', '/_nuxt/', '«', ' ', 'abcdef12-']) {
+      of(piece.repeat(ISSUE_TEXT_LIMIT));
+    }
+    expect(performance.now() - began).toBeLessThan(500);
+  });
+});
+
 describe('a budget', () => {
-  it('keeps so many, says once that it is spent, and opens again', () => {
-    const mayKeep = budgetOf(2, 1_000);
-    expect([0, 1, 2, 3, 1_000].map((now) => mayKeep(now))).toEqual([
-      { kept: true, last: false },
-      { kept: true, last: false },
-      { kept: false, last: true },
-      { kept: false, last: false },
-      { kept: true, last: false },
+  const budget = () => budgetOf({ most: 3, each: 2, stretch: 1_000 });
+
+  it('keeps so many of one pattern, and leaves the rest to others', () => {
+    const { take } = budget();
+    expect([take('a', 0), take('a', 1), take('a', 2), take('b', 3), take('c', 4)]).toEqual([
+      'kept',
+      'kept',
+      'refused',
+      'last',
+      'refused',
     ]);
+  });
+
+  it('says when it is spent, and opens again', () => {
+    const { take, isSpent } = budget();
+    ['a', 'b', 'c'].forEach((pattern) => take(pattern, 0));
+    expect([isSpent(999), isSpent(1_000), take('a', 1_001)]).toEqual([true, false, 'kept']);
   });
 });

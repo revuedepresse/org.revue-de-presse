@@ -93,12 +93,26 @@ describe('a fault a reader met', () => {
   it('is kept in the server’s log, and asks nothing of the API', async () => {
     await report();
     expect(written.error.mock.calls).toEqual([
-      [{ pageError: { kind: 'error', message: 'x', path: '/live', agent: 'a', viewport: '1×1' } }, 'page error'],
+      [{ pageError: { fingerprint: expect.stringMatching(/^[0-9a-f]{12}$/), kind: 'error', message: 'x', path: '/live', agent: 'a', viewport: '1×1' } }, 'page error'],
     ]);
     expect($fetch).not.toHaveBeenCalled();
   });
 
-  it('is kept thirty times a minute, and the drop is said once', async () => {
+  it('is kept three times a minute, whatever number it holds', async () => {
+    for (let at = 0; at < 10; at += 1) {
+      body = { kind: 'error', message: `post ${at}`, page: 'https://example.org/', agent: 'a', viewport: '1×1' };
+      await report().catch(() => undefined);
+    }
+    expect(written.error).toHaveBeenCalledTimes(3);
+    expect(new Set(written.error.mock.calls.map(([said]) => said.pageError.fingerprint)).size).toBe(1);
+  });
+
+  it('is kept thirty times a minute in all, and the limit is said once', async () => {
+    let asked = 0;
+    vi.stubGlobal('readBody', async () => {
+      asked += 1;
+      return { kind: 'error', message: 'z'.repeat(asked), page: 'https://example.org/', agent: 'a', viewport: '1×1' };
+    });
     const sent = await Promise.allSettled(Array.from({ length: 200 }, () => report()));
     expect(sent.filter(({ status }) => status === 'fulfilled')).toHaveLength(30);
     expect(written.error).toHaveBeenCalledTimes(30);

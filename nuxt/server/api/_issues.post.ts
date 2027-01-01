@@ -5,6 +5,7 @@
 // log and nowhere else: nothing here calls the API or waits on anything.
 // Where neither is set, the route is not there.
 
+import { createHash } from 'node:crypto';
 import { appendFile, stat } from 'node:fs/promises';
 import {
   FROM_READERS,
@@ -12,12 +13,16 @@ import {
   MOST_REPORTED,
   budgetOf,
   issueReceived,
+  patternOf,
   readerIssue,
 } from '../../utils/issue-report';
 import { logger } from '../utils/logger';
 import { askedFromOurPages } from '../utils/same-origin';
 
-const mayKeep = budgetOf(30, 60_000);
+const budget = budgetOf({ most: 30, each: 3, stretch: 60_000 });
+
+const fingerprintOf = (pattern: string): string =>
+  createHash('sha256').update(pattern).digest('hex').slice(0, 12);
 
 const sizeOf = async (path: string): Promise<number> => {
   try {
@@ -50,9 +55,9 @@ export default defineEventHandler(async (event) => {
     if (!/^application\/json\b/i.test(getHeader(event, 'content-type') ?? '')) {
       throw createError({ statusCode: 415, statusMessage: 'JSON expected' });
     }
-    const { kept, last } = mayKeep(Date.now());
-    if (last) logger.warn('page errors over budget, the rest of this minute is dropped');
-    if (!kept) throw createError({ statusCode: 429, statusMessage: 'Too many reports' });
+    if (budget.isSpent(Date.now())) {
+      throw createError({ statusCode: 429, statusMessage: 'Too many reports' });
+    }
   }
 
   const issue = issueReceived(await readBody<unknown>(event));
@@ -65,7 +70,13 @@ export default defineEventHandler(async (event) => {
     if (pageError === undefined) {
       throw createError({ statusCode: 400, statusMessage: 'Report expected' });
     }
-    logger.error({ pageError }, 'page error');
+    const fingerprint = fingerprintOf(patternOf(pageError));
+    const taken = budget.take(fingerprint, Date.now());
+    if (taken === 'refused') {
+      throw createError({ statusCode: 429, statusMessage: 'Too many reports' });
+    }
+    logger.error({ pageError: { fingerprint, ...pageError } }, 'page error');
+    if (taken === 'last') logger.warn('page errors at their limit, more this minute are dropped');
     setResponseStatus(event, 204);
     return null;
   }
