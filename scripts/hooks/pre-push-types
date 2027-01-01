@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+//
+// Refuses a push that adds an `as`, an `any` or an `unknown`.
+//
+//   scripts/hooks/pre-push-types [base]    base defaults to origin/main
+//
+// The commit is compared with where it left its base: what was there before
+// is not its fault, and moving it is not adding to it. Exits 0 when none of
+// the three has grown or there is no base here, 1 when one has, 2 when a file
+// or the history between the two could not be read.
+
+const { execFileSync } = require('node:child_process');
+const { createRequire } = require('node:module');
+const { join } = require('node:path');
+const { typeKeywordsIn } = require('./pre-push-type-keywords.cjs');
+
+const git = (...args) =>
+  execFileSync('git', args, { encoding: 'utf8', maxBuffer: 2 ** 28, stdio: ['ignore', 'pipe', 'pipe'] });
+
+const giveUp = (why) => {
+  console.error(`\n✘ the types could not be checked: ${why}`);
+  process.exit(2);
+};
+
+const OURS = /\.(?:ts|tsx|mts|cts|vue)$/;
+const GENERATED = /^\.dagger\/sdk\/|\.generated\.ts$/;
+
+const base = process.argv[2] ?? 'origin/main';
+try {
+  git('rev-parse', '--verify', '--quiet', `${base}^{commit}`);
+} catch {
+  console.log(`  note: no ${base} here to compare with; going on`);
+  process.exit(0);
+}
+
+let from;
+try {
+  from = git('merge-base', base, 'HEAD').trim();
+} catch {
+  giveUp(`no common commit with ${base}`);
+}
+
+const files = (kinds) =>
+  git('diff', '-z', '--no-renames', '--name-only', `--diff-filter=${kinds}`, from, 'HEAD')
+    .split('\0')
+    .filter((file) => OURS.test(file) && !GENERATED.test(file));
+
+const before = files('MD');
+const after = files('AM');
+if (after.length === 0) process.exit(0);
+
+let compiler;
+try {
+  compiler = createRequire(join(__dirname, '../../design-system/package.json'))('vue/compiler-sfc');
+} catch {
+  giveUp('run `pnpm install --frozen-lockfile` in design-system first');
+}
+
+const usesAt = (commit, list) =>
+  list.flatMap((file) => {
+    try {
+      return typeKeywordsIn(git('show', `${commit}:${file}`), file, compiler).map((use) => ({ ...use, file }));
+    } catch (wrong) {
+      return giveUp(`${file} at ${commit.slice(0, 7)}: ${wrong.message}`);
+    }
+  });
+
+const old = usesAt(from, before);
+const now = usesAt('HEAD', after);
+
+let refused = false;
+for (const keyword of ['as', 'any', 'unknown']) {
+  const had = old.filter((use) => use.keyword === keyword);
+  const has = now.filter((use) => use.keyword === keyword);
+  const grown = has.length - had.length;
+  if (grown <= 0) continue;
+
+  refused = true;
+  const left = had.map((use) => use.text);
+  const added = has.filter(({ text }) => {
+    const at = left.indexOf(text);
+    if (at === -1) return true;
+    left.splice(at, 1);
+    return false;
+  });
+
+  console.error(`\n✘ \`${keyword}\` — ${grown} more than ${base}:`);
+  for (const { file, line, text } of added) console.error(`    ${file}:${line}  ${text}`);
+}
+
+if (refused) {
+  console.error('\nProve the type instead: a guard, an instanceof, or the type it really has.');
+  process.exit(1);
+}
