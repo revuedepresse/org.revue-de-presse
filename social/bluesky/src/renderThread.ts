@@ -68,21 +68,41 @@ function findMentions(text: string): MentionRange[] {
 // whitespace / `(`, greedy up to the next whitespace.
 const URL_REGEX = /(^|[\s(])(https?:\/\/\S+)/g;
 
-function findLinks(text: string): LinkRange[] {
-  const out: LinkRange[] = [];
+// An address that ends this way was shortened by whoever wrote it down.
+const CUT_ADDRESS = /(?:…|\.{3})[.,;:!?)]*$/u;
+
+function findLinks(text: string): { start: number; uri: string }[] {
+  const out: { start: number; uri: string }[] = [];
   for (const m of text.matchAll(URL_REGEX)) {
     const lead = m[1] ?? '';
-    let uri = m[2];
+    if (CUT_ADDRESS.test(m[2])) continue;
     // Trim trailing sentence punctuation that doesn't belong to the URL,
     // and a closing `)` that has no matching `(` inside the URI.
-    uri = uri.replace(/[.,;:!?]+$/u, '');
+    let uri = m[2].replace(/[.,;:!?]+$/u, '');
     if (uri.endsWith(')') && !uri.includes('(')) uri = uri.slice(0, -1);
     if (uri.length === 0) continue;
-    const startCharIdx = (m.index ?? 0) + lead.length;
-    const byteStart = Buffer.byteLength(text.slice(0, startCharIdx), 'utf8');
-    // URLs are ASCII (percent-encoded for non-ASCII), so byte length === char length.
-    const byteEnd = byteStart + uri.length;
-    out.push({ uri, byteStart, byteEnd });
+    out.push({ uri, start: (m.index ?? 0) + lead.length });
+  }
+  return out;
+}
+
+const WHOLE_HOST = /^https?:\/\/[^/?#]+[/?#]/;
+
+/**
+ * The links of `fullText` as `text` shows them, `text` being `fullText` or what
+ * `truncateGraphemes` left of it. An address cut short still leads to the whole
+ * one, as long as its host can be read.
+ */
+export function linksShownIn(text: string, fullText: string): LinkRange[] {
+  const kept = text === fullText ? text : text.replace(/…$/u, '');
+  const out: LinkRange[] = [];
+  for (const { start, uri } of findLinks(fullText)) {
+    const shown = kept.slice(start, start + uri.length);
+    const isCut = shown !== uri;
+    if (isCut && !WHOLE_HOST.test(shown)) continue;
+    const byteStart = Buffer.byteLength(text.slice(0, start), 'utf8');
+    const label = isCut ? `${shown}…` : shown;
+    out.push({ uri, byteStart, byteEnd: byteStart + Buffer.byteLength(label, 'utf8') });
   }
   return out;
 }
@@ -143,17 +163,17 @@ function buildReply(rank: number, h: Highlight): Reply {
   const mention = `@${handle}`;
   const cleanSnippet = cleanText(h.text).replace(/\s+/g, ' ').trim();
 
-  let text: string;
-  if (cleanSnippet.length === 0) {
-    text = `${prefix}${mention}`;
-  } else {
+  let text = `${prefix}${mention}`;
+  let fullText = text;
+  if (cleanSnippet.length > 0) {
     const head = `${prefix}${mention} — `;
     const headLen = graphemeLength(head);
     const snippetBudget = MAX_GRAPHEMES - headLen;
     const snippet = truncateGraphemes(cleanSnippet, snippetBudget);
     text = `${head}${snippet}`;
+    fullText = `${head}${cleanSnippet}`;
   }
-  return { text, handle, embedUri: h.url, mentions: findMentions(text), links: findLinks(text) };
+  return { text, fullText, handle, embedUri: h.url, mentions: findMentions(text), links: linksShownIn(text, fullText) };
 }
 
 export function renderThread(

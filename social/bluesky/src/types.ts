@@ -19,6 +19,8 @@ export type MentionRange = { handle: string; byteStart: number; byteEnd: number 
 
 export type Reply = {
   text: string;
+  /** The same reply before it was shortened to fit. */
+  fullText: string;
   handle: string;
   embedUri: string;
   mentions: MentionRange[];
