@@ -191,6 +191,12 @@ export const TIKTOK_ACCOUNTS: Record<string, TikTokAccount> = {
     evidence: 'https://www.tiktok.com/@nytimes',
     confirmedOn: '2026-12-30',
   },
+  'wired.com': {
+    username: 'wired',
+    verified: true,
+    evidence: 'https://www.wired.com/',
+    confirmedOn: '2027-01-01',
+  },
   'reporterre.net': {
     username: 'reporterre_media',
     verified: true,

@@ -33,11 +33,12 @@ describe('mentionFor', () => {
       .filter(([, a]) => a.verified)
       .map(([handle]) => handle);
 
-    expect(tagged).toHaveLength(28);
+    expect(tagged).toHaveLength(29);
     expect(tagged).toContain('mediapart.fr');
     expect(tagged).toContain('vert.eco');
     expect(tagged).toContain('npr.org');
     expect(tagged).toContain('nytimes.com');
+    expect(tagged).toContain('wired.com');
     expect(tagged).toContain('reporterre.net');
     expect(tagged).toContain('alternatives-economiques.fr');
   });
