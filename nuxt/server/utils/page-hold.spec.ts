@@ -21,6 +21,26 @@ describe('how long the edge keeps a page', () => {
     expect(hold({ reading: { day: '2026-12-31', complete: true } })).toContain('stale-while-revalidate=0');
   });
 
+  it.each([
+    ['/fr-FR/2026-12-30/actualites-du-mercredi-30-decembre-2026', '2026-12-30'],
+    ['/fr-FR/2026-12-30/actualites-du-mercredi-30-decembre-2026/coop-medias?x=1', '2026-12-30'],
+    ['/fr-FR/revue-de-l-annee-2025/carte', '2025-12-31'],
+    ['/en-US/year-in-review-2025', '2025-12-31'],
+  ])('answers with %s long after midnight, its day being closed', (path, day) => {
+    expect(hold({ path, reading: { day, complete: true } })).toBe(
+      'public, durable, s-maxage=21600, stale-while-revalidate=2592000',
+    );
+  });
+
+  it('keeps a day or a year still running no longer than before', () => {
+    const now = Date.parse('2026-12-31T18:00:00.000Z');
+    for (const path of ['/fr-FR/2026-12-31/actualites-du-jeudi-31-decembre-2026', '/fr-FR/revue-de-l-annee-2026']) {
+      expect(hold({ path, reading: { day: '2026-12-31', complete: true } }, now), path).toBe(
+        'public, durable, s-maxage=900, stale-while-revalidate=0',
+      );
+    }
+  });
+
   it('keeps a page that shows no day', () => {
     expect(hold({ path: '/fr-FR/mentions-legales', reading: undefined })).toContain('s-maxage=900');
   });

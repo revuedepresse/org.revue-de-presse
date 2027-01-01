@@ -62,6 +62,15 @@ const emptyMessageKey = computed(() => route.meta.emptyMessageKey);
 // llms.txt already use.
 const homeDay = useState('home-day', () => yesterdayYmd());
 
+// A page kept at the edge may have been rendered some days ago. Its own day is
+// still right; the calendar's today is not. Once the page is ready, since the
+// first render has to match and a reading asked for before then is answered
+// from the page itself; never on a page that shows that day.
+onNuxtReady(() => {
+  const latest = yesterdayYmd('UTC');
+  if (latest > homeDay.value && !isEditionHome(route.path) && !isLive.value) homeDay.value = latest;
+});
+
 // The site's current day, derived from the same pinned value as the day `/`
 // shows, so the two can never drift apart across a midnight.
 const siteToday = computed(() => {
