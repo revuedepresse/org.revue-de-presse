@@ -160,6 +160,19 @@ describe('the holders, read and opened without a pointer', () => {
       },
     });
 
+  it('says where a holder funds a title rather than owns it', () => {
+    const funding = [
+      { ...holders[0]!, holds: [{ what: 'between', tie: 'finance' as const }] },
+      { ...holders[0]!, id: 'between', label: 'Between', holds: [{ what: 'a.fr', share: 99 }] },
+    ];
+    const said = mount(TopicMapTable, {
+      props: { figureId: 'carte', caption: 'Les mots-clefs', years: [2025, 2026], rows, holders: funding, ties },
+    }).findAll('[data-test="holder-row"]');
+
+    expect(said.find((row) => row.text().includes('Someone'))!.text()).toContain('a.fr (financement)');
+    expect(said.find((row) => row.text().includes('Between'))!.text()).not.toContain('financement');
+  });
+
   it('lists each holder with its nature in words and its titles', () => {
     const row = held().find('[data-test="holder-row"]');
 

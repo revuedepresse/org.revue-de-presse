@@ -1245,6 +1245,21 @@ describe('TopicMap — crediting where the holdings were read', () => {
     expect(credit.text()).toContain('2024');
   });
 
+  it('credits an older source apart, for the holders it vouches for', () => {
+    const newer = { ...holders[0]!, id: 'newer', label: 'Newer', source: 'https://example.org/map', asOf: '2027-01-01' };
+    const credits = mount(TopicMapPlot, {
+      props: { ...props, holders: [...holders, newer] },
+    }).findAll('[data-test="holding-credit"]');
+
+    expect(credits.map((one) => one.find('a').attributes('href'))).toEqual([
+      'https://example.org/map',
+      'https://github.com/mdiplo/Medias_francais',
+    ]);
+    expect(credits[0]!.text()).toContain('2027');
+    expect(credits[1]!.text()).toContain('Someone');
+    expect(credits[1]!.text()).toContain('2024');
+  });
+
   it('credits nothing where no holding is recorded', () => {
     expect(
       mount(TopicMapPlot, { props }).find('[data-test="holding-credit"]').exists(),

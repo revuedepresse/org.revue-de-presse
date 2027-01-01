@@ -60,6 +60,21 @@ describe('a keyword since given a better word', () => {
   });
 });
 
+describe('a holder the map no longer records', () => {
+  it.each([
+    [`${FR}/carte/actionnaire/patrick-drahi`, `${FR}/carte`],
+    [`${FR}/carte/actionnaire/groupe-rossel`, `${FR}/carte/actionnaire/rossel-france`],
+    [`${FR}?onglet=carte&detenteur=madison-cox`, `${FR}/carte`],
+  ])('%s leads to %s, in one hop', async (was, is) => {
+    expect(await answer(was)).toEqual({ redirect: is });
+    expect(await answer(is)).toBeUndefined();
+  });
+
+  it('still answers missing for a holder never recorded', async () => {
+    expect(await answer(`${FR}/carte/actionnaire/personne-de-tel`)).toEqual({ missing: true });
+  });
+});
+
 describe('the addresses already shared', () => {
   it.each(SHARED)('%s', async (address, to) => {
     expect(await answer(address)).toEqual(to === undefined ? undefined : { redirect: to });

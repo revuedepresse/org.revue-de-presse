@@ -50,6 +50,25 @@ export const HOLDER_NAMES: Record<string, string> = {
   "xavier-niel": "Xavier Niel"
 };
 
+/**
+ * Holders a past edition of the map recorded and the present one does not:
+ * their addresses were published, so they lead to who stands in their place,
+ * or to the map where nobody does.
+ */
+export const FORMER_HOLDERS: Record<string, string | undefined> = {
+  'altice': undefined,
+  'berlys-media': undefined,
+  'credit-agricole': undefined,
+  'famille-lemoine': undefined,
+  'fonds-de-dotation-pour-une-presse-independante': undefined,
+  'groupe-rossel': 'rossel-france',
+  'groupe-rossel-la-voix': 'rossel-france',
+  'madison-cox': undefined,
+  'njj': undefined,
+  'patrick-drahi': undefined,
+  'republique-federale-d-allemagne': 'lander-de-republique-federale-d-allemagne',
+};
+
 /** Whether an id is one of the holders recorded. */
 export const isHolder = (id: string): boolean => Object.hasOwn(HOLDER_NAMES, id);
 

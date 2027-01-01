@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOLDER_NAMES, holderNameOf, isHolder } from './holder-names';
+import { FORMER_HOLDERS, HOLDER_NAMES, holderNameOf, isHolder } from './holder-names';
 
 const recorded = (): Record<string, string> =>
   Object.fromEntries(
@@ -27,6 +27,15 @@ describe('the names of the investors', () => {
   // An id the artifact has since dropped still has to read as something.
   it('falls back to the id when it names nobody recorded', () => {
     expect(holderNameOf('someone-not-recorded')).toBe('someone-not-recorded');
+  });
+});
+
+describe('the holders a past edition recorded', () => {
+  it('are recorded no more, and lead only to one that is', () => {
+    for (const [was, is] of Object.entries(FORMER_HOLDERS)) {
+      expect(isHolder(was)).toBe(false);
+      if (is !== undefined) expect(isHolder(is)).toBe(true);
+    }
   });
 });
 

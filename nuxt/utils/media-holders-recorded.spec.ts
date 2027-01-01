@@ -26,6 +26,18 @@ describe('the holdings recorded for the French press', () => {
     expect(() => holdersAsRead(recorded(), frenchHandles())).not.toThrow();
   });
 
+  it('dates each source one way, so no claim borrows the date of another', () => {
+    const dated = new Map<string, Set<string>>();
+    for (const { source, asOf } of recorded()) {
+      dated.set(source, (dated.get(source) ?? new Set()).add(asOf));
+    }
+
+    expect([...dated].map(([source, dates]) => [source, [...dates]])).toEqual([
+      ['https://www.monde-diplomatique.fr/cartes/PPA', ['2027-01-01']],
+      ['https://github.com/mdiplo/Medias_francais', ['2024-12-17']],
+    ]);
+  });
+
   it('reads as a list, so an empty record is a record and not a failure', () => {
     expect(Array.isArray(recorded())).toBe(true);
   });
