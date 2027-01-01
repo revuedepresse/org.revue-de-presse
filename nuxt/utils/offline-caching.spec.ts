@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
+import { sourcesOf } from '../../design-system/src/utils/sources';
+import { PUBLISHER_LIST_IDS } from './publisher-lists';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (path: string): string => readFileSync(join(here, '..', path), 'utf8');
 
 const worker = read('public/sw.js');
-const avatars = [...read('../design-system/src/utils/sources.ts').matchAll(/avatar:\s*'([^']+)'/g)].map(
-  (match) => match[1]!,
-);
+const avatars = PUBLISHER_LIST_IDS.flatMap((list) => sourcesOf(list).roster).map(({ avatar }) => avatar);
 
 describe('what the worker keeps of another origin', () => {
   it('has avatars to keep in the first place', () => {

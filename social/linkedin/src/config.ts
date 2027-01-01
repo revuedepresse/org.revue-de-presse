@@ -73,7 +73,7 @@ export function loadConfig(): Config {
       'fr-FR': process.env.POST_HASHTAG ?? '#RevueDePresse',
       'en-US': process.env.POST_HASHTAG_EN_US ?? '#PressReview',
     },
-    blueskyPublicApiUrl: process.env.BLUESKY_PUBLIC_API_URL ?? BLUESKY_PUBLIC_API,
+    blueskyPublicApiUrl: process.env.BLUESKY_PUBLIC_API_URL || BLUESKY_PUBLIC_API,
     publishLists: publishLists(process.env.LINKEDIN_PUBLISH_LISTS),
     newsletterUrls: {
       fr: process.env.NEWSLETTER_URL_FR ?? 'https://revue-de-presse.org/lettre-quotidienne',

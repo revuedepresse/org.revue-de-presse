@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { BLUESKY_ACCOUNT_HOST, BLUESKY_PUBLIC_API, PICTURE_HOST, VIDEO_HOST, isResizablePicture, pathOnHost, smallAvatar } from './bluesky-hosts';
-
-describe('the settings offered to the publishers', () => {
-  it.each([
-    ['bluesky', `BLUESKY_PDS_URL=${BLUESKY_ACCOUNT_HOST}`],
-    ['linkedin', `BLUESKY_PUBLIC_API_URL=${BLUESKY_PUBLIC_API}`],
-  ])('name the hosts stated here, for %s', (publisher, setting) => {
-    const offered = readFileSync(new URL(`../../../social/${publisher}/.env.local.dist`, import.meta.url), 'utf8');
-
-    expect(offered.split('\n')).toContain(setting);
-  });
-});
+import { PICTURE_HOST, VIDEO_HOST, isResizablePicture, pathOnHost, smallAvatar } from './bluesky-hosts';
 
 describe('the hosts pictures come from', () => {
   it('reads the path of an address on the host alone', () => {

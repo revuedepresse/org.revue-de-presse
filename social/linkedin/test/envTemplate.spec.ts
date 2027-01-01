@@ -2,6 +2,7 @@ import { zoneForPublisherList } from '@revue-de-presse/social-shared/publisherLo
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { BLUESKY_PUBLIC_API } from '@revue-de-presse/addresses/bluesky-hosts';
 
 // What the template promises a deployment: it names every setting and
 // chooses none of them. A value left in it is a value some fork publishes
@@ -23,14 +24,12 @@ function parseTemplate(text: string): Record<string, string> {
 
 const template = parseTemplate(readFileSync(TEMPLATE, 'utf8'));
 
-// What this module may state: LinkedIn's own API version, the network's
-// public AppView, two paths inside the module, and a log level. Everything
-// else belongs to whoever deploys it.
+// What this module may state: LinkedIn's own API version, two paths inside
+// the module, and a log level. Everything else belongs to whoever deploys it.
 const MAY_CARRY_A_VALUE = new Set([
   'LINKEDIN_VERSION',
   'LINKEDIN_TOKEN_FILE',
   'LINKEDIN_STATE_FILE',
-  'BLUESKY_PUBLIC_API_URL',
   'LOG_LEVEL',
 ]);
 
@@ -99,6 +98,7 @@ describe('.env.local.dist', () => {
     const { loadConfig } = await import('../src/config.ts');
     const cfg = loadConfig();
     expect(cfg.publishLists).toEqual(['fr']);
+    expect(cfg.blueskyPublicApiUrl).toBe(BLUESKY_PUBLIC_API);
     // Blank optionals drop their line rather than falling back to someone
     // else's newsletter, store listing or hashtag.
     expect(cfg.postHashtags['fr-FR']).toBe('');

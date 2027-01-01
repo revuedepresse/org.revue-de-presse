@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { BLUESKY_ACCOUNT_HOST } from '@revue-de-presse/addresses/bluesky-hosts';
 import { loadConfig, ConfigError } from '../src/config.ts';
 
 // What the template promises a deployment: it names every setting and
@@ -23,10 +24,9 @@ function parseTemplate(text: string): Record<string, string> {
 
 const template = parseTemplate(readFileSync(TEMPLATE, 'utf8'));
 
-// The three this module may state: the protocol's own PDS, and two paths
-// inside the module. Everything else belongs to whoever deploys it.
+// What this module may state: two paths inside the module, and a log level.
+// Everything else belongs to whoever deploys it.
 const MAY_CARRY_A_VALUE = new Set([
-  'BLUESKY_PDS_URL',
   'BLUESKY_SESSION_FILE',
   'BLUESKY_STATE_FILE',
   'LOG_LEVEL',
@@ -101,6 +101,7 @@ describe('.env.local.dist', () => {
     });
     const cfg = loadConfig();
     expect(cfg.publishLists).toEqual(['fr']);
+    expect(cfg.blueskyPdsUrl).toBe(BLUESKY_ACCOUNT_HOST);
     // Blank optionals drop their line rather than falling back to someone
     // else's newsletter, store listing or hashtag.
     expect(cfg.postHashtags['fr-FR']).toBe('');
