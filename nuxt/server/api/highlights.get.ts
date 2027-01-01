@@ -5,8 +5,9 @@ import {
   PUBLISHER_LIST_IDS,
   isKnownPublisherListId,
   publisherListFromKnownId,
-  uidForList, isDefaultList } from '../../utils/publisher-lists';
+} from '../../utils/publisher-lists';
 import { dayIsReal } from '../../utils/addresses';
+import { highlightsRequestUrl } from '@revue-de-presse/addresses';
 import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
 import { brieflyHeld } from '../utils/briefly-held';
@@ -130,22 +131,14 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const url = new URL('/api/highlights', config.apiBaseUrl as string);
-  url.searchParams.set('distinctSources', '1');
-  url.searchParams.set('includeRetweets', '0');
-  url.searchParams.set('excludeMedia', '1');
-  url.searchParams.set('startDate', startDate);
-  url.searchParams.set('endDate', endDate);
-  url.searchParams.set('itemsPerPage', '10');
-  // The French media are what the API ranks without being asked, so only the
-  // other lists are named — by uid, which is how the API is asked for a list.
-  const asked = list === undefined ? undefined : publisherListFromKnownId(list);
-  if (asked !== undefined && !isDefaultList(asked)) {
-    url.searchParams.set('list', uidForList(asked));
-  }
-  if (ranking !== undefined) {
-    url.searchParams.set('ranking', ranking);
-  }
+  const url = highlightsRequestUrl({
+    apiBaseUrl: config.apiBaseUrl,
+    from: startDate,
+    to: endDate,
+    list: list === undefined ? undefined : publisherListFromKnownId(list),
+    ranking,
+    limit: 10,
+  });
 
   const callOnce = async (token: string): Promise<Reading> => {
     let version: string | undefined;
