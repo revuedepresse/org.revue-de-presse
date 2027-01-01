@@ -38,7 +38,7 @@ const load = (
       },
     },
     caches: {
-      open: async () => ({ put: async () => undefined, keys: async () => pages, match: async (page: unknown) => page }),
+      open: async () => ({ put: async () => undefined, keys: async () => pages, match: async (page: { url: string }) => page }),
       match: async (request: { url: string } | string, options?: { ignoreSearch?: boolean }) => {
         const lookup = {
           url: typeof request === 'string' ? request : request.url,

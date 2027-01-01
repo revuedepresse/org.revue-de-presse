@@ -15,7 +15,7 @@ const holdings = async (list: PublisherListId) =>
 
 const answer = (address: string) => {
   const at = new URL(address, 'https://revue-de-presse.org');
-  const query: Record<string, unknown> = {};
+  const query: Record<string, string> = {};
   for (const [name, value] of at.searchParams) query[name] = value;
 
   return reviewPathAnswerFor(at.pathname, query, holdings);
