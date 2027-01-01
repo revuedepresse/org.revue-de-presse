@@ -230,8 +230,9 @@ export const TIKTOK_ACCOUNTS: Record<string, TikTokAccount> = {
   },
   'alternatives-economiques.fr': {
     username: 'alter_eco',
-    verified: false,
-    note: 'DO NOT TAG without a human check: handle does not match their X handle, their site could not be read, and "Alter Eco" is also a food brand',
+    verified: true,
+    evidence: 'https://www.alternatives-economiques.fr/',
+    confirmedOn: '2027-01-01',
   },
 
   'marsactu.fr': {

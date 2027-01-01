@@ -33,12 +33,13 @@ describe('mentionFor', () => {
       .filter(([, a]) => a.verified)
       .map(([handle]) => handle);
 
-    expect(tagged).toHaveLength(27);
+    expect(tagged).toHaveLength(28);
     expect(tagged).toContain('mediapart.fr');
     expect(tagged).toContain('vert.eco');
     expect(tagged).toContain('npr.org');
     expect(tagged).toContain('nytimes.com');
     expect(tagged).toContain('reporterre.net');
+    expect(tagged).toContain('alternatives-economiques.fr');
   });
 
   it('keeps the outlets nobody could find, so the gap is not re-searched', () => {
