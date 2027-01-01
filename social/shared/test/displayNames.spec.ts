@@ -34,6 +34,12 @@ describe('the outlets the publisher lists name', () => {
     expect(handleToDisplayName('blast-info.fr')).toBe('Blast le souffle de l’info');
   });
 
+  it('calls an outlet by its present name under the handle it used before', () => {
+    expect(handleToDisplayName('integrale.fr')).toBe('L’Intégrale');
+    expect(handleToDisplayName('lvslmedia.bsky.social')).toBe('L’Intégrale');
+    expect(handleToMatchingName('integrale.fr')).toBe('L’Intégrale');
+  });
+
   // Account vetting compares these with what a page or profile spells.
   it('leaves the name vetting matches on as it was', () => {
     expect(handleToMatchingName('alternatives-economiques.fr')).toBe('alternatives-economiques');

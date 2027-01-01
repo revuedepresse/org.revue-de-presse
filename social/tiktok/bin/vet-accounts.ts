@@ -48,6 +48,16 @@ function declaredRoster(): string[] {
   return [...members];
 }
 
+async function wholeRoster(client: RevueDePresseClient): Promise<string[]> {
+  const alreadyJudged: string[] = [];
+  for (const { platform } of DESCRIPTORS) {
+    alreadyJudged.push(...(await client.fetchVettedAccounts(platform)).map((a) => a.publisherHandle));
+  }
+  return [
+    ...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date(), PAGE_ITEMS_PER_PAGE)), ...alreadyJudged]),
+  ];
+}
+
 async function main(): Promise<number> {
   dotenvConfig({ path: resolve(import.meta.dirname, '..', '.env.local') });
   const env = loadEnv();
@@ -57,13 +67,8 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  const alreadyJudged: string[] = [];
-  for (const { platform } of DESCRIPTORS) {
-    alreadyJudged.push(...(await client.fetchVettedAccounts(platform)).map((a) => a.publisherHandle));
-  }
-  const handles = [
-    ...new Set([...declaredRoster(), ...(await rankedRoster(client, new Date(), PAGE_ITEMS_PER_PAGE)), ...alreadyJudged]),
-  ];
+  const named = process.argv.slice(2);
+  const handles = named.length > 0 ? [...new Set(named)] : await wholeRoster(client);
   logger.info({ publishers: handles.length, lists: PUBLISHER_LISTS.length }, 'roster assembled');
   const queue = [...handles];
   const judged = new Map<SocialPlatform, Judged[]>(DESCRIPTORS.map((d) => [d.platform, []]));

@@ -92,7 +92,8 @@ keeps naming all ten sources; only the tagging is narrowed.
 ## Vetting the accounts a caption may mention
 
 ```bash
-pnpm exec tsx bin/vet-tiktok-accounts.ts
+pnpm exec tsx bin/vet-accounts.ts              # every publisher
+pnpm exec tsx bin/vet-accounts.ts integrale.fr # only the publishers named
 ```
 
 An outlet is mentioned only where its own site declares the account. The

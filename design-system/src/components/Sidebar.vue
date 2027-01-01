@@ -35,6 +35,7 @@
     </template>
 
     <BannerAbout
+      :year="yearRange.max"
       :onLegalNoticeClick="(event) => onLegalNoticeClick?.()"
       :onTermsOfServiceClick="(event) => onTermsOfServiceClick?.()"
       :onContactClick="(event) => onContactClick?.()"

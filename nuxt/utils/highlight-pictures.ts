@@ -46,13 +46,14 @@ const shapeOf = (picture: ServedPicture): { width?: number; height?: number } =>
 };
 
 const RESIZABLE = `${CDN}/img/feed_thumbnail/`;
-const WIDTHS = [400, 600, 800];
+const WIDTHS = [400, 500, 600, 700, 800];
+const ENCODED = 'fm=avif&q=50';
 
 /** Smaller copies of a picture, made by the host's image service. */
 export const resizedCopies = (address: string): string | undefined =>
   address.startsWith(RESIZABLE)
     ? [
-        ...WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width} ${width}w`),
+        ...WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width}&${ENCODED} ${width}w`),
         `${address} 1000w`,
       ].join(', ')
     : undefined;

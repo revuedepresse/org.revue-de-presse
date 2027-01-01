@@ -38,6 +38,18 @@ pnpm test --project='*-desktop-*'   # desktop viewport only
 pnpm test --project='*-mobile-*'    # mobile viewport only
 ```
 
+Lighthouse, the engine behind PageSpeed Insights, on one page of each kind:
+
+```bash
+pnpm test --project='nuxt-mobile-perf' --grep '@each-kind' --workers=1
+```
+
+A push that changes what a page is made of runs exactly this, and is refused
+when a score is under its floor (`support/perf/budgets.ts`) or a page logs an
+error. The full reports are left in `reports/lighthouse-pushed/`. It measures
+the build being pushed; how real visitors fare, and how long the host lets a
+browser keep a file, only PageSpeed Insights can tell.
+
 Seed override for calendar traversal:
 
 ```bash

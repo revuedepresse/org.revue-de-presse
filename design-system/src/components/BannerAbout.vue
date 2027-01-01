@@ -182,8 +182,8 @@
 </template>
 
 <script setup lang="ts">
-import googlePlayBadge from "../images/google-play-badge.png?no-inline";
-import netlifyMark from "../images/netlify-mark.png?no-inline";
+import googlePlayBadge from "../images/google-play-badge.webp?no-inline";
+import netlifyMark from "../images/netlify-mark.webp?no-inline";
 import { computed } from "vue";
 
 import { t } from "../utils/i18n";
@@ -199,6 +199,8 @@ type BannerAboutProps = {
   yearReviewHref?: string;
   yearReviewLabel?: string;
   sitemapHref?: string;
+  /** The site's year, which the reader's clock may not agree with. */
+  year?: number;
   subscribeHref?: string;
   newsletterHref?: string;
   // The US edition follows one list, so the pitch names that letter rather
@@ -218,9 +220,7 @@ type BannerAboutProps = {
 
 const props = defineProps<BannerAboutProps>();
 
-const year = computed(() => {
-  return new Date().getFullYear();
-});
+const year = computed(() => props.year ?? new Date().getFullYear());
 
 function handleLegalClick(event: MouseEvent) {
   if (props.onLegalNoticeClick) {

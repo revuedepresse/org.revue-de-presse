@@ -240,6 +240,7 @@
           ></NewsletterPage>
         </template>
         <BannerAbout
+          :year="yearRange.max"
           v-if="!desktop"
           :onLegalNoticeClick="(event) => goTo('legal')"
           :onTermsOfServiceClick="(event) => goTo('terms')"

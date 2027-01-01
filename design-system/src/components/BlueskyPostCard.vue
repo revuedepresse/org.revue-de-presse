@@ -154,7 +154,7 @@ const keepWhole = (src: string) => { unresized.value.add(src); };
 const pictureSizes = computed(() =>
   (props.post.illustrations?.length ?? 0) > 1
     ? '(min-width: 40rem) 270px, 45vw'
-    : '(min-width: 40rem) 540px, 90vw',
+    : '(min-width: 40rem) 540px, calc(100vw - 68px)',
 );
 
 // The edition's zone until the card is mounted, then the reader's own: the
