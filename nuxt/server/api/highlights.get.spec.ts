@@ -105,6 +105,67 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     expect(event.__headers['cache-control']).toContain('max-age=900');
   });
 
+  it('lets every edge location share a reading, so each does not reach upstream', async () => {
+    serverGlobals.$fetch = vi.fn(async () => makeHydraBody([{ screenName: 'a', text: 'hi' }]));
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'test-bearer'),
+      refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+    }));
+    const handler = (await import('./highlights.get')).default;
+    const today = new Date().toISOString().slice(0, 10);
+    for (const day of ['2025-05-01', today]) {
+      const event = makeEvent({ startDate: day, endDate: day });
+      await handing(handler, event);
+      expect(event.__headers['netlify-cdn-cache-control']).toMatch(/, durable$/);
+      expect(event.__headers['cache-control']).not.toContain('durable');
+    }
+  });
+
+  it('asks upstream once for the readers of the same minute, and again after it', async () => {
+    vi.useFakeTimers();
+    try {
+      const upstream = vi.fn(async () => makeHydraBody([{ screenName: 'a', text: 'hi' }]));
+      serverGlobals.$fetch = upstream;
+      vi.doMock('../utils/apiToken', () => ({
+        getApiToken: vi.fn(async () => 'test-bearer'),
+        refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+      }));
+      const handler = (await import('./highlights.get')).default;
+      const read = (list?: string) =>
+        handingBody(handler, makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', ...(list ? { list } : {}) }));
+
+      const [one, other] = await Promise.all([read(), read()]);
+      expect(upstream).toHaveBeenCalledTimes(1);
+      expect(other).toEqual(one);
+
+      await read('coop-medias');
+      expect(upstream).toHaveBeenCalledTimes(2);
+
+      vi.advanceTimersByTime(60_001);
+      await read();
+      expect(upstream).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not hold a failure', async () => {
+    const upstream = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('Too many'), { statusCode: 429 }))
+      .mockResolvedValue(makeHydraBody([{ screenName: 'a', text: 'hi' }]));
+    serverGlobals.$fetch = upstream;
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'test-bearer'),
+      refreshApiToken: vi.fn(async () => 'fresh-bearer'),
+    }));
+    const handler = (await import('./highlights.get')).default;
+    const query = { startDate: '2026-05-01', endDate: '2026-05-01' };
+    await expect(handing(handler, makeEvent(query))).rejects.toMatchObject({ statusCode: 502 });
+    const body = await handingBody(handler, makeEvent(query));
+    expect(body.statuses).toHaveLength(1);
+  });
+
   it('calls upstream with Bearer authorization', async () => {
     let observedHeaders: Record<string, string> | null = null;
     serverGlobals.$fetch = vi.fn(async (_url: string, opts: { headers?: Record<string, string> }) => {
@@ -172,7 +233,7 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
     const handler = (await import('./highlights.get')).default;
     await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01' }));
-    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'presse-francaise' }));
+    await handler(makeEvent({ startDate: '2026-05-02', endDate: '2026-05-02', list: 'presse-francaise' }));
     await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'medias-societaires-coop-medias' }));
     await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'presse-francaise-et-medias-societaires-coop-medias' }));
 

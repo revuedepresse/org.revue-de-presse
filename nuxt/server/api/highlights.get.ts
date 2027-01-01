@@ -9,6 +9,7 @@ import {
 import { dayIsReal } from '../../utils/addresses';
 import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
+import { brieflyHeld } from '../utils/briefly-held';
 import { logger } from '../utils/logger';
 
 const log = logger.child({ route: '/api/highlights' });
@@ -60,6 +61,16 @@ type HydraCollection<T> = {
 // applies otherwise.
 
 const MOST_DAYS = 31;
+
+type Reading = {
+  body: HydraCollection<HydraHighlight>;
+  // Said by the API with each reading, so it is always the one that answered.
+  version?: string;
+};
+
+// A page rendered here asks without passing through the edge, so the readings
+// it asks for are shared here too.
+const readings = brieflyHeld<Reading>({ forMs: 60_000, most: 200 });
 
 const spansDays = (from: unknown, to: unknown): boolean => {
   if (typeof from !== 'string' || typeof to !== 'string') return false;
@@ -122,18 +133,19 @@ export default defineEventHandler(async (event) => {
     url.searchParams.set('ranking', ranking);
   }
 
-  // Said by the API with each reading, so it is always the one that answered.
-  let version: string | undefined;
-
-  const callOnce = async (token: string) =>
-    $fetch<HydraCollection<HydraHighlight>>(url.toString(), {
+  const callOnce = async (token: string): Promise<Reading> => {
+    let version: string | undefined;
+    const body = await $fetch<HydraCollection<HydraHighlight>>(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
       onResponse: ({ response }) => {
         version = response.headers.get('x-api-version') ?? undefined;
       },
     });
 
-  const read = async (): Promise<HydraCollection<HydraHighlight>> => {
+    return { body, version };
+  };
+
+  const read = async (): Promise<Reading> => {
     try {
       return await callOnce(await getApiToken());
     } catch (err: unknown) {
@@ -143,9 +155,9 @@ export default defineEventHandler(async (event) => {
     }
   };
 
-  let body: HydraCollection<HydraHighlight>;
+  let answered: Reading | undefined;
   try {
-    body = await read();
+    answered = await readings(url.toString(), read);
   } catch (err: unknown) {
     const status = statusOf(err);
     log.warn(
@@ -162,11 +174,11 @@ export default defineEventHandler(async (event) => {
   // walking the archive stops turning one pass into thousands of upstream
   // calls. Today's reading is still being measured, so it is held briefly.
   // So is a settled day without posts, which may be a fault upstream.
-  const reading = adaptHydraToLegacyShape(body, version);
+  const reading = adaptHydraToLegacyShape(answered?.body ?? {}, answered?.version);
   if (startDate === endDate) {
     const cacheControl = reading.statuses.length > 0 ? cacheControlFor(startDate) : BRIEF_CACHE_CONTROL;
     setResponseHeader(event, 'cache-control', cacheControl);
-    setResponseHeader(event, 'netlify-cdn-cache-control', cacheControl);
+    setResponseHeader(event, 'netlify-cdn-cache-control', `${cacheControl}, durable`);
   }
 
   return reading;
@@ -189,7 +201,7 @@ const legacyStatusOf = (h: HydraHighlight) => ({
 
 type LegacyStatus = ReturnType<typeof legacyStatusOf>;
 
-function adaptHydraToLegacyShape(body: HydraCollection<HydraHighlight>, version?: string): {
+function adaptHydraToLegacyShape(body: Partial<HydraCollection<HydraHighlight>>, version?: string): {
   aggregates: never[];
   statuses: (LegacyStatus & { status: LegacyStatus })[];
   version?: string;
