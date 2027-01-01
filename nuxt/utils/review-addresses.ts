@@ -84,9 +84,10 @@ export const reviewAddressAt = (
 
 /**
  * The view an address may call itself: what it opens is named only where the
- * map holds it, since an address is anyone's to write.
+ * map holds it, since an address is anyone's to write. However the map is
+ * arranged, it is the same map.
  */
 export const statedAddress = (
-  { grain: _chosen, opened, ...address }: ReviewAddress,
+  { grain: _chosen, arrangement: _arranged, holding: _drawn, opened, ...address }: ReviewAddress,
   holds: (opened: Opened) => boolean,
 ): ReviewAddress => (opened !== undefined && holds(opened) ? { ...address, opened } : address);

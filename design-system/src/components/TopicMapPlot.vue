@@ -312,6 +312,7 @@ import {
   ARRANGEMENTS_WITH_HOLDERS,
   homesOf,
   type Arrangement,
+  type Holding,
 } from '../utils/topic-map-arrangements';
 import { holderHomes } from '../utils/holder-homes';
 import type { BlueskyPost } from './BlueskyPostCard.vue';
@@ -357,6 +358,10 @@ const props = defineProps<{
   engine?: LayoutEngine;
   /** Which refinements to apply; every one of them when not said. */
   finishes?: Finish[];
+  /** How the subjects are arranged; by proximity when not said. */
+  arrangement?: Arrangement;
+  /** Whether who holds the titles is drawn; it is when not said. */
+  holding?: Holding;
   /** The address of the subjects reading, for a picked subject to lead to. */
   subjectsAt?: string;
   figureId: string;
@@ -383,6 +388,8 @@ const emit = defineEmits<{
   open: [{ key: string; subjects: number[] }];
   again: [];
   finishes: [Finish[]];
+  arrange: [Arrangement];
+  holding: [Holding];
 }>();
 
 const engine = computed<LayoutEngine>(() => props.engine ?? customLayoutEngine);
@@ -487,7 +494,7 @@ const holderNodes = computed((): HolderMark[] =>
 
 // Who holds a title is a second reading of the same drawing: it is offered
 // rather than imposed, because it doubles what the map carries.
-const holding = ref<'shown' | 'hidden'>('shown');
+const holding = ref<Holding>(props.holding ?? 'shown');
 const anyHolder = computed(() => (props.holders ?? []).length > 0);
 
 const holdings = computed(() =>
@@ -501,7 +508,15 @@ const holdings = computed(() =>
 
 const showHolders = (key: string): void => {
   holding.value = key === 'hidden' ? 'hidden' : 'shown';
+  emit('holding', holding.value);
 };
+
+watch(
+  () => props.holding,
+  (said) => {
+    holding.value = said ?? 'shown';
+  },
+);
 
 const holderTies = computed(() =>
   holderNodes.value.flatMap((holder) =>
@@ -642,9 +657,12 @@ const publish = (): void => {
   live.value = new Map(bodies.map((body) => [body.id, { x: body.x, y: body.y }]));
 };
 
-// Which arrangement the drawing is in. It is the reader's view of the same
-// subjects, so it lives here rather than in the address.
-const how = ref<Arrangement>('reading');
+// Which arrangement the drawing is in. Held here as well as announced, so the
+// drawing works on its own and a page may keep the choice in its address.
+const asked = ref<Arrangement>(props.arrangement ?? 'reading');
+const how = computed<Arrangement>(
+  () => onOffer.value.find((candidate) => candidate === asked.value) ?? 'reading',
+);
 
 // Which weight the green reads. Volume is what the radius already says, so
 // the drawing opens agreeing with itself; breadth is the question a reader
@@ -681,10 +699,21 @@ const arrangements = computed(() =>
 );
 
 const arrange = (key: string): void => {
-  how.value = (onOffer.value.find((candidate) => candidate === key) ?? 'reading') as Arrangement;
+  asked.value = onOffer.value.find((candidate) => candidate === key) ?? 'reading';
   build();
   warm();
+  emit('arrange', how.value);
 };
+
+watch(
+  () => props.arrangement,
+  (said = 'reading') => {
+    if (said === asked.value) return;
+    asked.value = said;
+    build();
+    warm();
+  },
+);
 
 const build = (): void => {
   const homes = homesOf(spreadDots.value, field.value, how.value);

@@ -23,6 +23,7 @@ const props = defineProps<{ part: 'plot' | 'table' }>();
 
 const route = useRoute();
 const { address, pathWith, go } = useReviewAddress();
+const drawing = useMapDrawing();
 const runtimeConfig = useRuntimeConfig();
 // The engine keeps its identity; only the latest query selection may install it.
 const layoutEngine = shallowRef<LayoutEngine | undefined>(undefined);
@@ -321,6 +322,10 @@ const subjectsAt = computed((): string => {
     :year="only"
     :failed="failed"
     :subjects-at="subjectsAt"
+    :arrangement="drawing.arrangement"
+    :holding="drawing.holding"
+    @arrange="(arrangement) => go({ arrangement })"
+    @holding="(holding) => go({ holding })"
     @open="openSubject"
     @again="askAgain"
   />

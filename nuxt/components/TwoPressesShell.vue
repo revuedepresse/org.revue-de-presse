@@ -67,7 +67,8 @@ const model = computed(() =>
 
 const reading = computed<Reading>(() => address.value?.tab ?? READINGS[0]);
 
-const read = (tab: string): void => go({ tab: readingFromQuery(tab) });
+const drawing = useMapDrawing();
+const read = (tab: string): void => go({ tab: readingFromQuery(tab), ...drawing.value });
 
 // The year is chosen once for the whole review: it lives in the address, so
 // the tab and the list a reader is on travel with it.

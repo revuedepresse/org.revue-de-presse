@@ -47,6 +47,13 @@ describe('the way across to the other edition’s review', () => {
 });
 
 describe('the reading a reader is on, crossing between the editions', () => {
+  it('keeps the arrangement of the map where the other edition has it', () => {
+    const drawn = (arrangement: 'families' | 'holders') =>
+      otherEditionReview({ year: 2026, list: 'presse-francaise', tab: 'carte', arrangement, holding: 'hidden' })?.href;
+    expect(drawn('families')).toBe('/en-US/year-in-review-2026/map/by-family');
+    expect(drawn('holders')).toBe('/en-US/year-in-review-2026/map');
+  });
+
   it('carries the chosen reading onto the other edition', () => {
     expect(otherEditionReview({ year: 2026, list: 'presse-francaise', tab: 'carte' })?.href).toBe(
       '/en-US/year-in-review-2026/map',

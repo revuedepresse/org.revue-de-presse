@@ -45,6 +45,7 @@ type Wording = {
   week: string;
   map: string;
   names: Partial<Record<Opened['kind'], string>>;
+  drawn: string;
   example: string;
   all: string;
   day: string;
@@ -54,7 +55,8 @@ type Wording = {
 const EXAMPLE: Record<Locale, string> = { 'fr-FR': 'tribunal', 'en-US': 'court' };
 
 const viewGrammar = (locale: Locale, said: Wording): string[] => {
-  const { tabs, grains, kinds } = REVIEW_WORDS[locale];
+  const { tabs, grains, kinds, arrangements, holdings } = REVIEW_WORDS[locale];
+  const drawn = [...Object.values(arrangements), ...Object.values(holdings)];
   const colon = locale === 'fr-FR' ? ' :' : ':';
   const lists = listsForLocale(locale);
   const review = `${editionRoot(locale)}/${segmentsFor(locale).review}{${said.year}}`;
@@ -76,6 +78,7 @@ const viewGrammar = (locale: Locale, said: Wording): string[] => {
     `- ${said.views}${colon} \`${review}${list}/{${tabs.carte}|${tabs.sujets}}\``,
     `- ${said.timeline}${colon} \`/${tabs.chronologie}/${grains.semaine}/{${said.year}-MM-${said.day}}\`, \`/${tabs.chronologie}/${grains.mois}/${month}\`, ${said.week}`,
     `- ${said.map}${colon} ${named.join(', ')}`,
+    `- ${said.drawn}${colon} ${drawn.map((word) => `\`/${tabs.carte}/${word}\``).join(', ')}`,
     `- ${said.example}${colon} ${SITE_ORIGIN}${example}`,
     `- ${said.all}${colon} ${SITE_ORIGIN}/sitemap.xml`,
   ];
@@ -148,6 +151,7 @@ export const renderLlmsTxt = (day: string): string => {
         week: 'la semaine nommée par son lundi',
         map: 'Carte et mots-clefs',
         names: { sujet: 'mot-clef', presse: 'domaine', detenteur: 'actionnaire' },
+        drawn: 'Disposition de la carte',
         example: 'Exemple',
         all: 'Toutes les vues publiées, mot-clef par mot-clef',
         day: 'JJ',
@@ -234,6 +238,7 @@ export const renderLlmsTxt = (day: string): string => {
         week: 'a week named by its Monday',
         map: 'Map and keywords',
         names: { sujet: 'keyword', presse: 'domain' },
+        drawn: 'Arrangement of the map',
         example: 'Example',
         all: 'Every published view, keyword by keyword',
         day: 'DD',

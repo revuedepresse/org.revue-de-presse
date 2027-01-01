@@ -6,6 +6,9 @@
 
 export type Arrangement = 'reading' | 'families' | 'volume' | 'holders';
 
+/** Whether who holds the titles is drawn among them. */
+export type Holding = 'shown' | 'hidden';
+
 export const ARRANGEMENTS: Arrangement[] = ['reading', 'families', 'volume'];
 
 /** Arranging by holder needs a holding to arrange by, so it is offered only

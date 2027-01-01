@@ -23,12 +23,12 @@ export const listsOfferedOnReview = (list: PublisherListId): PublisherListId[] =
  * The same year in the other edition, when that edition reviews it. Undefined
  * otherwise: a link to a review that was never built is a link to a 404.
  *
- * The tab and the period travel with the reader, both editions having the
- * same ones. A keyword travels when the other edition follows it too, under
+ * The tab, the period and the map's arrangement travel with the reader, where
+ * both editions have them. A keyword travels when the other edition follows it too, under
  * that edition's word for it. Outlets and investors stay behind.
  */
 export const otherEditionReview = (
-  { year, list, tab, grain, period, opened }: ReviewAddress,
+  { year, list, tab, grain, period, arrangement, opened }: ReviewAddress,
 ): { href: string; locale: Locale } | undefined => {
   const here = localeForList(list);
   const there: Locale = here === 'fr-FR' ? 'en-US' : 'fr-FR';
@@ -37,7 +37,7 @@ export const otherEditionReview = (
   if (!isYearReviewAvailable(year, theirs)) return undefined;
 
   const word = opened?.kind === 'sujet' ? counterpartKeyword(opened.name, there) : undefined;
-  const address: ReviewAddress = { year, list: theirs, tab, grain, period };
+  const address: ReviewAddress = { year, list: theirs, tab, grain, period, arrangement };
   if (word !== undefined) address.opened = { kind: 'sujet', name: word };
 
   return { href: reviewAddressPath(address), locale: there };

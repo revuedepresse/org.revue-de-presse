@@ -2,6 +2,23 @@ import type { ReviewAddress } from '~/utils/review-path';
 import { reviewAddressPath } from '~/utils/review-path';
 import { queryBesideReview, reviewAddressAt } from '~/utils/review-addresses';
 
+/** How the map was last drawn, kept while the reader is on another tab. */
+export const useMapDrawing = () => {
+  const { address } = useReviewAddress();
+  const drawing = ref<Pick<ReviewAddress, 'arrangement' | 'holding'>>({});
+
+  watch(
+    address,
+    (now) => {
+      if (now?.tab !== 'carte') return;
+      drawing.value = { arrangement: now.arrangement, holding: now.holding };
+    },
+    { immediate: true },
+  );
+
+  return drawing;
+};
+
 /** The view of the review the reader is on, and the way to another. */
 export const useReviewAddress = () => {
   const route = useRoute();
