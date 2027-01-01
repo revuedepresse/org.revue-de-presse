@@ -7,6 +7,7 @@ set -uo pipefail
 
 hook="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pre-push"
 work="$(mktemp -d)"
+export HOME="${work}"
 trap 'rm -rf "${work}"' EXIT
 
 (
