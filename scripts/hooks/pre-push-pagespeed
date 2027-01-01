@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+#
+# Lighthouse, the engine behind PageSpeed Insights, on one page of each kind.
+#
+#   pre-push-pagespeed needed [base]   exits 0 when the commit changes
+#       something a page is made of, 1 when it does not
+#   pre-push-pagespeed run <tree>      measures the laid-out tree
+#
+# It runs on this machine rather than in an image: a figure that measures time
+# is a property of what it ran on.
+set -uo pipefail
+
+# What a page is made of, and what measures it.
+MADE_OF='^(nuxt|design-system|packages/addresses)/|^e2e/(perf|support|fixtures)/|^e2e/(package\.json|pnpm-lock\.yaml|playwright\.config\.ts)$'
+NOT_SERVED='\.(spec|test)\.ts$|\.md$|/tests?/'
+
+needed() {
+  local base="${1:-origin/main}" from changed
+  from="$(git merge-base "${base}" HEAD 2>/dev/null)" || return 0
+  changed="$(git diff --no-renames --name-only "${from}" HEAD)" || return 0
+
+  grep -E "${MADE_OF}" <<< "${changed}" | grep -qvE "${NOT_SERVED}"
+}
+
+run() {
+  local tree="$1" kept="$2" workspace log answer
+  log="$(mktemp)"
+
+  for workspace in packages/addresses design-system nuxt e2e; do
+    ( cd "${tree}/${workspace}" && pnpm install --frozen-lockfile --prefer-offline ) > "${log}" 2>&1 \
+      || { tail -20 "${log}"; return 1; }
+  done
+  ( cd "${tree}/nuxt" && pnpm -s build ) > "${log}" 2>&1 || { tail -40 "${log}"; return 1; }
+  ( cd "${tree}/e2e" && pnpm exec playwright install chromium ) > "${log}" 2>&1 \
+    || { tail -20 "${log}"; return 1; }
+
+  # Ports of its own: a server left on the usual ones would answer for
+  # another tree.
+  (
+    cd "${tree}/e2e" || exit 1
+    export E2E_NUXT_PORT=3101 E2E_OFFLINE_PORT=3102 E2E_PERF_PORT=3103 E2E_US_PORT=3104 E2E_UPSTREAM_PORT=4100
+    pnpm exec playwright test --project=nuxt-mobile-perf --grep '@each-kind' --workers=1 --reporter=list
+  ) > "${log}" 2>&1
+  answer=$?
+
+  if [ "${answer}" -eq 0 ]; then grep -E '^  ▸ |^      ' "${log}"; else cat "${log}"; fi
+  rm -f "${log}"
+
+  rm -rf "${kept}" && mkdir -p "${kept}" && cp -R "${tree}/e2e/reports/lighthouse/." "${kept}/" 2>/dev/null \
+    && printf '  the full reports: %s\n' "${kept}"
+  return "${answer}"
+}
+
+case "${1:-}" in
+  needed) needed "${2:-}" ;;
+  run) run "$2" "$(git rev-parse --show-toplevel)/e2e/reports/lighthouse-pushed" ;;
+  *) printf 'usage: %s needed [base] | run <tree>\n' "$0" >&2; exit 2 ;;
+esac

@@ -9,7 +9,7 @@
     "test:perf": "playwright test --project='*-perf'",
     "typecheck": "tsc --noEmit",
     "parity:capture": "playwright test --project=nuxt-desktop-parity",
-  "csp:check": "node csp-check.mjs",
+    "csp:check": "node csp-check.mjs",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "install-browsers": "playwright install --with-deps chromium",
@@ -24,7 +24,6 @@
     "chrome-launcher": "^1.2.3",
     "html-validate": "^11.30.0",
     "lighthouse": "^13.9.1",
-    "playwright-lighthouse": "^4.0.0",
     "typescript": "^7.1.2",
     "web-vitals": "^6.2.3"
   }
