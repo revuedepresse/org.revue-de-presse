@@ -88,7 +88,10 @@ test('both letters are reachable, and neither is in the sitemap yet', async ({ r
   for (const path of ['/lettre-quotidienne', '/lettre-quotidienne-coop-medias']) {
     expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
   }
-  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const index = await (await request.get('/sitemap_index.xml')).text();
+  const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((found) => new URL(found[1] ?? '').pathname);
+  expect(files).toHaveLength(4);
+  const sitemap = (await Promise.all(files.map(async (file) => (await request.get(file)).text()))).join('');
   expect(sitemap).toContain('/sources');
   expect(sitemap).not.toContain('lettre-quotidienne');
 });

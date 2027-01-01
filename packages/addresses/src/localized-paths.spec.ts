@@ -15,6 +15,7 @@ describe('path segments follow the edition they belong to', () => {
       accessibility: 'accessibilite',
       sitemap: 'plan-du-site',
       review: 'revue-de-l-annee-',
+      archive: 'archives',
     });
   });
 
@@ -31,6 +32,7 @@ describe('path segments follow the edition they belong to', () => {
       accessibility: 'accessibility',
       sitemap: 'sitemap',
       review: 'year-in-review-',
+      archive: 'archive',
     });
   });
 

@@ -1,12 +1,13 @@
 import type { Link } from '@unhead/vue/types';
 import { fileURLToPath } from 'node:url';
-import { buildLegacySitemapUrls } from './sitemap/build-urls';
+import { sitemapSections } from './sitemap/build-urls';
 import { editionSitemapExcludes } from './sitemap/excludes';
 import { DEFAULT_RANKING } from './utils/rankings';
 import { SITE_ORIGIN } from './utils/addresses';
 import { FEED_SOURCES, publishedFeedSources } from './utils/feeds';
 import { LLMS_TXT_PATH, LLMS_TXT_TITLE } from './utils/agent-surface';
 import { addUnprefixedAliases } from './utils/edition-aliases';
+import { usEditionEnabled } from '@revue-de-presse/addresses';
 import { execSync } from 'node:child_process';
 import { gitHead, resolveBuildCommit } from './utils/build-info';
 import { SECURITY_HEADERS } from './utils/security-headers';
@@ -24,6 +25,7 @@ const buildCommit = resolveBuildCommit({
 const devTls = process.env.NUXT_DEV_TLS === '1';
 
 const baseURL = 'https://revue-de-presse.org';
+const sections = sitemapSections();
 const description =
   'Chaque jour, une revue de presse des 10 publications des médias les plus marquantes';
 const title = 'Revue de presse - revue-de-presse.org';
@@ -264,16 +266,25 @@ export default defineNuxtConfig({
     // Addresses outside the editions: the 404 page, the legacy source
     // redirects, the Bluesky OAuth redirect target and the studio. What each
     // edition leaves out comes from sitemap/excludes.ts; concrete dated URLs
-    // come from urls() below.
+    // come from the sections below.
     exclude: [
-      '/',
+      ...(usEditionEnabled() ? ['/'] : []),
       '/contenu-introuvable',
       '/source/**',
       '/bluesky-callback',
       '/studio/**',
       ...editionSitemapExcludes(),
     ],
-    urls: buildLegacySitemapUrls,
+    // The pages section alone takes what the module finds by itself; an
+    // address the build lists with its date wins over the one it finds.
+    sitemaps: {
+      'sitemap-pages': { includeAppSources: true, urls: sections.pages },
+      'sitemap-days': { urls: sections.days },
+      'sitemap-first-measure': { urls: sections['first-measure'] },
+      'sitemap-year-review': { urls: sections['year-review'] },
+    },
+    // At the root: a sitemap speaks only for what sits beside or below it.
+    sitemapsPathPrefix: false,
   },
 
   app: {

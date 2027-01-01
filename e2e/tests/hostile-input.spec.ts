@@ -53,6 +53,8 @@ test.describe('what an address asks for', () => {
     expect(await page.title()).not.toContain('Gagnez');
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).not.toContain('Gagnez');
+    const shared = await page.locator('meta[property="og:url"]').getAttribute('content');
+    expect(shared).not.toContain('Gagnez');
   });
 
   test('a view the review does not hold is not a page', async ({ request }) => {
@@ -68,8 +70,8 @@ test.describe('what an address asks for', () => {
 
     await page.goto(`${REVIEW}/sujets/mot-clef/${encodeURIComponent(word)}`);
     await expect(page).toHaveTitle(new RegExp(word));
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(decodeURIComponent(new URL(String(canonical)).pathname)).toMatch(new RegExp(`/sujets/mot-clef/${word}$`));
+    const shared = await page.locator('meta[property="og:url"]').getAttribute('content');
+    expect(decodeURIComponent(new URL(String(shared)).pathname)).toMatch(new RegExp(`/sujets/mot-clef/${word}$`));
 
     const handle = String(outlets[0].handle);
     await page.goto(`${REVIEW}/carte/media/${handle}`);

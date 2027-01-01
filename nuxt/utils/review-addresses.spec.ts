@@ -1,7 +1,5 @@
-// The addresses the review advertises. Each one is a view a reader can be
-// sent, so each has to be reachable by typing it and has to say, in its own
-// head, that it is itself — the bare year page was the canonical of all of
-// them, which is a crawler's instruction to ignore every one.
+// The addresses of the review's views. Each is one a reader can be sent; the
+// review and its periods are the ones a crawler is asked to keep.
 
 import { describe, expect, it } from 'vitest';
 import {
@@ -9,6 +7,7 @@ import {
   heldBy,
   reviewAddressAt,
   statedAddress,
+  urlForReviewAddress,
   type ReviewAddress,
 } from './review-addresses';
 
@@ -25,12 +24,24 @@ describe('what an advertised address declares as itself', () => {
     );
   });
 
-  // Every filtered address used to name the bare review as its canonical,
-  // which tells a crawler to keep the bare one and drop this.
-  it('declares the filtered address, not the review it belongs to', () => {
-    expect(
-      canonicalForReviewAddress(fr({ tab: 'carte', opened: { kind: 'sujet', name: 'dessin' } })),
-    ).toBe('https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026/carte/mot-clef/dessin');
+  it('declares the review, for a tab or for what one has open', () => {
+    const opened = { kind: 'sujet', name: 'dessin' } as const;
+    for (const view of [fr({ tab: 'carte' }), fr({ tab: 'carte', opened }), fr({ tab: 'sujets', opened })]) {
+      expect(canonicalForReviewAddress(view)).toBe(canonicalForReviewAddress(fr()));
+    }
+  });
+
+  it('is still shared as the view it is', () => {
+    expect(urlForReviewAddress(fr({ tab: 'carte', opened: { kind: 'sujet', name: 'dessin' } }))).toBe(
+      'https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026/carte/mot-clef/dessin',
+    );
+  });
+
+  it('declares the period of the timeline, whichever tab it was carried to', () => {
+    const period = { grain: 'mois', key: '2026-03' } as const;
+    expect(canonicalForReviewAddress(fr({ tab: 'carte', period }))).toBe(
+      'https://revue-de-presse.org/fr-FR/revue-de-l-annee-2026/chronologie/mois/2026-03',
+    );
   });
 
   it('declares a week as itself', () => {

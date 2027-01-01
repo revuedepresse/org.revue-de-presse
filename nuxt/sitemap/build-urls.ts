@@ -9,6 +9,10 @@
 import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS, isDefaultList } from '../utils/publisher-lists';
 import {
   DEFAULT_LOCALE,
+  archiveDays,
+  archiveMonths,
+  archivePath,
+  editionHome,
   isPublished,
   localeForList,
   pathForPage,
@@ -28,6 +32,8 @@ import {
   type YearReviewVariant,
 } from '../utils/addresses';
 import { YEAR_REVIEWS } from '../utils/year-reviews';
+import { parseDatedPath } from '../utils/addresses';
+import { parseReviewPath } from '../utils/review-path';
 import { reviewSitemapAddresses } from './review-urls';
 import { reviewSourcesFromArtifacts } from './review-sources';
 
@@ -138,9 +144,7 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yestIso = yest.toISOString();
   const sourcesLastmod = new Date('2025-03-08').toISOString();
 
-  // The sources, once per list: they read no ranking. The home page is not
-  // here — it names the dated page it is showing as its canonical, and this
-  // file lists only addresses that stand for themselves.
+  // The sources, once per list: they read no ranking.
   const perList: SitemapUrl[] = SOURCES_PATHS.map((loc) => ({ loc, lastmod: sourcesLastmod }));
 
   // Yesterday's top 10, once per list and ranking, as the archive days are —
@@ -152,8 +156,31 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
     lastmod: yestIso,
   }));
 
+  // The day's close, which is what the HTML and the Markdown both report as
+  // their last modification: the two representations of one day must not claim
+  // different dates.
+  const closeOf = (d: string): string => {
+    const day = new Date(d.replace('/', ''));
+    day.setTime(day.getTime() + 23 * 60 * 60 * 1000);
+    return day.toISOString();
+  };
+
+  const homes: SitemapUrl[] = [...new Set(publishedLists().map((list) => list.locale))].map(
+    (locale) => ({ loc: editionHome(locale), lastmod: yestIso }),
+  );
+
+  // A month last changed when its last settled day closed.
+  const archives: SitemapUrl[] = publishedLists().flatMap(({ id: list }) =>
+    archiveMonths(list, yest).map((month) => ({
+      loc: archivePath({ month, list }),
+      lastmod: closeOf(`/${archiveDays({ month, list }, yest).at(-1)}`),
+    })),
+  );
+
   const fixed: SitemapUrl[] = [
     ...yesterdayPages,
+    ...homes,
+    ...archives,
     ...perList,
     ...PAGE_LASTMODS.map(([page, lastmod]) => ({
       loc: pathForPage(page, DEFAULT_LOCALE),
@@ -164,15 +191,6 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   ];
 
   const datedDays = days().filter((d) => d !== `/${yestStr}`);
-
-  // The day's close, which is what the HTML and the Markdown both report as
-  // their last modification: the two representations of one day must not claim
-  // different dates.
-  const closeOf = (d: string): string => {
-    const day = new Date(d.replace('/', ''));
-    day.setTime(day.getTime() + 23 * 60 * 60 * 1000);
-    return day.toISOString();
-  };
 
   const dated = (variant: (typeof DAY_VARIANTS)[number]): SitemapUrl[] => {
     const from = firstDayOf(variant.list);
@@ -199,4 +217,27 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
     .map((address) => ({ loc: decodeURI(address.path), lastmod: address.lastmod }));
 
   return [...fixed, ...yearReviews, ...dynamic];
+};
+
+// One file per kind of page, so that a search console reports on each apart.
+export const SITEMAP_SECTIONS = ['pages', 'days', 'first-measure', 'year-review'] as const;
+export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
+
+export const sectionOf = (loc: string): SitemapSection => {
+  const day = parseDatedPath(loc);
+  if (day !== undefined) return day.ranking === undefined ? 'days' : 'first-measure';
+  return parseReviewPath(loc) === undefined ? 'pages' : 'year-review';
+};
+
+export const sitemapSections = (): Record<SitemapSection, SitemapUrl[]> => {
+  const urls = buildLegacySitemapUrls();
+  const of = (section: SitemapSection): SitemapUrl[] =>
+    urls.filter(({ loc }) => sectionOf(loc) === section);
+
+  return {
+    pages: of('pages'),
+    days: of('days'),
+    'first-measure': of('first-measure'),
+    'year-review': of('year-review'),
+  };
 };

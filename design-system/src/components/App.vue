@@ -158,6 +158,19 @@
           </ol>
         </template>
 
+        <DayNavigation
+          v-if="currentView === 'main' && !noticeMessageKey && dayNavigation"
+          :previous="dayNavigation.previous"
+          :next="dayNavigation.next"
+          :archive="dayNavigation.archive"
+          :locale="locale"
+          :onNavigate="onNavigate"
+        />
+
+        <template v-if="currentView === 'archive' && !!archive">
+          <ArchivePage v-bind="archive" :locale="locale" :onNavigate="onNavigate"></ArchivePage>
+        </template>
+
         <template v-if="currentView === 'legal'">
           <LegalNoticePage></LegalNoticePage>
         </template>
@@ -185,6 +198,7 @@
         <template v-if="currentView === 'sitemap'">
           <SitemapPage
             :recentDays="recentDays"
+            :months="sitemapMonths"
             :lists="sitemapLists"
             :links="pageLinks"
             :yearReviews="sitemapYearReviews"
@@ -334,6 +348,9 @@ import type { YearReviewPageProps } from "./YearReviewPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import IntroCard from "./IntroCard.vue";
 import Spinner from "./Spinner.vue";
+import DayNavigation from "./DayNavigation.vue";
+import type { DayNavigationProps } from "./DayNavigation.vue";
+import type { ArchivePageProps } from "./ArchivePage.vue";
 import EditionSwitch from "./EditionSwitch.vue";
 import type { SitemapLinks } from "./SitemapPage.vue";
 import type { BlueskyPost } from "./BlueskyPostCard.vue";
@@ -347,6 +364,7 @@ const SupportPage = defineAsyncComponent(() => import("./SupportPage.vue"));
 const SourcesPage = defineAsyncComponent(() => import("./SourcesPage.vue"));
 const AccessibilityPage = defineAsyncComponent(() => import("./AccessibilityPage.vue"));
 const SitemapPage = defineAsyncComponent(() => import("./SitemapPage.vue"));
+const ArchivePage = defineAsyncComponent(() => import("./ArchivePage.vue"));
 const YearReviewPage = defineAsyncComponent(() => import("./YearReviewPage.vue"));
 const NewsletterPage = defineAsyncComponent(() => import("./NewsletterPage.vue"));
 
@@ -356,6 +374,7 @@ type SnapshotItem = {
 };
 type ViewKey =
   | "main"
+  | "archive"
   | "legal"
   | "terms"
   | "contact"
@@ -378,6 +397,11 @@ type AppProps = {
   yearReviewHref?: string;
   yearReviewLabel?: string;
   recentDays?: SitemapDay[];
+  sitemapMonths?: SitemapDay[];
+  // The days around the one shown, and its month.
+  dayNavigation?: Pick<DayNavigationProps, "previous" | "next" | "archive">;
+  archive?: Omit<ArchivePageProps, "locale" | "onNavigate">;
+  onNavigate?: (href: string) => void;
   sitemapLists?: SitemapList[];
   sitemapYearReviews?: SitemapList[];
   layout?: "mobile" | "desktop";

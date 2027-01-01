@@ -15,11 +15,14 @@ import {
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { publishedFeedSourcesFor } from '~/utils/feeds';
-import { listForEdition, localeForList, splitEdition } from '@revue-de-presse/addresses';
+import { archivePath, listForEdition, localeForList, parseArchivePath, splitEdition } from '@revue-de-presse/addresses';
 import { editionHomePath, isEditionHome } from '~/utils/edition-home';
+import { languageAlternatesFor } from '~/utils/language-alternates';
 import { t } from '@design-system/utils/i18n';
 import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import {
+  archiveDescriptionFor,
+  archiveTitleFor,
   descriptionFor,
   markdownAlternateTitle,
   staticPageMeta,
@@ -184,7 +187,18 @@ useHead(() => ({
   })),
 }));
 
+useHead(() => ({ link: languageAlternatesFor(route.path) }));
+
 useHead(() => {
+  const archive = parseArchivePath(route.path);
+  if (archive) {
+    const canonical = `${SITE_ORIGIN}${archivePath(archive)}`;
+    return {
+      ...headTextFor(archiveTitleFor(archive), archiveDescriptionFor(archive), canonical),
+      link: [{ rel: 'canonical', href: canonical }],
+    };
+  }
+
   if (isLive.value) {
     const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
 

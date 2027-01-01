@@ -161,26 +161,13 @@ export const canonicalForMarkdown = (variant: DayVariant): string => htmlUrlFor(
 // two pages. AppShell.vue already reasons this way; this emits it.
 export const canonicalForHtml = (variant: DayVariant): string => htmlUrlFor(variant);
 
-// The home page's canonical: the dated page it is showing, never itself.
-//
-// `/` renders a day's top 10 exactly as that day's page does — the same ten
-// publications, the same headline — so the two are one document at two
-// addresses, and a crawler that cannot be told which one counts picks for
-// itself. It had been picking `/`, which costs the archive: a dated page
-// crawled on its own day is folded into the home page and never indexed in
-// its own right.
-//
-// The dated address is the one worth keeping. It is immutable and citable,
-// where `/` means something else every morning — the same reason the home
-// page's Markdown is the dated Markdown and not an `/index.md`. The cost is
-// real and chosen: `/` is the most-linked address on the site, and its
-// standing now flows to whichever day it is showing rather than accruing to
-// itself. An address that changes what it means cannot also be the thing
-// search results point at.
-//
-// `/` therefore stays out of the sitemap, which lists what is asked to be
-// indexed, and no longer includes an address that names another as canonical.
-export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(variant);
+// The home page's canonical: itself, for the list and the ranking it opens on.
+// Any other reading it is asked for by query is the dated page showing that
+// reading, which has an address of its own.
+export const canonicalForHome = (variant: DayVariant): string =>
+  variantPath(variant) === ''
+    ? `${SITE_ORIGIN}${editionHome(localeForList(variant.list))}`
+    : htmlUrlFor(variant);
 
 // The sources page, one address per roster, spelled and defaulted the way a
 // dated reading spells its list. No ranking segment: a roster has none.
@@ -301,6 +288,57 @@ export const datedPathIsWellFormed = (path: string): boolean => {
   return parsed.localizedDate === localizeDate(parsed.day);
 };
 
+export type ArchiveMonth = { month: string; list: PublisherListId };
+
+const monthOf = (date: Date): string => formatYmd(date).slice(0, 7);
+
+// "/fr-FR/archives/2026-05", then the list when it is not the edition's default.
+export const archivePath = ({ month, list }: ArchiveMonth): string => {
+  const slug = slugForList(list);
+  const base = `${editionPrefix(list)}/${segmentsFor(localeForList(list)).archive}/${month}`;
+  return slug === '' ? base : `${base}/${slug}`;
+};
+
+// Reads an archive address back. Strict, as parseSourcesPath is; whether the
+// list had started by that month is archiveMonths' to say.
+export const parseArchivePath = (path: string): ArchiveMonth | undefined => {
+  const { locale, rest } = splitEdition(path);
+  const read = new RegExp(
+    `^/${segmentsFor(locale).archive}/(\\d{4}-(?:0[1-9]|1[0-2]))(?:/([^/]+))?$`,
+  ).exec(rest);
+  const month = read?.[1];
+  if (month === undefined) return undefined;
+
+  const slug = read?.[2];
+  const list = slug === undefined ? defaultListForLocale(locale) : listFromSlug(slug);
+  if (list === undefined || localeForList(list) !== locale) return undefined;
+  return { month, list };
+};
+
+// Every month a list has a settled day in, oldest first. `until` is the last
+// settled day.
+export const archiveMonths = (list: PublisherListId, until: Date): string[] => {
+  const first = firstDayOf(list);
+  const months: string[] = [];
+  for (
+    let at = new Date(first.getFullYear(), first.getMonth(), 1);
+    at.getTime() <= until.getTime();
+    at = new Date(at.getFullYear(), at.getMonth() + 1, 1)
+  ) {
+    months.push(monthOf(at));
+  }
+  return months;
+};
+
+// The settled days of one month, oldest first.
+export const archiveDays = ({ month, list }: ArchiveMonth, until: Date): string[] => {
+  const first = formatYmd(firstDayOf(list));
+  const last = formatYmd(until);
+  return Array.from({ length: 31 }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`).filter(
+    (day) => dayIsReal(day) && day >= first && day <= last,
+  );
+};
+
 // The same page in the other edition, for the edition switch.
 //
 // Every page with a name of its own is carried across by that name, so a
@@ -336,6 +374,12 @@ export const counterpartPath = (path: string, target: Locale): string => {
     const variant: DayVariant = { day: dated.day, list };
     if (dated.ranking !== undefined) variant.ranking = dated.ranking;
     return dated.markdown ? markdownPathFor(variant) : htmlPathFor(variant);
+  }
+
+  const archive = parseArchivePath(path);
+  if (archive !== undefined) {
+    const list = listForEdition(target, archive.list);
+    return archive.month < monthOf(firstDayOf(list)) ? home : archivePath({ month: archive.month, list });
   }
 
   const page = pageForSegment(head, locale);

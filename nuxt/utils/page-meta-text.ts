@@ -18,8 +18,8 @@
 import type { DayVariant, YearReviewVariant } from './addresses';
 import { readableDate } from './markdown-digest';
 import { t } from '@design-system/utils/i18n';
-import { localeForList, type Locale } from '@revue-de-presse/addresses';
-import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
+import { localeForList, readableMonth, type ArchiveMonth, type Locale } from '@revue-de-presse/addresses';
+import { PUBLISHER_LISTS, slugForList, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
 // The list the site shows without ?liste=, and the ranking it applies without
@@ -267,6 +267,21 @@ export const staticPageMeta = (
 
   return STATIC_PAGE_META[view];
 };
+
+const archiveWords = ({ month, list }: ArchiveMonth): Record<string, string> => ({
+  month: readableMonth(month, localeForList(list)),
+  list: PUBLISHER_LISTS.find((l) => l.id === list)?.label ?? list,
+});
+
+export const archiveTitleFor = (named: ArchiveMonth): string =>
+  t(
+    slugForList(named.list) === '' ? 'archive.meta.title' : 'archive.meta.title.list',
+    archiveWords(named),
+    localeForList(named.list),
+  );
+
+export const archiveDescriptionFor = (named: ArchiveMonth): string =>
+  t('archive.meta.description', archiveWords(named), localeForList(named.list));
 
 // The year review. Its address names a year and a list and nothing else — no
 // ranking, because the review has only one — so these say exactly that much

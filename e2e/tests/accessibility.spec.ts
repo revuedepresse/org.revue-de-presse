@@ -22,6 +22,7 @@ const ROUTES = [
   { id: 'sources', path: '/sources' },
   { id: 'accessibility', path: '/accessibilite' },
   { id: 'sitemap', path: '/plan-du-site' },
+  { id: 'archive', path: '/archives/2025-03' },
   { id: 'legal', path: '/mentions-legales' },
   { id: 'terms', path: '/conditions-utilisation' },
   { id: 'contact', path: '/nous-contacter' },

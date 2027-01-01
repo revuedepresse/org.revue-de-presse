@@ -546,5 +546,14 @@
   "year-review.nav.label": "Revue de l’année {year}",
   "topic-map.sort.by": "Trier par {column}",
   "topic-map.sort.reverse": "Trier par {column}, dans l’autre sens",
-  "topic-map.sort.clear": "Revenir à l’ordre de la carte"
+  "topic-map.sort.clear": "Revenir à l’ordre de la carte",
+  "archive.heading": "Archives : {month}",
+  "archive.intro": "Chaque jour, dix publications au plus, parmi les plus relayées sur Bluesky.",
+  "archive.list": "Liste : {list}.",
+  "archive.link": "Archives : {month}",
+  "archive.meta.title": "Archives : {month} — Revue de presse",
+  "archive.meta.title.list": "Archives : {month} — {list} — Revue de presse",
+  "archive.meta.description": "Toutes les journées de {month} : les publications de {list} parmi les plus relayées sur Bluesky, jour par jour.",
+  "day-navigation.aria-label": "Autres journées",
+  "sitemap.publications.months": "Toutes les journées, mois par mois"
 }

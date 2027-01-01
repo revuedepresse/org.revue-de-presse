@@ -12,6 +12,9 @@ import {
   LIST_SEGMENTS,
   SOURCES_PATHS,
   SITEMAP_MIN_DATE,
+  SITEMAP_SECTIONS,
+  sectionOf,
+  sitemapSections,
 } from './build-urls';
 import { titleFor } from '../utils/page-meta-text';
 import { SITE_ORIGIN, canonicalForHtml, parseSourcesPath } from '../utils/addresses';
@@ -92,7 +95,7 @@ const allUrls = buildLegacySitemapUrls();
 describe('buildLegacySitemapUrls', () => {
   it('emits yesterday first, dated', async () => {
     const urls = allUrls;
-    // The freshest settled day leads the file, the home page having left it.
+    // The freshest settled day leads the file.
     expect(urls[0]?.loc).toContain('/actualites-du-');
     expect(urls[0]?.loc).not.toContain('?');
     expect(urls[0]?.lastmod).toBeDefined();
@@ -189,9 +192,7 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   // The file lists what is asked to be indexed, so nothing in it may name a
-  // different address as its canonical. The home page does exactly that — it
-  // names the dated page it is showing — which is why it is absent, and the
-  // dated addresses are present: each names itself.
+  // different address as its canonical.
   it('lists no address that names another as its canonical', async () => {
     const urls = allUrls;
     expect(urls.map((u) => u.loc)).not.toContain('/');
@@ -305,7 +306,6 @@ describe('buildLegacySitemapUrls', () => {
   // here would be escaped twice, and lead nowhere.
   it('hands over addresses that are not escaped yet', async () => {
     expect(allUrls.filter((u) => u.loc.includes('%'))).toEqual([]);
-    expect(allUrls.some((u) => u.loc.endsWith('/mot-clef/décès'))).toBe(true);
   });
 
   it('lists no address carrying a query', async () => {
@@ -362,16 +362,11 @@ describe('the year review in the sitemap', () => {
     expect(reviews.filter((l) => l.endsWith('.md'))).toEqual([]);
   });
 
-  // Each view the review offers is an address a reader can be sent, so each
-  // is advertised. The bare six were the whole of it before.
-  it('advertises the views of the review, not only the review', () => {
+  it('advertises the periods of the review, and no view that names another as its canonical', () => {
     const reviews = locs().filter((l) => /revue-de-l-annee|year-in-review/.test(l));
     expect(reviews.filter((l) => l.includes('/semaine/')).length).toBeGreaterThan(40);
     expect(reviews.filter((l) => l.includes('/mois/')).length).toBeGreaterThan(9);
-    expect(reviews.filter((l) => l.includes('/carte/mot-clef/')).length).toBeGreaterThan(20);
-    expect(reviews.filter((l) => l.includes('/sujets/mot-clef/')).length).toBeGreaterThan(20);
-    expect(reviews.filter((l) => l.includes('/carte/media/')).length).toBeGreaterThan(20);
-    expect(reviews.filter((l) => l.includes('/actionnaire/')).length).toBeGreaterThan(20);
+    expect(reviews.filter((l) => /\/(?:carte|sujets|map|topics)(?:\/|$)/.test(l))).toEqual([]);
   });
 
   it('advertises each address once', () => {
@@ -383,5 +378,43 @@ describe('the year review in the sitemap', () => {
     locs()
       .filter((l) => l.includes('revue-de-l-annee'))
       .forEach((l) => expect(l).not.toContain('classement'));
+  });
+});
+
+describe('the home pages and the months in the sitemap', () => {
+  const locs = allUrls.map((u) => u.loc);
+
+  it('lists the home page of each edition', () => {
+    expect(locs).toContain('/fr-FR');
+    expect(locs).toContain('/en-US');
+  });
+
+  it('lists every month of every list', () => {
+    expect(locs).toContain('/fr-FR/archives/2025-03');
+    expect(locs).toContain('/fr-FR/archives/2025-03/medias-societaires-coop-medias');
+    expect(locs).toContain('/en-US/archive/2025-03');
+  });
+});
+
+describe('the files the sitemap is split into', () => {
+  const sections = sitemapSections();
+
+  it('hold every address between them, each once', () => {
+    const held = SITEMAP_SECTIONS.flatMap((name) => sections[name].map((u) => u.loc));
+    expect(held.sort()).toEqual(allUrls.map((u) => u.loc).sort());
+  });
+
+  it('are none of them empty', () => {
+    for (const name of SITEMAP_SECTIONS) expect(sections[name].length, name).toBeGreaterThan(0);
+  });
+
+  it('tell the kinds of page apart', () => {
+    const day = '/fr-FR/2025-03-04/actualites-du-mardi-4-mars-2025';
+    expect(sectionOf(`${day}/medias-societaires-coop-medias`)).toBe('days');
+    expect(sectionOf(`${day}/premiere-mesure`)).toBe('first-measure');
+    expect(sectionOf('/en-US/2025-03-04/news-of-tuesday-march-4-2025/first-measure')).toBe('first-measure');
+    expect(sectionOf('/en-US/year-in-review-2026/timeline/month/2026-01')).toBe('year-review');
+    expect(sectionOf('/fr-FR/archives/2025-03')).toBe('pages');
+    expect(sectionOf('/fr-FR')).toBe('pages');
   });
 });

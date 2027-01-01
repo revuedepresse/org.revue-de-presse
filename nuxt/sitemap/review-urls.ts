@@ -1,6 +1,6 @@
 import { usEditionEnabled } from '@revue-de-presse/addresses';
 import type { PublisherListId } from '../utils/publisher-lists';
-import { reviewAddressPath, type ReviewAddress } from '../utils/review-addresses';
+import { indexedReviewAddress, reviewAddressPath, type ReviewAddress } from '../utils/review-addresses';
 
 export type SubjectSource = { label: string; from: string; to: string };
 export type OutletSource = { handle: string; years: number[] };
@@ -16,6 +16,7 @@ export type ReviewSources = {
 };
 
 export type AdvertisedAddress = { path: string; lastmod: string };
+export type ViewAddress = AdvertisedAddress & { view: ReviewAddress };
 
 const spans = (subject: SubjectSource, year: number): boolean =>
   Number(subject.from.slice(0, 4)) <= year && year <= Number(subject.to.slice(0, 4));
@@ -24,12 +25,12 @@ const inYear = (periods: PeriodSource[], year: number): string[] =>
   periods.filter((period) => period.year === year).map((period) => period.key);
 
 /**
- * Every view of one year of one list that stands for itself.
+ * Every view of one year of one list that a reader can be sent.
  *
  * The periods come from the timeline the year actually has rather than from
  * the calendar: the record opens in March 2025, so a year is not twelve
- * months, and advertising the twelve would send a crawler to nine empty
- * views. The same rule governs the rest — an outlet is advertised for a year
+ * months, and listing the twelve would name nine empty views. The same rule
+ * governs the rest — an outlet is listed for a year
  * it carried something, a keyword for a year it spans, an investor only for
  * the list whose holdings are recorded.
  */
@@ -81,14 +82,14 @@ const atYearEnd = (year: number): string => new Date(Date.UTC(year, 11, 31, 23))
  * and the canonical at request time. Advertising a view while the prefix is
  * withheld publishes an address whose page names a different one.
  */
-export const reviewSitemapAddresses = (
+export const reviewViewAddresses = (
   variants: { year: number; list: string }[],
   sources: ReviewSources,
   lastmodOf: LastmodOf = atYearEnd,
   enabled: boolean = usEditionEnabled(),
-): AdvertisedAddress[] => {
+): ViewAddress[] => {
   const seen = new Set<string>();
-  const advertised: AdvertisedAddress[] = [];
+  const advertised: ViewAddress[] = [];
 
   for (const variant of variants) {
     const lastmod = lastmodOf(variant.year);
@@ -101,9 +102,17 @@ export const reviewSitemapAddresses = (
       const path = reviewAddressPath(view);
       if (seen.has(path)) continue;
       seen.add(path);
-      advertised.push({ path, lastmod });
+      advertised.push({ path, lastmod, view });
     }
   }
 
   return advertised;
 };
+
+/** The views whose canonical is themselves, which are the ones to index. */
+export const reviewSitemapAddresses = (
+  ...given: Parameters<typeof reviewViewAddresses>
+): AdvertisedAddress[] =>
+  reviewViewAddresses(...given)
+    .filter(({ path, view }) => reviewAddressPath(indexedReviewAddress(view)) === path)
+    .map(({ path, lastmod }) => ({ path, lastmod }));

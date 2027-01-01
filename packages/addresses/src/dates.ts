@@ -39,6 +39,10 @@ export const formatYmd = (date: Date): string => {
 export const yesterdayYmd = (timezone = serverTimezone): string =>
   formatYmd(yesterday(timezone));
 
+// "2026-05" -> "mai 2026", in the words of the edition naming it.
+export const readableMonth = (month: string, locale: string = 'fr-FR'): string =>
+  new Date(`${month}-15T12:00:00`).toLocaleDateString(locale, { year: 'numeric', month: 'long' });
+
 // The inverse of formatYmd: a local-midnight Date from a YYYY-MM-DD string.
 // Returns undefined when the string is not a date, so callers decide what an
 // unparseable day means rather than receiving an Invalid Date.

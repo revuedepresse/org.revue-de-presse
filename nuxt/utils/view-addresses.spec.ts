@@ -19,6 +19,7 @@ const ALL_VIEWS: ViewKey[] = [
   'newsletter',
   'newsletter-coop-medias',
   'year-review',
+  'archive',
 ];
 
 describe('viewHasRanking', () => {
@@ -30,7 +31,7 @@ describe('viewHasRanking', () => {
   });
 
   it('leaves every other view exactly as it was', () => {
-    ALL_VIEWS.filter((v) => v !== 'year-review').forEach((view) =>
+    ALL_VIEWS.filter((v) => v !== 'year-review' && v !== 'archive').forEach((view) =>
       expect(viewHasRanking(view), view).toBe(true),
     );
   });

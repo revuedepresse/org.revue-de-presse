@@ -1,11 +1,13 @@
-// Every address the sitemap advertises has to be a page Nuxt will route to.
+// Every view of the review has to be a page Nuxt will route to.
 // The review's list addresses carry the list as a path segment, and a segment
-// needs a route of its own: without one they are advertised and answer 404.
+// needs a route of its own: without one they answer 404.
 
 import { describe, expect, it } from 'vitest';
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildLegacySitemapUrls } from '../sitemap/build-urls';
+import { YEAR_REVIEW_VARIANTS } from '../sitemap/build-urls';
+import { reviewSourcesFromArtifacts } from '../sitemap/review-sources';
+import { reviewViewAddresses } from '../sitemap/review-urls';
 
 const pages = join(__dirname, '../pages');
 
@@ -42,26 +44,24 @@ const matchesExactly = (route: string, path: string): boolean => {
             .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
             .replace(/:param/g, '[^/]+'),
     )
-    .join('/');
+    .join('/')
+    // A catch-all answers for no segment too.
+    .replace(/\/\.\+$/, '(?:/.+)?');
   return new RegExp(`^${pattern}$`).test(path);
 };
 
-describe('the review advertises no address it cannot serve', () => {
+describe('the review has no address it cannot serve', () => {
   const served = routes(pages);
 
-  const advertised = buildLegacySitemapUrls()
-    .map((url) => (url.loc.startsWith('http') ? new URL(url.loc).pathname : url.loc))
-    .filter((path) => path.includes('revue-de-l-annee'));
+  const views = reviewViewAddresses(YEAR_REVIEW_VARIANTS, reviewSourcesFromArtifacts()).map(
+    ({ path }) => path,
+  );
 
-  it('advertises the review of each year for each list', () => {
-    expect(advertised.length).toBeGreaterThanOrEqual(6);
+  it('has the review of each year for each list', () => {
+    expect(views.length).toBeGreaterThanOrEqual(6);
   });
 
-  it.each(
-    buildLegacySitemapUrls()
-      .map((url) => (url.loc.startsWith('http') ? new URL(url.loc).pathname : url.loc))
-      .filter((path) => path.includes('revue-de-l-annee')),
-  )('routes %s', (path) => {
+  it.each(views)('routes %s', (path) => {
     expect(
       served.some((route) => matches(route, path)),
       `no page routes ${path}; the pages are ${served.filter((r) => r.includes('annee')).join(', ')}`,

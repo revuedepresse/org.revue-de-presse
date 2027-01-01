@@ -279,28 +279,16 @@ describe('datedPathIsWellFormed', () => {
 });
 
 describe('canonicalForHome', () => {
-  it('names the dated page it is showing, not itself', () => {
-    expect(canonicalForHome({ day: '2026-12-12', list: 'presse-francaise', ranking: 'fin-de-journee' })).toBe(
-      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026',
-    );
+  it('names itself, whatever day it is showing', () => {
+    for (const day of ['2026-12-12', '2024-01-01']) {
+      expect(canonicalForHome({ day, list: 'presse-francaise', ranking: 'fin-de-journee' })).toBe(
+        'https://revue-de-presse.org/',
+      );
+    }
+    expect(canonicalForHome({ day: '2026-12-12', list: 'us' })).toBe('https://revue-de-presse.org/en-US');
   });
 
-  it('keeps a non-default list and ranking, so each reading names its own page', () => {
-    expect(
-      canonicalForHome({ day: '2026-12-12', list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' }),
-    ).toBe(
-      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026' +
-        '/medias-societaires-coop-medias/premiere-mesure',
-    );
-  });
-
-  it('carries the day, so the address it names stops meaning this one tomorrow', () => {
-    const a = canonicalForHome({ day: '2026-12-12', list: 'presse-francaise', ranking: 'fin-de-journee' });
-    const b = canonicalForHome({ day: '2024-01-01', list: 'presse-francaise', ranking: 'fin-de-journee' });
-    expect(a).not.toBe(b);
-  });
-
-  it('names exactly what the dated page names for itself', () => {
+  it('names the dated page of a list or a ranking asked for by query', () => {
     const variant = { day: '2026-12-12', list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' } as const;
     expect(canonicalForHome(variant)).toBe(canonicalForHtml(variant));
   });
