@@ -9,6 +9,16 @@
  * and these are the few lines that do the proving, once, for everyone.
  */
 
+/**
+ * How long a call to the API may take. It is not repeated from here: a slow
+ * API asked twice is slower, and a reader's page asks again by itself.
+ */
+export const ONE_SHORT_TRY = { timeout: 3_000, retry: 0 } as const;
+
+/** Whether a failure says that the API is in trouble, rather than the request. */
+export const isTrouble = (status: number | undefined): boolean =>
+  status === undefined || status === 429 || status >= 500;
+
 /** The status an upstream error carries, wherever the client put it. */
 export const statusOf = (error: unknown): number | undefined => {
   if (typeof error !== 'object' || error === null) return undefined;

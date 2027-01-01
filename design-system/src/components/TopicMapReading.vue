@@ -2,6 +2,8 @@
   <aside
     ref="panel"
     class="rdp-topic-map__reading"
+    :class="{ 'rdp-topic-map__reading--open': listing }"
+    v-bind="listing ? { style: { '--expected': at?.articles } } : {}"
     data-test="reading"
     :aria-label="t('topic-map.reading', {}, locale)"
   >
@@ -99,6 +101,11 @@ const props = defineProps<{
 }>();
 
 const cards = computed(() => props.cards ?? []);
+
+/** A list is on screen, or on its way there. */
+const listing = computed(
+  () => props.at !== undefined && (props.pending || cards.value.length > 0),
+);
 
 // The panel holds the height it had while the next list is fetched.
 const panel = ref<HTMLElement | null>(null);

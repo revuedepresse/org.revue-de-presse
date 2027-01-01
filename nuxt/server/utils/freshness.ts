@@ -15,6 +15,9 @@ const holdFor = (seconds: number): string => `public, max-age=${seconds}, s-maxa
 
 export const BRIEF_CACHE_CONTROL = holdFor(OPEN_DAY_MAX_AGE);
 
+// What stands in for a reading the API could not give.
+export const STAND_IN_CACHE_CONTROL = holdFor(60);
+
 export const cacheControlFor = (day: string, nowMs: number = Date.now()): string => {
   return dayIsClosed(day, nowMs) ? holdFor(CLOSED_DAY_MAX_AGE) : BRIEF_CACHE_CONTROL;
 };

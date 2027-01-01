@@ -12,7 +12,7 @@ export const KEYWORD_COUNTERPARTS: readonly (readonly [french: string, english: 
   ['climat', 'climate'],
   ['eau', 'water'],
   ['données', 'data'],
-  ['intelligence', 'artificial'],
+  ['intelligence', 'AI'],
   ['dessin', 'Cartoon'],
   ['tribunal', 'court'],
   ['travail', 'workers'],
