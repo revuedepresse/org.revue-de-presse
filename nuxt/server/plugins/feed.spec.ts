@@ -6,6 +6,8 @@ import {
   linkifyForFeed,
   type RawStatus,
 } from './feed';
+import { publishedFeedSources } from '../../utils/feeds';
+import { isDefaultList, uidForList } from '../../utils/publisher-lists';
 
 describe('mapStatusToFeedItem', () => {
   it('maps every legacy field one-to-one', () => {
@@ -315,13 +317,13 @@ describe('buildUpstreamUrl', () => {
     expect(url.searchParams.has('list')).toBe(false);
   });
 
-  it('names the list for the other feeds', () => {
-    expect(buildUpstreamUrl(API, '2026-11-14', 'medias-societaires-coop-medias').searchParams.get('list')).toBe(
-      'medias-societaires-coop-medias',
-    );
-    expect(buildUpstreamUrl(API, '2026-11-14', 'presse-francaise-et-medias-societaires-coop-medias').searchParams.get('list')).toBe(
-      'presse-francaise-et-medias-societaires-coop-medias',
-    );
+  it('names the list by uid for the other feeds', () => {
+    const lists = publishedFeedSources().map(({ list }) => list).filter((list) => !isDefaultList(list));
+    expect(lists).toContain('medias-societaires-coop-medias');
+
+    for (const list of lists) {
+      expect(buildUpstreamUrl(API, '2026-11-14', list).searchParams.get('list'), list).toBe(uidForList(list));
+    }
   });
 });
 

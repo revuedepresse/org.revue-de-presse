@@ -12,7 +12,7 @@
 
 import { getApiToken, refreshApiToken } from './apiToken';
 import { ONE_SHORT_TRY, membersOf, messageOf, shapedLike, statusOf } from './upstream';
-import { uidForList, isDefaultList } from '../../utils/publisher-lists';
+import { highlightsRequestUrl } from '@revue-de-presse/addresses';
 import { logger } from './logger';
 import type { DigestPost } from '../../utils/markdown-digest';
 import type { PublisherListId } from '../../utils/publisher-lists';
@@ -39,17 +39,14 @@ export const buildHighlightsUrl = (opts: {
   rankingQuery?: string;
   defaultRanking?: string;
 }): URL => {
-  const url = new URL('/api/highlights', opts.apiBaseUrl);
-  url.searchParams.set('distinctSources', '1');
-  url.searchParams.set('includeRetweets', '0');
-  url.searchParams.set('excludeMedia', '1');
-  url.searchParams.set('startDate', opts.day);
-  url.searchParams.set('endDate', opts.day);
-  url.searchParams.set('itemsPerPage', '10');
-  if (!isDefaultList(opts.list)) url.searchParams.set('list', uidForList(opts.list));
-  const ranking = requestedRanking(opts.rankingQuery, opts.defaultRanking);
-  if (ranking !== undefined) url.searchParams.set('ranking', ranking);
-  return url;
+  return highlightsRequestUrl({
+    apiBaseUrl: opts.apiBaseUrl,
+    from: opts.day,
+    to: opts.day,
+    list: opts.list,
+    ranking: requestedRanking(opts.rankingQuery, opts.defaultRanking),
+    limit: 10,
+  });
 };
 
 export const mapToDigestPosts = (members: HydraHighlight[]): DigestPost[] =>

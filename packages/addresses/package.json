@@ -9,6 +9,7 @@
     "./dates": "./src/dates.ts",
     "./editions": "./src/editions.ts",
     "./bluesky-hosts": "./src/bluesky-hosts.ts",
+    "./highlights-request": "./src/highlights-request.ts",
     "./publisher-lists": "./src/publisher-lists.ts",
     "./rankings": "./src/rankings.ts"
   },

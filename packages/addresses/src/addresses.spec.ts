@@ -276,6 +276,19 @@ describe('datedPathIsWellFormed', () => {
   it('rejects an impossible day', () => {
     expect(datedPathIsWellFormed('/2026-02-31/actualites-du-whatever.md')).toBe(false);
   });
+
+  it('accepts every Markdown address the builder emits, in each edition', () => {
+    for (const list of PUBLISHER_LIST_IDS) {
+      for (const ranking of [undefined, 'premiere-mesure'] as const) {
+        const path = markdownPathFor({ day: DAY, list, ranking });
+        expect(datedPathIsWellFormed(path), path).toBe(true);
+      }
+    }
+  });
+
+  it('rejects a day whose English suffix names another day', () => {
+    expect(datedPathIsWellFormed(`/en-US/${DAY}/news-of-monday-january-1-2024.md`)).toBe(false);
+  });
 });
 
 describe('canonicalForHome', () => {

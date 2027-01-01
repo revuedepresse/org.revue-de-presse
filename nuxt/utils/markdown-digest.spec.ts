@@ -69,6 +69,29 @@ describe('dayClose', () => {
   });
 });
 
+describe('renderMarkdownDigest in the US edition', () => {
+  const rendered = renderMarkdownDigest({
+    variant: { day: DAY, list: 'us', ranking: 'premiere-mesure' },
+    posts: [post({ text: 'A sentence.' }), post({ text: 'Another.' })],
+  });
+
+  it('is written in English throughout', () => {
+    expect(rendered).toContain('# Press review — Friday, December 11, 2026 — US media — First count');
+    expect(rendered).toContain('2 US media posts among the most shared on Bluesky');
+    expect(rendered).toContain('- Post: https://bsky.app/');
+    expect(rendered).toContain('- Reposts: 80 · Likes: 127 · Replies: 12');
+    expect(rendered).toContain('- Published: 2026-12-11');
+    expect(rendered).toContain('/en-US/terms-of-use');
+    expect(rendered).not.toMatch(/Revue de presse|Publié|Réponses|Première|décembre|conditions-utilisation/);
+  });
+
+  it('says so in English when a day has nothing', () => {
+    expect(renderMarkdownDigest({ variant: { day: DAY, list: 'us' }, posts: [] })).toContain(
+      'No US media posts were recorded on Bluesky on Friday, December 11, 2026.',
+    );
+  });
+});
+
 describe('renderMarkdownDigest', () => {
   const rendered = renderMarkdownDigest({
     variant: { day: DAY, list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' },

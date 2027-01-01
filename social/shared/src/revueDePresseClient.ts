@@ -1,9 +1,8 @@
 // The API client the publishers share: mint a token, ask for a day's top N,
 // adapt the Hydra collection into plain records.
 
+import { highlightsRequestUrl } from '@revue-de-presse/addresses/highlights-request';
 import {
-  isDefaultList,
-  uidForList,
   type LegacyPublisherListId,
   type PublisherListId,
 } from '@revue-de-presse/addresses/publisher-lists';
@@ -132,17 +131,14 @@ export function createRevueDePresseClient(opts: {
     isoDate: string,
     query: TopQuery,
   ): Promise<Response> {
-    const url = new URL('/api/highlights', opts.baseUrl);
-    url.searchParams.set('distinctSources', '1');
-    url.searchParams.set('includeRetweets', '0');
-    url.searchParams.set('excludeMedia', '1');
-    url.searchParams.set('startDate', isoDate);
-    url.searchParams.set('endDate', isoDate);
-    url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
-    if (query.list !== undefined && !isDefaultList(query.list)) {
-      url.searchParams.set('list', uidForList(query.list));
-    }
-    url.searchParams.set('ranking', query.ranking ?? DEFAULT_RANKING);
+    const url = highlightsRequestUrl({
+      apiBaseUrl: opts.baseUrl,
+      from: isoDate,
+      to: isoDate,
+      list: query.list,
+      ranking: query.ranking ?? DEFAULT_RANKING,
+      limit: query.limit ?? DEFAULT_LIMIT,
+    });
     return fetch(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
     });
