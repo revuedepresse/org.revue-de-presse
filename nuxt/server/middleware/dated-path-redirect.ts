@@ -5,6 +5,7 @@
 // and this one must sort before markdown-variant.ts.
 
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
+import { listForEdition, splitEdition } from '@revue-de-presse/addresses';
 import { isDefaultList } from '../../utils/publisher-lists';
 import {
   MARKDOWN_SUFFIX,
@@ -29,11 +30,13 @@ export const redirectTargetFor = (
   const decoded = decodePath(path);
   const rest = survivingQuery(query);
 
-  const dayOnly = DAY_ONLY.exec(decoded);
+  const { locale, rest: afterEdition } = splitEdition(decoded);
+  const dayOnly = DAY_ONLY.exec(afterEdition);
   if (dayOnly?.[1]) {
     // A day the calendar does not have has no correct address to send anyone to.
     if (!dayIsReal(dayOnly[1])) return undefined;
-    const { list, ranking } = legacyVariantFromQuery(query);
+    const { list: named, ranking } = legacyVariantFromQuery(query);
+    const list = listForEdition(locale, named);
     return `${datedPath(dayOnly[1], list)}${variantPath({ day: dayOnly[1], list, ranking })}${rest}`;
   }
 
