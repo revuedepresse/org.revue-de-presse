@@ -1,4 +1,5 @@
 import { PICTURE_HOST, VIDEO_HOST, isResizablePicture } from '@revue-de-presse/addresses/bluesky-hosts';
+import { sketchAddress } from './picture-sketch';
 
 /**
  * The pictures a highlight carries, named the way the card asks for them.
@@ -14,6 +15,7 @@ export type ServedPicture = {
   kind?: unknown;
   width?: unknown;
   height?: unknown;
+  sketch?: string | null;
 };
 
 export type CardPicture = {
@@ -24,6 +26,7 @@ export type CardPicture = {
   width?: number;
   height?: number;
   srcset?: string;
+  blur?: string;
 };
 
 const PLAIN_ADDRESS = /^https?:\/\/[\w.-]+(:\d+)?\/[\w./:@+-]*$/;
@@ -61,6 +64,7 @@ const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean):
   if (!isServed(thumb, ownCopies)) return undefined;
 
   const srcset = resizes ? resizedCopies(thumb) : undefined;
+  const blur = sketchAddress(picture.sketch);
 
   return {
     src: thumb,
@@ -69,6 +73,7 @@ const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean):
     kind: kind === 'link' ? 'link' : 'picture',
     ...shapeOf(picture),
     ...(srcset ? { srcset } : {}),
+    ...(blur ? { blur } : {}),
   };
 };
 

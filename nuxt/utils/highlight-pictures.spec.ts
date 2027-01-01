@@ -105,4 +105,16 @@ describe('the pictures a highlight carries', () => {
     expect(first?.srcset, 'the original is only the fallback').not.toContain(`${thumb} `);
     expect(second).not.toHaveProperty('srcset');
   });
+
+  it('shows the sketch sent with a picture while that picture arrives', () => {
+    const thumb = 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/one';
+    const [sketched, strange, plain] =
+      illustrationsOfStatus({
+        illustrations: [{ thumb, sketch: '100f' }, { thumb, sketch: 'url(x)' }, { thumb }],
+      }) ?? [];
+
+    expect(sketched?.blur).toMatch(/^data:image\/svg\+xml,/);
+    expect(strange).not.toHaveProperty('blur');
+    expect(plain).not.toHaveProperty('blur');
+  });
 });
