@@ -84,6 +84,8 @@ describe('what a navigation is kept under', () => {
     '/fr-FR/revue-de-l-annee-2026/medias-societaires-coop-medias/carte/mois/2026-01/mot-clef/Macron',
     '/fr-FR/revue-de-l-annee-2026/sujets/mot-clef/d%C3%A9c%C3%A8s',
     '/en-US/year-in-review-2026/timeline/week/2026-11-02/keyword/court',
+    '/fr-FR/revue-de-l-annee-2026/carte/par-famille/sans-actionnaires/mot-clef/Macron',
+    '/en-US/year-in-review-2026/map/by-volume',
     '/en-US/year-in-review-2026/timeline/month',
   ])('keeps a view of the review at %s', (view) => {
     expect(worker.navigationKey(`${ORIGIN}${view}`, ORIGIN)).toBe(`${ORIGIN}${view}`);

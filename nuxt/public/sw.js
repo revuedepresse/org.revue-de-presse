@@ -32,7 +32,7 @@ const KNOWN_NAVIGATION = [
   /^\/(?:(?:fr-FR|en-US)\/?)?$/,
   /^\/(?:fr-FR\/|en-US\/)?\d{4}-\d{2}-\d{2}\/(?:actualites-du-|news-of-)[^/]+(?:\/[^/]+)*$/,
   /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?(?:\.md)?$/,
-  /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?\/(?:chronologie|carte|sujets|timeline|map|topics)(?:\/(?:semaine\/\d{4}-\d{2}-\d{2}|week\/\d{4}-\d{2}-\d{2}|(?:mois|month)(?:\/\d{4}-\d{2})?))?(?:\/(?:mot-clef|media|actionnaire|keyword|outlet|shareholder)\/[^/]+)?$/,
+  /^\/(?:fr-FR\/|en-US\/)?(?:revue-de-l-annee-|year-in-review-)\d{4}(?:\/[^/]+)?\/(?:chronologie|carte|sujets|timeline|map|topics)(?:\/(?:par-famille|par-volume|par-actionnaire|by-family|by-volume))?(?:\/sans-actionnaires)?(?:\/(?:semaine\/\d{4}-\d{2}-\d{2}|week\/\d{4}-\d{2}-\d{2}|(?:mois|month)(?:\/\d{4}-\d{2})?))?(?:\/(?:mot-clef|media|actionnaire|keyword|outlet|shareholder)\/[^/]+)?$/,
   /^\/(?:fr-FR\/)?en-direct(?:\/[^/]+)?$/,
   /^\/en-US\/live\/?$/,
   /^\/(?:fr-FR\/|en-US\/)?sources(?:\/[^/]+)?$/,

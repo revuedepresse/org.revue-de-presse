@@ -26,7 +26,24 @@ const SPELLED: [string, ReviewAddress][] = [
     `${FR}/${BOTH}/carte/mois/2026-01/mot-clef/Macron`,
     fr({ list: BOTH, tab: 'carte', period: { grain: 'mois', key: '2026-01' }, opened: { kind: 'sujet', name: 'Macron' } }),
   ],
+  [`${FR}/carte/par-famille`, fr({ tab: 'carte', arrangement: 'families' })],
+  [`${FR}/carte/par-volume`, fr({ tab: 'carte', arrangement: 'volume' })],
+  [`${FR}/carte/par-actionnaire`, fr({ tab: 'carte', arrangement: 'holders' })],
+  [`${FR}/carte/sans-actionnaires`, fr({ tab: 'carte', holding: 'hidden' })],
+  [
+    `${FR}/${BOTH}/carte/par-famille/sans-actionnaires/mois/2026-01/mot-clef/Macron`,
+    fr({
+      list: BOTH,
+      tab: 'carte',
+      arrangement: 'families',
+      holding: 'hidden',
+      period: { grain: 'mois', key: '2026-01' },
+      opened: { kind: 'sujet', name: 'Macron' },
+    }),
+  ],
   [US, us()],
+  [`${US}/map/by-family`, us({ tab: 'carte', arrangement: 'families' })],
+  [`${US}/map/by-volume/keyword/court`, us({ tab: 'carte', arrangement: 'volume', opened: { kind: 'sujet', name: 'court' } })],
   [`${US}/map`, us({ tab: 'carte' })],
   [`${US}/topics/keyword/court`, us({ tab: 'sujets', opened: { kind: 'sujet', name: 'court' } })],
   [`${US}/map/outlet/axios.com`, us({ tab: 'carte', opened: { kind: 'presse', name: 'axios.com' } })],
@@ -56,6 +73,18 @@ describe('the address of one view of the review, as a path', () => {
     );
   });
 
+  it('leaves out how the map is drawn when it is as it opens', () => {
+    expect(reviewAddressPath(fr({ tab: 'carte', arrangement: 'reading', holding: 'shown' }))).toBe(`${FR}/carte`);
+  });
+
+  it('says how the map is drawn on the map alone', () => {
+    expect(reviewAddressPath(fr({ tab: 'sujets', arrangement: 'volume', holding: 'hidden' }))).toBe(`${FR}/sujets`);
+  });
+
+  it('offers the US edition no investors, having none on record', () => {
+    expect(reviewAddressPath(us({ tab: 'carte', arrangement: 'holders', holding: 'hidden' }))).toBe(`${US}/map`);
+  });
+
   it('escapes a name that would otherwise read as more path', () => {
     const address = us({ tab: 'sujets', opened: { kind: 'sujet', name: 'a/b?c#d' } });
     expect(parseReviewPath(reviewAddressPath(address))).toEqual(address);
@@ -75,6 +104,11 @@ describe('the address of one view of the review, as a path', () => {
     `${US}/topics/mot-clef/court`,
     `${US}/topics/keyword/court/more`,
     `${US}//topics`,
+    `${US}/map/by-shareholder`,
+    `${US}/map/par-famille`,
+    `${US}/topics/by-family`,
+    `${FR}/carte/sans-actionnaires/par-famille`,
+    `${FR}/carte/par-famille/par-volume`,
     `${US}/presse-francaise`,
     `${US}.md`,
     '/fr-FR/year-in-review-2026',

@@ -114,6 +114,50 @@ test.describe('every choice is a step of the browser’s history', () => {
   });
 });
 
+test.describe('how the map is drawn is in its address', () => {
+  const choose = (page: import('@playwright/test').Page, value: string) =>
+    page.locator(`.rdp-topic-map label:has(input[value="${value}"])`).click();
+  const drawn = (page: import('@playwright/test').Page, how: string) =>
+    expect(page.locator(`svg[data-arrangement="${how}"]`)).toBeVisible();
+
+  test('the arrangement and the investors, in French', async ({ page }) => {
+    const MAP = '/fr-FR/revue-de-l-annee-2026/carte';
+    const at = (after: string) => expect(page).toHaveURL(new RegExp(`${MAP}${after}$`));
+    await page.goto(MAP);
+    await drawn(page, 'reading');
+
+    await choose(page, 'families');
+    await at('/par-famille');
+    await choose(page, 'hidden');
+    await at('/par-famille/sans-actionnaires');
+    await expect(page.locator('[data-test="holder"]')).toHaveCount(0);
+
+    await page.getByRole('tab', { name: /mots-clefs/i }).click();
+    await expect(page).toHaveURL(/\/sujets$/);
+    await page.getByRole('tab', { name: /carte/i }).click();
+    await at('/par-famille/sans-actionnaires');
+    await drawn(page, 'families');
+
+    await page.goBack();
+    await page.goBack();
+    await page.goBack();
+    await at('/par-famille');
+    await expect(page.locator('[data-test="holder"]').first()).toBeVisible();
+    await page.goBack();
+    await at('');
+    await drawn(page, 'reading');
+  });
+
+  test('a map somebody sends opens as it was drawn', async ({ page }) => {
+    await page.goto('/en-US/year-in-review-2026/map/by-volume');
+    await drawn(page, 'volume');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/year-in-review-2026\/map$/);
+
+    await page.goto('/fr-FR/revue-de-l-annee-2026/carte/par-actionnaire');
+    await drawn(page, 'holders');
+  });
+});
+
 test.describe('the addresses shared before the views had paths', () => {
   const FR = '/fr-FR/revue-de-l-annee-2026';
   const COOP = `${FR}/medias-societaires-coop-medias`;

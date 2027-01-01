@@ -79,6 +79,14 @@ describe('the address a reader is actually on', () => {
   });
 });
 
+describe('a map drawn another way', () => {
+  it('calls itself the map it is a drawing of', () => {
+    const asked = fr({ tab: 'carte', arrangement: 'volume', holding: 'hidden' });
+
+    expect(statedAddress(asked, () => true)).toEqual(fr({ tab: 'carte' }));
+  });
+});
+
 describe('what the map holds', () => {
   const holds = heldBy({
     lists: [

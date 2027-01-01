@@ -1160,6 +1160,38 @@ describe('TopicMap — showing and hiding who holds the titles', () => {
     expect(page.find('[data-test="holder-name"]').text()).toBe('Someone');
   });
 
+  it('opens drawn as it is told, and follows when told otherwise', async () => {
+    const page = mount(TopicMapPlot, { props: { ...held, arrangement: 'volume', holding: 'hidden' } });
+    const drawn = () => page.find('svg[data-arrangement]').attributes('data-arrangement');
+
+    expect(drawn()).toBe('volume');
+    expect(page.findAll('[data-test="holder"]').length).toBe(0);
+
+    await page.setProps({ arrangement: 'holders', holding: undefined });
+    expect(drawn()).toBe('holders');
+    expect(page.findAll('[data-test="holder"]').length).toBe(1);
+
+    await page.setProps({ arrangement: undefined });
+    expect(drawn()).toBe('reading');
+    expect(page.emitted('arrange')).toBeUndefined();
+  });
+
+  it('says what the reader chose, for the page to keep', async () => {
+    const page = mount(TopicMapPlot, { props: held });
+
+    await page.find('[data-test="arrangement"] input[value="families"]').setValue(true);
+    await page.findAll('[data-test="holding"] input[type="radio"]')[1]!.setValue(true);
+
+    expect(page.emitted('arrange')).toEqual([['families']]);
+    expect(page.emitted('holding')).toEqual([['hidden']]);
+  });
+
+  it('falls back to proximity when asked to arrange by holders it has none of', () => {
+    const page = mount(TopicMapPlot, { props: { ...props, arrangement: 'holders' } });
+
+    expect(page.find('svg[data-arrangement]').attributes('data-arrangement')).toBe('reading');
+  });
+
   it('takes them away when the reader asks, and the lines with them', async () => {
     const page = mount(TopicMapPlot, { props: held });
     const radios = page.findAll('[data-test="holding"] input[type="radio"]');
