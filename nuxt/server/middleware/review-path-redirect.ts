@@ -8,6 +8,7 @@
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
 import { DEFAULT_LOCALE, listsForLocale, localeForList, type PublisherListId } from '@revue-de-presse/addresses';
 import type { Opened } from '../../utils/opened-in-address';
+import { currentKeyword } from '../../utils/keyword-renames';
 import {
   heldBy,
   namesAView,
@@ -89,6 +90,11 @@ export const reviewPathAnswerFor = async (
   const address = reviewAddressAt(path, query);
   if (written === undefined || address === undefined) return undefined;
   if (!isYearReviewAvailable(address.year, address.list)) return undefined;
+
+  if (address.opened?.kind === 'sujet') {
+    const name = currentKeyword(address.opened.name, localeForList(address.list));
+    address.opened = { kind: 'sujet', name };
+  }
 
   if (address.period !== undefined || address.opened !== undefined) {
     const { holds, has } = await holdingsOf(address.list);

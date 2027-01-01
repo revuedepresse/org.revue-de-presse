@@ -47,6 +47,19 @@ const SHARED: [string, string | undefined][] = [
   [`${SITE}/en-US/live`, undefined],
 ];
 
+describe('a keyword since given a better word', () => {
+  it.each([
+    [`${US}/topics/keyword/artificial`, `${US}/topics/keyword/AI`],
+    [`${US}/map/by-family/keyword/agents`, `${US}/map/by-family/keyword/ICE`],
+    [`${US}/timeline/week/2026-11-02/keyword/filed`, `${US}/timeline/week/2026-11-02/keyword/lawsuit`],
+    ['/en-US/year-in-review-2025/topics/keyword/Good', '/en-US/year-in-review-2025/topics/keyword/women'],
+    [`${US}?onglet=carte&sujet=artificial`, `${US}/map/keyword/AI`],
+  ])('%s is found at its new address, in one hop', async (was, is) => {
+    expect(await answer(was)).toEqual({ redirect: is });
+    expect(await answer(is)).toBeUndefined();
+  });
+});
+
 describe('the addresses already shared', () => {
   it.each(SHARED)('%s', async (address, to) => {
     expect(await answer(address)).toEqual(to === undefined ? undefined : { redirect: to });
