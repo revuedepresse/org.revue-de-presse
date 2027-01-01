@@ -11,15 +11,15 @@
 # Nothing new may be taken on trust first (pre-push-types), then two halves,
 # for a reason:
 #
-#   * Everything that answers the same on any machine — the four workspaces
-#     and the build — runs in the image the build runs, through
-#     `dagger call all`. Same node, same pnpm, same packages, so a pass here
+#   * Everything that answers the same on any machine — the four workspaces —
+#     runs in the image the build runs, through `dagger call all`. Same node, same pnpm, same packages, so a pass here
 #     is a pass there. Where Dagger or its engine is unavailable the checks
 #     run directly instead, and the run says so rather than implying it
 #     proved the same thing.
 #   * The end-to-end suite runs in Playwright's own image, which is where
 #     the build runs it, so the browser and the operating system that
-#     answered are the same in both places. It is the slower half by far.
+#     answered are the same in both places. It builds the app it reads, and
+#     checks that build. It is the slower half by far.
 
 set -uo pipefail
 
@@ -103,8 +103,8 @@ trap 'rm -rf "${checked}"' EXIT
 git archive "${head}" | tar -x -C "${checked}" || exit 1
 
 contained() {
-  printf "\n▸ the workspaces and the build, in the build's own image\n"
-  ( cd "${checked}" && DAGGER_NO_NAG=1 dagger call all --source=. ) || failed+=('dagger · workspaces and build')
+  printf "\n▸ the workspaces, in the build's own image\n"
+  ( cd "${checked}" && DAGGER_NO_NAG=1 dagger call all --source=. ) || failed+=('dagger · workspaces')
 }
 
 directly() {
@@ -175,7 +175,7 @@ fi
 # The browser suite reads a built app, and a stale build is a run that answers
 # about code nobody is pushing. The container cannot serve it to a browser
 # here, so it is built on this machine as well.
-printf '\n▸ the end-to-end suite, on this machine\n'
+printf '\n▸ the build, and the end-to-end suite that reads it\n'
 
 # Whoever is serving this checkout is about to be serving a build that no
 # longer exists: the asset names move with every build, so the page they
@@ -193,7 +193,7 @@ done
 # about. The second pass over only the failures is inside the container too.
 if [ -n "${in_the_image}" ]; then
   if ! ( cd "${checked}" && DAGGER_NO_NAG=1 dagger call browser-suite --source=. ); then
-    failed+=('e2e · functional suite, in the browser image')
+    failed+=('e2e · build and functional suite, in the browser image')
   fi
 else
   printf '\nThe browser image is unavailable, so the suite runs on this machine:\n'

@@ -91,7 +91,7 @@ printf 'refs/heads/topic %s refs/heads/topic %s\n' "$(git rev-parse HEAD)" \
   | timeout 60 bash "${hook}" origin "${work}/remote" > "${work}/said" 2>&1
 check "$?" 1 'the hook refuses the push'
 says 'new.ts:1  export type A = unknown;'
-check "$(grep -c 'the workspaces and the build' "${work}/said")" 0 'before the slow checks start'
+check "$(grep -c 'the workspaces' "${work}/said")" 0 'before the slow checks start'
 
 if [ "${fail}" -gt 0 ]; then
   printf '\nnot ok: %d of %d checks failed\n' "${fail}" "$((ok + fail))"
