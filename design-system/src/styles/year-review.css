@@ -2641,7 +2641,7 @@
   margin: 0;
   /* Wider than either font draws it, so the note beside it stays put when
      the font lands. */
-  min-inline-size: 11.75em;
+  min-inline-size: 12.25em;
   font-size: clamp(1.2rem, 2.2vw, 1.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;

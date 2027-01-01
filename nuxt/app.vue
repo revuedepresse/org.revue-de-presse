@@ -28,7 +28,7 @@
    percentages are measured from the shipped woff2 files, not estimated. */
 @font-face {
   font-family: 'Signika Fallback';
-  src: local('Arial');
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
   size-adjust: 94.68%;
   ascent-override: 95.374%;
   descent-override: 29.89%;
@@ -36,7 +36,7 @@
 }
 @font-face {
   font-family: 'Roboto Fallback';
-  src: local('Arial');
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
   size-adjust: 97.48%;
   ascent-override: 106.176%;
   descent-override: 29.237%;

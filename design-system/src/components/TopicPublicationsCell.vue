@@ -3,7 +3,7 @@
     data-test="publications-cell"
     :colspan="colspan"
     :class="{ 'rdp-topic-map__cell--open': pending || cards.length > 0 }"
-    :style="expected === undefined ? undefined : { '--expected': expected }"
+    v-bind="expected === undefined ? {} : { style: { '--expected': expected } }"
   >
     <p v-if="press" class="rdp-topic-map__cell-source">
       <SourceName :handle="press" />
