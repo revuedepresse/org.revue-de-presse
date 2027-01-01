@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { twoPressesViewModel } from './two-presses-view-model';
-import type { TwoPressesArtifact } from './two-presses-artifact';
+import { withPictures, type TwoPressesArtifact } from './two-presses-artifact';
 
 const artifact: TwoPressesArtifact = {
   span: { from: '2025-03-10', to: '2026-11-02' },
@@ -232,5 +232,44 @@ describe('the sides carry the site’s name for the list, not the capture’s', 
 
     const names = view.views[0]!.periods[0]!.sides.map((side) => side.label);
     expect(names).toEqual(['Médias français', 'Coop-médias']);
+  });
+});
+
+describe('the pictures of an article', () => {
+  const picture = {
+    thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafypicture',
+    full: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafypicture',
+    alt: 'un dessin',
+    kind: 'picture' as const,
+    width: 1077,
+    height: 1263,
+  };
+  const pictured = withPictures(artifact, [
+    { url: 'https://bsky.app/profile/did:plc:abc/post/3xyz', media: [picture] },
+    { media: [picture] },
+  ]);
+  const cardsOf = (illustrationsBase?: string) =>
+    twoPressesViewModel(pictured, { illustrationsBase }).views[0]!.periods.flatMap(({ sides }) =>
+      sides.flatMap(({ articles }) => articles.map(({ card }) => card)),
+    );
+
+  it('reach its card, and no other', () => {
+    const shown = cardsOf().filter(({ illustrations }) => illustrations !== undefined);
+
+    expect(shown.map(({ authorHandle }) => authorHandle)).toEqual(['humanite.fr']);
+    expect(shown[0]).toMatchObject({
+      hasMedia: true,
+      illustrations: [{ src: picture.thumb, alt: 'un dessin', width: 1077, height: 1263 }],
+    });
+  });
+
+  it('are read from our own copies where there are some', () => {
+    expect(cardsOf('/kept')[0]?.illustrations?.[0]?.src).toBe(
+      '/kept/thumbnail/did:plc:abc/bafypicture.jpeg',
+    );
+  });
+
+  it('are replaced, not kept, when they are recorded again', () => {
+    expect(withPictures(pictured, [])).toEqual(artifact);
   });
 });

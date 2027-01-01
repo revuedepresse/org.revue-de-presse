@@ -1,4 +1,5 @@
 import { PICTURE_HOST, VIDEO_HOST, isResizablePicture } from '@revue-de-presse/addresses/bluesky-hosts';
+import { sketchAddress } from './picture-sketch';
 
 /**
  * The pictures a highlight carries, named the way the card asks for them.
@@ -14,6 +15,7 @@ export type ServedPicture = {
   kind?: unknown;
   width?: unknown;
   height?: unknown;
+  sketch?: string | null;
 };
 
 export type CardPicture = {
@@ -24,6 +26,7 @@ export type CardPicture = {
   width?: number;
   height?: number;
   srcset?: string;
+  blur?: string;
 };
 
 const PLAIN_ADDRESS = /^https?:\/\/[\w.-]+(:\d+)?\/[\w./:@+-]*$/;
@@ -46,16 +49,13 @@ const shapeOf = (picture: ServedPicture): { width?: number; height?: number } =>
     : {};
 };
 
-const WIDTHS = [400, 500, 600, 700, 800];
+const WIDTHS = [400, 500, 600, 700, 800, 1000];
 const ENCODED = 'fm=avif&q=50';
 
 /** Smaller copies of a picture, made by the host's image service. */
 export const resizedCopies = (address: string): string | undefined =>
   isResizablePicture(address)
-    ? [
-        ...WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width}&${ENCODED} ${width}w`),
-        `${address} 1000w`,
-      ].join(', ')
+    ? WIDTHS.map((width) => `/.netlify/images?url=${encodeURIComponent(address)}&w=${width}&${ENCODED} ${width}w`).join(', ')
     : undefined;
 
 const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean): CardPicture | undefined => {
@@ -64,6 +64,7 @@ const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean):
   if (!isServed(thumb, ownCopies)) return undefined;
 
   const srcset = resizes ? resizedCopies(thumb) : undefined;
+  const blur = sketchAddress(picture.sketch);
 
   return {
     src: thumb,
@@ -72,6 +73,7 @@ const pictureOf = (picture: ServedPicture, ownCopies: string, resizes: boolean):
     kind: kind === 'link' ? 'link' : 'picture',
     ...shapeOf(picture),
     ...(srcset ? { srcset } : {}),
+    ...(blur ? { blur } : {}),
   };
 };
 

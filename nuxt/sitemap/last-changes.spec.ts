@@ -32,8 +32,8 @@ const sourcesDigest = (list: string): string => {
 describe('the day the sitemap says a page last changed', () => {
   it('moves with the content of each year in review', () => {
     expect(YEAR_REVIEWS.map(({ year, changed }) => [year, changed, reviewDigest(year)])).toEqual([
-      [2025, '2027-01-01', '80b3a8a74d34'],
-      [2026, '2027-01-01', 'ea0329402b58'],
+      [2025, '2027-01-01', '1cce8fd18172'],
+      [2026, '2027-01-01', '16a255c1e88e'],
     ]);
   });
 

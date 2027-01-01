@@ -5,7 +5,7 @@
 // that address stops answering, and so the year review does not depend on
 // someone else's cache to render.
 //
-//   pnpm exec tsx scripts/mirror-post-media.ts --into <directory> [--write] [--full]
+//   pnpm exec tsx scripts/mirror-post-media.ts --into <directory> [--write] [--full] [--edition us]
 //
 // --into may be left out where ILLUSTRATIONS_TARGET names the directory,
 // which is how a deployment says where its own copies belong without the
@@ -23,12 +23,12 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { PictureRefused, keptAt, pictureAt, type PostMedia } from '../utils/post-media';
 import { withRetries } from '../utils/retrying';
+import { publicationsFile } from './publications-file';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const AT = join(HERE, '../server/assets/revue-de-l-annee/topic-map-publications.json');
+const AT = publicationsFile();
+const AT_ONCE = 4;
 const AGENT = 'RevueDePresseMediaMirror/1.0 (year review; contact via repository)';
 
 type Post = { media?: PostMedia[] };
@@ -70,44 +70,49 @@ const run = async (): Promise<void> => {
   let missing = 0;
   let unreachable = 0;
 
-  for (const [name, address] of wanted) {
-    const to = join(into, name);
+  const left = wanted.entries();
+  const lane = async (): Promise<void> => {
+    for (const [name, address] of left) {
+      const to = join(into, name);
 
-    if (existsSync(to)) {
-      already += 1;
-      continue;
+      if (existsSync(to)) {
+        already += 1;
+        continue;
+      }
+
+      let picture: Uint8Array | undefined;
+
+      try {
+        picture = await withRetries(() =>
+          pictureAt(address, { 'User-Agent': AGENT }).catch((refused: unknown) => {
+            // A refusal is the host's answer and asking again will not change
+            // it, so it ends this picture rather than being retried.
+            if (refused instanceof PictureRefused) return undefined;
+            throw refused;
+          }),
+        );
+      } catch {
+        unreachable += 1;
+        continue;
+      }
+
+      if (picture === undefined) {
+        missing += 1;
+        continue;
+      }
+
+      if (write) {
+        mkdirSync(dirname(to), { recursive: true });
+        writeFileSync(to, picture);
+      }
+
+      kept += 1;
+      if (kept % 25 === 0) process.stdout.write(`\r${kept} kept, ${already} already there`);
+      await new Promise((settle) => setTimeout(settle, 120));
     }
+  };
 
-    let picture: Uint8Array | undefined;
-
-    try {
-      picture = await withRetries(() =>
-        pictureAt(address, { 'User-Agent': AGENT }).catch((refused: unknown) => {
-          // A refusal is the host's answer and asking again will not change
-          // it, so it ends this picture rather than being retried.
-          if (refused instanceof PictureRefused) return undefined;
-          throw refused;
-        }),
-      );
-    } catch {
-      unreachable += 1;
-      continue;
-    }
-
-    if (picture === undefined) {
-      missing += 1;
-      continue;
-    }
-
-    if (write) {
-      mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, picture);
-    }
-
-    kept += 1;
-    if (kept % 25 === 0) process.stdout.write(`\r${kept} kept, ${already} already there`);
-    await new Promise((settle) => setTimeout(settle, 120));
-  }
+  await Promise.all(Array.from({ length: AT_ONCE }, lane));
 
   process.stdout.write(
     `\r${wanted.size} picture(s) carried by the publications: ${kept} kept, ` +

@@ -5,7 +5,7 @@
 // the picture itself, blurred, carried inline in the payload so it costs no
 // request of its own.
 //
-//   pnpm exec tsx scripts/blur-post-media.ts --from <directory> [--write]
+//   pnpm exec tsx scripts/blur-post-media.ts --from <directory> [--write] [--edition us]
 //
 // The pictures are read from the mirrored copies rather than fetched again,
 // so this runs after the mirror and covers whatever the mirror has kept.
@@ -20,13 +20,12 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { blurDataUri, meanChannelError, withinFloor } from '../utils/picture-blur';
 import { keptAt, type PostMedia } from '../utils/post-media';
+import { publicationsFile } from './publications-file';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const AT = join(HERE, '../server/assets/revue-de-l-annee/topic-map-publications.json');
+const AT = publicationsFile();
 
 // Measured over mirrored pictures: sixteen pixels wide at quality 60 strays
 // 5.93 per channel on average and 9.34 at worst, which is the best fidelity

@@ -1,0 +1,21 @@
+name: Open the main pages
+
+# The home pages move on at midnight UTC, and the edge drops them then.
+on:
+  schedule:
+    - cron: '1 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: nuxt/netlify/plugins/open-pages
+      - run: node nuxt/netlify/plugins/open-pages/run.js

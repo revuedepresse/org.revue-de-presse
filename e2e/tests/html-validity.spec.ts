@@ -8,7 +8,7 @@ import { HtmlValidate } from 'html-validate';
 // those from coming back the way the axe gate keeps its own findings from
 // coming back.
 //
-// Two rules are off, with reasons rather than convenience:
+// Two rules are off and one is widened, with reasons rather than convenience:
 //
 //  - valid-id wants an id to begin with a letter, which is HTML 4. HTML 5 asks
 //    only that an id be non-empty and free of ASCII whitespace, so Nuxt's
@@ -16,11 +16,14 @@ import { HtmlValidate } from 'html-validate';
 //  - long-title caps a title at 70 characters. RGAA 8.6 asks that a title be
 //    relevant, not that it be short; the home page's is long because it names
 //    the day's leading publication, which is the relevant part.
+//  - no-inline-style is a matter of taste rather than validity, and a picture's
+//    sketch belongs to that picture alone: no stylesheet could carry it.
 const validator = new HtmlValidate({
   extends: ['html-validate:recommended'],
   rules: {
     'valid-id': 'off',
     'long-title': 'off',
+    'no-inline-style': ['error', { allowedProperties: ['display', 'background-image'] }],
   },
 });
 

@@ -8,7 +8,7 @@ import { READINGS, readingFromQuery, type Reading } from '~/utils/year-readings'
 import { YEAR_REVIEW_YEARS, yearReviewFromParam } from '~/utils/year-reviews';
 
 // Served with the figures of every period and the quotes of the one on
-// screen: a year of quotes is 440 KB and a reader is looking at one week.
+// screen: a year of quotes weighs hundreds of kilobytes and a reader is looking at one week.
 const route = useRoute();
 
 // The review of a year walks that year. The corpus reaches back into the one
@@ -59,9 +59,14 @@ const year = (): void => {
     });
 };
 
+const illustrationsBase = useRuntimeConfig().public.illustrationsBaseUrl;
+
 const model = computed(() =>
   presses.value
-    ? twoPressesViewModel(presses.value, only.value ? { year: only.value } : {})
+    ? twoPressesViewModel(presses.value, {
+        ...(only.value ? { year: only.value } : {}),
+        illustrationsBase,
+      })
     : undefined,
 );
 

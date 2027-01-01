@@ -22,6 +22,7 @@ export type Status = {
     kind: 'picture' | 'link';
     width?: number;
     height?: number;
+    sketch?: string;
   }[];
   status?: unknown;
 };
@@ -61,6 +62,15 @@ const SHAPES: ((ymd: string, n: number) => string)[] = [
   (ymd, n) => `Synthetic post ${n} for ${ymd}.\n\u{1f5a4}`,
 ];
 
+// The code of a real picture's sketch: a ground, then twenty ellipses.
+const SKETCH = [
+  '1743',
+  'ix7g1fff7w4qz000s7egk610os482e78zt8b4600',
+  'gvb4jfffa4g1ja7519k6l421l435v3007c51u111',
+  '6x5c20110w182cdda6332db9ch27ya75tji1f864',
+  'bp15y321e3i29510on25gf99f81ax400h551f753',
+].join('');
+
 // Pictures in the proportions the store actually holds them: of 40 posts
 // read from it, 14 showed their own, 25 showed the one a link previews and
 // one showed none. A post's own states its proportions and the card
@@ -76,6 +86,7 @@ const SHOWN: ((handle: string) => Status['illustrations'])[] = [
       kind: 'picture',
       width: 1000,
       height: 666,
+      sketch: SKETCH,
     },
   ],
   (handle) => [

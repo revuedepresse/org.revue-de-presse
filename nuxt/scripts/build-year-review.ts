@@ -15,7 +15,7 @@
 // Chart geometry defaults to custom; YEAR_REVIEW_GEOMETRY=d3 selects the d3 adapter.
 
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { YEAR_REVIEWS, YEAR_REVIEW_YEARS } from '../utils/year-reviews';
 import { listsForLocale } from '@revue-de-presse/addresses';
@@ -25,6 +25,7 @@ import {
   buildTwoPresses,
   COOPERATIVE,
   ESTABLISHED,
+  withPictures,
 } from '../utils/two-presses-artifact';
 import { DEFAULT_RANKING, type Ranking } from '../utils/rankings';
 import {
@@ -43,6 +44,7 @@ import {
 import { chartGeometryKind, resolveChartGeometry } from '../utils/composition/build-time';
 
 import { PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
+import { publicationsIn, twoPressesFile } from './publications-file';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outputDir = join(here, '..', 'server', 'assets', 'revue-de-l-annee');
@@ -194,7 +196,7 @@ const main = (): void => {
   for (const locale of ['en-US'] as const) {
     const lists = listsForLocale(locale).map((entry) => entry.id);
     if (lists.length === 0) continue;
-    writeTwoPresses(dir, lists, `.${apiIdOf(lists[0]!)}`);
+    writeTwoPresses(dir, lists, apiIdOf(lists[0]!));
   }
 };
 
@@ -277,7 +279,7 @@ const writeYearThemes = (dir: string): void => {
 // titles on one side, the independent and cooperative ones on the other, with
 // the same ISO week a year earlier underneath. No classification is involved —
 // only who published, when, how much it was relayed, and the sentence itself.
-const writeTwoPresses = (dir: string, presses: PublisherListId[], suffix = ''): void => {
+const writeTwoPresses = (dir: string, presses: PublisherListId[], edition?: string): void => {
   const years = [...YEAR_REVIEW_YEARS].sort((a, b) => a - b);
 
   const daysOf = (list: PublisherListId) =>
@@ -287,18 +289,20 @@ const writeTwoPresses = (dir: string, presses: PublisherListId[], suffix = ''): 
         .filter((d): d is { day: string; records: SnapshotRecord[] } => d.records !== undefined),
     );
 
-  const built = buildTwoPresses({
-    presses: presses.map((list) => ({ list, days: daysOf(list) })),
-  });
+  const built = withPictures(
+    buildTwoPresses({ presses: presses.map((list) => ({ list, days: daysOf(list) })) }),
+    publicationsIn(edition),
+  );
+  const file = twoPressesFile(edition);
 
-  writeFileSync(join(outputDir, `two-presses${suffix}.json`), JSON.stringify(built));
+  writeFileSync(file, JSON.stringify(built));
 
   const keys = new Set(built.weeks.map((week) => `${week.year}-${week.index}`));
   const withEcho = built.weeks.filter((week) =>
     keys.has(`${week.year - 1}-${week.index}`),
   ).length;
   process.stdout.write(
-    `  two-presses${suffix}.json: ${built.span.from} → ${built.span.to}, ` +
+    `  ${basename(file)}: ${built.span.from} → ${built.span.to}, ` +
       `${built.weeks.length} semaines, ${built.months.length} mois, ` +
       `${withEcho} semaines avec un écho\n`,
   );

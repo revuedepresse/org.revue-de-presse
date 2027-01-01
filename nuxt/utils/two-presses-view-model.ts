@@ -1,6 +1,7 @@
 import { datedPath } from './addresses';
 import { avatarThumbnail, bskyPostUrl } from './bluesky-posts';
 import { renderPostBody } from './clean-text';
+import { picturesOnCard } from './post-illustrations';
 import { deriveAuthorName } from './topic-publications-view-model';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import type { TwoPressesArtifact } from './two-presses-artifact';
@@ -83,7 +84,12 @@ const periodInWords = (period: PressPeriod): string =>
     ? t('two-presses.period.month', { month: monthName(period.index), year: String(period.year) })
     : t('two-presses.period.week', { date: inWords(period.start) });
 
-const sideView = (side: PressSide, label: string, loudest: number): PressSideView => ({
+const sideView = (
+  side: PressSide,
+  label: string,
+  loudest: number,
+  illustrationsBase?: string,
+): PressSideView => ({
   label,
   // What a side is read by is how far its articles travelled: the count of
   // articles is the same on both sides by construction.
@@ -111,7 +117,7 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
         publishedAt: dateOfYmd(article.day),
         dayOnly: true,
         metrics: { replies: 0, reposts: article.reposts, likes: article.likes },
-        hasMedia: false,
+        ...picturesOnCard(article.media, illustrationsBase),
         publicationUrl: href,
       },
     };
@@ -121,9 +127,13 @@ const sideView = (side: PressSide, label: string, loudest: number): PressSideVie
 
 // One press or two: an edition with a single list has one side, and reading
 // it as two compares it against an absent second.
-const sidesOf = (period: PressPeriod, labels: string[]): PressSideView[] => {
+const sidesOf = (
+  period: PressPeriod,
+  labels: string[],
+  illustrationsBase?: string,
+): PressSideView[] => {
   const loudest = Math.max(0, ...period.sides.map((side) => side.engagement));
-  return period.sides.map((side, at) => sideView(side, labels[at] ?? '', loudest));
+  return period.sides.map((side, at) => sideView(side, labels[at] ?? '', loudest, illustrationsBase));
 };
 
 // Which world was relayed more, and by how much. A period where neither was
@@ -157,6 +167,7 @@ const viewOf = (
   grain: Grain,
   labels: string[],
   year?: number,
+  illustrationsBase?: string,
 ): PressView => {
   const walked = year === undefined ? periods : periods.filter((period) => period.year === year);
   const totalOf = (period: PressPeriod): number =>
@@ -181,7 +192,7 @@ const viewOf = (
         title:
           `${periodInWords(period)} — ` +
           t('two-presses.tally', { count: number(totalOf(period)) }),
-        sides: sidesOf(period, labels),
+        sides: sidesOf(period, labels, illustrationsBase),
         verdict: verdictOf(period, labels),
       };
     }),
@@ -194,6 +205,8 @@ const spanInWords = (span: { from: string; to: string }): string =>
 export type TwoPressesOptions = {
   // The year the review reads. Left out, every week collected is walked.
   year?: number;
+  // Where our own copies of the pictures are served from, if anywhere.
+  illustrationsBase?: string;
 };
 
 const spanOf = (
@@ -210,7 +223,7 @@ const spanOf = (
 
 export const twoPressesViewModel = (
   artifact: TwoPressesArtifact,
-  { year }: TwoPressesOptions = {},
+  { year, illustrationsBase }: TwoPressesOptions = {},
 ): TwoPressesViewModel => {
   // The site's name for each list, never the one the capture wrote down:
   // a review built months ago must not keep calling a list by a name the
@@ -221,8 +234,8 @@ export const twoPressesViewModel = (
     heading: t(labels.length > 1 ? 'two-presses.heading' : 'two-presses.heading.one'),
     note: `${spanInWords(spanOf(artifact, year))}.\n${t('two-presses.note.quote')}`,
     views: [
-      viewOf(artifact.weeks, 'week', labels, year),
-      viewOf(artifact.months, 'month', labels, year),
+      viewOf(artifact.weeks, 'week', labels, year, illustrationsBase),
+      viewOf(artifact.months, 'month', labels, year, illustrationsBase),
     ],
   };
 };

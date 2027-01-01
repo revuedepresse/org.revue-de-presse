@@ -134,13 +134,16 @@ export class PictureRefused extends Error {}
 
 type Fetching = (address: string, init?: RequestInit) => Promise<Response>;
 
-/** The bytes of one picture, from the address itself and nowhere it leads. */
+/**
+ * The bytes of one picture, from the address itself and nowhere it leads.
+ * The CDN chooses a format of its own unless the address names one.
+ */
 export const pictureAt = async (
   address: string,
   headers: Record<string, string>,
   fetching: Fetching = fetch,
 ): Promise<Uint8Array> => {
-  const said = await fetching(address, { headers, redirect: 'error' });
+  const said = await fetching(`${address}@jpeg`, { headers, redirect: 'error' });
   if (!said.ok) throw new PictureRefused(`answered ${said.status}`);
 
   const type = said.headers.get('content-type')?.split(';')[0]?.trim();

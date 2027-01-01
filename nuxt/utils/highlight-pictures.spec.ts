@@ -101,7 +101,20 @@ describe('the pictures a highlight carries', () => {
     expect(illustrationsOfStatus({ illustrations }, 'https://pictures.example')?.[0]).not.toHaveProperty('srcset');
     const [first, second] = illustrationsOfStatus({ illustrations }, 'https://pictures.example', true) ?? [];
     expect(first?.srcset).toContain(`/.netlify/images?url=${encodeURIComponent(thumb)}&w=400&fm=avif&q=50 400w, `);
-    expect(first?.srcset).toContain(`${thumb} 1000w`);
+    expect(first?.srcset).toContain('&w=1000&fm=avif&q=50 1000w');
+    expect(first?.srcset, 'the original is only the fallback').not.toContain(`${thumb} `);
     expect(second).not.toHaveProperty('srcset');
+  });
+
+  it('shows the sketch sent with a picture while that picture arrives', () => {
+    const thumb = 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:a/one';
+    const [sketched, strange, plain] =
+      illustrationsOfStatus({
+        illustrations: [{ thumb, sketch: '100f' }, { thumb, sketch: 'url(x)' }, { thumb }],
+      }) ?? [];
+
+    expect(sketched?.blur).toMatch(/^data:image\/svg\+xml,/);
+    expect(strange).not.toHaveProperty('blur');
+    expect(plain).not.toHaveProperty('blur');
   });
 });
