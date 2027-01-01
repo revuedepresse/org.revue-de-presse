@@ -37,6 +37,7 @@ import {
 import { buildTopicMapArtifact } from '../utils/topic-map-artifact';
 import { buildTopicPublications, type PublicationArticle } from '../utils/topic-publications';
 import type { MapArticle } from '../utils/topic-map';
+import { currentKeyword } from '../utils/keyword-renames';
 import { YEAR_REVIEW_YEARS } from '../utils/year-reviews';
 import type { PublisherListId } from '../utils/publisher-lists';
 
@@ -177,9 +178,10 @@ const named = labelRegions(
 const { assignment } = regroupByLabel(clustered, named.group);
 const terms = termScorer.score(texts, assignment, named.labels.length, { take: 5 });
 const properNames = namesOf(texts);
+const edition = suffix === '.us' ? 'en-US' : 'fr-FR';
 const names = namesPath
   ? (JSON.parse(readFileSync(namesPath, 'utf-8')) as (string | undefined)[])
-  : named.labels.map((label) => titled(label, properNames));
+  : named.labels.map((label) => currentKeyword(titled(label, properNames), edition));
 
 const unnamed = clustered.filter((id, index) => id >= 0 && assignment[index] === -1).length;
 console.log(
