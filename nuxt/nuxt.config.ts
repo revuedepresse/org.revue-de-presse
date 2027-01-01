@@ -128,9 +128,10 @@ export default defineNuxtConfig({
     // collector tails. Unset, nothing is written and the route 404s.
     issueLog: process.env.NUXT_ISSUE_LOG ?? '',
     public: {
-      // On, the page reports its errors and warnings to /api/_issues
-      // (NUXT_PUBLIC_ISSUE_COLLECTOR=1). Off everywhere it is not set: a
-      // reader's browser reports nothing to anyone.
+      // On, the page reports to /api/_issues: NUXT_PUBLIC_ISSUE_COLLECTOR is
+      // `readers` for the errors readers meet, kept in the server's log, or 1
+      // for everything a page says, kept in NUXT_ISSUE_LOG. Unset, a browser
+      // reports nothing to anyone.
       issueCollector: process.env.NUXT_PUBLIC_ISSUE_COLLECTOR ?? '',
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows

@@ -86,3 +86,121 @@ export const issueReceived = (body: unknown): Issue | undefined => {
     viewport: textOf(said.get('viewport')),
   };
 };
+
+/** The setting under which readers' browsers report, rather than our own. */
+export const FROM_READERS = 'readers';
+
+/** What is kept of a fault a reader met: nothing that says who they are. */
+export type ReaderIssue = Pick<Issue, 'kind' | 'message' | 'name' | 'stack' | 'viewport'> & {
+  /** The path alone: a query can carry what a reader typed or was sent. */
+  path: string;
+  agent: string;
+};
+
+// Control characters, and the marks that reorder text, which could make one
+// line of a log read as several or as something else.
+const UNSEEN = /[\p{Cc}\p{Cf}\u2028\u2029]+/gu;
+const ADDRESS_TAIL = /(\bhttps?:\/\/[^\s?#)]+)[?#][^\s):]*/gi;
+
+export const plain = (text: string, most: number): string =>
+  text.replace(ADDRESS_TAIL, '$1').replace(UNSEEN, ' ').trim().slice(0, most);
+
+/** A report as it may be kept, or nothing where it is not one of a page of ours. */
+export const readerIssue = (issue: Issue, host: string): ReaderIssue | undefined => {
+  if (issue.kind === 'warning' || !URL.canParse(issue.page)) return undefined;
+
+  const page = new URL(issue.page);
+  if (page.host !== host.toLowerCase()) return undefined;
+  if (!/^\d{1,5}×\d{1,5}$/.test(issue.viewport)) return undefined;
+
+  return {
+    kind: issue.kind,
+    message: plain(issue.message, 500),
+    ...(issue.name ? { name: plain(issue.name, 60) } : {}),
+    ...(issue.stack
+      ? { stack: issue.stack.split('\n').slice(0, 12).map((line) => plain(line, 200)).join(' | ') }
+      : {}),
+    path: plain(page.pathname, 300),
+    agent: plain(issue.agent, 250),
+    viewport: issue.viewport,
+  };
+};
+
+const QUOTED = /"[^"]*"|`[^`]*`|“[^”]*”|«[^»]*»|(?<![\p{L}\p{N}])'[^']*'(?![\p{L}\p{N}])/gu;
+// The property a script failed to reach is named by the code, not by a value.
+const PROPERTY = /\((reading|setting) '([\w$]{1,60})'\)/g;
+const UUID = /\b[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\b/gi;
+
+/**
+ * What a fault has in common with others of its sort: its type and message,
+ * without the values that vary. Nothing of the stack, whose file names and
+ * positions change from one build to the next.
+ */
+export const patternOf = ({ name, message }: Pick<Issue, 'name' | 'message'>): string =>
+  `${name ?? 'Error'}: ${message}`
+    .replace(/\bhttps?:\/\/\S+|\/_nuxt\/\S+/gi, '<address>')
+    .replace(PROPERTY, '($1 $2)')
+    .replace(QUOTED, '<text>')
+    .replace(UUID, '<id>')
+    .replace(/\b(?=[a-z_]*\d)\w{8,}\b/gi, '<id>')
+    .replace(/\d+(?:[.,]\d+)*/g, '<number>')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+
+// Faults of what a reader added to their browser, or of a script whose
+// details the browser withholds, and one the browser raises for nothing.
+const NOT_OURS = /(?:chrome|moz|safari-web|webkit-masked)-extension:|^Script error\.?$|ResizeObserver loop/;
+
+const MOST_PER_PAGE = 5;
+
+/** Whether a page should send a fault: ours, not said yet, and among the first. */
+export const worthSaying = (): ((issue: Issue) => boolean) => {
+  const said = new Set<string>();
+
+  return (issue) => {
+    const { kind, message, stack } = issue;
+    if (kind === 'warning' || NOT_OURS.test(message) || NOT_OURS.test(stack ?? '')) return false;
+
+    const pattern = patternOf(issue);
+    if (said.has(pattern) || said.size >= MOST_PER_PAGE) return false;
+
+    said.add(pattern);
+    return true;
+  };
+};
+
+/** How many reports are kept per stretch of time, and how many of one pattern. */
+type Budget = { most: number; each: number; stretch: number };
+
+/** `last` is kept too, and is the one that spends the budget. */
+type Taken = 'kept' | 'last' | 'refused';
+
+export const budgetOf = ({ most, each, stretch }: Budget) => {
+  let from = Number.NEGATIVE_INFINITY;
+  let spent = 0;
+  // Holds only patterns something was kept of, so never more than `most`.
+  const taken = new Map<string, number>();
+
+  const isSpent = (now: number): boolean => {
+    if (now - from >= stretch) {
+      from = now;
+      spent = 0;
+      taken.clear();
+    }
+    return spent >= most;
+  };
+
+  const take = (pattern: string, now: number): Taken => {
+    if (isSpent(now)) return 'refused';
+
+    const already = taken.get(pattern) ?? 0;
+    if (already >= each) return 'refused';
+
+    taken.set(pattern, already + 1);
+    spent += 1;
+    return spent === most ? 'last' : 'kept';
+  };
+
+  return { isSpent, take };
+};
