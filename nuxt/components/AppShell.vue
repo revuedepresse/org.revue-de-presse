@@ -36,6 +36,7 @@ import {
 import type { ViewKey } from '~/types/page-meta';
 import { dayLeads, headlineOf } from '~/utils/day-excerpt';
 import { readableDate } from '~/utils/markdown-digest';
+import { liveTitleWithHeadline } from '~/utils/live-head';
 import { titleWithHeadline } from '~/utils/page-meta-text';
 import { yearReviewFromParam, LATEST_YEAR_REVIEW, isYearReviewAvailable } from '~/utils/year-reviews';
 import { viewFollowsList, viewHasRanking, viewKeepsItsPath } from '~/utils/view-addresses';
@@ -585,7 +586,7 @@ useHead(() => {
     const sentence = leads.value.title;
     if (sentence === undefined) return {};
 
-    const title = `${headlineOf(sentence)} — En direct, ${liveListLabel.value}`;
+    const title = liveTitleWithHeadline(selectedListId.value, headlineOf(sentence));
 
     return {
       title,
