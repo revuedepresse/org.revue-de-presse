@@ -1,5 +1,6 @@
 import { usEditionEnabled } from '@revue-de-presse/addresses';
 import type { PublisherListId } from '../utils/publisher-lists';
+import { reviewLastmod } from './last-changes';
 import { indexedReviewAddress, reviewAddressPath, type ReviewAddress } from '../utils/review-addresses';
 
 export type SubjectSource = { label: string; from: string; to: string };
@@ -68,15 +69,6 @@ const viewsOf = (year: number, list: string): ((sources: ReviewSources) => Revie
 };
 
 /**
- * When a year last changed, asked of the caller rather than decided here: the
- * dated pages and the review must not report different dates for one year, so
- * there is one rule for it and this is not a second.
- */
-export type LastmodOf = (year: number) => string;
-
-const atYearEnd = (year: number): string => new Date(Date.UTC(year, 11, 31, 23)).toISOString();
-
-/**
  * `enabled` is the edition flag, and it governs the views for the same reason
  * it governs the prefix: both are written from it, the sitemap at build time
  * and the canonical at request time. Advertising a view while the prefix is
@@ -85,14 +77,13 @@ const atYearEnd = (year: number): string => new Date(Date.UTC(year, 11, 31, 23))
 export const reviewViewAddresses = (
   variants: { year: number; list: string }[],
   sources: ReviewSources,
-  lastmodOf: LastmodOf = atYearEnd,
   enabled: boolean = usEditionEnabled(),
 ): ViewAddress[] => {
   const seen = new Set<string>();
   const advertised: ViewAddress[] = [];
 
   for (const variant of variants) {
-    const lastmod = lastmodOf(variant.year);
+    const lastmod = reviewLastmod(variant.year);
 
     const views = enabled
       ? viewsOf(variant.year, variant.list)(sources)

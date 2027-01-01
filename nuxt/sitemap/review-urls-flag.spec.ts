@@ -20,7 +20,7 @@ const sources: ReviewSources = {
 };
 
 const pathsWith = (enabled: boolean): string[] =>
-  reviewSitemapAddresses([{ year: 2026, list: 'presse-francaise' }], sources, undefined, enabled).map(
+  reviewSitemapAddresses([{ year: 2026, list: 'presse-francaise' }], sources, enabled).map(
     (a) => a.path,
   );
 

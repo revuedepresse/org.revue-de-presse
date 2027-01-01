@@ -12,7 +12,12 @@ import { PUBLISHER_LIST_IDS, type PublisherListId } from './publisher-lists';
 import { RANKINGS, type Ranking } from './rankings';
 import { listsForLocale } from '@revue-de-presse/addresses';
 
-export type YearReviewAvailability = { year: number; lists: PublisherListId[] };
+export type YearReviewAvailability = {
+  year: number;
+  lists: PublisherListId[];
+  /** The day its content last changed, which is what the sitemap reports. */
+  changed: string;
+};
 
 // The French lists all start on the same day (2025-03-04), so none of them
 // has a year the others lack, and each is reviewable for both years.
@@ -25,8 +30,8 @@ const FRENCH_LISTS = listsForLocale('fr-FR').map((list) => list.id);
 const US_LISTS = listsForLocale('en-US').map((list) => list.id);
 
 export const YEAR_REVIEWS: [YearReviewAvailability, ...YearReviewAvailability[]] = [
-  { year: 2025, lists: [...FRENCH_LISTS, ...US_LISTS] },
-  { year: 2026, lists: [...FRENCH_LISTS, ...US_LISTS] },
+  { year: 2025, lists: [...FRENCH_LISTS, ...US_LISTS], changed: '2026-12-31' },
+  { year: 2026, lists: [...FRENCH_LISTS, ...US_LISTS], changed: '2026-12-31' },
 ];
 
 export const YEAR_REVIEW_YEARS: number[] = YEAR_REVIEWS.map((entry) => entry.year);

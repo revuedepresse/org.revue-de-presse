@@ -34,6 +34,7 @@ import {
 import { YEAR_REVIEWS } from '../utils/year-reviews';
 import { parseDatedPath } from '../utils/addresses';
 import { parseReviewPath } from '../utils/review-path';
+import { SOURCES_CHANGED } from './last-changes';
 import { reviewSitemapAddresses } from './review-urls';
 import { reviewSourcesFromArtifacts } from './review-sources';
 
@@ -129,23 +130,16 @@ export const YEAR_REVIEW_VARIANTS: YearReviewVariant[] = YEAR_REVIEWS.flatMap((e
   entry.lists.map((list) => ({ year: entry.year, list })),
 );
 
-// A year that has ended last changed at its close. One still collecting
-// changed with its most recent day, which is the day the rest of the site
-// reports as current — the two must not disagree.
-const yearReviewLastmod = (year: number): string => {
-  const current = now().getFullYear();
-  if (year < current) return new Date(Date.UTC(year, 11, 31, 23)).toISOString();
-  return yesterday().toISOString();
-};
-
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
   const yestStr = formatYmd(yest);
   const yestIso = yest.toISOString();
-  const sourcesLastmod = new Date('2025-03-08').toISOString();
 
   // The sources, once per list: they read no ranking.
-  const perList: SitemapUrl[] = SOURCES_PATHS.map((loc) => ({ loc, lastmod: sourcesLastmod }));
+  const perList: SitemapUrl[] = publishedLists().map(({ id }) => ({
+    loc: sourcesPath(id),
+    lastmod: new Date(SOURCES_CHANGED[id]).toISOString(),
+  }));
 
   // Yesterday's top 10, once per list and ranking, as the archive days are —
   // but only for a list that had already started by then.
@@ -211,7 +205,6 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yearReviews: SitemapUrl[] = reviewSitemapAddresses(
     YEAR_REVIEW_VARIANTS,
     reviewSourcesFromArtifacts(),
-    yearReviewLastmod,
   )
     // The sitemap module escapes what it is given.
     .map((address) => ({ loc: decodeURI(address.path), lastmod: address.lastmod }));
