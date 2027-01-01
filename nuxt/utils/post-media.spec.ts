@@ -204,14 +204,15 @@ describe('a picture taken from the CDN', () => {
   const jpeg = (body: BodyInit, headers: Record<string, string> = {}): Response =>
     new Response(body, { headers: { 'content-type': 'image/jpeg', ...headers } });
 
-  it('is asked for without following it elsewhere', async () => {
-    const asked: (RequestInit | undefined)[] = [];
-    const body = await pictureAt(ADDRESS, {}, async (_address, init) => {
-      asked.push(init);
+  it('is asked for as a JPEG, without following it elsewhere', async () => {
+    const asked: { address: string; init?: RequestInit }[] = [];
+    const body = await pictureAt(ADDRESS, {}, async (address, init) => {
+      asked.push({ address, init });
       return jpeg('picture');
     });
     expect(Buffer.from(body).toString()).toBe('picture');
-    expect(asked[0]?.redirect).toBe('error');
+    expect(asked[0]?.init?.redirect).toBe('error');
+    expect(asked[0]?.address).toBe(`${ADDRESS}@jpeg`);
   });
 
   it('is refused when it is no picture', async () => {
