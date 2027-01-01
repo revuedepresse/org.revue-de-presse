@@ -133,7 +133,10 @@
 
 # The only pictures the image service may resize.
 [images]
-  remote_images = ["https://cdn\\.bsky\\.app/img/feed_thumbnail/.*"]
+  remote_images = [
+    "https://cdn\\.bsky\\.app/img/feed_thumbnail/.*",
+    "https://video\\.bsky\\.app/watch/.*/thumbnail\\.jpg",
+  ]
 
 # These cover only what Netlify's CDN serves without invoking the function;
 # a rendered page gets them from nuxt.config.ts's routeRules instead. The two
@@ -147,4 +150,4 @@
     Permissions-Policy = "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
     Cross-Origin-Resource-Policy = "same-site"
     Content-Security-Policy = "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'report-sample'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.bsky.app; font-src 'self'; connect-src 'self' https://api.revue-de-presse.org; manifest-src 'self'; form-action 'self' https://api.revue-de-presse.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'report-sample'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.bsky.app https://video.bsky.app https://video.cdn.bsky.app; font-src 'self'; connect-src 'self' https://api.revue-de-presse.org; manifest-src 'self'; form-action 'self' https://api.revue-de-presse.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
