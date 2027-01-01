@@ -22,7 +22,7 @@ describe('buildCaption', () => {
     const mentionLine = lines.find((l) => l.startsWith('@')) ?? '';
 
     expect(hashtagLine).toBe(
-      '#LeMonde #Mediapart #FranceCulture #RevueDePresse #Médias #Bluesky #Actu #Presse #Journalisme',
+      '#LeMonde #Mediapart #FranceCulture #RevueDePresse #Bluesky #Actu #Presse #Journalisme',
     );
     expect(mentionLine).toBe('@lemondefr @mediapartfr @franceculture');
   });
@@ -49,9 +49,13 @@ describe('buildCaption', () => {
   });
 
   it('includes every static hashtag', () => {
-    for (const tag of ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme']) {
+    for (const tag of ['#RevueDePresse', '#Bluesky', '#Actu', '#Presse', '#Journalisme']) {
       expect(caption).toContain(tag);
     }
+  });
+
+  it.each(['fr', 'coop-medias', 'us'] as const)('leaves the media keyword out of the %s caption', (list) => {
+    expect(buildCaption(highlights20260501, '2026-05-01', list)).not.toMatch(/#m[ée]dias?(?![\p{L}\p{N}_])/iu);
   });
 
   it('stays within TikTok caption hard cap (2200 chars)', () => {
