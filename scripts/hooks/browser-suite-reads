@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# browser-suite-reads [<tree>]
+#
+# Prints one digest of everything in the tree, HEAD unless named, that can
+# change the browser suite's answer. Two trees with the same digest get the
+# same answer.
+#
+# Every tracked file counts unless it is named below, and a name may be here
+# only if the module keeps it from the suite (NOT_FOR_THE_BROWSER). The
+# module, the workflow that calls it and this script always count.
+set -euo pipefail
+
+without='social scripts tmp var README.md ACCESSIBILITY-GRID.md LICENSE Makefile skills-lock.json'
+always='scripts/hooks/browser-suite-reads'
+
+if [ "${1:-}" = '--without' ]; then
+  printf '%s\n' "${without}" | tr ' ' '\n'
+  exit 0
+fi
+
+listing="$(git -c core.quotePath=false ls-tree -r --full-tree "${1:-HEAD}")"
+
+printf '%s\n' "${listing}" \
+  | awk -F '\t' -v without="${without}" -v always="${always}" '
+      BEGIN { n = split(without, names, " "); for (i = 1; i <= n; i++) left[names[i]] = 1 }
+      { split($2, parts, "/") }
+      $2 == always || !(parts[1] in left)
+    ' \
+  | git hash-object --stdin
