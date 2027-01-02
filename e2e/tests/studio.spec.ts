@@ -72,6 +72,24 @@ test.describe('the open studio', () => {
     expect(await wrong(page)).toEqual([]);
   });
 
+  test('shows the stories as the cards of the main page, day by day', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL);
+    await page.getByRole('button', { name: 'Add the day before' }).click();
+    await page.getByText('Stories to comment on (7)').click();
+    await expect(page.getByText('Your video takes 6 to 10 of your own posts')).toBeVisible();
+    await expect(page.locator('.studio-stories')).toHaveCount(2);
+
+    const cards = page.locator('.studio-stories').first().getByTestId('post-card');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.first().locator('.rdp-bsky-post__avatar')).toBeVisible();
+    await expect(page.locator('.studio-stories .rdp-bsky-post__metrics')).toHaveCount(6);
+    await expect(cards.last()).toContainText('Un titre 99');
+    await expect(page.getByRole('link', { name: /^Comment on Bluesky/ })).toHaveCount(7);
+    const colourOf = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).color);
+    expect(await colourOf('.studio-stories .rdp-bsky-post__author')).toBe(await colourOf('.studio-stories .rdp-bsky-post'));
+    expect(await wrong(page)).toEqual([]);
+  });
+
   test('chooses nothing for the person, and posts only what was chosen', async ({ context, page, baseURL }) => {
     await enter(context, page, baseURL, 'connected');
     await makeVideo(page);
