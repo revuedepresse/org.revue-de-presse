@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -20,6 +21,17 @@ describe('rewriteEnvLine', () => {
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'rewrite-env-'));
     path = join(dir, '.env.local');
+  });
+
+  it('writes to the file a link names, and keeps the link', async () => {
+    const kept = join(realpathSync(dir), 'kept');
+    writeFileSync(kept, 'THREADS_ACCESS_TOKEN=old\n');
+    symlinkSync(kept, path);
+
+    await rewriteEnvLine(path, 'THREADS_ACCESS_TOKEN', 'new');
+
+    expect(realpathSync(path)).toBe(kept);
+    expect(readFileSync(path, 'utf-8')).toBe('THREADS_ACCESS_TOKEN=new\n');
   });
 
   it('replaces an existing key in place, preserving surrounding lines', async () => {

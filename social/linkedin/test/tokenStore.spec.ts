@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { mkdtempSync, statSync, writeFileSync, readFileSync, accessSync, constants, symlinkSync } from 'node:fs';
+import { mkdtempSync, statSync, writeFileSync, readFileSync, accessSync, constants, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readTokenFile, writeSecretFile, writeTokenFile, TokenFileError } from '../src/tokenStore.ts';
@@ -32,6 +32,17 @@ describe('tokenStore', () => {
     await writeTokenFile(path, SAMPLE);
     const mode = statSync(path).mode & 0o777;
     expect(mode).toBe(0o600);
+  });
+
+  it('writes to the file a link names, and keeps the link', async () => {
+    const kept = join(realpathSync(dir), 'kept.json');
+    writeFileSync(kept, '{}');
+    symlinkSync(kept, path);
+
+    await writeTokenFile(path, SAMPLE);
+
+    expect(realpathSync(path)).toBe(kept);
+    expect(await readTokenFile(path)).toEqual(SAMPLE);
   });
 
   it('returns null for a missing file', async () => {

@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./cleanText": "./src/cleanText.ts",
     "./displayNames": "./src/displayNames.ts",
+    "./linkTarget": "./src/linkTarget.ts",
     "./logger": "./src/logger.ts",
     "./printable": "./src/printable.ts",
     "./revueDePresseClient": "./src/revueDePresseClient.ts",

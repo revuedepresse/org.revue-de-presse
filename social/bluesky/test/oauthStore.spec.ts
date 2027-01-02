@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { mkdtempSync, statSync } from 'node:fs';
+import { mkdtempSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFileSessionStore, createFileStateStore, createEnvSessionStore } from '../src/oauthStore.ts';
@@ -30,6 +30,17 @@ describe('createFileSessionStore', () => {
     await store.set('did:plc:abc', { x: 1 } as never);
     const mode = statSync(path).mode & 0o777;
     expect(mode).toBe(0o600);
+  });
+
+  it('writes to the file a link names, and keeps the link', async () => {
+    const kept = join(realpathSync(dir), 'kept.json');
+    writeFileSync(kept, '{}');
+    symlinkSync(kept, path);
+
+    await createFileSessionStore(path).set('did:plc:abc', { x: 1 } as never);
+
+    expect(realpathSync(path)).toBe(kept);
+    expect(await createFileSessionStore(path).get('did:plc:abc')).toEqual({ x: 1 });
   });
 
   it('del() removes the session under the given key', async () => {

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { linkTarget } from '@revue-de-presse/social-shared/linkTarget';
 
 // The file this rewrites holds credentials, and nothing but the owner has
 // any business reading them.
@@ -30,10 +31,11 @@ export async function rewriteEnvLine(
     next = `${current}\n${line}\n`;
   }
 
-  const tmp = `${path}.${randomUUID()}.tmp`;
+  const target = await linkTarget(path);
+  const tmp = `${target}.${randomUUID()}.tmp`;
   try {
     await writeFile(tmp, next, { encoding: 'utf-8', mode: OWNER_ONLY, flag: 'wx' });
-    await rename(tmp, path);
+    await rename(tmp, target);
   } catch (error) {
     await rm(tmp, { force: true });
     throw error;

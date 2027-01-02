@@ -1,4 +1,5 @@
 import { readFile, writeFile, rename, chmod } from 'node:fs/promises';
+import { linkTarget } from '@revue-de-presse/social-shared/linkTarget';
 
 export type SimpleStore<T> = {
   get(key: string): Promise<T | undefined>;
@@ -19,10 +20,11 @@ async function readJson(path: string): Promise<FileBacking> {
 }
 
 async function writeJsonAtomic(path: string, value: FileBacking, mode = 0o600): Promise<void> {
-  const tmp = `${path}.tmp`;
+  const target = await linkTarget(path);
+  const tmp = `${target}.tmp`;
   await writeFile(tmp, JSON.stringify(value, null, 2), { mode });
   await chmod(tmp, mode);
-  await rename(tmp, path);
+  await rename(tmp, target);
 }
 
 function createFileStore<T>(path: string, mode: number): SimpleStore<T> {
