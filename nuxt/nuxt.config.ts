@@ -6,6 +6,7 @@ import { DEFAULT_RANKING } from './utils/rankings';
 import { SITE_ORIGIN } from './utils/addresses';
 import { FEED_SOURCES, publishedFeedSources } from './utils/feeds';
 import { LLMS_TXT_PATH, LLMS_TXT_TITLE } from './utils/agent-surface';
+import { aliasesImportedBy } from './utils/aliased-packages';
 import { addUnprefixedAliases } from './utils/edition-aliases';
 import { usEditionEnabled } from '@revue-de-presse/addresses';
 import { execSync } from 'node:child_process';
@@ -196,6 +197,14 @@ export default defineNuxtConfig({
   // (≈276 KiB of savings on the home route).
   nitro: {
     compressPublicAssets: { gzip: true, brotli: true },
+    // The server build copies a package under its real name alone; these are
+    // the other names it is imported by.
+    externals: {
+      traceAlias: aliasesImportedBy(fileURLToPath(new URL('./node_modules', import.meta.url)), [
+        '@atproto/oauth-client-node',
+        '@atproto-labs/fetch-node',
+      ]),
+    },
     // The year review is deliberately NOT prerendered. Its path serves
     // different content per ?liste=, and a prerendered file shadows the
     // server route for every query string: /revue-de-l-annee-2026

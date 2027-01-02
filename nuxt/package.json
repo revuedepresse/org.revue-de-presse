@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nuxt cleanup && nuxt dev",
     "build": "nuxt build",
-    "verify:build": "node scripts/verify-build-output.mjs",
+    "verify:build": "node scripts/verify-build-output.mjs && node scripts/verify-server-loads.mjs",
+    "verify:server": "node scripts/verify-server-loads.mjs",
     "typecheck": "nuxt prepare && vue-tsc --noEmit -p tsconfig.typecheck.json",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
