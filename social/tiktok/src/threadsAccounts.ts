@@ -103,4 +103,52 @@ export const THREADS_ACCOUNTS: Record<string, MentionedAccount> = {
     evidence: 'https://www.threads.com/@vert_le_media',
     confirmedOn: '2027-01-01',
   },
+  'bonpote.com': {
+    username: 'bonpote',
+    verified: true,
+    evidence: 'https://www.threads.com/@bonpote',
+    confirmedOn: '2027-01-02',
+  },
+  'ladeferlante.bsky.social': {
+    username: 'ladeferlanterevue',
+    verified: true,
+    evidence: 'https://www.threads.com/@ladeferlanterevue',
+    confirmedOn: '2027-01-02',
+  },
+  'marsactu.fr': {
+    username: 'marsactu',
+    verified: true,
+    evidence: 'https://www.threads.com/@marsactu',
+    confirmedOn: '2027-01-02',
+  },
+  'rue89strasbourg.com': {
+    username: 'rue89strasbourg',
+    verified: true,
+    evidence: 'https://www.threads.com/@rue89strasbourg',
+    confirmedOn: '2027-01-02',
+  },
+  'wired.com': {
+    username: 'wired',
+    verified: true,
+    evidence: 'https://www.threads.com/@wired',
+    confirmedOn: '2027-01-02',
+  },
+  'bloomberg.com': {
+    username: 'bloomberg',
+    verified: true,
+    evidence: 'https://www.threads.com/@bloomberg',
+    confirmedOn: '2027-01-02',
+  },
+  'nbcnews.com': {
+    username: 'nbcnews',
+    verified: true,
+    evidence: 'https://www.threads.com/@nbcnews',
+    confirmedOn: '2027-01-02',
+  },
+  'theintercept.com': {
+    username: 'theintercept',
+    verified: true,
+    evidence: 'https://www.threads.com/@theintercept',
+    confirmedOn: '2027-01-02',
+  },
 };
