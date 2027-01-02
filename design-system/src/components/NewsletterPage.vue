@@ -75,6 +75,26 @@
           {{ t("newsletter.form.submit") }}
         </button>
       </div>
+      <details class="rdp-newsletter-page__openpgp">
+        <summary>OpenPGP</summary>
+        <label class="rdp-newsletter-page__label" for="newsletter-openpgp">{{
+          t("newsletter.form.openpgp.label")
+        }}</label>
+        <textarea
+          id="newsletter-openpgp"
+          class="rdp-newsletter-page__input rdp-newsletter-page__key"
+          name="openpgp"
+          rows="4"
+          maxlength="65536"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-describedby="newsletter-openpgp-help"
+        ></textarea>
+        <p id="newsletter-openpgp-help">
+          {{ t("newsletter.form.openpgp.help") }}
+        </p>
+      </details>
       <div class="rdp-newsletter-page__trap" aria-hidden="true">
         <label for="newsletter-website">{{
           t("newsletter.form.trap.label")

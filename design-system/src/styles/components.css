@@ -1295,6 +1295,30 @@
         }
         .rdp-newsletter-page__submit:hover,
         .rdp-newsletter-page__submit:focus-visible { background: var(--color-content-background); }
+        .rdp-newsletter-page__openpgp {
+          margin: var(--separation-1) 0 0;
+          font-size: var(--font-size-publication-date);
+          color: var(--color-content-text);
+        }
+        .rdp-newsletter-page__openpgp summary {
+          inline-size: fit-content;
+          cursor: pointer;
+        }
+        .rdp-newsletter-page__openpgp summary:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 1px;
+        }
+        .rdp-newsletter-page__openpgp label {
+          display: block;
+          margin: var(--separation-1) 0;
+        }
+        .rdp-newsletter-page__openpgp p { margin: var(--separation-1) 0 0; }
+        .rdp-newsletter-page__key {
+          box-sizing: border-box;
+          inline-size: 100%;
+          font-family: monospace;
+          resize: vertical;
+        }
         .rdp-newsletter-page__trap {
           position: absolute;
           left: -10000px;

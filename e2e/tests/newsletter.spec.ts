@@ -51,6 +51,17 @@ test.describe('/lettre-quotidienne', () => {
     }
   });
 
+  test('posts an OpenPGP key only when one is typed behind its toggle', async ({ page }) => {
+    await page.goto('/lettre-quotidienne');
+    await expect(appShell(page)).toBeVisible();
+    await hydrated(page);
+    const field = page.locator('#newsletter-openpgp');
+    await expect(field).toBeHidden();
+    await page.locator('.rdp-newsletter-page__openpgp summary').click();
+    await field.fill('0123 4567');
+    expect((await submitAndCapture(page)).get('openpgp')).toBe('0123 4567');
+  });
+
   for (const edition of ['fr', 'coop-medias', 'fr-coop-medias', 'both']) {
     test(`posts edition=${edition} when that letter is chosen`, async ({ page }) => {
       await page.goto('/lettre-quotidienne');
