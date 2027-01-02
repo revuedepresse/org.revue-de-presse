@@ -21,8 +21,10 @@
     "@revue-de-presse/addresses": "link:../../packages/addresses",
     "@revue-de-presse/social-shared": "workspace:*",
     "dotenv": "^17.4.2",
+    "esbuild": "^0.25.0",
     "execa": "^9.6.1",
     "playwright": "^1.62.1",
+    "vue": "^3.5.48",
     "zod": "^4.6.6"
   },
   "devDependencies": {

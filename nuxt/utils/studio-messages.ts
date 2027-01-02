@@ -3,7 +3,7 @@
 
 const fr = {
   title: 'Studio vidéo pour TikTok',
-  lead: 'Faites défiler vos propres posts Bluesky sur l’actualité du jour dans une vidéo d’une minute, et publiez-la sur votre compte TikTok.',
+  lead: 'Faites défiler vos propres posts Bluesky sur l’actualité du jour dans une vidéo d’une minute au plus, et publiez-la sur votre compte TikTok.',
   ownWork: 'Vous ne pouvez publier que votre propre travail : chaque post doit avoir été écrit par le compte Bluesky avec lequel vous vous connectez. Nous le vérifions.',
   open: 'Le studio est ouvert à toute personne qui a un compte Bluesky et un compte TikTok. Il est gratuit.',
   unapproved: 'TikTok n’a pas encore approuvé ce studio. D’ici là, seuls les comptes TikTok privés peuvent publier, en visibilité « Moi uniquement », et cinq personnes par jour au plus.',
@@ -57,8 +57,8 @@ const fr = {
   about: 'À propos de :',
   up: 'Monter : {post}',
   down: 'Descendre : {post}',
-  pictures: 'Inclure les images que j’ai jointes à ces posts. J’en détiens les droits.',
-  picturesWithout: 'Sans cette case, la vidéo ne montre que vos mots.',
+  pictures: 'Montrer les images de ces posts, aperçus d’articles compris. J’ai le droit de les utiliser.',
+  picturesWithout: 'Sans cette case, la vidéo montre vos posts sans leurs images.',
   make: 'Créer la vidéo',
   another: 'Créer une autre vidéo',
 
@@ -175,7 +175,7 @@ export type StudioWord = keyof typeof fr;
 
 const en: Record<StudioWord, string> = {
   title: 'Video studio for TikTok',
-  lead: 'Turn your own Bluesky posts about the day’s news into a one-minute scrolling video, and post it to your TikTok account.',
+  lead: 'Turn your own Bluesky posts about the day’s news into a scrolling video of up to a minute, and post it to your TikTok account.',
   ownWork: 'You can only post your own work: every post must have been written by the Bluesky account you sign in with. We check.',
   open: 'The studio is open to anyone with a Bluesky account and a TikTok account. It is free.',
   unapproved: 'TikTok has not approved this studio yet. Until then, only private TikTok accounts can post, with “Only me” visibility, and at most five people a day.',
@@ -229,8 +229,8 @@ const en: Record<StudioWord, string> = {
   about: 'About:',
   up: 'Move up: {post}',
   down: 'Move down: {post}',
-  pictures: 'Include the pictures I attached to these posts. I hold the rights to them.',
-  picturesWithout: 'Unless you tick this, the video shows only your words.',
+  pictures: 'Show the pictures of these posts, article previews included. I have the right to use them.',
+  picturesWithout: 'Unless you tick this, the video shows your posts without their pictures.',
   make: 'Make the video',
   another: 'Make another video',
 

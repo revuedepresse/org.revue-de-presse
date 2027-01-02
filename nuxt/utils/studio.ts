@@ -26,7 +26,8 @@ export type OwnPost = {
   text: string;
   at: string;
   pictures: number;
-  images: { url: string; alt: string }[];
+  images: { url: string; alt: string; width?: number; height?: number }[];
+  metrics?: BlueskyPost['metrics'];
   story: Story;
 };
 export type Offer = { fewest: number; most: number; stories: Story[]; posts: OwnPost[] };
@@ -152,8 +153,10 @@ export const cardOf = (post: OwnPost): BlueskyPost => ({
   authorAvatarUrl: post.avatar === null ? undefined : (avatarThumbnail(post.avatar) ?? post.avatar),
   body: post.text,
   publishedAt: new Date(post.at),
-  metrics: { replies: 0, reposts: 0, likes: 0 },
-  illustrations: post.images.map(({ url, alt }) => ({ src: url, full: url, alt })),
+  metrics: post.metrics ?? { replies: 0, reposts: 0, likes: 0 },
+  illustrations: post.images.map(({ url, ...rest }) => ({ ...rest, src: url, full: url })),
+  linkUrl: post.story.url,
+  linkTitle: post.story.headline ?? undefined,
   publicationUrl: `https://bsky.app/profile/${post.handle}/post/${post.uri.split('/').pop()}`,
 });
 

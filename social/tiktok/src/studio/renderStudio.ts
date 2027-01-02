@@ -5,7 +5,9 @@ import { chromium } from 'playwright';
 import { HEIGHT, WIDTH } from '../render/panFilter.ts';
 import { planPan, type PanPlan } from '../render/panPlan.ts';
 import { renderPan } from '../render/renderPan.ts';
-import { cardPage, type ReadyCard } from './cardPage.ts';
+import { HOLD_END_MS, HOLD_TOP_MS, MIN_SCROLL_MS, MS_PER_POST, SCROLL_SPEED_PX_PER_SEC } from '../render/scrollChoreo.ts';
+import { cardPage, localeOf, type ReadyCard } from './cardPage.ts';
+import { siteList, siteLooks } from './siteCard.ts';
 
 export const FPS = 60;
 const SCALE = 2;
@@ -15,13 +17,21 @@ const FONT = fileURLToPath(new URL('../../../../nuxt/public/fonts/roboto-regular
 
 export class TooTallError extends Error {}
 
-export function planStudio(columnHeight: number): PanPlan {
-  return planPan({ distancePx: columnHeight - HEIGHT, targetPanMs: 57_200, holdTopMs: 1_000, holdEndMs: 1_800, fps: FPS });
+const LONGEST_MS = 60_000;
+
+/** The daily video's pace, for as long as it ends within a minute. */
+export function planStudio(columnHeight: number, cards: number): PanPlan {
+  const distancePx = columnHeight - HEIGHT;
+  const byDistance = (distancePx / SCALE / SCROLL_SPEED_PX_PER_SEC) * 1_000;
+  const targetPanMs = Math.min(LONGEST_MS - HOLD_TOP_MS - HOLD_END_MS, Math.max(MIN_SCROLL_MS, byDistance, cards * MS_PER_POST));
+
+  return planPan({ distancePx, targetPanMs, holdTopMs: HOLD_TOP_MS, holdEndMs: HOLD_END_MS, fps: FPS });
 }
 
 /** Photographs the cards as one column, and answers with its height in pixels. */
-export async function photographCards(cards: readonly ReadyCard[], columnPath: string): Promise<number> {
-  const font = await readFile(FONT, 'base64').catch(() => undefined);
+export async function photographCards(cards: readonly ReadyCard[], list: string, columnPath: string): Promise<number> {
+  const [font, looks, draw] = await Promise.all([readFile(FONT, 'base64').catch(() => undefined), siteLooks(), siteList()]);
+  const content = await cardPage(cards, localeOf(list), draw, { ...looks, font });
   const browser = await chromium.launch({ headless: true, args: ['--font-render-hinting=none'] });
   try {
     const context = await browser.newContext({
@@ -31,7 +41,9 @@ export async function photographCards(cards: readonly ReadyCard[], columnPath: s
       offline: true,
     });
     const page = await context.newPage();
-    await page.setContent(cardPage(cards, font), { waitUntil: 'load', timeout: 30_000 });
+    await page.setContent(content, { waitUntil: 'load', timeout: 30_000 });
+
+    await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode().catch(() => undefined))));
 
     // Long posts are set smaller rather than cut short.
     const heightAt = (zoom: number): Promise<number> =>
@@ -55,10 +67,10 @@ export async function photographCards(cards: readonly ReadyCard[], columnPath: s
   }
 }
 
-export async function renderStudio(cards: readonly ReadyCard[], directory: string): Promise<string> {
+export async function renderStudio(cards: readonly ReadyCard[], list: string, directory: string): Promise<string> {
   const columnPath = join(directory, 'column.png');
   const videoPath = join(directory, 'video.mp4');
-  const plan = planStudio(await photographCards(cards, columnPath));
+  const plan = planStudio(await photographCards(cards, list, columnPath), cards.length);
   await renderPan({ columnPath }, plan, videoPath, FPS);
   await rm(columnPath, { force: true });
 

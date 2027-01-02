@@ -64,7 +64,7 @@ test.describe('the open studio', () => {
     for (const box of await page.locator('.studio-posts input').all()) await box.check();
     await expect(page.getByText('Posts still needed: 3.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Make the video' })).toBeDisabled();
-    await expect(page.getByLabel(/Include the pictures/)).not.toBeChecked();
+    await expect(page.getByLabel(/Show the pictures/)).not.toBeChecked();
 
     await page.getByRole('button', { name: 'Move up: Mes mots 3' }).click();
     await expect(page.locator('.studio-order li').nth(1)).toContainText('Mes mots 3');

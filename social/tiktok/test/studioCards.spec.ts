@@ -2,34 +2,62 @@ import { mkdtemp, utimes } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, vi } from 'vitest';
-import { cardPage } from '../src/studio/cardPage.ts';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { cardPage, localeOf } from '../src/studio/cardPage.ts';
 import { authorOf, fetchPicture, MOST_BYTES, type Card } from '../src/studio/cards.ts';
 import { dailyRunIsOn, endDailyRun, startDailyRun } from '../src/studio/dailyRun.ts';
 import { jobsOf, type Jobs } from '../src/studio/jobs.ts';
-import { planStudio } from '../src/studio/renderStudio.ts';
+import { scrollMsFor } from '../src/render/scrollChoreo.ts';
+import { planStudio, TALLEST_PX } from '../src/studio/renderStudio.ts';
+import { siteList, siteLooks, type DrawList, type Locale } from '../src/studio/siteCard.ts';
 import { work } from '../src/studio/work.ts';
 
 const card = (over: Partial<Card> = {}): Card => ({
-  name: 'Camille', handle: 'camille.example.org', text: 'Mes mots', outlet: 'lemonde.fr', headline: 'Un titre', pictures: [], ...over,
+  name: 'Camille', handle: 'camille.example.org', avatar: null, at: new Date('2027-01-01T12:00:00Z'), metrics: { replies: 0, reposts: 12, likes: 34 }, text: 'Mes mots', outlet: 'lemonde.fr', headline: 'Un titre', pictures: [], ...over,
 });
 const ID = '019b0000-0000-7000-8000-000000000001';
 
 describe('a card', () => {
-  it('escapes everything a person wrote', () => {
-    const page = cardPage([card({ name: '<b>x</b>', text: '<img src=x onerror=alert(1)>', headline: '"&\'' })]);
+  let draw: DrawList;
+  let icons = '';
+  beforeAll(async () => { draw = await siteList(); ({ icons } = await siteLooks()); });
+  const listOf = (over: Partial<Card>, locale: Locale = 'fr-FR'): Promise<string> =>
+    cardPage([card(over)], locale, draw, { style: '', icons: '' }).then((page) => page.slice(page.indexOf('<main>')));
+  const words = (html: string): string => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
-    expect(page).not.toContain('<b>x');
-    expect(page).not.toContain('<img src=x');
-    expect(page).toContain('&quot;&amp;&#39;');
+  it("is the site's own, with its face, its counts, its picture and its date", async () => {
+    const list = await listOf({ avatar: 'data:face', pictures: [{ url: 'data:picture', alt: '' }] });
+
+    expect(list).toContain('class="rdp-app__post-item"><div class="rdp-bsky-post-frame">');
+    expect(list).toContain('src="data:face"');
+    expect(list).toMatch(/rdp-bsky-post__illustration--unshaped"><img src="data:picture"/);
+    expect(words(list)).toMatch(/12 34 .*13:00 · vendredi 1 janvier 2027/);
+    for (const [, icon] of list.matchAll(/<use href="#([^"]+)"/g)) expect(icons).toContain(`id="${icon}"`);
   });
 
-  it('shows no handle, no address and nothing of ours', () => {
-    const page = cardPage([card({ name: 'camille.bsky.social', handle: 'camille.bsky.social' })]);
+  it('writes the date as its edition does', async () => {
+    expect(words(await listOf({}, localeOf('us')))).toContain('Friday, January 1, 2027');
+    expect(localeOf('coop-medias')).toBe('fr-FR');
+  });
 
-    expect(page).not.toMatch(/bsky|lemonde\.fr|https?:|revue/i);
-    expect(page).toContain('<h2>camille</h2>');
-    expect(page).toContain('Le Monde');
+  it('escapes everything a person wrote', async () => {
+    const list = await listOf({ name: '<b>x</b>', text: '<img src=x onerror=alert(1)>', headline: '"&\'<i>' });
+
+    expect(list).not.toContain('<b>x');
+    expect(list).not.toContain('<img src=x');
+    expect(list).not.toContain('<i>');
+  });
+
+  it('shows no address and nothing of ours', async () => {
+    const page = await cardPage([card({ name: 'camille.bsky.social', handle: 'camille.bsky.social' })], 'fr-FR', draw, { style: '', icons: '' });
+    const host = /<span class="rdp-bsky-post__card-host">[^<]*<\/span>/;
+    const shown = words(page.slice(page.indexOf('<main>')).replace(host, ''));
+
+    expect(page).toContain('.rdp-bsky-post__card-host { display: none; }');
+    expect(page).toMatch(host);
+
+    expect(shown).not.toMatch(/bsky\.|lemonde\.fr|https?:|revue/i);
+    expect(shown).toMatch(/camille @camille .*Le Monde — Un titre/);
   });
 
   it.each([
@@ -73,11 +101,15 @@ describe('a picture', () => {
 });
 
 describe('the pan', () => {
-  it.each([2_500, 5_400, 16_000])('lasts one minute over %i pixels', (height) => {
-    const plan = planStudio(height);
+  it('goes at the pace of the daily video', () => {
+    const plan = planStudio(10_000, 6);
 
-    expect(plan.totalFrames).toBe(3_600);
-    expect(plan.travelPx).toBe(height - 1_920);
+    expect(plan.travelPx).toBe(8_080);
+    expect(plan.panFrames / 60).toBeCloseTo(scrollMsFor(8_080 / 2, 6) / 1_000, 1);
+  });
+
+  it('never lasts more than a minute', () => {
+    expect(planStudio(TALLEST_PX, 10).durationMs).toBeLessThanOrEqual(60_000);
   });
 });
 
@@ -86,7 +118,7 @@ describe('the worker', () => {
   const jobs = (waiting: Card[][]): Jobs & { fail: ReturnType<typeof vi.fn>; deliver: ReturnType<typeof vi.fn> } => ({
     claim: vi.fn(async () => {
       const cards = waiting.shift();
-      return cards === undefined ? null : { id: ID, claim: 'c', cards };
+      return cards === undefined ? null : { id: ID, claim: 'c', list: 'fr', cards };
     }),
     deliver: vi.fn(async () => {}),
     fail: vi.fn(async () => {}),
@@ -108,6 +140,14 @@ describe('the worker', () => {
     expect(queue.deliver).toHaveBeenCalledTimes(1);
   });
 
+  it('makes the video without a face that is gone', async () => {
+    const render = vi.fn(async () => 'v.mp4');
+    const picture = async () => { throw new Error('gone'); };
+
+    await expect(work({ jobs: jobs([[card({ avatar: 'x' })]]), render, mayGoOn: async () => true, logger, picture })).resolves.toBe(0);
+    expect(render).toHaveBeenCalledWith([expect.objectContaining({ avatar: null })], 'fr', expect.any(String));
+  });
+
   it('claims nothing while the daily run is on', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'daily-'));
     await startDailyRun(directory);
@@ -125,7 +165,7 @@ describe('the worker', () => {
   it('asks with its own key alone, and hands back what it claimed', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
     const queue = jobsOf({ baseUrl: 'https://api.example.org', workerKey: 'w', fetcher });
-    const job = { id: ID, claim: 'c', cards: [card()] };
+    const job = { id: ID, claim: 'c', list: 'fr', cards: [card()] };
 
     await expect(queue.claim()).resolves.toBeNull();
     await queue.deliver(job, fileURLToPath(import.meta.url));
