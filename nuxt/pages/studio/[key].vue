@@ -290,6 +290,7 @@ onBeforeUnmount(() => {
 .studio-fold svg { flex: none; }
 .studio-fold[aria-expanded='true'] svg { transform: rotate(180deg); }
 .studio-unfolded { margin: var(--separation-1) 0 var(--separation-2); }
+.studio-notice { grid-column: 2; min-height: 2lh; margin: 0; padding-right: 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--color-brand); }
 .studio-comment { grid-column: 2; justify-self: start; padding: 0.25rem 0 0.75rem; }
 .studio summary { cursor: pointer; padding: 0.625rem 0; font-weight: 600; }
 .studio-words { white-space: pre-line; overflow-wrap: anywhere; }

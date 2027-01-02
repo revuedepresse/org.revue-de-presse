@@ -92,11 +92,10 @@ test.describe('the open studio', () => {
     expect(await wrong(page)).toEqual([]);
   });
 
-  test('picks by its story the post a person wrote about it, and no story without one', async ({ context, page, baseURL }) => {
+  test('picks by its story the post a person wrote about it', async ({ context, page, baseURL }) => {
     await enter(context, page, baseURL);
     await page.getByRole('button', { name: 'Stories to comment on (4)' }).click();
     const boxes = page.locator('.studio-stories input');
-    await expect(boxes.nth(3)).toBeDisabled();
     await boxes.nth(1).check();
     await expect(page.locator('.studio-order li')).toHaveText(/Mes mots 2/);
     await page.getByRole('button', { name: 'Your posts (3)' }).click();
@@ -129,7 +128,10 @@ test.describe('the open studio', () => {
     }
     await expect(page.locator('.studio-posts input:checked')).toHaveCount(6);
     for (const n of [6, 7, 8, 9]) await boxes.nth(n).check();
-    await expect(boxes.nth(10)).toBeDisabled();
+    await boxes.nth(10).click();
+    await expect(boxes.nth(10)).not.toBeChecked();
+    await expect(boxes.nth(10)).toBeEnabled();
+    await expect(page.getByText('Ten posts are already picked: untick one first.')).toBeVisible();
     await expect(page.getByText('You have picked 10, the most a video takes.')).toBeVisible();
 
     for (const count of [15, 18, 21]) {
@@ -178,6 +180,35 @@ test.describe('the open studio', () => {
     await expect(page.locator('.studio-waiting')).toHaveCount(0);
     await page.waitForTimeout(300);
     expect(await page.evaluate<string[]>('window.shifts')).toEqual([]);
+  });
+
+  test('takes a story before its post is written, and adds the post once it is', async ({ context, page, baseURL }) => {
+    await page.addInitScript({ content: `
+      window.moved = 0;
+      new PerformanceObserver((seen) => seen.getEntries().forEach((entry) => { if (!entry.hadRecentInput) window.moved += entry.value; })).observe({ type: 'layout-shift', buffered: true });
+    ` });
+    await enter(context, page, baseURL, 'slow-writes');
+    await page.getByRole('button', { name: 'Stories to comment on (4)' }).click();
+    const boxes = page.locator('.studio-stories input');
+    await expect(boxes).toHaveCount(4);
+    for (const box of await boxes.all()) await expect(box).toBeEnabled();
+
+    await boxes.nth(3).check();
+    await expect(page.getByText('Comment on it, then “Check again” adds your post.')).toBeVisible();
+    await expect(page.locator('.studio-order li')).toHaveCount(0);
+    await boxes.nth(3).uncheck();
+    await expect(page.locator('.studio-notice')).toHaveCount(0);
+    await boxes.nth(3).check();
+
+    await page.getByRole('button', { name: 'Check again' }).click();
+    await expect(boxes.nth(0)).toBeDisabled();
+    await expect(page.locator('.studio-order li')).toHaveText(/Mes mots tardifs/);
+    for (const box of await boxes.all()) await expect(box).toBeEnabled();
+    await expect(boxes.nth(3)).toBeChecked();
+    await expect(page.getByText('Your post about it is in the video.')).toBeVisible();
+    await boxes.nth(3).uncheck();
+    await expect(page.locator('.studio-order li')).toHaveCount(0);
+    expect(await page.evaluate<number>('window.moved')).toBe(0);
   });
 
   test('asks again by itself when Bluesky was slow, and keeps the page when it stays away', async ({ context, page, baseURL }) => {

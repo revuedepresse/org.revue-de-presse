@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { sourcesOf } from '@design-system/utils/sources';
 import {
   cardOf, dayAndHourOf, FIRST_DAY, inPlace, MOST_DAYS, moved, STUDIO_LISTS,
-  type Offer, type Offered, type OwnPost, type Render, type StudioList,
+  type Offer, type Offered, type OwnPost, type Render, type Story, type StudioList,
 } from '~/utils/studio';
 import StudioPick from '~/components/studio/StudioPick.vue';
 import StudioStories from '~/components/studio/StudioStories.vue';
@@ -23,6 +23,9 @@ const loading = ref(false);
 const making = ref(false);
 const failure = ref<string | null>(null);
 const makingFailure = ref<string | null>(null);
+// Stories ticked before their post exists, and those whose post came since.
+const asked = ref(new Map<string, 'wanted' | 'added'>());
+const refused = ref<string | null>(null);
 const view = ref<'posts' | 'stories' | null>(null);
 // Room kept under the lists from a request until the next pick, so that what
 // arrives moves nothing on screen.
@@ -43,7 +46,6 @@ const waits = computed(() => loading.value || isStale.value);
 const isLast = computed(() => offer.value?.days === MOST_DAYS);
 const cannotAdd = computed(() => offer.value === null || waits.value || isLast.value);
 const shown = computed(() => view.value ?? (offer.value?.posts.length === 0 ? 'stories' : 'posts'));
-const isFixed = (post: OwnPost): boolean => waits.value || (full.value && !isChosen(post));
 
 const state = computed((): string => {
   if (loading.value) return w('loadingPosts');
@@ -70,23 +72,24 @@ async function read(days: number): Promise<Offered> {
 }
 
 async function look(days: number): Promise<void> {
-  const asked = (latest += 1);
+  const turn = (latest += 1);
   loading.value = true;
   failure.value = null;
   holdsRoom.value = true;
   try {
     const answer = await read(days);
-    if (asked !== latest) return;
+    if (turn !== latest) return;
     const before = isStale.value ? [] : (offer.value?.posts ?? []);
     offer.value = { ...answer, posts: inPlace(before, answer.posts) };
     chosen.value = chosen.value.flatMap((post) => answer.posts.find(({ uri }) => uri === post.uri) ?? []);
+    addWanted(answer.posts);
   } catch (error) {
-    if (asked !== latest) return;
+    if (turn !== latest) return;
     const code = problemIn(error);
     if (code === 'signed-out') emit('signed-out');
     else failure.value = code === 'no-answer' ? 'notLoaded' : code;
   } finally {
-    if (asked === latest) loading.value = false;
+    if (turn === latest) loading.value = false;
   }
 }
 
@@ -96,9 +99,32 @@ function addDay(): void {
 }
 
 function pick(post: OwnPost): void {
-  if (isFixed(post)) return;
+  refused.value = null;
+  if (waits.value) return;
   holdsRoom.value = false;
+  if (full.value && !isChosen(post)) {
+    refused.value = post.uri;
+
+    return;
+  }
+  asked.value.delete(post.story.url);
   chosen.value = isChosen(post) ? chosen.value.filter(({ uri }) => uri !== post.uri) : [...chosen.value, post];
+}
+
+function want(story: Story): void {
+  if (waits.value) return;
+  refused.value = null;
+  if (!asked.value.delete(story.url)) asked.value.set(story.url, 'wanted');
+}
+
+// The posts written since about the stories that were ticked.
+function addWanted(posts: OwnPost[]): void {
+  for (const [url, state] of asked.value) {
+    const post = posts.find(({ story }) => story.url === url);
+    if (state !== 'wanted' || !post || full.value) continue;
+    if (!isChosen(post)) chosen.value = [...chosen.value, post];
+    asked.value.set(url, 'added');
+  }
 }
 
 async function shift(event: Event, index: number, by: -1 | 1): Promise<void> {
@@ -143,6 +169,8 @@ onBeforeUnmount(() => clearTimeout(settling));
 
 watch([day, list], () => {
   chosen.value = [];
+  asked.value = new Map();
+  refused.value = null;
   void look(1);
 });
 void look(1);
@@ -195,7 +223,8 @@ void look(1);
               :note="aboutOf(post)"
               :label="w('pick', { post: short(post) })"
               :checked="isChosen(post)"
-              :disabled="isFixed(post)"
+              :disabled="waits"
+              :notice="refused === post.uri ? w('refused') : undefined"
               hide-metrics
               @pick="pick(post)"
             />
@@ -203,7 +232,7 @@ void look(1);
         </template>
         <template v-else>
           <p class="studio-hint">{{ w('storiesHint', { fewest: offer.fewest, most: offer.most }) }}</p>
-          <StudioStories :stories="offer.stories" :list="offer.list" :outlet="outlet" :posts="offer.posts" :chosen="chosen" :full="full" :waits="waits" @pick="pick" />
+          <StudioStories :stories="offer.stories" :list="offer.list" :outlet="outlet" :posts="offer.posts" :chosen="chosen" :asked="asked" :refused="refused" :waits="waits" @pick="pick" @want="want" />
         </template>
       </div>
     </div>
