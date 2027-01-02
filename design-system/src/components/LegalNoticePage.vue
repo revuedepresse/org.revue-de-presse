@@ -37,6 +37,7 @@
       <br />
       {{ t("legal.platforms.authorisation") }}
     </p>
+    <p>{{ t("legal.platforms.studio.bluesky") }}</p>
     <p>
       {{ t("legal.platforms.tiktok.scopes") }}
       <br />
@@ -54,12 +55,16 @@
       {{ t("legal.retention.page-errors") }}
       <br />
       {{ t("legal.retention.tokens") }}
+      <br />
+      {{ t("legal.retention.studio") }}
     </p>
     <h2 id="suppression-des-donnees">{{ t("legal.rights.heading") }}</h2>
     <p>
       {{ t("legal.rights.gdpr", { email: email ?? "contact@revue-de-presse.org" }) }}
       <br />
       {{ t("legal.rights.revoke") }}
+      <br />
+      {{ t("legal.rights.studio") }}
       <br />
       {{ t("legal.rights.erasure", { email: email ?? "contact@revue-de-presse.org" }) }}
     </p>

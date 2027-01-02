@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
-# Mail the captions a daily run produced, for a human to publish with the
-# videos waiting in the TikTok inbox.
+# Mail the captions a daily run produced, for a human to publish with their
+# videos.
 #
 #   bin/mail-captions.sh [--print] [--again] [YYYY-MM-DD]
 #
@@ -196,6 +196,17 @@ caption_mail_encode_subject() {
     printf '=?UTF-8?B?%s?=' "$(printf '%s' "$1" | base64 | tr -d '\n')"
 }
 
+#% caption_mail_video_line <file> -> where its video is, when an address is set
+caption_mail_video_line() {
+    caption_mail_video_base="$(caption_mail_setting CAPTION_MAIL_VIDEO_BASE_URL)"
+    caption_mail_video_name="$(basename -- "$1" .caption.txt).mp4"
+
+    [ -n "${caption_mail_video_base}" ] || return 0
+    [ -f "$(dirname -- "$1")/${caption_mail_video_name}" ] || return 0
+
+    printf '%s/%s\n\n' "${caption_mail_video_base%/}" "${caption_mail_video_name}"
+}
+
 #% caption_mail_body <file>... -> the captions, as the reader sees them
 caption_mail_body() {
     for caption_mail_body_file in "$@"; do
@@ -205,6 +216,7 @@ caption_mail_body() {
             "$(caption_mail_day_of "${caption_mail_body_file}")"
         cat -- "${caption_mail_body_file}" || return 1
         printf '\n'
+        caption_mail_video_line "${caption_mail_body_file}"
 
     done
 }

@@ -99,11 +99,13 @@ test.describe('what an address asks for', () => {
     expect(answer.status()).toBe(400);
   });
 
-  test('the studio is not there where nobody set it up', async ({ request }) => {
-    for (const path of ['/studio/tiktok', '/api/tiktok/renders', '/api/tiktok/creator-info']) {
-      expect((await request.get(path)).status(), path).toBe(404);
+  test('the studio answers nobody it does not know, and no other site', async ({ request }) => {
+    expect((await request.get('/api/studio/account')).status()).toBe(401);
+    for (const path of ['/api/studio/jobs/claim', '/api/studio/sessions', '/api/tiktok/publish']) {
+      const answer = await request.post(path, { data: {}, headers: { 'sec-fetch-site': 'same-origin' } });
+      expect(answer.status(), path).toBe(404);
     }
-    const published = await request.post('/api/tiktok/publish', { data: {} });
-    expect(published.status()).toBe(404);
+    const forged = await request.post('/api/studio/publications', { data: {}, headers: { 'sec-fetch-site': 'cross-site' } });
+    expect(forged.status()).toBe(403);
   });
 });

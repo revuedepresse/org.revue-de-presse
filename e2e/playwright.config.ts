@@ -1,5 +1,4 @@
 import { defineConfig, devices } from '@playwright/test';
-import { STUDIO_TOKEN } from './support/studioToken';
 import { UPSTREAM_URL } from './support/upstreamAddress';
 
 // Overridable so the suite can run while a preview server from another
@@ -109,6 +108,7 @@ export default defineConfig({
       env: {
         NUXT_API_BASE_URL: UPSTREAM_URL,
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_STUDIO_PATH: 'e2e-address',
         NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL: `${UPSTREAM_URL}/pictures`,
         NUXT_PUBLIC_OFFLINE_MODE: 'true',
       },
@@ -126,9 +126,9 @@ export default defineConfig({
       env: {
         NUXT_API_BASE_URL: UPSTREAM_URL,
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_STUDIO_PATH: 'e2e-address',
         NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL: `${UPSTREAM_URL}/pictures`,
         NUXT_PUBLIC_US_EDITION_ENABLED: 'true',
-        NUXT_STUDIO_TOKEN: STUDIO_TOKEN,
       },
     },
     {
@@ -149,6 +149,7 @@ export default defineConfig({
       env: {
         NUXT_API_BASE_URL: UPSTREAM_URL,
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_STUDIO_PATH: 'e2e-address',
         NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL: `${UPSTREAM_URL}/pictures`,
       },
     },

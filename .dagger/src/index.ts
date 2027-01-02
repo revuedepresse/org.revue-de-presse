@@ -85,7 +85,6 @@ const NOT_FOR_THE_BROWSER = [
   'Makefile',
   'skills-lock.json',
   'social/**',
-  '!social/tiktok/src/tiktok/rewriteEnvLine.ts',
 ];
 
 // A workspace, the test script it answers to — nuxt and addresses run vitest
@@ -206,6 +205,15 @@ export class Ci {
     // never been prepared types against nothing.
     if (which.path === 'nuxt') {
       container = container.withExec(['pnpm', 'exec', 'nuxt', 'prepare']);
+    }
+    // The studio photographs its cards in the browser its own lockfile names.
+    if (which.path === 'social') {
+      const playwright = '/src/social/tiktok/node_modules/.bin/playwright';
+      container = container
+        .withUser('root')
+        .withExec([playwright, 'install-deps', 'chromium'])
+        .withUser('node')
+        .withExec([playwright, 'install', '--only-shell', 'chromium']);
     }
 
     return container.withExec(['pnpm', 'typecheck']).withExec(['pnpm', which.test]).stdout();

@@ -1,7 +1,7 @@
 <template>
   <article class="rdp-document rdp-document--prose rdp-terms-of-service">
     <h1>{{ t("terms.heading") }}</h1>
-    <p>{{ t("terms.effective-at", { date: effectiveAt ?? "27/05/26" }) }}</p>
+    <p>{{ t("terms.effective-at", { date: effectiveAt ?? t("terms.effective-date") }) }}</p>
     <p>
       {{
         t("terms.preamble", {
@@ -34,6 +34,9 @@
       </li>
     </ul>
     <p>{{ t("terms.accounts.operated-by-editor") }}</p>
+    <p>{{ t("terms.accounts.studio") }}</p>
+    <p>{{ t("terms.accounts.own-work") }}</p>
+    <p>{{ t("terms.accounts.report") }}</p>
     <h2>{{ t("terms.fair-use.heading") }}</h2>
     <p>{{ t("terms.fair-use.body") }}</p>
     <h2>{{ t("terms.ip.heading") }}</h2>

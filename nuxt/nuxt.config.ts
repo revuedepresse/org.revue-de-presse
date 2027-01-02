@@ -118,15 +118,15 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBaseUrl: '',
     apiClientSecret: '',
+    // The key of the TikTok application people authorise from the studio
+    // (NUXT_TIKTOK_CLIENT_KEY). Its secret stays with the API.
     tiktokClientKey: '',
-    tiktokClientSecret: '',
-    // The file the daily publisher keeps its refresh token in
-    // (NUXT_TIKTOK_TOKEN_FILE): the studio spends the same one and saves the next.
-    tiktokTokenFile: '',
-    tiktokRenderDir: '',
-    // What the publishing studio asks for (NUXT_STUDIO_TOKEN), as the password
-    // of any name. Unset, there is no studio.
-    studioToken: '',
+    // Signs the studio sessions we open (NUXT_STUDIO_SITE_KEY), and is the API's
+    // STUDIO_SITE_KEY.
+    studioSiteKey: '',
+    // The last part of the studio's address (NUXT_STUDIO_PATH). Unset, the
+    // studio has no page.
+    studioPath: '',
     // Where the page reports its own faults (NUXT_ISSUE_LOG): a file the
     // collector tails. Unset, nothing is written and the route 404s.
     issueLog: process.env.NUXT_ISSUE_LOG ?? '',
@@ -168,6 +168,9 @@ export default defineNuxtConfig({
       // server rendered the edition switch and the list picker and hydration
       // took them straight back off again.
       usEditionEnabled: process.env.NUXT_PUBLIC_US_EDITION_ENABLED === 'true',
+      // Whether TikTok has approved the studio (NUXT_PUBLIC_STUDIO_APPROVED).
+      // Until then the page says what an unapproved application is limited to.
+      studioApproved: process.env.NUXT_PUBLIC_STUDIO_APPROVED === 'true',
       offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
       buildCommit,
     },

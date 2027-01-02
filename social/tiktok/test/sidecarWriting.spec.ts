@@ -42,12 +42,11 @@ describe('the render entry point', () => {
     );
   });
 
-  it('writes the sidecar after the caption, on a dry run too', () => {
+  it('writes the sidecar after the caption', () => {
     const caption = flat.indexOf('await writeCaptionFile(');
     const sidecar = flat.indexOf('await writeSidecarFile(');
 
     expect(sidecar).toBeGreaterThan(caption);
-    expect(sidecar).toBeLessThan(flat.indexOf('if (env.DRY_RUN)'));
   });
 
   it('fails the run with exit code 14 when the sidecar cannot be written', () => {
@@ -63,6 +62,10 @@ describe('the render entry point', () => {
     expect(removal, 'an earlier sidecar is left in place').toBeGreaterThan(-1);
     expect(capture).toBeGreaterThan(-1);
     expect(removal).toBeLessThan(capture);
+  });
+
+  it('asks TikTok for nothing', () => {
+    expect(source).not.toMatch(/tiktokapis|refreshAccessToken|publishVideo/);
   });
 
   it('does not count a statement that is commented out', () => {

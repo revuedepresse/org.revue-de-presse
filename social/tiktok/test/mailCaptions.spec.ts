@@ -38,6 +38,7 @@ function bed(options: {
   prefix?: string | null;
   filter?: string | null;
   sendmailExit?: number;
+  videoBase?: string;
 } = {}): Bed {
   const root = mkdtempSync(join(tmpdir(), 'mail-captions-'));
   const outDir = join(root, 'out');
@@ -59,6 +60,9 @@ function bed(options: {
   }
   if (options.prefix !== null && options.prefix !== undefined) {
     lines.push(`CAPTION_MAIL_SUBJECT_PREFIX=${options.prefix}`);
+  }
+  if (options.videoBase !== undefined) {
+    lines.push(`CAPTION_MAIL_VIDEO_BASE_URL=${options.videoBase}`);
   }
   const envFile = join(root, '.env.local');
   writeFileSync(envFile, `${lines.join('\n')}\n`, 'utf8');
@@ -130,6 +134,14 @@ const BOTH_LISTS = {
 };
 
 describe('mail-captions.sh, selecting and composing', () => {
+  it('names the video of each caption that has one, when an address is set', async () => {
+    const at = bed({ ...BOTH_LISTS, others: ['2026-12-19-coop-medias.mp4'], videoBase: 'https://videos.example.org/k/' });
+    const { stdout } = await run(at, ['--print', '2026-12-19']);
+
+    expect(bodyOf(stdout)).toContain('https://videos.example.org/k/2026-12-19-coop-medias.mp4');
+    expect(bodyOf(stdout)).not.toContain('2026-12-19.mp4');
+  });
+
   it('prints one message covering every list the date produced', async () => {
     const at = bed(BOTH_LISTS);
     const { exitCode, stdout } = await run(at, ['--print', '2026-12-19']);

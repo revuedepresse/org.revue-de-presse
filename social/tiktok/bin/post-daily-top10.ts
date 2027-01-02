@@ -40,28 +40,11 @@ import { buildCaption } from '../src/caption.ts';
 import { TIKTOK_ACCOUNTS } from '../src/tiktokMentions.ts';
 import { loadAccounts } from '@revue-de-presse/social-shared/vetting';
 import { writeCaptionFile } from '../src/captionFile.ts';
-import { refreshAccessToken } from '../src/tiktok/oauth.ts';
-import { persistRefreshToken } from '../src/tiktok/rotateSecret.ts';
-import { publishVideo } from '../src/tiktok/publish.ts';
-import { alreadyPublished } from '@revue-de-presse/social-shared/publicationRecord';
-import { ALREADY_OUT, publishOnce } from '@revue-de-presse/social-shared/publishOnce';
-import {
-  TikTokAuthError,
-  TikTokClientCredentialsError,
-  TikTokInitError,
-  TikTokUploadError,
-  TikTokPublishFailedError,
-  TikTokStatusTimeoutError,
-  TikTokRotateError,
-} from '../src/tiktok/types.ts';
+import { endDailyRun, startDailyRun } from '../src/studio/dailyRun.ts';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
 const OUT_DIR = resolve(HERE, 'out');
-const RECORD_PATH = process.env.PUBLICATION_RECORD_PATH ?? resolve(OUT_DIR, 'published.json');
-const CHANNEL = 'tiktok';
-
-
 async function main(): Promise<number> {
   dotenvConfig({ path: ENV_PATH });
 
@@ -83,12 +66,7 @@ async function main(): Promise<number> {
   const list = env.PUBLISHER_LIST;
   // The day a list calls yesterday is counted on its readers' clock.
   const date = env.DATE_OVERRIDE ?? yesterdayIn(zoneForPublisherList(list));
-  logger.info({ date, list, mode: env.PUBLISH_MODE, dryRun: env.DRY_RUN }, 'starting tiktok post');
-
-  if (!env.PUBLISH_AGAIN && (await alreadyPublished(RECORD_PATH, { channel: CHANNEL, list, date }))) {
-    logger.info({ date, list }, 'already out, nothing to do');
-    return ALREADY_OUT;
-  }
+  logger.info({ date, list }, 'starting the daily video');
 
   await mkdir(OUT_DIR, { recursive: true });
 
@@ -102,8 +80,7 @@ async function main(): Promise<number> {
   const sidecarPath = sidecarPathFor(OUT_DIR, fileBase);
 
   // A repeat run for the same day would capture the same page and render the
-  // same frames: the browser, the render and the reads they need are the
-  // expensive part, and the upload below is not.
+  // same frames.
   if (await artefactsHoldFor({ videoPath: mp4Path, sidecarPath, date, list })) {
     logger.info(
       { mp4Path, sidecarPath, date, list },
@@ -159,6 +136,10 @@ async function main(): Promise<number> {
       await rm(column.columnPath, { force: true });
       if (column.dockPath !== undefined) await rm(column.dockPath, { force: true });
     } catch (e) {
+      if (e instanceof EditionNotPublishedError) {
+        logger.warn({ err: e.message, list }, 'edition not published yet');
+        return 21;
+      }
       if (e instanceof RenderInvariantError) { logger.error({ err: e.message }, 'invariant'); return 10; }
       if (e instanceof RenderNavigationError) { logger.error({ err: e.message }, 'nav'); return 11; }
       if (e instanceof RenderArtifactError) { logger.error({ err: e.message }, 'artifact'); return 12; }
@@ -199,94 +180,12 @@ async function main(): Promise<number> {
     }
   }
 
-  if (env.DRY_RUN) {
-    logger.info('DRY_RUN=true; skipping TikTok publish');
-    return 0;
-  }
-
-  let access: string;
-  let newRefresh: string;
-  try {
-    if (
-      env.TIKTOK_CLIENT_KEY === undefined ||
-      env.TIKTOK_CLIENT_SECRET === undefined ||
-      env.TIKTOK_REFRESH_TOKEN === undefined
-    ) {
-      logger.error('reached the publish step without TikTok credentials');
-      return 2;
-    }
-
-    const t = await refreshAccessToken({
-      TIKTOK_CLIENT_KEY:    env.TIKTOK_CLIENT_KEY,
-      TIKTOK_CLIENT_SECRET: env.TIKTOK_CLIENT_SECRET,
-      TIKTOK_REFRESH_TOKEN: env.TIKTOK_REFRESH_TOKEN,
-    });
-    access = t.accessToken;
-    newRefresh = t.newRefreshToken;
-  } catch (e) {
-    if (e instanceof TikTokAuthError) {
-      logger.error({ err: e.message }, 'refresh_token rejected - re-run `make tiktok-bootstrap`');
-      return 20;
-    }
-    if (e instanceof TikTokClientCredentialsError) { logger.error({ err: e.message }, 'client credentials'); return 21; }
-    logger.error({ err: (e as Error).message }, 'oauth');
-    return 1;
-  }
-
-  try {
-    await persistRefreshToken(newRefresh, { envFilePath: ENV_PATH, pat: env.TIKTOK_SECRET_ROTATOR_PAT });
-    logger.info('refresh_token rotated');
-  } catch (e) {
-    if (e instanceof TikTokRotateError) {
-      logger.error({ err: e.message }, 'rotation failed BEFORE publish');
-      process.stderr.write(`NEW_REFRESH_TOKEN=${newRefresh}\n`);
-      return 26;
-    }
-    throw e;
-  }
-
-  try {
-    const outcome = await publishOnce({
-      path: RECORD_PATH,
-      what: { channel: CHANNEL, list, date },
-      again: env.PUBLISH_AGAIN,
-      publish: async () => {
-        const r = await publishVideo({
-          accessToken: access,
-          mp4Path,
-          caption: '',
-          mode: env.PUBLISH_MODE,
-        });
-        logger.info(
-          { publishId: r.publishId, finalStatus: r.finalStatus, postUrls: r.postUrls },
-          'tiktok publish complete',
-        );
-
-        return r.publishId;
-      },
-    });
-
-    if (outcome.state === 'already-out') {
-      logger.info({ date, list, reference: outcome.reference }, 'already out, nothing to do');
-      return ALREADY_OUT;
-    }
-
-    return 0;
-  } catch (e) {
-    if (e instanceof EditionNotPublishedError) {
-      logger.warn({ err: e.message, list }, 'edition not published yet');
-      return 21;
-    }
-    if (e instanceof TikTokInitError) { logger.error({ err: e.message }, 'init'); return 22; }
-    if (e instanceof TikTokUploadError) { logger.error({ err: e.message }, 'upload'); return 23; }
-    if (e instanceof TikTokPublishFailedError) { logger.error({ err: e.message }, 'publish FAILED'); return 24; }
-    if (e instanceof TikTokStatusTimeoutError) { logger.error({ err: e.message }, 'poll timeout'); return 25; }
-    logger.error({ err: (e as Error).message }, 'publish');
-    return 1;
-  }
+  return 0;
 }
 
-main()
+startDailyRun(OUT_DIR)
+  .then(main)
+  .finally(() => endDailyRun(OUT_DIR))
   .then((code) => process.exit(code))
   .catch((e) => {
     process.stderr.write((e as Error).stack ?? String(e));

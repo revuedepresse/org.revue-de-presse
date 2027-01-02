@@ -8,7 +8,7 @@
 //
 // I/O only: what a report holds lives in utils/issue-report.ts.
 
-import { FROM_READERS, isAmongReporting, issueFrom, worthSaying, type IssueSource } from '../utils/issue-report';
+import { FROM_READERS, isAmongReporting, issueFrom, pageToName, worthSaying, type IssueSource } from '../utils/issue-report';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { public: shared } = useRuntimeConfig();
@@ -21,7 +21,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const send = (source: IssueSource): void => {
     const issue = issueFrom(source, {
       at: new Date().toISOString(),
-      page: window.location.href,
+      page: pageToName(window.location.href),
       agent: navigator.userAgent,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });

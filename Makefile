@@ -10,7 +10,7 @@ SHELL:=/bin/bash
         e2e-test e2e-test-functional e2e-test-perf e2e-show-report \
         test \
         linkedin-install linkedin-bootstrap linkedin-post linkedin-post-dry linkedin-test linkedin-typecheck \
-        tiktok-install tiktok-bootstrap tiktok-post tiktok-post-dry tiktok-test tiktok-typecheck \
+        tiktok-install tiktok-post tiktok-studio tiktok-test tiktok-typecheck \
         bluesky-install bluesky-keygen bluesky-bootstrap bluesky-post bluesky-post-cron bluesky-post-dry bluesky-test bluesky-typecheck
 
 NUXT_DIR     := nuxt
@@ -138,25 +138,11 @@ linkedin-typecheck: ## Typecheck social/linkedin
 tiktok-install: ## Install social/tiktok dependencies (seeds .env.local from template)
 	@$(MAKE) -C $(TIKTOK_DIR) install
 
-tiktok-bootstrap: ## Run the one-time TikTok Login Kit OAuth bootstrap (interactive)
-	@$(MAKE) -C $(TIKTOK_DIR) bootstrap
-
-tiktok-bootstrap-studio: ## Bootstrap with the Direct Post scope the studio page needs
-	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-studio
-
-tiktok-bootstrap-begin: ## Print the authorize URL and remember the PKCE verifier (no prompt)
-	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-begin
-
-unexport CALLBACK_URL
-tiktok-bootstrap-complete: export TIKTOK_CALLBACK_URL = $(value CALLBACK_URL)
-tiktok-bootstrap-complete: ## Finish the bootstrap: CALLBACK_URL=... (no prompt)
-	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-complete
-
-tiktok-post: ## Cron entry: render scroll capture + publish to TikTok
+tiktok-post: ## Cron entry: render the day's scroll capture and its caption
 	@$(MAKE) -C $(TIKTOK_DIR) post
 
-tiktok-post-dry: ## Render + transcode without publishing to TikTok
-	@$(MAKE) -C $(TIKTOK_DIR) post-dry
+tiktok-studio: ## Cron entry: make the videos people asked for in the open studio
+	@$(MAKE) -C $(TIKTOK_DIR) studio
 
 tiktok-test: ## Run social/tiktok unit tests
 	@$(MAKE) -C $(TIKTOK_DIR) test

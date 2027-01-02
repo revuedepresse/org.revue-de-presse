@@ -213,3 +213,6 @@ export const budgetOf = ({ most, each, stretch }: Budget) => {
 
   return { isSpent, take };
 };
+
+/** The page a report names: the studio's address is not for the logs. */
+export const pageToName = (href: string): string => href.replace(/^([^/]*\/\/[^/]*\/studio\/)[^?#]+/i, '$1-');
