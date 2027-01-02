@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { getFixture } from '../fixtures/highlights';
 
 const ID = (n: number): string => `019b0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 
@@ -8,8 +9,10 @@ type State = { connected: boolean; asked: number; render: object | null; publica
 const states = new Map<string, State>();
 
 const story = (n: number, day: string) => ({
-  url: `https://bsky.app/profile/lemonde.fr/post/${day}-${n}`, outlet: 'lemonde.fr', headline: `Un titre ${n}`, day,
+  url: getFixture(day).statuses[n]?.url ?? `https://bsky.app/profile/lemonde.fr/post/${day}-${n}`, outlet: 'lemonde.fr', headline: `Un titre ${n}`, day,
 });
+
+const dayBefore = (day: string, by: number): string => new Date(Date.parse(day) - by * 86_400_000).toISOString().slice(0, 10);
 
 const creator = {
   account: 'open-camille',  nickname: 'Camille', username: 'camille', avatar: null, privacyLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
@@ -37,11 +40,12 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
       return say(200, { did: 'did:plc:me', handle: 'camille.example', tiktok: state.connected });
     case 'GET posts': {
       const days = Number(url.searchParams.get('days') ?? 1);
+      const day = url.searchParams.get('day') ?? '';
       const posts = Array.from({ length: days * 3 }, (_, n) => ({
-        uri: `at://me/${n}`, text: `Mes mots ${n + 1}`, at: '2026-12-31T12:00:00Z', pictures: n === 0 ? 1 : 0, story: story(n, `d${Math.floor(n / 3)}`),
+        uri: `at://me/${n}`, text: `Mes mots ${n + 1}`, at: '2026-12-31T12:00:00Z', pictures: n === 0 ? 1 : 0, story: story(n % 3, dayBefore(day, Math.floor(n / 3))),
       }));
 
-      return say(200, { fewest: 6, most: 10, stories: posts.map((post) => post.story), posts });
+      return say(200, { fewest: 6, most: 10, stories: [...posts.map((post) => post.story), story(99, day)], posts });
     }
     case 'GET renders/latest':
       return say(200, { render: state.render });

@@ -2,9 +2,10 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { sourcesOf } from '@design-system/utils/sources';
 import {
-  composerFor, dayAndHourOf, FIRST_DAY, MOST_DAYS, moved, STUDIO_LISTS,
+  dayAndHourOf, FIRST_DAY, MOST_DAYS, moved, STUDIO_LISTS,
   type Offer, type OwnPost, type Render, type StudioList,
 } from '~/utils/studio';
+import StudioStories from '~/components/studio/StudioStories.vue';
 import { problemIn } from '~/composables/useStudio';
 
 const emit = defineEmits<{ made: [render: Render]; unsure: [code: string]; 'signed-out': [] }>();
@@ -131,12 +132,8 @@ watch([day, list, days], () => void look(), { immediate: true });
 
       <details :open="offer.posts.length === 0">
         <summary>{{ w('stories') }} ({{ offer.stories.length }})</summary>
-        <ul class="studio-stories">
-          <li v-for="story in offer.stories" :key="story.url">
-            <strong>{{ outlet(story.outlet) }}</strong><template v-if="story.headline"> — {{ story.headline }}</template>
-            <a :href="composerFor(story)" target="_blank" rel="noopener noreferrer">{{ w('comment') }}<span class="studio-unseen"> ({{ outlet(story.outlet) }})</span></a>
-          </li>
-        </ul>
+        <p class="studio-hint">{{ w('storiesHint', { fewest: offer.fewest, most: offer.most }) }}</p>
+        <StudioStories :stories="offer.stories" :list="list" :outlet="outlet" />
       </details>
 
       <template v-if="chosen.length">

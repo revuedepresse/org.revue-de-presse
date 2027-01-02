@@ -79,6 +79,20 @@ function mapStatus(raw: RawStatus, fallbackDate: string, ownCopies: string, resi
   };
 }
 
+const statusesOf = (raw: unknown): RawStatus[] => {
+  const value = raw as { statuses?: RawStatus[] } | RawStatus[] | null;
+  if (!value) return [];
+
+  return Array.isArray(value) ? value : Array.isArray(value.statuses) ? value.statuses : [];
+};
+
+/** What /api/highlights answers: null when it could not be asked. */
+export type HighlightsAnswer = { statuses?: RawStatus[] } | RawStatus[] | null;
+
+/** Such an answer as the cards every list of posts is made of. */
+export const cardsOfDay = (answer: HighlightsAnswer, day: string, ownCopies: string, resizes: boolean): BlueskyPost[] =>
+  statusesOf(answer).map((status) => mapStatus(status, day, ownCopies, resizes));
+
 export function useHighlights(
   date: Ref<Date>,
   list?: Ref<PublisherListId>,
@@ -127,13 +141,6 @@ export function useHighlights(
   // until the new day arrives, rather than flashing a spinner in between.
   const lastPosts = shallowRef<BlueskyPost[]>([]);
 
-const statusesOf = (raw: unknown): RawStatus[] => {
-  const value = raw as { statuses?: RawStatus[] } | RawStatus[] | null;
-  if (!value) return [];
-
-  return Array.isArray(value) ? value : Array.isArray(value.statuses) ? value.statuses : [];
-};
-
 const signatureOf = (raw: unknown): string =>
   statusesOf(raw)
     .map((s) => `${s.publication_id ?? ''}:${s.reposts ?? 0}:${s.likes ?? 0}:${s.replies ?? 0}`)
@@ -142,7 +149,7 @@ const signatureOf = (raw: unknown): string =>
   const posts = computed<BlueskyPost[]>(() => {
     if (!data.value) return pending.value ? lastPosts.value : [];
 
-    return statusesOf(data.value).map((s) => mapStatus(s, formatYmd(date.value), ownCopies, resizes));
+    return cardsOfDay(statusesOf(data.value), formatYmd(date.value), ownCopies, resizes);
   });
 
   watch(
