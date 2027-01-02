@@ -319,7 +319,7 @@
   "legal.rights.heading": "ARTICLE 7 – YOUR RIGHTS",
   "legal.rights.gdpr": "Under the General Data Protection Regulation (GDPR), you hold rights of access, rectification, erasure, restriction and objection over the data concerning you. To exercise them, write to {email}; you will have an answer within one month. You may also lodge a complaint with the French data protection authority, the Commission Nationale Informatique et Libertés (CNIL).",
   "legal.rights.revoke": "The authorization granted to this Site on a TikTok or Threads account can be revoked at any time from that account's settings — on Threads, under Account settings then Website permissions — without going through the Site and without waiting for an answer from the Publisher. Revoking deletes the corresponding tokens and stops publication to that account.",
-  "legal.rights.studio": "In the studio, the “Disconnect TikTok” button revokes the authorization with TikTok, deletes the tokens and the waiting videos, and cancels scheduled posts. Videos already published stay on your TikTok account, where only you can delete them.",
+  "legal.rights.studio": "In the studio, the “Disconnect TikTok” button asks TikTok to revoke the authorization, deletes the tokens and the waiting videos, and cancels scheduled posts. Videos already published stay on your TikTok account, where only you can delete them.",
   "legal.rights.erasure": "To request the erasure of data already sent, write to {email}; the request is handled within one month.",
   "terms.heading": "Terms of use",
   "terms.effective-at": "In force as of {date}",

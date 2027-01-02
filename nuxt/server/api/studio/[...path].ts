@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   });
   if (answer.status === 401) closeSession(event);
   setResponseStatus(event, answer.status);
-  if (answer.status >= 400) return { data: { code: codeIn(answer.body) ?? 'no-answer' } };
+  if (answer.status >= 400) return { data: { code: codeIn(answer.body) ?? (answer.status === 429 ? 'busy' : 'no-answer') } };
 
   return answer.body ?? null;
 });

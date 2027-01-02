@@ -121,5 +121,39 @@ test.describe('the open studio', () => {
     await expect(page.getByText('Scheduled', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Cancel the post' }).click();
     await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Preview of your video')).toBeVisible();
+  });
+
+  test('shows a post whose answer was lost, rather than offer it again', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL, 'connected-lost');
+    await makeVideo(page);
+    await page.getByLabel('Only me').check();
+    await page.getByRole('button', { name: 'Post to TikTok' }).click();
+
+    await expect(page.getByRole('alert')).toContainText('not answering');
+    await expect(page.getByRole('heading', { name: 'Your posts to TikTok' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Post to TikTok' })).toHaveCount(0);
+  });
+
+  test('offers to connect again, once, when TikTok no longer knows us', async ({ context, page, baseURL }) => {
+    let asked = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/tiktok/creator')) asked += 1;
+    });
+    await enter(context, page, baseURL, 'connected-withdrawn');
+    await makeVideo(page);
+
+    await expect(page.getByRole('button', { name: 'Sign in with TikTok' })).toBeVisible();
+    await page.waitForTimeout(1_000);
+    expect(asked).toBe(1);
+  });
+
+  test('says when TikTok did not confirm a disconnection', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL, 'connected');
+    await makeVideo(page);
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Disconnect TikTok' }).click();
+
+    await expect(page.getByRole('alert')).toContainText('did not confirm');
   });
 });

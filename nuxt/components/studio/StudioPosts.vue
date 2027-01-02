@@ -7,7 +7,7 @@ import {
 } from '~/utils/studio';
 import { problemIn } from '~/composables/useStudio';
 
-const emit = defineEmits<{ made: [render: Render]; 'signed-out': [] }>();
+const emit = defineEmits<{ made: [render: Render]; unsure: [code: string]; 'signed-out': [] }>();
 const { w, ask, problem } = useStudio();
 
 const today = dayAndHourOf(Date.now() / 1_000, 'Europe/Paris').day;
@@ -77,6 +77,8 @@ async function make(): Promise<void> {
       },
     }));
   } catch (error) {
+    const code = problemIn(error);
+    if (code === 'no-answer' || code === 'render-pending') emit('unsure', code);
     fail(error);
   } finally {
     busy.value = false;

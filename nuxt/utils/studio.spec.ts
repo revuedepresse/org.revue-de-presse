@@ -7,7 +7,7 @@ import {
 import { languageFrom, say, sayProblem, STUDIO_MESSAGES } from './studio-messages';
 
 const creator: Creator = {
-  nickname: 'Me', username: 'me', avatar: null, privacyLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
+  account: 'open-me', nickname: 'Me', username: 'me', avatar: null, privacyLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
   commentsOff: false, duetsOff: false, stitchesOff: false, mostSeconds: 300,
 };
 
@@ -73,11 +73,11 @@ describe('the order of the cards', () => {
 
 describe('the words of the page', () => {
   const REFUSALS = [
-    'already-published', 'already-started', 'bad-day', 'bad-handle', 'bad-list', 'bad-request', 'bad-time', 'bad-video', 'barred',
+    'account-changed', 'already-published', 'already-started', 'bad-day', 'bad-handle', 'bad-list', 'bad-request', 'bad-time', 'bad-video', 'barred',
     'bluesky-sign-in', 'bluesky-unavailable', 'branded-private', 'busy', 'cannot-post-now', 'choose-privacy', 'daily-limit',
     'description-too-long', 'disclosure-incomplete', 'interaction-unavailable', 'no-answer', 'not-found', 'not-your-post',
     'permission-missing', 'post-changed', 'privacy-unavailable', 'private-account-needed', 'render-pending', 'sign-in-expired',
-    'signed-out', 'tiktok-disconnected', 'tiktok-sign-in', 'tiktok-unavailable', 'too-few-posts', 'too-long', 'too-many-posts',
+    'signed-out', 'tiktok-busy', 'tiktok-disconnected', 'tiktok-sign-in', 'tiktok-unavailable', 'too-few-posts', 'too-long', 'too-many-posts',
     'too-many-scheduled', 'video-expired',
   ];
 

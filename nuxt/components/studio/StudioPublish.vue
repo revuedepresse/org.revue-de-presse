@@ -5,7 +5,7 @@ import { missingChoice, MOST_CHARACTERS, noChoices, type Creator, type Publicati
 import { problemIn } from '~/composables/useStudio';
 
 const props = defineProps<{ render: Render; connected: boolean }>();
-const emit = defineEmits<{ sent: [publication: Publication, username: string | null]; disconnected: []; 'signed-out': [] }>();
+const emit = defineEmits<{ sent: [publication: Publication, username: string | null]; disconnected: [confirmed: boolean]; unsure: [code: string]; 'signed-out': [] }>();
 const { w, ask, problem, date } = useStudio();
 
 const MUSIC = 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en';
@@ -29,7 +29,11 @@ const shownBranded = computed(() => choices.commercial && choices.brandedContent
 function fail(error: unknown): void {
   const code = problemIn(error);
   if (code === 'signed-out') emit('signed-out');
-  else if (code === 'tiktok-disconnected') emit('disconnected');
+  else if (code === 'tiktok-disconnected') {
+    creator.value = null;
+    emit('disconnected', true);
+  } else if (code === 'no-answer' || code === 'already-published') emit('unsure', code);
+  else if (code === 'account-changed') void read();
   failure.value = code;
 }
 
@@ -46,9 +50,13 @@ async function during(work: () => Promise<void>): Promise<void> {
   }
 }
 
-const read = (): Promise<void> => during(async () => {
-  creator.value = await ask<Creator>('tiktok/creator');
-});
+async function read(): Promise<void> {
+  try {
+    creator.value = await ask<Creator>('tiktok/creator');
+  } catch (error) {
+    fail(error);
+  }
+}
 
 const connect = (): Promise<void> => during(async () => {
   const { url } = await ask<{ url: string }>('tiktok/start', { method: 'POST' });
@@ -57,18 +65,18 @@ const connect = (): Promise<void> => during(async () => {
 
 const disconnect = (): Promise<void> => during(async () => {
   if (!window.confirm(w('disconnectSure'))) return;
-  await ask('tiktok/connection', { method: 'DELETE' });
+  const { confirmed } = await ask<{ confirmed: boolean }>('tiktok/connection', { method: 'DELETE' });
   creator.value = null;
-  emit('disconnected');
+  emit('disconnected', confirmed);
 });
 
 const send = (): Promise<void> => during(async () => {
-  if (lacking.value !== null) return;
+  if (lacking.value !== null || creator.value === null) return;
   const publication = await ask<Publication>('publications', {
     method: 'POST',
-    body: { ...choices, renderId: props.render.id, at: when.value === 'later' ? at.value : null, zone },
+    body: { ...choices, renderId: props.render.id, account: creator.value.account, at: when.value === 'later' ? at.value : null, zone },
   });
-  emit('sent', publication, creator.value?.username ?? null);
+  emit('sent', publication, creator.value.username);
 });
 
 // What a private post cannot be is unticked, rather than sent and refused.
@@ -88,8 +96,8 @@ watch(() => props.connected, (connected) => {
       <p>{{ w('connectNote') }}</p>
       <button type="button" class="studio-go" :disabled="busy" @click="connect">{{ w('connect') }}</button>
     </template>
-    <p v-else-if="busy && !creator" role="status">{{ w('loading') }}</p>
-    <button v-else-if="!creator" type="button" class="studio-quiet" @click="read">{{ w('retry') }}</button>
+    <p v-else-if="!creator && !failure" role="status">{{ w('loading') }}</p>
+    <button v-else-if="!creator" type="button" class="studio-quiet" @click="failure = null; read()">{{ w('retry') }}</button>
 
     <form v-if="connected && creator" @submit.prevent="send">
       <p>{{ w('connected') }}</p>

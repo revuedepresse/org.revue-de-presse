@@ -28,6 +28,8 @@ export type Render = {
   endsAt: number | null;
 };
 export type Creator = {
+  /** Which TikTok account this is, to post to this one and no other. */
+  account: string;
   nickname: string;
   username: string | null;
   avatar: string | null;

@@ -325,7 +325,7 @@
   "legal.rights.heading": "ARTICLE 7 – VOS DROITS",
   "legal.rights.gdpr": "Conformément au Règlement général sur la protection des données (RGPD), vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition sur les données qui vous concernent. Pour les exercer, écrivez à {email} ; il y est répondu dans un délai d'un mois. Vous pouvez également introduire une réclamation auprès de la Commission Nationale Informatique et Libertés (CNIL).",
   "legal.rights.revoke": "L'autorisation donnée à ce Site sur un compte TikTok ou Threads peut être révoquée à tout moment depuis les réglages de ce compte — sur Threads, sous Paramètres du compte puis Autorisations de sites web — sans passer par le Site et sans attendre de réponse de l'Éditeur. La révocation supprime les jetons correspondants et arrête la publication sur ce compte.",
-  "legal.rights.studio": "Dans le studio, le bouton « Déconnecter TikTok » révoque l'autorisation auprès de TikTok, supprime les jetons et les vidéos en attente, et annule les publications programmées. Les vidéos déjà publiées restent sur votre compte TikTok, où vous seul pouvez les supprimer.",
+  "legal.rights.studio": "Dans le studio, le bouton « Déconnecter TikTok » demande à TikTok de révoquer l'autorisation, supprime les jetons et les vidéos en attente, et annule les publications programmées. Les vidéos déjà publiées restent sur votre compte TikTok, où vous seul pouvez les supprimer.",
   "legal.rights.erasure": "Pour demander la suppression de données déjà transmises, écrivez à {email} ; la demande est traitée dans un délai d'un mois.",
   "terms.heading": "Conditions d'utilisation",
   "terms.effective-at": "En vigueur au {date}",

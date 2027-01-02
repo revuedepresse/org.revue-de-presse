@@ -55,16 +55,34 @@ function fail(error: unknown): void {
   failure.value = code;
 }
 
-async function readPublications(): Promise<void> {
-  const answer = await ask<{ publications: Publication[] }>('publications');
-  publications.value = answer.publications;
+async function readBoth(): Promise<void> {
+  const [latest, posts] = await Promise.all([
+    ask<{ render: Render | null }>('renders/latest'),
+    ask<{ publications: Publication[] }>('publications'),
+  ]);
+  render.value = latest.render;
+  publications.value = posts.publications;
+}
+
+// What we asked for may still be under way after the answer was lost, so what
+// there is gets read again for a while.
+let unsureUntil = 0;
+function unsure(code: string): void {
+  if (code === 'no-answer') unsureUntil = Date.now() + 60_000;
+  failure.value = code;
+  void readBoth().catch(fail);
+}
+
+function disconnected(confirmed: boolean): void {
+  if (account.value) account.value.tiktok = false;
+  failure.value = confirmed ? null : 'notRevoked';
+  void readBoth().catch(fail);
 }
 
 async function open(): Promise<void> {
   try {
     account.value = await ask<StudioAccount>('account');
-    const [latest] = await Promise.all([ask<{ render: Render | null }>('renders/latest'), readPublications()]);
-    render.value = latest.render;
+    await readBoth();
   } catch (error) {
     if (problemIn(error) !== 'signed-out') fail(error);
   } finally {
@@ -103,12 +121,13 @@ function sent(publication: Publication, as: string | null): void {
 
 async function follow(): Promise<void> {
   if (account.value === null || document.hidden) return;
+  if (Date.now() < unsureUntil) await readBoth();
   if (beingMade.value && render.value) render.value = await ask<Render>(`renders/${render.value.id}`);
   for (const publication of publications.value.filter(isSettling)) {
     const next = await ask<Publication>(`publications/${publication.id}`);
     publications.value = publications.value.map((one) => (one.id === next.id ? next : one));
   }
-  if (publications.value.some(({ state, dueAt }) => state === 'scheduled' && dueAt * 1_000 <= Date.now())) await readPublications();
+  if (publications.value.some(({ state, dueAt }) => state === 'scheduled' && dueAt * 1_000 <= Date.now())) await readBoth();
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -172,7 +191,7 @@ onBeforeUnmount(() => {
           <button type="button" class="studio-quiet" @click="signOut">{{ w('signOut') }}</button>
         </div>
 
-        <StudioPosts v-if="choosing && !beingMade" @made="made" @signed-out="account = null" />
+        <StudioPosts v-if="choosing && !beingMade" @made="made" @unsure="unsure" @signed-out="account = null" />
 
         <section v-if="render" class="studio-card" aria-labelledby="studio-preview">
           <h2 id="studio-preview">{{ w('stepPreview') }}</h2>
@@ -190,10 +209,11 @@ onBeforeUnmount(() => {
           :render="render"
           :connected="account.tiktok"
           @sent="sent"
-          @disconnected="account.tiktok = false; void open()"
+          @unsure="unsure"
+          @disconnected="disconnected"
           @signed-out="account = null"
         />
-        <StudioPublications :publications="publications" :username="username" @changed="readPublications().catch(fail)" />
+        <StudioPublications :publications="publications" :username="username" @changed="readBoth().catch(fail)" />
       </template>
     </main>
 

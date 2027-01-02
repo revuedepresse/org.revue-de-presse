@@ -12,7 +12,7 @@ const story = (n: number, day: string) => ({
 });
 
 const creator = {
-  nickname: 'Camille', username: 'camille', avatar: null, privacyLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
+  account: 'open-camille',  nickname: 'Camille', username: 'camille', avatar: null, privacyLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
   commentsOff: false, duetsOff: true, stitchesOff: false, mostSeconds: 300,
 };
 
@@ -54,13 +54,24 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
 
       return say(200, state.render);
     case 'GET tiktok/creator':
+      state.asked += 1;
+      if (session.includes('withdrawn')) return say(409, { code: 'tiktok-disconnected' });
+
       return say(200, creator);
+    case 'DELETE tiktok/connection':
+      Object.assign(state, { connected: false, render: null });
+
+      return say(200, { confirmed: false });
     case 'POST publications': {
+      if (body.account !== creator.account) return say(400, { code: 'bad-request' });
       const publication = {
         id: ID(100 + state.publications.length), state: body.at === null ? 'processing' : 'scheduled', reason: null, scheduled: body.at !== null,
         dueAt: body.at ?? 1_798_884_000, zone: body.zone, description: body.description, privacyLevel: body.privacyLevel, postId: null, body,
       };
       state.publications.unshift(publication);
+      state.render = null;
+      // Taken, and the answer lost on the way.
+      if (session.includes('lost')) return say(504);
 
       return say(201, publication);
     }
@@ -72,6 +83,7 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
       return say(200, state.publications[0]);
     case 'DELETE publications/:id':
       Object.assign(state.publications[0], { state: 'cancelled' });
+      state.render = { id: ID(1), state: 'ready', place: null, list: 'fr', day: '2027-01-01', video: 'https://videos.example.test/v.mp4', endsAt: 1_900_000_000 };
 
       return say(204);
     default:
