@@ -25,6 +25,7 @@
     "d3-force": "^3.0.1"
   },
   "devDependencies": {
+    "@jridgewell/trace-mapping": "^0.3.31",
     "@nuxtjs/sitemap": "^9.4.1",
     "@types/d3-force": "^3.0.10",
     "@types/d3-scale": "^4.0.9",
@@ -33,6 +34,7 @@
     "compromise": "^14.22.1",
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
+    "error-stack-parser-es": "^2.0.1",
     "ml-kmeans": "^7.0.1",
     "natural": "^8.2.6",
     "nuxt-module-feed": "^1.1.4",

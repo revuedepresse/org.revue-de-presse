@@ -130,9 +130,17 @@ page-errors: ## Collect the errors readers' pages reported, merged by pattern, w
 		printf '✗ SINCE is a length of time (30m, 24h, 7d) or a UTC time (2027-01-01T00:00:00Z).\n' >&2; \
 		exit 1; \
 	fi; \
+	command -v jq >/dev/null 2>&1 || { printf '✗ jq not found\n' >&2; exit 1; }; \
+	site="$${NETLIFY_SITE_ID:-}"; \
+	if [ -z "$$site" ]; then site="$$(jq -r .siteId .netlify/state.json)"; fi; \
+	query="$$(jq -nc --arg id "$$site" '{site_id: $$id, per_page: 50}')"; \
+	if ! origins="$$(netlify api listSiteDeploys --data "$$query" | jq -r '[.[] | select(.context == "production" and .state == "ready") | .links.permalink][:20] | join(" ")')"; then \
+		printf '! Deploys not listed: only the live one is asked for source maps.\n' >&2; \
+		origins=''; \
+	fi; \
 	printf 'Reading the log since %s, which can take a minute or two...\n' "$$since" >&2; \
 	log="$$(netlify logs --since "$$since" --source functions --json)"; \
-	printf '%s\n' "$$log" | pnpm --silent errors:merge
+	printf '%s\n' "$$log" | SOURCE_MAP_ORIGINS="$$origins" pnpm --silent errors:merge
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
