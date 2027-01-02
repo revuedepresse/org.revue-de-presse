@@ -209,6 +209,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+.studio, .studio * { box-sizing: border-box; }
 .studio { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; color: var(--color-content-text); font: 1rem/1.5 Roboto, 'Roboto Fallback', sans-serif; }
 .studio h1, .studio h2, .studio h3 { font-family: Signika, 'Signika Fallback', sans-serif; line-height: 1.25; margin: 0 0 0.75rem; }
 .studio h1 { font-size: 1.75rem; margin-top: 1rem; }
@@ -234,6 +235,8 @@ onBeforeUnmount(() => {
 .studio input[type='checkbox'], .studio input[type='radio'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem 0 0; accent-color: var(--color-brand); }
 .studio-nested { margin-left: 2rem; }
 .studio button { font: inherit; border-radius: 999px; padding: 0.5rem 1rem; min-height: 2.75rem; cursor: pointer; }
+.studio-field { margin-bottom: 0.75rem; }
+.studio form .studio-go { margin-bottom: 0.75rem; }
 .studio-go { color: var(--color-white); background: var(--color-brand); border: 1px solid var(--color-brand); }
 .studio-go:hover:not(:disabled) { background: var(--color-brand-hover); }
 .studio-quiet { color: var(--color-brand); background: var(--color-white); border: 1px solid var(--color-border); }
