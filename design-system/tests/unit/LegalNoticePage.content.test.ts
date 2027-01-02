@@ -46,6 +46,15 @@ describe('LegalNoticePage content', () => {
     expect(ENGLISH).toMatch(/unsubscrib/i);
   });
 
+  it('describes what an error report holds and how long it is kept', () => {
+    expect(source).toContain('legal.collected.page-errors');
+    expect(source).toContain('legal.retention.page-errors');
+    expect(FRENCH).toMatch(/rapport.*navigateur.*fenêtre/i);
+    expect(FRENCH).toMatch(/rapports d'erreur sont conservés.*sept jours/i);
+    expect(ENGLISH).toMatch(/report.*browser.*window/i);
+    expect(ENGLISH).toMatch(/error reports are kept.*seven days/i);
+  });
+
   // The scope names are the platforms' own identifiers, so they read the same
   // in every edition.
   it('names each kind of TikTok data the published scopes give access to', () => {

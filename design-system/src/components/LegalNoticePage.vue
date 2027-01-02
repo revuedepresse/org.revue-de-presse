@@ -1,7 +1,7 @@
 <template>
   <article class="rdp-document rdp-document--prose rdp-legal-notice">
     <h1>{{ t("legal.heading") }}</h1>
-    <p>{{ t("legal.effective-at", { date: effectiveAt ?? "27/05/26" }) }}</p>
+    <p>{{ t("legal.effective-at", { date: effectiveAt ?? t("legal.effective-date") }) }}</p>
     <p>
       {{ t("legal.preamble", { site: site ?? "revue-de-presse.org" }) }}
       <br />
@@ -26,6 +26,11 @@
       <br />
       {{ t("legal.collected.newsletter") }}
     </p>
+    <p>
+      {{ t("legal.collected.page-errors") }}
+      <br />
+      {{ t("legal.collected.page-errors-use") }}
+    </p>
     <h2>{{ t("legal.platforms.heading") }}</h2>
     <p>
       {{ t("legal.platforms.intro") }}
@@ -45,6 +50,8 @@
     <h2>{{ t("legal.retention.heading") }}</h2>
     <p>
       {{ t("legal.retention.newsletter") }}
+      <br />
+      {{ t("legal.retention.page-errors") }}
       <br />
       {{ t("legal.retention.tokens") }}
     </p>
