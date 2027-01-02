@@ -1,67 +1,42 @@
 # @revue-de-presse/social-tiktok
 
-Daily 9:16 scroll capture of the Revue de presse top-10 publications, auto-posted to
-[`@revue_2_presse`](https://www.tiktok.com/@revue_2_presse) on TikTok.
+Two things run here:
 
-## One-time setup
+- the **daily video**, a 9:16 scroll capture of the day's top 10 with its
+  caption, which a person posts by hand on
+  [`@revue_2_presse`](https://www.tiktok.com/@revue_2_presse);
+- the **studio worker**, which makes the videos people ask for on the site's
+  page `/studio/tiktok`, from their own Bluesky posts.
 
-1. Create a TikTok app at <https://developers.tiktok.com/apps/> with the **Login Kit**
-   and **Content Posting API** products. Add
-   `https://api.revue-de-presse.org/api/tiktok/oauth/callback` as the Redirect URI —
-   exactly that string. TikTok's portal requires `https://` on a public domain
-   (it rejects `http://`, `http://localhost`, and `https://localhost`), so we
-   point at the API's public callback route (`app_tiktok_oauth_callback`,
-   `PUBLIC_ACCESS`), which renders the incoming `code` + `state` as a plain
-   HTML page for copy-paste back into the bootstrap CLI. Request scopes
-   `user.info.basic` (under **Login Kit**) and `video.upload` (under
-   **Content Posting API**). `video.publish` is gated behind TikTok's app
-   audit and only appears in the Content Posting portal once that completes —
-   add it later (and pass `TIKTOK_SCOPES=user.info.basic,video.upload,video.publish`
-   to `make tiktok-bootstrap`) when the studio page at `/studio/tiktok` is to
-   post publicly; this publisher never does. Add `@revue_2_presse` as a
-   Sandbox tester.
-2. Install workspace dependencies. This also seeds `.env.local` from the template
-   if it's missing:
-   ```
-   make tiktok-install
-   ```
-3. Open `social/tiktok/.env.local` and fill in:
-   - `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` — from the TikTok developer portal.
-     The bootstrap doesn't talk to TikTok's token endpoint directly anymore (the
-     API server does), but `TIKTOK_CLIENT_SECRET` is still needed locally for
-     the daily refresh-token rotation in `make tiktok-post`.
-   - `API_CLIENT_SECRET` — the client secret the upstream API issues for minting
-     tokens. Required by the bootstrap to call the API's
-     `app_tiktok_oauth_exchange` route, which sits behind `ROLE_USER`.
-4. Run the interactive OAuth bootstrap to obtain the long-lived refresh token:
-   ```
-   make tiktok-bootstrap
-   ```
-   The CLI opens the TikTok authorize page in your browser. Sign in as
-   `@revue_2_presse` and approve the scopes; TikTok will redirect to
-   `https://api.revue-de-presse.org/api/tiktok/oauth/callback?code=…&state=…`,
-   which the API renders as an HTML page showing the code, state, and full
-   callback URL. Copy any of those back into the CLI prompt. The CLI mints a
-   Bearer token against `/api/token` (using `API_CLIENT_SECRET`), POSTs
-   `{code, code_verifier, redirect_uri}` to `/api/tiktok/oauth/exchange`,
-   persists the returned `refresh_token` into `social/tiktok/.env.local` as
-   `TIKTOK_REFRESH_TOKEN`, and prints the `gh secret set` commands to seed CI.
+Neither calls TikTok. What people post from the studio is sent by the API, on
+their own authorisation.
 
-## Daily run
+## Setup
 
-- **Scheduled**: once a day, from the deployment's shared checkout, as the
-  equivalent of `make -C social/tiktok post-all` — one video per publisher
-  list (`fr`, then `coop-medias`), in sequence. A list that fails does not
-  stop the ones after it.
+`make tiktok-install` installs the workspace and seeds `.env.local` from its
+template. `API_CLIENT_SECRET`, the secret the API issues for minting tokens, is
+the only value both need. The TikTok credentials an older `.env.local` holds
+are no longer read and can be removed.
+
+## The studio worker
+
+`make tiktok-studio` takes the videos that wait, one after the other, and
+stops. Run it every minute, never two at once. It claims nothing while a daily
+video is being made. Each video is 60 seconds of 1080x1920 at 60 frames a
+second; a picture is fetched only from Bluesky's own picture host.
+
+It exits 0 when every video it took was made, 1 when one was not (the page
+tells the person, who can ask again), 2 when `API_CLIENT_SECRET` is missing.
+
+## Daily video
+
+- **Scheduled**: once a day, as `make -C social/tiktok post-all`: one video
+  per publisher list (`fr`, then `coop-medias`), in sequence.
 - **One list**: `PUBLISHER_LIST=coop-medias make tiktok-post` (`fr` by default).
-- **Render only** (no TikTok POST): `make tiktok-post-dry`, or
-  `make -C social/tiktok post-all-dry` for every list.
 
-## What a run publishes
-
-| `PUBLISH_MODE` | Behavior |
-|---|---|
-| `inbox` (the only value) | Video lands in the `@revue_2_presse` TikTok inbox; finalise the post in the app. The CLI prints the suggested caption to stdout and writes it beside the video as `<date>[-<list>].caption.txt`, with the record of the publications the video shows as `<date>[-<list>].photographed.json`. |
+Each video is written with its caption (`<date>[-<list>].caption.txt`) and the
+record of the publications it shows (`<date>[-<list>].photographed.json`). A
+second run of the same day finds them and makes nothing.
 
 The caption names the publications the capture photographed, read off the
 page's own profile links as the pan reaches them, so it covers the video and
@@ -73,15 +48,9 @@ newsletter and the site all disagree with.
 
 The `.photographed.json` record lists those publications in the order the pan
 reaches them, not in ranking order, each with its link and text, along with the
-day, the list and the ranking the API was asked for. It is written on a dry run
-too. A run removes the record left by an earlier one before it captures
+day, the list and the ranking the API was asked for. A run removes the record left by an earlier one before it captures
 anything, so a run that fails during or after the capture never leaves a
 record describing another video.
-
-Posting publicly is the studio page's job (`/studio/tiktok`), which holds the
-`video.publish` scope and the privacy choice TikTok requires a human to make.
-Any other `PUBLISH_MODE` is rejected by env validation (exit 2) and nothing is
-rendered or posted.
 
 ### The tail of a caption
 
@@ -131,10 +100,9 @@ dropping every mention.
 
 ## Mailing the captions
 
-`PUBLISH_MODE=inbox` means a human finalises the post: the caption is pasted
-in the TikTok app, beside the video waiting in the inbox, along with the
-first free soundtrack the platform offers that day. The caption therefore has
-to reach whoever is holding the phone.
+A person posts the daily video: the caption is pasted in the TikTok app, along
+with the first free soundtrack the platform offers that day. The caption
+therefore has to reach whoever is holding the phone.
 
 - **Scheduled**: once a day, after the render, as the equivalent of
   `make -C social/tiktok mail-captions`. One message carries every list the
@@ -147,10 +115,8 @@ to reach whoever is holding the phone.
 
 The message is plain UTF-8 text: each caption under the list and the day it
 covers, verbatim and undecorated, so what is selected on a phone is exactly
-what pastes into the post. The day is in the heading because the inbox holds
-every video a run left unpublished, previous days' included, and the pan
-carries that day in every frame: the two are what a caption is matched to a
-video by.
+what pastes into the post. The day is in the heading because the pan carries
+it in every frame: the two are what a caption is matched to a video by.
 
 Encryption is not this script's doing. The mail server it hands the message
 to is configured to re-wrap anything addressed to `CAPTION_MAIL_RECIPIENT` as
@@ -172,6 +138,7 @@ likely clerical failures, not every one.
 |---|---|
 | `CAPTION_MAIL_RECIPIENT` | Who the captions go to. Also selects the encryption key, since the server routes on this address. Empty: the script refuses with exit 65 rather than mailing. |
 | `CAPTION_MAIL_SENDER` | The `From:` the mail carries. Defaults to the recipient. |
+| `CAPTION_MAIL_VIDEO_BASE_URL` | A private address the videos can be fetched under. Set, each caption is followed by the address of its video. |
 | `CAPTION_MAIL_SUBJECT_PREFIX` | Leading text of the subject, before the date. Defaults to « Légendes TikTok ». |
 | `CAPTION_MAIL_FILTER_MAP` | The server's header-check map, read to confirm it would encrypt. No default. |
 
@@ -198,25 +165,7 @@ likely clerical failures, not every one.
 | 14 | Caption file or photographed-publications record could not be written |
 | 15 | The pan render failed |
 | 16 | The page captured does not show the ranking the API serves for that day — nothing rendered, nothing posted |
-| 20 | `refresh_token` rejected — re-run `make tiktok-bootstrap` |
-| 21 | `client_key` / `client_secret` rejected |
-| 22 | TikTok init non-2xx |
-| 23 | TikTok upload PUT non-2xx |
-| 24 | TikTok status terminal `FAILED` (TikTok-provided `fail_reason` in stderr) |
-| 25 | TikTok status poll timed out (90 s) |
-| 26 | Refresh-token rotation write-back failed (publish may have succeeded — new token printed to stderr) |
+| 21 | The site does not publish that list's edition yet |
 | 1 | Any other uncaught error |
-
-## Where the refresh token lives
-
-| Surface | Path / store |
-|---|---|
-| Local dev | `social/tiktok/.env.local` (gitignored) |
-| Publishing studio | the same file, which `NUXT_TIKTOK_TOKEN_FILE` has to name |
-| CI | GitHub Actions repository secret `TIKTOK_REFRESH_TOKEN`, rotated each run via the `TIKTOK_SECRET_ROTATOR_PAT` PAT (`gh secret set`) |
-
-TikTok rotates the refresh_token on every `grant_type=refresh_token` exchange, so it
-is rewritten on each daily run. The 365-day TTL means annual manual re-auth is needed
-if the daily run is skipped for that long.
 
 See the project's design and implementation notes maintained alongside the publisher.

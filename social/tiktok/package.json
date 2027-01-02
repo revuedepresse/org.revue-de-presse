@@ -1,7 +1,7 @@
 {
   "name": "@revue-de-presse/social-tiktok",
   "version": "0.0.0",
-  "description": "Renders a daily scroll capture of revue-de-presse.org and publishes it to TikTok.",
+  "description": "Renders a daily scroll capture of revue-de-presse.org, and the videos of the open studio.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -12,14 +12,10 @@
   "scripts": {
     "post": "tsx bin/post-daily-top10.ts",
     "vet": "tsx bin/vet-accounts.ts",
-    "post:dry": "DRY_RUN=true tsx bin/post-daily-top10.ts",
-    "bootstrap": "tsx bin/bootstrap-auth.ts",
     "test": "vitest",
     "test:run": "vitest run",
     "typecheck": "tsc --noEmit",
-    "bootstrap:studio": "TIKTOK_SCOPES=user.info.basic,video.upload,video.publish tsx bin/bootstrap-auth.ts",
-    "bootstrap:begin": "TIKTOK_SCOPES=user.info.basic,video.upload,video.publish tsx bin/bootstrap-auth.ts --begin",
-    "bootstrap:complete": "tsx bin/bootstrap-auth.ts --complete"
+    "studio": "tsx bin/studio-worker.ts"
   },
   "dependencies": {
     "@revue-de-presse/addresses": "link:../../packages/addresses",
