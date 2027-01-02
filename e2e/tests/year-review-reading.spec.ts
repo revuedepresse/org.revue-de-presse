@@ -701,7 +701,19 @@ test.describe('what the reader chose outlives the year they read it in', () => {
   });
 });
 
+// A face that does not load is not drawn, so these tests answer for them.
+const answerFaces = async (page: Page): Promise<void> => {
+  await page.route('https://cdn.bsky.app/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    }),
+  );
+};
+
 test.describe('the map draws the list a reader asked for', () => {
+  test.beforeEach(({ page }) => answerFaces(page));
+
   test('draws no title of another list under Coop-médias', async ({ page, request }) => {
     const answer = await request.get('/api/revue-de-l-annee/carte?liste=coop-medias');
     const coop = (await answer.json()).lists[0].map.outlets ?? [];
@@ -733,6 +745,8 @@ test.describe('the map draws the list a reader asked for', () => {
 });
 
 test.describe('a list asked for after a year is the list that is drawn', () => {
+  test.beforeEach(({ page }) => answerFaces(page));
+
   const FACES = '.rdp-tabs__panel:not([hidden]) [data-test="outlet"] image';
 
   const didsOf = (outlets: { avatar?: string }[]): Set<string> =>
