@@ -268,7 +268,9 @@ onBeforeUnmount(() => {
 .studio :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
 .studio-publications > li { border-top: 1px solid var(--color-taupe-grey); padding: 0.5rem 0; }
 .studio main { min-height: 100svh; }
-.studio-state { min-height: 5.5rem; font-size: 0.875rem; }
+.studio-state { display: grid; margin-top: 0.75rem; font-size: 0.875rem; }
+.studio-state > *, .studio-state::after { grid-area: 1 / 1; margin: 0; }
+.studio-state::after { content: attr(data-longest); visibility: hidden; }
 .studio-state > :empty { display: none; }
 .studio-loading::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-right: 0.5rem; vertical-align: -0.125em; border: 2px solid var(--color-border); border-top-color: var(--color-brand); border-radius: 50%; animation: studio-turn 1s linear infinite; }
 @keyframes studio-turn { to { transform: rotate(1turn); } }

@@ -57,6 +57,14 @@ const state = computed((): string => {
   return offer.value.posts.length < offer.value.most ? `${found} ${w('addDay')}` : found;
 });
 
+// The longest line the state can hold, which sets its height at any width.
+const longest = computed((): string => {
+  const most = offer.value?.most ?? 10;
+  const endings = [w('fullVideo', { most }), w('lastDay', { days: MOST_DAYS }), w('addDay')].map((ending) => `${w('found', { n: most, days: MOST_DAYS })} ${ending}`);
+
+  return [w('loadingPosts'), ...endings].reduce((one, other) => (other.length > one.length ? other : one));
+});
+
 let latest = 0;
 async function read(days: number): Promise<Offered> {
   const query = { day: day.value, list: list.value, days };
@@ -195,7 +203,7 @@ void look(1);
         <button type="button" class="studio-quiet" :aria-disabled="cannotAdd" aria-describedby="studio-state" @click="addDay">{{ w('earlier') }}</button>
         <button type="button" class="studio-quiet" :aria-disabled="loading" @click="loading || again()">{{ w('check') }}</button>
       </div>
-      <div class="studio-state">
+      <div class="studio-state" :data-longest="longest">
         <p id="studio-state" role="status" :class="{ 'studio-loading': loading }">{{ state }}</p>
         <p v-if="failure" class="studio-problem" role="alert">{{ problem(failure) }}</p>
       </div>

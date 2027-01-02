@@ -161,6 +161,9 @@ test.describe('the open studio', () => {
     await expect(boxes).toHaveCount(3);
     await boxes.first().check();
 
+    const room = await page.locator('.studio-state').evaluate((state) => state.clientHeight - (state.firstElementChild?.clientHeight ?? 0));
+    expect(room).toBeLessThanOrEqual(22);
+
     for (const count of [6, 9]) {
       await page.getByRole('button', { name: 'Add the day before' }).click();
       await expect(page.locator('.studio-waiting')).toHaveAttribute('aria-busy', 'true');
