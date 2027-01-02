@@ -4,7 +4,7 @@ import MetricsBar from './MetricsBar.vue';
 import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import { t } from '../utils/i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 type Article = {
   handle: string;
@@ -71,12 +71,23 @@ const spread = ref(false);
 // Closed on arrival: the method is read once, the review many times.
 const aboutOpen = ref(false);
 
+const opened = ref(props.reading ?? 'chronologie');
+
 watch(
   () => props.reading,
   (now) => {
-    if (now !== 'carte') spread.value = false;
+    if (now !== undefined) opened.value = now;
   },
 );
+
+watch(opened, (now) => {
+  if (now !== 'carte') spread.value = false;
+});
+
+const read = (id: string): void => {
+  if (props.reading === undefined) opened.value = id;
+  emit('read', id);
+};
 
 const switchable = computed(() => (props.years ?? []).length > 1);
 
@@ -166,11 +177,75 @@ watch(shortcutsShown, (open) => {
   else sheet.removeAttribute('open');
 });
 
-const onKey = (event: KeyboardEvent): void => {
-  if (event.key === 'ArrowRight') go(at.value + 1);
-  if (event.key === 'ArrowLeft') go(at.value - 1);
+// Only the keys that do something on the tab being read, then the ones that
+// work on all of them.
+const shortcuts = computed(() => {
+  const escape = t('year-review.shortcuts.escape-key');
+  const everywhere = {
+    title: t('year-review.shortcuts.everywhere'),
+    rows: [
+      { does: t('year-review.shortcuts.show'), key: '?' },
+      { does: t('year-review.shortcuts.escape'), key: escape },
+    ],
+  };
+  if (opened.value === 'chronologie') {
+    return [
+      {
+        title: t('year-review.timeline'),
+        rows: [
+          { does: t('year-review.shortcuts.previous'), key: '←' },
+          { does: t('year-review.shortcuts.next'), key: '→' },
+        ],
+      },
+      everywhere,
+    ];
+  }
+  if (opened.value === 'carte') {
+    return [
+      {
+        title: t('year-review.map'),
+        rows: [
+          { does: t('year-review.shortcuts.spread'), key: 'F11' },
+          { does: t('year-review.shortcuts.narrow'), key: escape },
+        ],
+      },
+      everywhere,
+    ];
+  }
+  return [everywhere];
+});
 
-  if (event.key === 'F11') {
+// Safari has no closedby: there, a press on the backdrop reaches the dialog
+// itself, at a point outside its box.
+const dismiss = (event: MouseEvent): void => {
+  const sheet = shortcutsDialog.value;
+  if (!sheet || event.target !== sheet || 'closedBy' in HTMLDialogElement.prototype) return;
+  const box = sheet.getBoundingClientRect();
+  const inside =
+    event.clientX >= box.left &&
+    event.clientX <= box.right &&
+    event.clientY >= box.top &&
+    event.clientY <= box.bottom;
+  if (!inside) shortcutsShown.value = false;
+};
+
+const FIELDS = 'input, select, textarea, [contenteditable]';
+const TYPED = 'input:not([type="range"], [type="radio"], [type="checkbox"]), textarea, [contenteditable]';
+
+const isIn = (event: KeyboardEvent, selector: string): boolean =>
+  event.target instanceof Element && event.target.closest(selector) !== null;
+
+const onKey = (event: KeyboardEvent): void => {
+  if (event.defaultPrevented) return;
+
+  const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+  const walks = opened.value === 'chronologie' && !shortcutsShown.value;
+  if (walks && !modified && !isIn(event, FIELDS)) {
+    if (event.key === 'ArrowRight') go(at.value + 1);
+    if (event.key === 'ArrowLeft') go(at.value - 1);
+  }
+
+  if (event.key === 'F11' && opened.value === 'carte' && !shortcutsShown.value) {
     // The page's own full screen rather than the browser's: what a reader
     // wants more of here is the map, not the window, and the browser's
     // version hides the address bar and the tabs for no gain.
@@ -178,9 +253,9 @@ const onKey = (event: KeyboardEvent): void => {
     spread.value = !spread.value;
   }
 
-  if (event.key === '?') {
+  if (event.key === '?' && !isIn(event, TYPED)) {
     event.preventDefault();
-    shortcutsShown.value = true;
+    shortcutsShown.value = !shortcutsShown.value;
   }
 
   if (event.key === 'Escape') {
@@ -191,6 +266,10 @@ const onKey = (event: KeyboardEvent): void => {
     else if (spread.value) spread.value = false;
   }
 };
+
+// On the document, so the keys answer before anything on the page is clicked.
+onMounted(() => document.addEventListener('keydown', onKey));
+onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
 </script>
 
 <template>
@@ -200,7 +279,6 @@ const onKey = (event: KeyboardEvent): void => {
     :class="spread ? 'rdp-presses--spread' : ''"
     data-test="weeks"
     tabindex="-1"
-    @keydown="onKey"
   >
     <header class="rdp-presses__head">
       <h1 class="rdp-presses__title">{{ heading }}</h1>
@@ -225,7 +303,7 @@ const onKey = (event: KeyboardEvent): void => {
       ]"
       id-prefix="revue"
       :chosen="reading"
-      @choose="(id: string) => emit('read', id)"
+      @choose="read"
     >
       <template #chronologie>
         <p class="rdp-presses__position">{{ at + 1 }} / {{ periods.length }}</p>
@@ -328,8 +406,8 @@ const onKey = (event: KeyboardEvent): void => {
       </template>
 
       <template #carte>
-        <div v-if="reading === 'carte'" data-test="map-controls" class="rdp-presses__controls-row">
         <button
+          v-if="opened === 'carte'"
           type="button"
           data-test="spread"
           class="rdp-presses__spread"
@@ -351,17 +429,6 @@ const onKey = (event: KeyboardEvent): void => {
           </svg>
           <span>{{ spread ? t('year-review.narrow') : t('year-review.spread') }}</span>
         </button>
-        <button
-          type="button"
-          data-test="shortcuts-open"
-          class="rdp-presses__shortcuts-open"
-          :title="t('year-review.shortcuts.open')"
-          :aria-label="t('year-review.shortcuts.open')"
-          @click="shortcutsShown = true"
-        >
-          ?
-        </button>
-        </div>
         <slot name="map" />
       </template>
 
@@ -370,44 +437,60 @@ const onKey = (event: KeyboardEvent): void => {
       </template>
     </Tabs>
 
+    <button
+      type="button"
+      data-test="shortcuts-open"
+      class="rdp-presses__shortcuts-open"
+      aria-haspopup="dialog"
+      :title="t('year-review.shortcuts.open')"
+      :aria-label="t('year-review.shortcuts.open')"
+      @click="shortcutsShown = true"
+    >
+      ?
+    </button>
+
     <dialog
       ref="shortcutsDialog"
       data-test="shortcuts"
       class="rdp-presses__shortcuts"
       closedby="any"
-      :aria-label="t('year-review.shortcuts')"
+      aria-labelledby="revue-raccourcis"
+      @click="dismiss"
       @close="shortcutsShown = false"
     >
-      <h2 class="rdp-presses__shortcuts-title">{{ t('year-review.shortcuts') }}</h2>
-      <dl class="rdp-presses__shortcuts-list">
-        <div class="rdp-presses__shortcuts-group">
-          <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.reading') }}</dt>
-          <dd><kbd>←</kbd> {{ t('year-review.shortcuts.previous') }}</dd>
-          <dd><kbd>→</kbd> {{ t('year-review.shortcuts.next') }}</dd>
-        </div>
-        <div class="rdp-presses__shortcuts-group">
-          <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.display') }}</dt>
-          <dd><kbd>F11</kbd> {{ t('year-review.shortcuts.spread') }}</dd>
-        </div>
-        <div class="rdp-presses__shortcuts-group">
-          <dt class="rdp-presses__shortcuts-heading">{{ t('year-review.shortcuts.help') }}</dt>
-          <dd><kbd>?</kbd> {{ t('year-review.shortcuts.show') }}</dd>
-          <dd>
-            <kbd>{{ t('year-review.shortcuts.escape-key') }}</kbd>
-            {{ t('year-review.shortcuts.escape') }}
-          </dd>
-        </div>
-      </dl>
-      <form method="dialog">
+      <form method="dialog" class="rdp-presses__shortcuts-head">
+        <h2 id="revue-raccourcis" class="rdp-presses__shortcuts-title">
+          {{ t('year-review.shortcuts') }}
+        </h2>
         <button
           type="submit"
           data-test="shortcuts-close"
           class="rdp-presses__shortcuts-close"
+          :title="t('year-review.shortcuts.close')"
+          :aria-label="t('year-review.shortcuts.close')"
           autofocus
         >
-          {{ t('year-review.shortcuts.close') }}
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
         </button>
       </form>
+      <div class="rdp-presses__shortcuts-body">
+        <section
+          v-for="group in shortcuts"
+          :key="group.title"
+          data-test="shortcuts-group"
+          class="rdp-presses__shortcuts-group"
+        >
+          <h3 class="rdp-presses__shortcuts-heading">{{ group.title }}</h3>
+          <dl class="rdp-presses__shortcuts-list">
+            <div v-for="row in group.rows" :key="row.does" class="rdp-presses__shortcuts-row">
+              <dt>{{ row.does }}</dt>
+              <dd><kbd>{{ row.key }}</kbd></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
     </dialog>
 
     <section class="rdp-presses__about" data-test="about" aria-labelledby="revue-a-propos">

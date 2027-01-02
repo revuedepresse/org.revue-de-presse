@@ -1,13 +1,11 @@
 // @vitest-environment happy-dom
 import { styleSheet } from './_styles';
-import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import TwoPresses from '../../src/components/TwoPresses.vue';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+enableAutoUnmount(afterEach);
 
 const side = (label: string, handle: string, title: string, width = 100) => ({
   label,
@@ -36,14 +34,13 @@ const props = {
 
 const page = () => mount(TwoPresses, { props, attachTo: document.body });
 
-// The widen control and the key control belong to the map, so a test that
-// looks for them opens the map first.
+// Widening belongs to the map, so a test of it opens the map first.
 const mapPage = () =>
   mount(TwoPresses, { props: { ...props, reading: 'carte' }, attachTo: document.body });
 
 describe('the review answers the keys its own help lists', () => {
   it('widens the map on F11, rather than letting the browser take the screen', async () => {
-    const review = page();
+    const review = mapPage();
     const main = review.find('[data-test="weeks"]');
 
     expect(main.classes()).not.toContain('rdp-presses--spread');
@@ -53,22 +50,53 @@ describe('the review answers the keys its own help lists', () => {
     expect(main.classes()).not.toContain('rdp-presses--spread');
   });
 
-  it('opens the shortcuts on ?, and names the keys it answers', async () => {
+  it('opens the shortcuts on ? wherever the focus is, and closes them on a second', async () => {
     const review = page();
-
-    expect(review.find('[data-test="shortcuts"]').attributes('open')).toBeUndefined();
-    await review.find('[data-test="weeks"]').trigger('keydown', { key: '?' });
-
     const help = review.find('[data-test="shortcuts"]');
+    const ask = async (): Promise<void> => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }));
+      await nextTick();
+    };
+
+    expect(help.attributes('open')).toBeUndefined();
+    await ask();
     expect(help.attributes('open')).toBeDefined();
-    const said = help.text();
-    for (const key of ['F11', '?', 'Échap', '←', '→']) {
-      expect(said, key).toContain(key);
-    }
+    await ask();
+    expect(help.attributes('open')).toBeUndefined();
+  });
+
+  it.each([
+    ['chronologie', ['←', '→', '?', 'Échap']],
+    ['carte', ['F11', 'Échap', '?', 'Échap']],
+    ['sujets', ['?', 'Échap']],
+  ])('lists on %s only the keys that tab answers', (reading, keys) => {
+    const review = mount(TwoPresses, { props: { ...props, reading }, attachTo: document.body });
+
+    expect(review.findAll('[data-test="shortcuts"] kbd').map((key) => key.text())).toEqual(keys);
+  });
+
+  it('leaves F11 to the browser away from the map', async () => {
+    const review = page();
+    await review.find('[data-test="weeks"]').trigger('keydown', { key: 'F11' });
+
+    expect(review.find('[data-test="weeks"]').classes()).not.toContain('rdp-presses--spread');
+  });
+
+  it('walks the periods only on the timeline, and never from a field or a tab', async () => {
+    const onMap = mapPage();
+    await onMap.find('[data-test="weeks"]').trigger('keydown', { key: 'ArrowRight' });
+    expect(onMap.emitted('moved')).toBeUndefined();
+    onMap.unmount();
+
+    const review = page();
+    await review.find('input[type="range"]').trigger('keydown', { key: 'ArrowRight' });
+    await review.find('[data-test="weeks"]').trigger('keydown', { key: 'ArrowRight', altKey: true });
+    await review.find('[role="tab"]').trigger('keydown', { key: 'ArrowRight' });
+    expect(review.emitted('moved')).toBeUndefined();
   });
 
   it('closes the shortcuts on Escape, leaving the map as it was', async () => {
-    const review = page();
+    const review = mapPage();
     const main = review.find('[data-test="weeks"]');
 
     await main.trigger('keydown', { key: 'F11' });
@@ -80,7 +108,7 @@ describe('the review answers the keys its own help lists', () => {
   });
 
   it('narrows the map on Escape once no dialog is open', async () => {
-    const review = page();
+    const review = mapPage();
     const main = review.find('[data-test="weeks"]');
 
     await main.trigger('keydown', { key: 'F11' });
@@ -89,11 +117,11 @@ describe('the review answers the keys its own help lists', () => {
     expect(main.classes()).not.toContain('rdp-presses--spread');
   });
 
-  it('says a key opens the help, where a reader meets the control', async () => {
-    const review = mapPage();
+  it.each(['chronologie', 'carte', 'sujets'])('offers the help on %s', async (reading) => {
+    const review = mount(TwoPresses, { props: { ...props, reading }, attachTo: document.body });
     const opener = review.find('[data-test="shortcuts-open"]');
 
-    expect(opener.exists()).toBe(true);
+    expect(opener.element.closest('[role="tabpanel"]'), 'it belongs to no tab').toBeNull();
     await opener.trigger('click');
     expect(review.find('[data-test="shortcuts"]').attributes('open')).toBeDefined();
   });
@@ -109,15 +137,6 @@ describe('the review answers the keys its own help lists', () => {
     expect(help.attributes('closedby'), 'a click outside closes it').toBe('any');
     expect(help.attributes('role'), 'the native modal states its own role').toBeUndefined();
     expect(help.attributes('aria-modal')).toBeUndefined();
-  });
-
-  it('stands the key control beside the widen control, on one row', () => {
-    const review = mapPage();
-    const row = review.find('[data-test="map-controls"]');
-
-    expect(row.exists(), 'the map controls share a row').toBe(true);
-    expect(row.find('[data-test="spread"]').exists()).toBe(true);
-    expect(row.find('[data-test="shortcuts-open"]').exists()).toBe(true);
   });
 });
 
@@ -141,25 +160,11 @@ describe('the shortcuts sheet is opaque and the page behind it is still', () => 
     expect(rule('.rdp-presses__shortcuts')).toMatch(/overscroll-behavior:\s*contain/);
   });
 
-  it('lines the keys up in a column of their own, beside what they do', () => {
-    // Keys of different widths read as a ragged list; one column of keys and
-    // one of meanings is a table of two columns, which is what it is.
-    const group = rule('.rdp-presses__shortcuts-group dd');
+  it('keeps its control in the window’s gutter at any scroll', () => {
+    const opener = rule('.rdp-presses__shortcuts-open');
 
-    expect(group).toMatch(/display:\s*grid/);
-    expect(group).toMatch(/grid-template-columns:\s*[^;]*4\.5rem/);
-    expect(group).toMatch(/gap:/);
-  });
-
-  it('gives each group air, and the title the weight of a title', () => {
-    expect(rule('.rdp-presses__shortcuts-title')).toMatch(
-      /font-size:\s*var\(--font-size-dialog-title\)/,
-    );
-    expect(rule('.rdp-presses__shortcuts-group')).toMatch(/display:\s*grid/);
-  });
-
-  it('lays the map controls out side by side', () => {
-    expect(rule('.rdp-presses__controls-row')).toMatch(/display:\s*flex/);
+    expect(opener).toMatch(/position:\s*fixed/);
+    expect(opener).toMatch(/inset-inline-end:[^;]*var\(--review-gutter\)/);
   });
 });
 

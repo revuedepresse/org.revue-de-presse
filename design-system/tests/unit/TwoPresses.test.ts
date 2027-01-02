@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import TwoPresses from '../../src/components/TwoPresses.vue';
 import { styleSheet } from './_styles';
 
@@ -393,7 +393,8 @@ describe('TwoPresses — the review’s three readings', () => {
 // rest of the year once a reader asks for it. It can only ask if the review
 // says when the reader has moved.
 describe('TwoPresses — telling the page a reader has moved', () => {
-  const withReadings = () => mount(TwoPresses, { props });
+  const withReadings = () => mount(TwoPresses, { props, attachTo: document.body });
+  enableAutoUnmount(afterEach);
 
   it('says so when the scrubber is dragged', async () => {
     const page = withReadings();
@@ -504,8 +505,7 @@ describe('TwoPresses — the map, given the whole screen', () => {
   });
 
   it('draws the control across the width it is offering', () => {
-    // All of the row but the key control beside it, which is a fixed square.
-    expect(blockFor('.rdp-presses__spread')).toMatch(/flex: 1 1 auto/);
+    expect(blockFor('.rdp-presses__spread')).toMatch(/inline-size: 100%/);
     // Below the measure there is no room to offer, so nothing is offered.
     expect(blockFor('@media (width < 1100px)')).toMatch(
       /\.rdp-presses__spread \{[^}]*display: none/,
