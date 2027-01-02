@@ -233,7 +233,7 @@ void look(1);
               :checked="isChosen(post)"
               :disabled="waits"
               :notice="refused === post.uri ? w('refused') : undefined"
-              hide-metrics
+              :hide-metrics="post.metrics === undefined"
               @pick="pick(post)"
             />
           </ul>

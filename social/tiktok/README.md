@@ -24,8 +24,8 @@ are no longer read and can be removed.
 
 `make tiktok-studio` takes the videos that wait, one after the other, and
 stops. Run it every minute, never two at once. It claims nothing while a daily
-video is being made. Each video is 60 seconds of 1080x1920 at 60 frames a
-second; a picture is fetched only from Bluesky's own picture host.
+video is being made. It draws the site's own post card, with the site's styles,
+and scrolls at the daily video's pace for a minute at most; a picture is fetched only from Bluesky's own picture host.
 
 It exits 0 when every video it took was made, 1 when one was not (the page
 tells the person, who can ask again), 2 when `STUDIO_WORKER_KEY` is missing.

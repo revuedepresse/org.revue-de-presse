@@ -8,7 +8,7 @@ import type { Jobs } from './jobs.ts';
 
 export type Work = {
   jobs: Jobs;
-  render: (cards: readonly ReadyCard[], directory: string) => Promise<string>;
+  render: (cards: readonly ReadyCard[], list: string, directory: string) => Promise<string>;
   mayGoOn: () => Promise<boolean>;
   logger: Pick<typeof Logger, 'info' | 'error'>;
   picture?: (url: string) => Promise<string>;
@@ -17,7 +17,9 @@ export type Work = {
 const withPictures = (cards: readonly Card[], picture: (url: string) => Promise<string>): Promise<ReadyCard[]> =>
   Promise.all(cards.map(async (card) => ({
     ...card,
-    pictures: await Promise.all(card.pictures.map(async ({ url, alt }) => ({ url: await picture(url), alt }))),
+    // A face that is gone leaves the initial, as on the site.
+    avatar: card.avatar === null ? null : await picture(card.avatar).catch(() => null),
+    pictures: await Promise.all(card.pictures.map(async (shown) => ({ ...shown, url: await picture(shown.url) }))),
   })));
 
 /** Makes the videos that wait, one after the other; answers how many failed. */
@@ -29,7 +31,7 @@ export async function work({ jobs, render, mayGoOn, logger, picture = (url) => f
 
     const directory = await mkdtemp(join(tmpdir(), 'studio-'));
     try {
-      const video = await render(await withPictures(job.cards, picture), directory);
+      const video = await render(await withPictures(job.cards, picture), job.list, directory);
       await jobs.deliver(job, video);
       logger.info({ job: job.id, cards: job.cards.length }, 'video made');
     } catch (e) {

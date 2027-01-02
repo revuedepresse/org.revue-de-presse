@@ -1,36 +1,40 @@
-import { authorOf, outletOf, type Card } from './cards.ts';
+import { CAPTURE_FOOTROOM_PX, CAPTURE_HEADROOM_PX } from '../render/scrollChoreo.ts';
+import { authorOf, handleOf, outletOf, type Card } from './cards.ts';
+import type { DrawList, Locale, SitePost } from './siteCard.ts';
 
 /** A card whose pictures were fetched: their addresses are data. */
 export type ReadyCard = Card;
+export type Looks = { style: string; icons: string; font?: string };
 
-const ESCAPED: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const escaped = (text: string): string => text.replace(/[&<>"']/g, (sign) => ESCAPED[sign]);
-
+// What the site's page leaves around its list on a phone as wide as the video.
 const STYLE = `
-  * { box-sizing: border-box; margin: 0; }
-  body { background: #e9eef0; color: #16232b; font: 25px/1.4 Roboto, 'Noto Sans', 'Noto Color Emoji', sans-serif; padding: 96px 24px 250px; }
-  article { background: #fff; border-radius: 22px; padding: 28px; min-height: 400px; display: flex; flex-direction: column; gap: 18px; }
-  article + article { margin-top: 28px; }
-  h2 { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
-  .words { white-space: pre-line; overflow-wrap: anywhere; }
-  .pictures { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
-  .pictures img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; display: block; }
-  .pictures img:only-child { grid-column: 1 / -1; height: 280px; object-fit: contain; background: #e9eef0; }
-  .about { margin-top: auto; border-top: 2px solid #e9eef0; padding-top: 16px; font-size: 19px; line-height: 1.35; color: #47565f; overflow-wrap: anywhere; }
-  .about strong { display: block; color: #16232b; }
+  body { margin: 0; background: var(--color-taupe-grey); font-family: Roboto, sans-serif; }
+  main { box-sizing: border-box; padding: calc(${CAPTURE_HEADROOM_PX}px + var(--separation-2)) 30px calc(64px + ${CAPTURE_FOOTROOM_PX}px); }
+  .rdp-bsky-post__avatar img { opacity: 1 !important; }
+  .rdp-bsky-post__card-host { display: none; }
 `;
 
-const article = (card: ReadyCard): string => `<article>
-  <h2>${escaped(authorOf(card))}</h2>
-  <p class="words">${escaped(card.text.replace(/\n{3,}/g, '\n\n').trim())}</p>
-  ${card.pictures.length === 0 ? '' : `<div class="pictures">${card.pictures.map((p) => `<img src="${escaped(p.url)}" alt="">`).join('')}</div>`}
-  <p class="about"><strong>${escaped(outletOf(card))}</strong>${card.headline === null ? '' : escaped(card.headline)}</p>
-</article>`;
+export const localeOf = (list: string): Locale => (list === 'us' ? 'en-US' : 'fr-FR');
 
-export function cardPage(cards: readonly ReadyCard[], font?: string): string {
-  const face = font === undefined ? '' : `@font-face { font-family: Roboto; src: url(data:font/woff2;base64,${font}) format('woff2'); }`;
+// TikTok refuses web addresses in a video: the outlet is named in their place.
+const postOf = (card: ReadyCard, place: number): SitePost => ({
+  id: String(place),
+  authorName: authorOf(card),
+  authorHandle: handleOf(card),
+  authorAvatarUrl: card.avatar ?? undefined,
+  body: card.text.replace(/\n{3,}/g, '\n\n').trim(),
+  publishedAt: card.at,
+  metrics: card.metrics,
+  illustrations: card.pictures.map(({ url, ...rest }) => ({ ...rest, src: url, full: url })),
+  linkUrl: 'https://bsky.app/',
+  linkTitle: card.headline === null ? outletOf(card) : `${outletOf(card)} — ${card.headline}`,
+  publicationUrl: 'https://bsky.app/',
+});
 
-  return `<!doctype html><html><head><meta charset="utf-8">
+export async function cardPage(cards: readonly ReadyCard[], locale: Locale, draw: DrawList, looks: Looks): Promise<string> {
+  const face = looks.font === undefined ? '' : `@font-face { font-family: Roboto; src: url(data:font/woff2;base64,${looks.font}) format('woff2'); }`;
+
+  return `<!doctype html><html lang="${locale.slice(0, 2)}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
-<style>${face}${STYLE}</style></head><body>${cards.map(article).join('\n')}</body></html>`;
+<style>${face}${looks.style}${STYLE}</style></head><body><div hidden>${looks.icons}</div><main>${await draw(cards.map(postOf), locale)}</main></body></html>`;
 }

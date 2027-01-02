@@ -4,13 +4,16 @@ import { handleToDisplayName } from '@revue-de-presse/social-shared/displayNames
 const Card = z.object({
   name: z.string(),
   handle: z.string(),
+  avatar: z.string().nullable(),
+  at: z.coerce.date(),
+  metrics: z.object({ replies: z.number(), reposts: z.number(), likes: z.number() }),
   text: z.string(),
   outlet: z.string(),
   headline: z.string().nullable(),
-  pictures: z.array(z.object({ url: z.string(), alt: z.string() })).max(4),
+  pictures: z.array(z.object({ url: z.string(), alt: z.string(), width: z.number().optional(), height: z.number().optional() })).max(4),
 });
 
-export const Job = z.object({ id: z.uuid(), claim: z.string().min(1), cards: z.array(Card).min(1).max(10) });
+export const Job = z.object({ id: z.uuid(), claim: z.string().min(1), list: z.string(), cards: z.array(Card).min(1).max(10) });
 
 export type Card = z.infer<typeof Card>;
 export type Job = z.infer<typeof Job>;
@@ -29,6 +32,8 @@ export function authorOf(card: Card): string {
 
   return name === '' || ADDRESS.test(name) ? handleToDisplayName(name.replace(/^@/, '') || card.handle) : name;
 }
+
+export const handleOf = (card: Card): string => card.handle.split('.')[0];
 
 export const outletOf = (card: Card): string => handleToDisplayName(card.outlet);
 

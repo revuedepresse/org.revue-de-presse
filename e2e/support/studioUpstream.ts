@@ -47,13 +47,13 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
       const day = url.searchParams.get('day') ?? '';
       const posts = Array.from({ length: days * 3 }, (_, n) => ({
         uri: `at://me/${n}`, text: `Mes mots ${n + 1}`, at: '2026-12-31T12:00:00Z', pictures: n === 0 ? 1 : 0,
-        name: 'Camille', handle: 'camille.example', avatar: null, images: [], story: story(n % 3, dayBefore(day, Math.floor(n / 3))),
+        name: 'Camille', handle: 'camille.example', avatar: null, images: [], metrics: { replies: 0, reposts: 12, likes: 34 }, story: story(n % 3, dayBefore(day, Math.floor(n / 3))),
       }));
 
       const stories = [...posts.map((post) => post.story), story(99, day)];
       // Someone who comments on the last story once the page has been read.
       if (session.includes('writes') && state.read > 1) {
-        posts.push({ uri: 'at://me/late', text: 'Mes mots tardifs', at: '2027-01-01T12:00:00Z', pictures: 0, name: 'Camille', handle: 'camille.example', avatar: null, images: [], story: story(99, day) });
+        posts.push({ uri: 'at://me/late', text: 'Mes mots tardifs', at: '2027-01-01T12:00:00Z', pictures: 0, name: 'Camille', handle: 'camille.example', avatar: null, images: [], metrics: { replies: 0, reposts: 0, likes: 0 }, story: story(99, day) });
       }
 
       return say(200, { fewest: 6, most: 10, stories, posts });
