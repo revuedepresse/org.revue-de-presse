@@ -93,6 +93,9 @@ export default defineNuxtConfig({
   devtools: { enabled: process.env.NUXT_DEVTOOLS !== 'false' },
   ssr: true,
 
+  // Deployed, but not named in the scripts: no reader's browser asks for them.
+  sourcemap: { client: 'hidden' },
+
   devServer: devTls
     ? {
         host: 'local.revue-de-presse.org',
@@ -224,6 +227,9 @@ export default defineNuxtConfig({
   css: [],
 
   vite: {
+    $client: {
+      build: { rolldownOptions: { output: { sourcemapExcludeSources: true } } },
+    },
     server: {
       fs: {
         allow: [fileURLToPath(new URL('..', import.meta.url))],

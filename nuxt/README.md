@@ -131,8 +131,9 @@ make page-errors SINCE=7d
 ```
 
 It reads the site's log and prints the errors pages reported, merged by
-pattern, with their stacks. It needs `netlify login`, and either
-`netlify link` run once in `nuxt/` or `NETLIFY_SITE_ID`. Counts are minimums:
+pattern, with their stacks in the source: each deploy carries the source maps
+of its scripts, and the last twenty are asked. It needs `jq`, `netlify login`,
+and either `netlify link` run once in `nuxt/` or `NETLIFY_SITE_ID`. Counts are minimums:
 a share of page loads report, and the site drops what goes over its limits.
 
 ### Continuous deploys via GitHub
