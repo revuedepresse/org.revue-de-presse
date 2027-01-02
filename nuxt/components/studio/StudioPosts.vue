@@ -79,7 +79,7 @@ async function make(): Promise<void> {
   } catch (error) {
     const code = problemIn(error);
     if (code === 'no-answer' || code === 'render-pending') emit('unsure', code);
-    fail(error);
+    else fail(error);
   } finally {
     busy.value = false;
   }

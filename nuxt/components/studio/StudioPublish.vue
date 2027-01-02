@@ -32,19 +32,18 @@ function fail(error: unknown): void {
   else if (code === 'tiktok-disconnected') {
     creator.value = null;
     emit('disconnected', true);
-  } else if (code === 'no-answer' || code === 'already-published') emit('unsure', code);
-  else if (code === 'account-changed') void read();
+  } else if (code === 'account-changed') void read();
   failure.value = code;
 }
 
-async function during(work: () => Promise<void>): Promise<void> {
+async function during(work: () => Promise<void>, lost?: (code: string) => boolean): Promise<void> {
   if (busy.value) return;
   busy.value = true;
   failure.value = null;
   try {
     await work();
   } catch (error) {
-    fail(error);
+    if (!lost?.(problemIn(error))) fail(error);
   } finally {
     busy.value = false;
   }
@@ -77,6 +76,11 @@ const send = (): Promise<void> => during(async () => {
     body: { ...choices, renderId: props.render.id, account: creator.value.account, at: when.value === 'later' ? at.value : null, zone },
   });
   emit('sent', publication, creator.value.username);
+}, (code) => {
+  const isUnsure = code === 'no-answer' || code === 'already-published';
+  if (isUnsure) emit('unsure', code);
+
+  return isUnsure;
 });
 
 // What a private post cannot be is unticked, rather than sent and refused.
