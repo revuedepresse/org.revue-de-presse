@@ -47,6 +47,18 @@ const sealingKey = (): Buffer => {
   return createHmac('sha256', secret).update('studio sign-in').digest();
 };
 
+const PROOF_SECONDS = 120;
+
+/** Our word to the API that this person has just signed in to Bluesky. */
+export function provenIdentity(did: string, handle: string) {
+  const key = String(useRuntimeConfig().studioSiteKey ?? '');
+  if (key === '') return undefined;
+  const until = Math.floor(Date.now() / 1_000) + PROOF_SECONDS;
+  const proof = createHmac('sha256', key).update(`studio session\n${did}\n${handle}\n${until}`).digest('hex');
+
+  return { did, handle, until, proof };
+}
+
 /** Keeps what a sign-in will need on its way back, readable by us alone. */
 export function rememberSignIn(event: H3Event, service: string, kept: Record<string, unknown>): void {
   const iv = randomBytes(12);

@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { createApp, createRouter, toWebHandler } from 'h3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { serverGlobals } from '../../../test/nitro';
@@ -19,6 +20,7 @@ const OURS = { 'sec-fetch-site': 'same-origin' };
 const ID = '019b0000-0000-7000-8000-000000000001';
 
 type Said = { status: number; body?: unknown };
+let studioSiteKey: string;
 let api: ReturnType<typeof vi.fn<(url: string, options: Record<string, any>) => Said | Promise<Said>>>;
 
 const ask = (() => {
@@ -44,9 +46,10 @@ const sent = (answer: Response): string => cookiesOf(answer).map((cookie) => coo
 const problemOf = (answer: Response) => new URL(answer.headers.get('location') ?? '', SITE).searchParams.get('problem');
 
 beforeEach(() => {
+  studioSiteKey = 'site-key';
   api = vi.fn(() => ({ status: 200, body: { ok: true } }));
   serverGlobals.useRuntimeConfig = () => ({
-    apiBaseUrl: 'https://api.example', apiClientSecret: 'secret', tiktokClientKey: 'key', public: { siteOrigin: SITE },
+    apiBaseUrl: 'https://api.example', apiClientSecret: 'secret', tiktokClientKey: 'key', studioSiteKey, public: { siteOrigin: SITE },
   });
   serverGlobals.$fetch = Object.assign(
     vi.fn(async () => ({ access_token: 'bearer', token_type: 'Bearer', expires_in: 900 })),
@@ -151,9 +154,24 @@ describe('signing in with Bluesky', () => {
     expect([back.status, back.headers.get('location')]).toEqual([303, '/studio/tiktok']);
     expect(api.mock.calls[0]).toMatchObject(['https://api.example/api/studio/sessions', { body: { did: 'did:plc:me', handle: 'me.example' } }]);
 
+    // The form the API checks, spelled out rather than taken from our own code.
+    const { until, proof } = api.mock.calls[0][1].body;
+    expect(until - Date.now() / 1_000).toBeGreaterThan(60);
+    expect(until - Date.now() / 1_000).toBeLessThanOrEqual(120);
+    expect(proof).toBe(createHmac('sha256', 'site-key').update(`studio session\ndid:plc:me\nme.example\n${until}`).digest('hex'));
+
     const session = cookiesOf(back).find((cookie) => cookie.startsWith('studio_session=opaque'));
     for (const attribute of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Max-Age=86400', 'Path=/api/studio']) expect(session).toContain(attribute);
     expect(cookiesOf(back)).toContainEqual(expect.stringMatching(/^studio_bluesky=;/));
+  });
+
+  it('opens nothing without the key that signs for it', async () => {
+    studioSiteKey = '';
+    const started = await ask('POST', 'bluesky/start', { body: {} });
+    const back = await ask('GET', 'bluesky/callback?code=c&state=state-1', { cookie: sent(started) });
+
+    expect(problemOf(back)).toBe('busy');
+    expect(api).not.toHaveBeenCalled();
   });
 
   it('refuses a return that this browser did not start, or started too long ago', async () => {

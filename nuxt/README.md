@@ -24,8 +24,9 @@ make dev       # http://localhost:3000
 | ------------------------ | --------------------------------------------------------------------------- |
 | `NUXT_API_BASE_URL`      | Upstream highlights API host                                                |
 | `NUXT_API_CLIENT_SECRET` | Long-lived shared secret used to mint short-lived Bearer tokens server-side |
+| `NUXT_STUDIO_SITE_KEY`   | Signs the studio sessions; the API's `STUDIO_SITE_KEY`, held by nobody else  |
 
-Both are server-only — the secret never reaches the browser. Copy
+All are server-only — no secret reaches the browser. Copy
 `.env.example` to `.env` and fill in values for local dev.
 
 ## How it works

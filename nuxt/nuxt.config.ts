@@ -121,6 +121,9 @@ export default defineNuxtConfig({
     // The key of the TikTok application people authorise from the studio
     // (NUXT_TIKTOK_CLIENT_KEY). Its secret stays with the API.
     tiktokClientKey: '',
+    // Signs the studio sessions we open (NUXT_STUDIO_SITE_KEY), and is the API's
+    // STUDIO_SITE_KEY.
+    studioSiteKey: '',
     // Where the page reports its own faults (NUXT_ISSUE_LOG): a file the
     // collector tails. Unset, nothing is written and the route 404s.
     issueLog: process.env.NUXT_ISSUE_LOG ?? '',

@@ -9,18 +9,19 @@ import { renderStudio } from '../src/studio/renderStudio.ts';
 import { work } from '../src/studio/work.ts';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
-dotenvConfig({ path: resolve(HERE, '.env.local') });
+// Its own file: the publisher's holds a key that opens the whole API.
+dotenvConfig({ path: resolve(HERE, '.env.studio.local'), quiet: true });
 
-const clientSecret = process.env.API_CLIENT_SECRET;
-if (!clientSecret) {
-  process.stderr.write('API_CLIENT_SECRET required\n');
+const workerKey = process.env.STUDIO_WORKER_KEY;
+if (!workerKey) {
+  process.stderr.write('STUDIO_WORKER_KEY required\n');
   process.exit(2);
 }
 
 const logger = createLogger({ pretty: process.stdout.isTTY, colorize: false });
 
 work({
-  jobs: jobsOf({ baseUrl: process.env.API_BASE_URL || 'https://api.revue-de-presse.org', clientSecret }),
+  jobs: jobsOf({ baseUrl: process.env.API_BASE_URL || 'https://api.revue-de-presse.org', workerKey }),
   render: renderStudio,
   mayGoOn: async () => !(await dailyRunIsOn(resolve(HERE, 'out'))),
   logger,

@@ -10,7 +10,7 @@ const Card = z.object({
   pictures: z.array(z.object({ url: z.string(), alt: z.string() })).max(4),
 });
 
-export const Job = z.object({ id: z.uuid(), cards: z.array(Card).min(1).max(10) });
+export const Job = z.object({ id: z.uuid(), claim: z.string().min(1), cards: z.array(Card).min(1).max(10) });
 
 export type Card = z.infer<typeof Card>;
 export type Job = z.infer<typeof Job>;

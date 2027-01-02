@@ -30,12 +30,12 @@ export async function work({ jobs, render, mayGoOn, logger, picture = (url) => f
     const directory = await mkdtemp(join(tmpdir(), 'studio-'));
     try {
       const video = await render(await withPictures(job.cards, picture), directory);
-      await jobs.deliver(job.id, video);
+      await jobs.deliver(job, video);
       logger.info({ job: job.id, cards: job.cards.length }, 'video made');
     } catch (e) {
       failed += 1;
       logger.error({ job: job.id, err: e }, 'video not made');
-      await jobs.fail(job.id);
+      await jobs.fail(job);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

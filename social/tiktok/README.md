@@ -15,7 +15,9 @@ their own authorisation.
 
 `make tiktok-install` installs the workspace and seeds `.env.local` from its
 template. `API_CLIENT_SECRET`, the secret the API issues for minting tokens, is
-the only value both need. The TikTok credentials an older `.env.local` holds
+for the daily video; `STUDIO_WORKER_KEY`, good for the studio's videos and
+nothing else, goes in `.env.studio.local`, the
+only file the studio worker reads. The TikTok credentials an older `.env.local` holds
 are no longer read and can be removed.
 
 ## The studio worker
@@ -26,7 +28,7 @@ video is being made. Each video is 60 seconds of 1080x1920 at 60 frames a
 second; a picture is fetched only from Bluesky's own picture host.
 
 It exits 0 when every video it took was made, 1 when one was not (the page
-tells the person, who can ask again), 2 when `API_CLIENT_SECRET` is missing.
+tells the person, who can ask again), 2 when `STUDIO_WORKER_KEY` is missing.
 
 ## Daily video
 

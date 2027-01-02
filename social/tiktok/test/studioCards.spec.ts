@@ -1,6 +1,7 @@
 import { mkdtemp, utimes } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { cardPage } from '../src/studio/cardPage.ts';
 import { authorOf, fetchPicture, MOST_BYTES, type Card } from '../src/studio/cards.ts';
@@ -85,7 +86,7 @@ describe('the worker', () => {
   const jobs = (waiting: Card[][]): Jobs & { fail: ReturnType<typeof vi.fn>; deliver: ReturnType<typeof vi.fn> } => ({
     claim: vi.fn(async () => {
       const cards = waiting.shift();
-      return cards === undefined ? null : { id: ID, cards };
+      return cards === undefined ? null : { id: ID, claim: 'c', cards };
     }),
     deliver: vi.fn(async () => {}),
     fail: vi.fn(async () => {}),
@@ -103,7 +104,7 @@ describe('the worker', () => {
     const picture = async () => { throw new Error('gone'); };
 
     await expect(work({ jobs: queue, render: async () => 'v.mp4', mayGoOn: async () => true, logger, picture })).resolves.toBe(1);
-    expect(queue.fail).toHaveBeenCalledExactlyOnceWith(ID);
+    expect(queue.fail).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: ID, claim: 'c' }));
     expect(queue.deliver).toHaveBeenCalledTimes(1);
   });
 
@@ -121,11 +122,19 @@ describe('the worker', () => {
     await expect(dailyRunIsOn(directory)).resolves.toBe(false);
   });
 
-  it('asks with a token of its own, and reads an empty queue', async () => {
-    const fetcher = vi.fn<typeof fetch>(async (url) =>
-      String(url).endsWith('/api/token') ? Response.json({ access_token: 't' }) : new Response(null, { status: 204 }));
+  it('asks with its own key alone, and hands back what it claimed', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
+    const queue = jobsOf({ baseUrl: 'https://api.example.org', workerKey: 'w', fetcher });
+    const job = { id: ID, claim: 'c', cards: [card()] };
 
-    await expect(jobsOf({ baseUrl: 'https://api.example.org', clientSecret: 's', fetcher }).claim()).resolves.toBeNull();
-    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('authorization')).toBe('Bearer t');
+    await expect(queue.claim()).resolves.toBeNull();
+    await queue.deliver(job, fileURLToPath(import.meta.url));
+    await queue.fail(job);
+
+    const asked = fetcher.mock.calls.map(([url, init]) => {
+      const headers = new Headers(init?.headers);
+      return [String(url).replace('https://api.example.org/api/studio/jobs/', ''), headers.get('authorization'), headers.get('x-studio-claim')];
+    });
+    expect(asked).toEqual([['claim', 'Bearer w', null], [`${ID}/video`, 'Bearer w', 'c'], [`${ID}/failure`, 'Bearer w', 'c']]);
   });
 });

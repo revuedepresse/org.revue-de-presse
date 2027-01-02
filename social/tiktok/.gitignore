@@ -7,3 +7,4 @@ out/*
 
 # Holds the PKCE verifier between `--begin` and `--complete`.
 .bootstrap-session.json
+.env.studio.local
