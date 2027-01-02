@@ -1487,6 +1487,13 @@
              scrolls sideways in its own box rather than splitting a name. */
           white-space: nowrap;
         }
+        .rdp-topic-map__table tbody tr {
+          /* The next keyword shows before the keyboard reaches it. */
+          scroll-margin-block: 5rem;
+        }
+        .rdp-topic-map__table tr:has([data-test='subject-name']:focus-visible) {
+          background: color-mix(in srgb, var(--color-content-text) 8%, transparent);
+        }
         .rdp-topic-map__subject-button {
           /* A keyword that opens its row wears the counter's reset, not a
              button's face; the dashes come from the subject-name rule. */
@@ -2435,36 +2442,57 @@
   outline: none;
 }
 
-.rdp-presses__controls-row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--separation-2);
-}
-
+/* In the corner of the window, inside the gutter: in reach on every tab and
+   at any scroll, and over nothing that is read. */
 .rdp-presses__shortcuts-open {
-  flex: 0 0 auto;
-  inline-size: 2.4rem;
-  margin-block-end: var(--separation-2);
+  --shortcuts-open-size: clamp(1.5rem, var(--review-gutter) - 0.5rem, 2rem);
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: max(0px, (var(--review-gutter) - var(--shortcuts-open-size)) / 2);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  inline-size: var(--shortcuts-open-size);
+  block-size: var(--shortcuts-open-size);
   padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: inherit;
   font: inherit;
   font-size: var(--font-size-content);
-  color: inherit;
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-default);
+  font-weight: 600;
+  box-shadow: 0 1px 3px color-mix(in srgb, currentColor 12%, transparent);
   cursor: pointer;
 }
 
+.rdp-presses__shortcuts-open:hover,
+.rdp-presses__shortcuts-open:focus-visible {
+  border-color: var(--color-content-text);
+}
+
+@media (any-hover: none) {
+  /* A touch screen alone has no keyboard to answer these keys. */
+  .rdp-presses__shortcuts-open {
+    display: none;
+  }
+}
+
 .rdp-presses__shortcuts {
-  max-inline-size: 34rem;
+  --shortcuts-line: color-mix(in srgb, var(--color-border) 45%, transparent);
+  box-sizing: border-box;
+  inline-size: min(26rem, 100vw - 2rem);
   max-block-size: 90dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--separation-3);
+  padding: 0;
   color: var(--color-content-text);
   background: var(--color-white);
-  border: 0;
-  border-radius: var(--radius-default);
+  border: 1px solid var(--shortcuts-line);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 25%);
+  font-size: var(--font-size-content);
+  line-height: 1.45;
 }
 
 .rdp-presses__shortcuts::backdrop {
@@ -2473,57 +2501,99 @@
   background: rgb(0 0 0 / 45%);
 }
 
-.rdp-presses__shortcuts-title {
-  margin-block: 0 var(--separation-3);
-  font-size: var(--font-size-dialog-title);
-  font-weight: 700;
-}
-
-.rdp-presses__shortcuts-list {
-  display: grid;
-  gap: var(--separation-3);
-  margin: 0;
-}
-
-.rdp-presses__shortcuts-group {
-  display: grid;
-  gap: 0.35rem;
-}
-
-/* One column of keys and one of meanings: keys of different widths read as a
-   ragged list, and what the sheet states is a table of two columns. */
-.rdp-presses__shortcuts-group dd {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  align-items: baseline;
+.rdp-presses__shortcuts-head {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--separation-2);
-  margin-inline-start: 0;
+  padding: 0.625rem 0.625rem 0.625rem var(--separation-2);
+  background: var(--color-white);
+  border-block-end: 1px solid var(--shortcuts-line);
 }
 
-.rdp-presses__shortcuts-heading {
-  margin-block-end: 0.15rem;
+.rdp-presses__shortcuts-title {
+  margin: 0;
+  font-size: 1rem;
   font-weight: 700;
-}
-
-.rdp-presses__shortcuts kbd {
-  display: block;
-  padding: 0.15em 0.4em;
-  font-family: inherit;
-  font-size: 0.9em;
-  text-align: center;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-default);
 }
 
 .rdp-presses__shortcuts-close {
-  margin-block-start: var(--separation-3);
-  padding: 0.3rem 0.9rem;
-  font: inherit;
-  color: inherit;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  color: var(--color-light-grey);
   background: none;
-  border: 1px solid currentColor;
+  border: 0;
   border-radius: var(--radius-default);
   cursor: pointer;
+}
+
+.rdp-presses__shortcuts-close:hover {
+  color: var(--color-content-text);
+  background: var(--color-taupe-grey);
+}
+
+.rdp-presses__shortcuts-close svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.rdp-presses__shortcuts-body {
+  display: grid;
+  gap: var(--separation-2);
+  padding: var(--separation-2);
+}
+
+.rdp-presses__shortcuts-group {
+  overflow: hidden;
+  border: 1px solid var(--shortcuts-line);
+  border-radius: var(--radius-default);
+}
+
+.rdp-presses__shortcuts-heading {
+  margin: 0;
+  padding: 0.5rem var(--separation-2);
+  font-size: inherit;
+  font-weight: 700;
+  background: var(--color-taupe-grey);
+}
+
+.rdp-presses__shortcuts-list {
+  margin: 0;
+}
+
+.rdp-presses__shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--separation-2);
+  padding: 0.5rem var(--separation-2);
+  border-block-start: 1px solid var(--shortcuts-line);
+}
+
+.rdp-presses__shortcuts-row dd {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.rdp-presses__shortcuts kbd {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding-inline: 0.4rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--color-light-grey);
+  border: 1px solid var(--shortcuts-line);
+  border-radius: 6px;
 }
 
 .rdp-review-frame {
@@ -2565,8 +2635,8 @@
 .rdp-presses__spread {
   /* Across the width it is offering, so the offer and what it does to the
      page are the same shape. */
-  flex: 1 1 auto;
   display: flex;
+  inline-size: 100%;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -2592,12 +2662,7 @@
   border-color: var(--color-content-text);
 }
 @media (width < 1100px) {
-  .rdp-presses__controls-row {
-    /* Under the measure there is no room to offer, and no keyboard to answer
-       the shortcuts the second control names. */
-    display: none;
-  }
-
+  /* Under the measure there is no room to offer. */
   .rdp-presses__spread {
     display: none;
   }
