@@ -214,14 +214,15 @@ describe('connecting TikTok', () => {
     const query = new URL(url).searchParams;
     expect(url).toMatch(/^https:\/\/www\.tiktok\.com\/v2\/auth\/authorize\/\?/);
     expect(query.get('scope')).toBe('user.info.basic,video.publish');
-    expect(query.get('redirect_uri')).toBe(`${SITE}/api/studio/tiktok/callback`);
+    expect(query.get('redirect_uri')).toBe('https://api.revue-de-presse.org/api/tiktok/oauth/callback');
+    expect(query.get('state')).toMatch(/^studio\.[\w-]{32}$/);
 
     api.mockReturnValue({ status: 204 });
     const back = await ask('GET', `tiktok/callback?code=c&state=${query.get('state')}`, { cookie: `studio_session=mine; ${sent(started)}` });
     expect(back.headers.get('location')).toBe('/studio/door');
     expect(api.mock.calls[0]).toMatchObject([
       'https://api.example/api/studio/tiktok/connection',
-      { body: { code: 'c', verifier: expect.stringMatching(/^[\w-]{64}$/), redirectUri: `${SITE}/api/studio/tiktok/callback` }, headers: { 'x-studio-session': 'mine' } },
+      { body: { code: 'c', verifier: expect.stringMatching(/^[\w-]{64}$/), redirectUri: 'https://api.revue-de-presse.org/api/tiktok/oauth/callback' }, headers: { 'x-studio-session': 'mine' } },
     ]);
   });
 

@@ -128,9 +128,6 @@ export function codeIn(body: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
-export const studioAddress = (path: string): string =>
-  new URL(path, String(useRuntimeConfig().public.siteOrigin)).toString();
-
 /** Back to the page, which says what went wrong. */
 export const backToStudio = (problem?: string): string => {
   const page = studioPath() ?? '/';

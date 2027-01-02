@@ -1,6 +1,6 @@
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
-import { askApi, backToStudio, codeIn, guard, recallSignIn, sessionOf, studioAddress } from '../../../utils/studio';
-import { CALLBACK } from './start.post';
+import { askApi, backToStudio, codeIn, guard, recallSignIn, sessionOf } from '../../../utils/studio';
+import { REDIRECT } from './start.post';
 
 export default defineEventHandler(async (event) => {
   guard(event);
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const answer = await askApi('POST', 'tiktok/connection', {
     session,
-    body: { code, verifier: kept.verifier, redirectUri: studioAddress(CALLBACK) },
+    body: { code, verifier: kept.verifier, redirectUri: REDIRECT },
   });
 
   return back(answer.status < 300 ? undefined : (codeIn(answer.body) ?? 'tiktok-sign-in'));
