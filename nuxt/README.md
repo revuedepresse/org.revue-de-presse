@@ -123,6 +123,18 @@ netlify deploy --build --prod  # promote to production
 uploads `nuxt/dist`. The first `netlify init` writes the site ID to
 `nuxt/.netlify/state.json`; subsequent `netlify deploy` calls reuse it.
 
+### Errors met by readers
+
+```bash
+make page-errors             # the last 24 hours
+make page-errors SINCE=7d
+```
+
+It reads the site's log and prints the errors pages reported, merged by
+pattern, with their stacks. It needs `netlify login`, and either
+`netlify link` run once in `nuxt/` or `NETLIFY_SITE_ID`. Counts are minimums:
+a share of page loads report, and the site drops what goes over its limits.
+
 ### Continuous deploys via GitHub
 
 1. Push this repo to GitHub.
