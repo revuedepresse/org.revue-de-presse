@@ -58,10 +58,25 @@ describe('LegalNoticePage content', () => {
   // The scope names are the platforms' own identifiers, so they read the same
   // in every edition.
   it('names each kind of TikTok data the published scopes give access to', () => {
-    for (const scope of ['user.info.basic', 'video.list', 'video.upload']) {
+    for (const scope of ['user.info.basic', 'video.publish']) {
       expect(FRENCH).toContain(scope);
       expect(ENGLISH).toContain(scope);
     }
+  });
+
+  it('asks TikTok for nothing the studio does not use', () => {
+    expect(FRENCH).not.toMatch(/video\.(list|upload)/);
+    expect(ENGLISH).not.toMatch(/video\.(list|upload)/);
+  });
+
+  it('says what the studio reads, how long it keeps it and how to leave', () => {
+    for (const key of ['platforms.studio.bluesky', 'retention.studio', 'rights.studio']) {
+      expect(source).toContain(`legal.${key}`);
+    }
+    expect(FRENCH).toMatch(/vingt-quatre heures.*trente jours.*quatre-vingt-dix jours/);
+    expect(ENGLISH).toMatch(/twenty-four hours.*thirty days.*ninety days/);
+    expect(FRENCH).toContain('« Déconnecter TikTok »');
+    expect(ENGLISH).toContain('“Disconnect TikTok”');
   });
 
   it('names each kind of Threads data the requested scopes give access to', () => {
