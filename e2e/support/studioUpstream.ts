@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const ID = (n: number): string => `019b0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 
-type State = { connected: boolean; asked: number; render: Record<string, unknown> | null; publications: Record<string, unknown>[] };
+type State = { connected: boolean; asked: number; render: object | null; publications: object[] };
 
 // One state for each session, so that tests run side by side.
 const states = new Map<string, State>();
@@ -21,7 +21,7 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
   const parts: Buffer[] = [];
   for await (const part of req) parts.push(part as Buffer);
   const body = parts.length === 0 ? {} : JSON.parse(Buffer.concat(parts).toString('utf8'));
-  const say = (status: number, said?: unknown): void => {
+  const say = (status: number, said?: object): void => {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(said === undefined ? '' : JSON.stringify(said));
   };

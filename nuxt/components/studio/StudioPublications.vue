@@ -13,7 +13,7 @@ const at = ref<number | null>(null);
 const busy = ref(false);
 const failure = ref<string | null>(null);
 
-async function change(id: string, options: { method: 'PATCH' | 'DELETE'; body?: Record<string, unknown> }): Promise<void> {
+async function change(id: string, options: { method: 'PATCH' | 'DELETE'; body?: { at: number | null } }): Promise<void> {
   busy.value = true;
   failure.value = null;
   try {

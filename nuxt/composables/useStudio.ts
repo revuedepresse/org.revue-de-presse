@@ -1,10 +1,14 @@
+import { FetchError } from 'ofetch';
 import { say, sayProblem, type StudioLanguage, type StudioWord } from '~/utils/studio-messages';
+
+/** What the page says in a request. */
+export type Sent = Record<string, string | number | boolean | null | string[]>;
 
 /** The code a failed call carries; none means nobody answered. */
 export const problemIn = (error: unknown): string => {
-  const body = (error as { data?: { data?: { code?: unknown } } })?.data;
+  const code = error instanceof FetchError ? error.data?.data?.code : undefined;
 
-  return typeof body?.data?.code === 'string' ? body.data.code : 'no-answer';
+  return typeof code === 'string' ? code : 'no-answer';
 };
 
 /** The page's language, and how its parts speak it. */
@@ -17,7 +21,7 @@ export function useStudio() {
     problem: (code: string) => sayProblem(language.value, code),
     date: (seconds: number, zone?: string) =>
       new Intl.DateTimeFormat(language.value === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: zone }).format(seconds * 1_000),
-    ask: <T>(path: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; query?: Record<string, unknown>; body?: Record<string, unknown> } = {}) =>
+    ask: <T>(path: string, options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; query?: Sent; body?: Sent } = {}) =>
       $fetch<T>(`/api/studio/${path}`, { ...options, retry: 0 }) as Promise<T>,
   };
 }

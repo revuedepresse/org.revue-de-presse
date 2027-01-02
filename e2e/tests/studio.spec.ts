@@ -18,8 +18,8 @@ async function makeVideo(page: Page): Promise<void> {
   await expect(page.getByLabel('Preview of your video')).toBeVisible({ timeout: 15_000 });
 }
 
-const wrong = async (page: Page): Promise<unknown[]> =>
-  (await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]);
+const wrong = async (page: Page): Promise<string[]> =>
+  (await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`);
 
 test.use({ locale: 'en-GB', timezoneId: 'Europe/Paris' });
 
