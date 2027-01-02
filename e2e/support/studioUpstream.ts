@@ -50,7 +50,13 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
         name: 'Camille', handle: 'camille.example', avatar: null, images: [], story: story(n % 3, dayBefore(day, Math.floor(n / 3))),
       }));
 
-      return say(200, { fewest: 6, most: 10, stories: [...posts.map((post) => post.story), story(99, day)], posts });
+      const stories = [...posts.map((post) => post.story), story(99, day)];
+      // Someone who comments on the last story once the page has been read.
+      if (session.includes('writes') && state.read > 1) {
+        posts.push({ uri: 'at://me/late', text: 'Mes mots tardifs', at: '2027-01-01T12:00:00Z', pictures: 0, name: 'Camille', handle: 'camille.example', avatar: null, images: [], story: story(99, day) });
+      }
+
+      return say(200, { fewest: 6, most: 10, stories, posts });
     }
     case 'GET renders/latest':
       return say(200, { render: state.render });

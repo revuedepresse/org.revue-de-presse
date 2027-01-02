@@ -12,10 +12,11 @@ const props = defineProps<{
   outlet: (handle: string) => string;
   posts: OwnPost[];
   chosen: OwnPost[];
-  full: boolean;
+  asked: Map<string, 'wanted' | 'added'>;
+  refused: string | null;
   waits: boolean;
 }>();
-const emit = defineEmits<{ pick: [post: OwnPost] }>();
+const emit = defineEmits<{ pick: [post: OwnPost]; want: [story: Story] }>();
 const { language, w } = useStudio();
 const { illustrationsBaseUrl, resizesPictures } = useRuntimeConfig().public;
 
@@ -52,11 +53,19 @@ watch(
 
 const among = (posts: OwnPost[], story: Story): OwnPost[] => posts.filter((post) => post.story.url === story.url);
 const isPicked = (story: Story): boolean => among(props.chosen, story).length > 0;
-const isClosed = (story: Story): boolean => props.waits || !isPicked(story) && (props.full || among(props.posts, story).length === 0);
+const isTicked = (story: Story): boolean => isPicked(story) || props.asked.get(story.url) === 'wanted';
+const noticeOf = (story: Story): string | undefined => {
+  const own = among(props.posts, story)[0];
+  if (own && own.uri === props.refused) return w('refused');
+  const asked = props.asked.get(story.url);
+
+  return asked && w(asked);
+};
 
 // A story stands for the post its reader wrote about it, which is what a
-// video may hold.
+// video may hold. Until there is one, it is asked for.
 function pick(story: Story): void {
+  if (among(props.posts, story).length === 0) return emit('want', story);
   const picked = among(props.chosen, story);
   for (const post of picked.length > 0 ? picked : among(props.posts, story).slice(0, 1)) emit('pick', post);
 }
@@ -99,8 +108,9 @@ const groups = computed(() =>
         :title="outlet(story.outlet)"
         :note="story.headline ?? card.body"
         :label="w('pickMine', { outlet: outlet(story.outlet) })"
-        :checked="isPicked(story)"
-        :disabled="isClosed(story)"
+        :checked="isTicked(story)"
+        :disabled="waits"
+        :notice="noticeOf(story)"
         described-by="studio-pick-hint"
         :hide-metrics="!isWhole"
         @pick="pick(story)"
