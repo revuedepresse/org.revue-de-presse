@@ -68,8 +68,12 @@ test('the day archive stays reachable', async ({ page, isMobile }) => {
     return;
   }
 
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
   const days = page.locator('a.rdp-date-grid__link');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  expect(await days.count(), 'no day links on the home page without JavaScript').toBeGreaterThan(0);
+
+  // The home page's month may have just begun; a past one has all its days.
+  await page.goto('/2026-05-01/actualites-du-vendredi-1-mai-2026', { waitUntil: 'domcontentloaded' });
   expect(await days.count(), 'no day links without JavaScript').toBeGreaterThan(10);
 });
 

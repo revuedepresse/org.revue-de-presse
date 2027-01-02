@@ -27,11 +27,19 @@ for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Midway']) {
       const selected = page.locator('.rdp-date-grid__cell--selected');
       await expect(selected, 'more than one day selected on arrival').toHaveCount(1);
 
-      await page.locator('.rdp-date-grid').first().getByText('3', { exact: true }).first().click();
-      await page.waitForURL(/\/\d{4}-\d{2}-03\//, { timeout: 10_000 });
+      // A month may have no other published day yet: the one before has them all.
+      const another = page
+        .locator('.rdp-date-grid__cell:not(.rdp-date-grid__cell--selected):not([data-other-month])')
+        .filter({ has: page.locator('a[href*="/actualites-du-"]') });
+      if ((await another.count()) === 0) {
+        await page.locator('.rdp-calendar-month-bar__btn--prev').first().click();
+      }
+      const date = await another.first().getAttribute('data-date');
+      await another.first().locator('a').click();
+      await page.waitForURL(`**/${date}/**`, { timeout: 10_000 });
 
       await expect(selected, 'the previous selection was left behind').toHaveCount(1);
-      await expect(selected).toHaveText('3');
+      await expect(selected).toHaveAttribute('data-date', String(date));
     });
 
     test('can choose the latest day the site has published', async ({ page }, testInfo) => {
