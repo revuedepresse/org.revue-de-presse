@@ -75,7 +75,7 @@ test.describe('the open studio', () => {
   test('shows the stories as the cards of the main page, day by day', async ({ context, page, baseURL }) => {
     await enter(context, page, baseURL);
     await page.getByRole('button', { name: 'Add the day before' }).click();
-    await page.getByText('Stories to comment on (7)').click();
+    await page.getByRole('button', { name: 'Stories to comment on (7)' }).click();
     await expect(page.getByText('Your video takes 6 to 10 of your own posts')).toBeVisible();
     await expect(page.locator('.studio-stories')).toHaveCount(2);
 
@@ -94,13 +94,14 @@ test.describe('the open studio', () => {
 
   test('picks by its story the post a person wrote about it, and no story without one', async ({ context, page, baseURL }) => {
     await enter(context, page, baseURL);
-    await page.getByText('Stories to comment on (4)').click();
+    await page.getByRole('button', { name: 'Stories to comment on (4)' }).click();
     const boxes = page.locator('.studio-stories input');
     await expect(boxes.nth(3)).toBeDisabled();
     await boxes.nth(1).check();
-    await expect(page.getByLabel('Put in the video: Mes mots 2')).toBeChecked();
     await expect(page.locator('.studio-order li')).toHaveText(/Mes mots 2/);
+    await page.getByRole('button', { name: 'Your posts (3)' }).click();
     await page.getByLabel('Put in the video: Mes mots 2').uncheck();
+    await page.getByRole('button', { name: 'Stories to comment on (4)' }).click();
     await expect(boxes.nth(1)).not.toBeChecked();
   });
 
@@ -113,6 +114,88 @@ test.describe('the open studio', () => {
     await page.locator('.studio-posts .studio-fold').first().click();
     await expect(page.getByTestId('post-card')).toBeVisible();
     expect(await widthOf()).toBe(usual);
+  });
+
+  test('keeps adding days after six posts, up to the ten a video takes', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL);
+    const earlier = page.getByRole('button', { name: 'Add the day before' });
+    const boxes = page.locator('.studio-posts input');
+    await earlier.click();
+    await expect(boxes).toHaveCount(6);
+    for (const box of await boxes.all()) await box.check();
+    for (const count of [9, 12]) {
+      await earlier.click();
+      await expect(boxes).toHaveCount(count);
+    }
+    await expect(page.locator('.studio-posts input:checked')).toHaveCount(6);
+    for (const n of [6, 7, 8, 9]) await boxes.nth(n).check();
+    await expect(boxes.nth(10)).toBeDisabled();
+    await expect(page.getByText('You have picked 10, the most a video takes.')).toBeVisible();
+
+    for (const count of [15, 18, 21]) {
+      await earlier.click();
+      await expect(boxes).toHaveCount(count);
+    }
+    await expect(earlier).toHaveAttribute('aria-disabled', 'true');
+    await boxes.nth(0).uncheck();
+    await expect(page.getByText('A video combines 7 days at most.')).toBeVisible();
+    await page.getByLabel('Day', { exact: true }).fill('2026-12-10');
+    await expect(boxes).toHaveCount(3);
+    await expect(earlier).toHaveAttribute('aria-disabled', 'false');
+  });
+
+  test('greys the posts out while it loads, and moves nothing', async ({ context, page, baseURL }) => {
+    await page.addInitScript({ content: `
+      window.shifts = [];
+      new PerformanceObserver((seen) => {
+        for (const { value, hadRecentInput, sources } of seen.getEntries()) {
+          if (!hadRecentInput) window.shifts.push(value.toFixed(4) + ' ' + sources.map(({ node }) => node?.className || node?.nodeName).join(', '));
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    ` });
+    await enter(context, page, baseURL, 'slow');
+    const boxes = page.locator('.studio-posts input');
+    await expect(page.getByText('Loading your posts from Bluesky.')).toBeVisible();
+    await expect(boxes).toHaveCount(3);
+    await boxes.first().check();
+
+    for (const count of [6, 9]) {
+      await page.getByRole('button', { name: 'Add the day before' }).click();
+      await expect(page.locator('.studio-waiting')).toHaveAttribute('aria-busy', 'true');
+      await expect(boxes.first()).toBeDisabled();
+      await expect(boxes.first()).toBeChecked();
+      await expect(page.getByRole('button', { name: 'Add the day before' })).toBeFocused();
+      await expect(boxes).toHaveCount(count);
+      await expect(boxes.first()).toBeEnabled();
+    }
+    await boxes.first().uncheck();
+    await page.getByRole('button', { name: 'Stories to comment on (10)' }).click();
+    await expect(page.locator('.studio-stories')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Add the day before' }).click();
+    await expect(page.locator('.studio-stories')).toHaveCount(4);
+    await page.getByLabel('News selection').selectOption('us');
+    await expect(page.locator('.studio-waiting')).toHaveCount(1);
+    await expect(page.locator('.studio-waiting')).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate<string[]>('window.shifts')).toEqual([]);
+  });
+
+  test('asks again by itself when Bluesky was slow, and keeps the page when it stays away', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL, 'once');
+    const boxes = page.locator('.studio-posts input');
+    await expect(boxes).toHaveCount(3);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    await enter(context, page, baseURL, 'down');
+    await expect(boxes).toHaveCount(3);
+    await boxes.first().check();
+    await page.getByRole('button', { name: 'Add the day before' }).click();
+    await expect(page.getByRole('alert')).toContainText('Bluesky is not answering');
+    await expect(boxes).toHaveCount(3);
+    await expect(boxes.first()).toBeChecked();
+    await page.getByRole('button', { name: 'Add the day before' }).click();
+    await expect(boxes).toHaveCount(6);
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
   test('chooses nothing for the person, and posts only what was chosen', async ({ context, page, baseURL }) => {

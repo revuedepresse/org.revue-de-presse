@@ -3,7 +3,7 @@ import { getFixture } from '../fixtures/highlights';
 
 const ID = (n: number): string => `019b0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 
-type State = { connected: boolean; asked: number; render: object | null; publications: object[] };
+type State = { read: number; connected: boolean; asked: number; render: object | null; publications: object[] };
 
 // One state for each session, so that tests run side by side.
 const states = new Map<string, State>();
@@ -31,7 +31,7 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
 
   const session = String(req.headers['x-studio-session'] ?? '');
   if (!session.startsWith('e2e-')) return say(401, { code: 'signed-out' });
-  const state = states.get(session) ?? { connected: session.includes('connected'), asked: 0, render: null, publications: [] };
+  const state = states.get(session) ?? { read: 0, connected: session.includes('connected'), asked: 0, render: null, publications: [] };
   states.set(session, state);
 
   const path = url.pathname.replace('/api/studio/', '');
@@ -39,6 +39,10 @@ export async function answerStudio(req: IncomingMessage, res: ServerResponse, ur
     case 'GET account':
       return say(200, { did: 'did:plc:me', handle: 'camille.example', tiktok: state.connected });
     case 'GET posts': {
+      state.read += 1;
+      if (session.includes('slow')) await new Promise((done) => setTimeout(done, 1_200));
+      if (session.includes('once') && state.read === 1) return say(502, { code: 'bluesky-unavailable' });
+      if (session.includes('down') && [2, 3].includes(state.read)) return say(502, { code: 'bluesky-unavailable' });
       const days = Number(url.searchParams.get('days') ?? 1);
       const day = url.searchParams.get('day') ?? '';
       const posts = Array.from({ length: days * 3 }, (_, n) => ({
