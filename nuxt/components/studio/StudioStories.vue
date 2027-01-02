@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import BlueskyPostCard, { type BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
+import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { formatDate } from '@design-system/utils/intl';
+import StudioPick from '~/components/studio/StudioPick.vue';
 import { cardsOfDay, type HighlightsAnswer } from '~/composables/useHighlights';
-import { composerFor, type Story, type StudioList } from '~/utils/studio';
+import { composerFor, type OwnPost, type Story, type StudioList } from '~/utils/studio';
 
-const props = defineProps<{ stories: Story[]; list: StudioList; outlet: (handle: string) => string }>();
+const props = defineProps<{
+  stories: Story[];
+  list: StudioList;
+  outlet: (handle: string) => string;
+  posts: OwnPost[];
+  chosen: OwnPost[];
+  full: boolean;
+}>();
+const emit = defineEmits<{ pick: [post: OwnPost] }>();
 const { language, w } = useStudio();
 const { illustrationsBaseUrl, resizesPictures } = useRuntimeConfig().public;
 
@@ -39,6 +48,17 @@ watch(
   { immediate: true },
 );
 
+const among = (posts: OwnPost[], story: Story): OwnPost[] => posts.filter((post) => post.story.url === story.url);
+const isPicked = (story: Story): boolean => among(props.chosen, story).length > 0;
+const isClosed = (story: Story): boolean => !isPicked(story) && (props.full || among(props.posts, story).length === 0);
+
+// A story stands for the post its reader wrote about it, which is what a
+// video may hold.
+function pick(story: Story): void {
+  const picked = among(props.chosen, story);
+  for (const post of picked.length > 0 ? picked : among(props.posts, story).slice(0, 1)) emit('pick', post);
+}
+
 const told = (story: Story): BlueskyPost => ({
   id: story.url,
   authorName: props.outlet(story.outlet),
@@ -67,13 +87,26 @@ const groups = computed(() =>
 <template>
   <p v-if="waiting" role="status" class="studio-hint">{{ w('loading') }}</p>
   <template v-else>
+    <p id="studio-pick-hint" class="studio-hint">{{ w('pickHint') }}</p>
     <section v-for="{ day, cards } in groups" :key="day" :aria-labelledby="`studio-day-${day}`">
       <h3 :id="`studio-day-${day}`">{{ formatDate(noon(day), 'longDay', locale) }} ({{ cards.length }})</h3>
-      <ol class="studio-stories">
-        <li v-for="{ story, card, isWhole } in cards" :key="story.url">
-          <BlueskyPostCard :post="card" :locale="locale" :hide-metrics="!isWhole" />
+      <ol class="studio-picks studio-stories">
+        <StudioPick
+          v-for="{ story, card, isWhole } in cards"
+          :key="story.url"
+          :post="card"
+          :locale="locale"
+          :title="outlet(story.outlet)"
+          :note="story.headline ?? card.body"
+          :label="w('pickMine', { outlet: outlet(story.outlet) })"
+          :checked="isPicked(story)"
+          :disabled="isClosed(story)"
+          described-by="studio-pick-hint"
+          :hide-metrics="!isWhole"
+          @pick="pick(story)"
+        >
           <a class="studio-comment" :href="composerFor(story)" target="_blank" rel="noopener noreferrer">{{ w('comment') }}<span class="studio-unseen"> ({{ outlet(story.outlet) }})</span></a>
-        </li>
+        </StudioPick>
       </ol>
     </section>
   </template>

@@ -79,15 +79,40 @@ test.describe('the open studio', () => {
     await expect(page.getByText('Your video takes 6 to 10 of your own posts')).toBeVisible();
     await expect(page.locator('.studio-stories')).toHaveCount(2);
 
-    const cards = page.locator('.studio-stories').first().getByTestId('post-card');
-    await expect(cards).toHaveCount(4);
-    await expect(cards.first().locator('.rdp-bsky-post__avatar')).toBeVisible();
+    const cards = page.locator('.studio-stories').getByTestId('post-card');
+    await expect(page.locator('.studio-stories .studio-pick')).toHaveCount(7);
+    await expect(cards).toHaveCount(0);
+    for (const fold of await page.locator('.studio-stories .studio-fold').all()) await fold.click();
+    await expect(cards).toHaveCount(7);
     await expect(page.locator('.studio-stories .rdp-bsky-post__metrics')).toHaveCount(6);
-    await expect(cards.last()).toContainText('Un titre 99');
+    await expect(cards.nth(3)).toContainText('Un titre 99');
     await expect(page.getByRole('link', { name: /^Comment on Bluesky/ })).toHaveCount(7);
     const colourOf = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).color);
     expect(await colourOf('.studio-stories .rdp-bsky-post__author')).toBe(await colourOf('.studio-stories .rdp-bsky-post'));
     expect(await wrong(page)).toEqual([]);
+  });
+
+  test('picks by its story the post a person wrote about it, and no story without one', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL);
+    await page.getByText('Stories to comment on (4)').click();
+    const boxes = page.locator('.studio-stories input');
+    await expect(boxes.nth(3)).toBeDisabled();
+    await boxes.nth(1).check();
+    await expect(page.getByLabel('Put in the video: Mes mots 2')).toBeChecked();
+    await expect(page.locator('.studio-order li')).toHaveText(/Mes mots 2/);
+    await page.getByLabel('Put in the video: Mes mots 2').uncheck();
+    await expect(boxes.nth(1)).not.toBeChecked();
+  });
+
+  test('gives a card the width it has on the main page', async ({ context, page, baseURL }) => {
+    const widthOf = async () => Math.round((await page.getByTestId('post-card').first().boundingBox())?.width ?? 0);
+    await page.goto('/');
+    await expect(page.getByTestId('post-card').first()).toBeVisible();
+    const usual = await widthOf();
+    await enter(context, page, baseURL);
+    await page.locator('.studio-posts .studio-fold').first().click();
+    await expect(page.getByTestId('post-card')).toBeVisible();
+    expect(await widthOf()).toBe(usual);
   });
 
   test('chooses nothing for the person, and posts only what was chosen', async ({ context, page, baseURL }) => {
