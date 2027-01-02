@@ -116,4 +116,36 @@ describe('NewsletterPage editions (server-rendered)', () => {
     const html = await render({ action: 'https://api.example.org/newsletter/subscribe' });
     expect(html).toContain('action="https://api.example.org/newsletter/subscribe"');
   });
+
+  describe('the OpenPGP field', () => {
+    const details = (html: string) => html.match(/<details[^>]*class="rdp-newsletter-page__openpgp"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
+
+    it('stays folded behind one word, after the address and its button', async () => {
+      const html = await render();
+      expect(details(html)).toMatch(/<summary[^>]*>\s*OpenPGP\s*<\/summary>/);
+      expect(details(html)).not.toMatch(/<details[^>]*\sopen/);
+      expect(html.indexOf('<details')).toBeGreaterThan(html.indexOf('type="submit"'));
+      expect(html.indexOf('<details')).toBeLessThan(html.indexOf('</form>'));
+    });
+
+    it('posts `openpgp`, optional, labelled and described', async () => {
+      const html = details(await render());
+      const field = html.match(/<textarea[^>]*>/)?.[0] ?? '';
+      expect(field).toContain('name="openpgp"');
+      expect(field).not.toMatch(/\srequired/);
+      expect(html).toContain(`for="${field.match(/\sid="([^"]*)"/)?.[1]}"`);
+      expect(html).toContain(`id="${field.match(/aria-describedby="([^"]*)"/)?.[1]}"`);
+      expect(html).toContain('facultatif');
+    });
+
+    it('says where a fingerprint is looked up', async () => {
+      const html = details(await render());
+      expect(html).toContain('keys.openpgp.org');
+      expect(html).toContain('Proton');
+    });
+
+    it('is there for a page that offers one letter', async () => {
+      expect(details(await render({ soleEdition: 'us' }))).toContain('name="openpgp"');
+    });
+  });
 });
