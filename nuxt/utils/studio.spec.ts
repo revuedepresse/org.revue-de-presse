@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  dayAndHourOf, mayBeScheduled, missingChoice, momentOf, moved, noChoices, videoOnTikTok,
-  type Creator,
+  dayAndHourOf, inPlace, mayBeScheduled, missingChoice, momentOf, moved, noChoices, videoOnTikTok,
+  type Creator, type OwnPost,
 } from './studio';
 import { languageFrom, say, sayProblem, STUDIO_MESSAGES } from './studio-messages';
 
@@ -10,6 +10,19 @@ const creator: Creator = {
   account: 'open-me', nickname: 'Me', username: 'me', avatar: null, privacyLevels: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY'],
   commentsOff: false, duetsOff: false, stitchesOff: false, mostSeconds: 300,
 };
+
+describe('posts found by asking again', () => {
+  const post = (uri: string, text = uri): OwnPost => ({
+    uri, text, name: 'Me', handle: 'me.example', avatar: null, at: '2027-01-01T12:00:00Z', pictures: 0, images: [],
+    story: { url: 'https://bsky.app/profile/a/post/1', outlet: 'a', headline: null, day: '2027-01-01' },
+  });
+
+  it('come after those already shown, which keep their place', () => {
+    const now = inPlace([post('a'), post('c'), post('gone')], [post('a', 'new words'), post('b'), post('c')]);
+
+    expect(now.map(({ text }) => text)).toEqual(['new words', 'c', 'b']);
+  });
+});
 
 describe('what a person has to choose', () => {
   it('starts with nothing chosen and nothing allowed', () => {

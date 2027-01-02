@@ -30,6 +30,8 @@ export type OwnPost = {
   story: Story;
 };
 export type Offer = { fewest: number; most: number; stories: Story[]; posts: OwnPost[] };
+/** An offer, and what was asked to get it. */
+export type Offered = Offer & { day: string; days: number; list: StudioList };
 export type StudioAccount = { did: string; handle: string; tiktok: boolean };
 export type Render = {
   id: string;
@@ -154,6 +156,15 @@ export const cardOf = (post: OwnPost): BlueskyPost => ({
   illustrations: post.images.map(({ url, alt }) => ({ src: url, full: url, alt })),
   publicationUrl: `https://bsky.app/profile/${post.handle}/post/${post.uri.split('/').pop()}`,
 });
+
+/** New posts after those already on the page, which keep their place. */
+export function inPlace(before: OwnPost[], now: OwnPost[]): OwnPost[] {
+  const found = new Map(now.map((post) => [post.uri, post]));
+  const kept = before.flatMap(({ uri }) => found.get(uri) ?? []);
+  const known = new Set(kept.map(({ uri }) => uri));
+
+  return [...kept, ...now.filter(({ uri }) => !known.has(uri))];
+}
 
 export function moved<T>(items: readonly T[], from: number, by: -1 | 1): T[] {
   const to = from + by;

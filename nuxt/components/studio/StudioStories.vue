@@ -13,6 +13,7 @@ const props = defineProps<{
   posts: OwnPost[];
   chosen: OwnPost[];
   full: boolean;
+  waits: boolean;
 }>();
 const emit = defineEmits<{ pick: [post: OwnPost] }>();
 const { language, w } = useStudio();
@@ -39,6 +40,7 @@ watch(
   async ([wanted, list], [, before]) => {
     const asked = (latest += 1);
     const kept = list === before ? read.value : new Map<string, Map<string, BlueskyPost>>();
+    read.value = kept;
     waiting.value = wanted.some((day) => !kept.has(day));
     const found = await Promise.all(wanted.map(async (day) => [day, kept.get(day) ?? (await cardsOf(day, list))] as const));
     if (asked !== latest) return;
@@ -50,7 +52,7 @@ watch(
 
 const among = (posts: OwnPost[], story: Story): OwnPost[] => posts.filter((post) => post.story.url === story.url);
 const isPicked = (story: Story): boolean => among(props.chosen, story).length > 0;
-const isClosed = (story: Story): boolean => !isPicked(story) && (props.full || among(props.posts, story).length === 0);
+const isClosed = (story: Story): boolean => props.waits || !isPicked(story) && (props.full || among(props.posts, story).length === 0);
 
 // A story stands for the post its reader wrote about it, which is what a
 // video may hold.
@@ -71,7 +73,7 @@ const told = (story: Story): BlueskyPost => ({
 });
 
 const groups = computed(() =>
-  days.value.map((day) => ({
+  days.value.filter((day) => read.value.has(day)).map((day) => ({
     day,
     cards: props.stories
       .filter((story) => story.day === day)
@@ -85,29 +87,27 @@ const groups = computed(() =>
 </script>
 
 <template>
-  <p v-if="waiting" role="status" class="studio-hint">{{ w('loading') }}</p>
-  <template v-else>
-    <p id="studio-pick-hint" class="studio-hint">{{ w('pickHint') }}</p>
-    <section v-for="{ day, cards } in groups" :key="day" :aria-labelledby="`studio-day-${day}`">
-      <h3 :id="`studio-day-${day}`">{{ formatDate(noon(day), 'longDay', locale) }} ({{ cards.length }})</h3>
-      <ol class="studio-picks studio-stories">
-        <StudioPick
-          v-for="{ story, card, isWhole } in cards"
-          :key="story.url"
-          :post="card"
-          :locale="locale"
-          :title="outlet(story.outlet)"
-          :note="story.headline ?? card.body"
-          :label="w('pickMine', { outlet: outlet(story.outlet) })"
-          :checked="isPicked(story)"
-          :disabled="isClosed(story)"
-          described-by="studio-pick-hint"
-          :hide-metrics="!isWhole"
-          @pick="pick(story)"
-        >
-          <a class="studio-comment" :href="composerFor(story)" target="_blank" rel="noopener noreferrer">{{ w('comment') }}<span class="studio-unseen"> ({{ outlet(story.outlet) }})</span></a>
-        </StudioPick>
-      </ol>
-    </section>
-  </template>
+  <p id="studio-pick-hint" class="studio-hint">{{ w('pickHint') }}</p>
+  <section v-for="{ day, cards } in groups" :key="day" :aria-labelledby="`studio-day-${day}`">
+    <h3 :id="`studio-day-${day}`">{{ formatDate(noon(day), 'longDay', locale) }} ({{ cards.length }})</h3>
+    <ol class="studio-picks studio-stories">
+      <StudioPick
+        v-for="{ story, card, isWhole } in cards"
+        :key="story.url"
+        :post="card"
+        :locale="locale"
+        :title="outlet(story.outlet)"
+        :note="story.headline ?? card.body"
+        :label="w('pickMine', { outlet: outlet(story.outlet) })"
+        :checked="isPicked(story)"
+        :disabled="isClosed(story)"
+        described-by="studio-pick-hint"
+        :hide-metrics="!isWhole"
+        @pick="pick(story)"
+      >
+        <a class="studio-comment" :href="composerFor(story)" target="_blank" rel="noopener noreferrer">{{ w('comment') }}<span class="studio-unseen"> ({{ outlet(story.outlet) }})</span></a>
+      </StudioPick>
+    </ol>
+  </section>
+  <p v-if="waiting" role="status" class="studio-hint studio-loading">{{ w('loading') }}</p>
 </template>
