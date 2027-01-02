@@ -1,6 +1,9 @@
 // What the studio's page knows by itself: the choices a person has to make,
 // and the moment a local date and hour stand for.
 
+import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
+import { avatarThumbnail } from './bluesky-posts';
+
 export const PRIVACY_LEVELS = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY'] as const;
 export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
 
@@ -15,7 +18,17 @@ const SOONEST_SECONDS = 15 * 60;
 const LATEST_SECONDS = 30 * 86_400;
 
 export type Story = { url: string; outlet: string; headline: string | null; day: string };
-export type OwnPost = { uri: string; text: string; at: string; pictures: number; story: Story };
+export type OwnPost = {
+  uri: string;
+  name: string;
+  handle: string;
+  avatar: string | null;
+  text: string;
+  at: string;
+  pictures: number;
+  images: { url: string; alt: string }[];
+  story: Story;
+};
 export type Offer = { fewest: number; most: number; stories: Story[]; posts: OwnPost[] };
 export type StudioAccount = { did: string; handle: string; tiktok: boolean };
 export type Render = {
@@ -128,6 +141,19 @@ export const daysOfReach = (now: number, zone: string): { min: string; max: stri
 });
 
 export const composerFor = (story: Story): string => `https://bsky.app/intent/compose?text=${encodeURIComponent(`\n\n${story.url}`)}`;
+
+/** A person's own post as the card every list of posts is made of. */
+export const cardOf = (post: OwnPost): BlueskyPost => ({
+  id: post.uri,
+  authorName: post.name,
+  authorHandle: post.handle,
+  authorAvatarUrl: post.avatar === null ? undefined : (avatarThumbnail(post.avatar) ?? post.avatar),
+  body: post.text,
+  publishedAt: new Date(post.at),
+  metrics: { replies: 0, reposts: 0, likes: 0 },
+  illustrations: post.images.map(({ url, alt }) => ({ src: url, full: url, alt })),
+  publicationUrl: `https://bsky.app/profile/${post.handle}/post/${post.uri.split('/').pop()}`,
+});
 
 export function moved<T>(items: readonly T[], from: number, by: -1 | 1): T[] {
   const to = from + by;
