@@ -1487,6 +1487,13 @@
              scrolls sideways in its own box rather than splitting a name. */
           white-space: nowrap;
         }
+        .rdp-topic-map__table tbody tr {
+          /* The next keyword shows before the keyboard reaches it. */
+          scroll-margin-block: 5rem;
+        }
+        .rdp-topic-map__table tr:has([data-test='subject-name']:focus-visible) {
+          background: color-mix(in srgb, var(--color-content-text) 8%, transparent);
+        }
         .rdp-topic-map__subject-button {
           /* A keyword that opens its row wears the counter's reset, not a
              button's face; the dashes come from the subject-name rule. */

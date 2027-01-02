@@ -68,7 +68,7 @@ describe('the review answers the keys its own help lists', () => {
   it.each([
     ['chronologie', ['←', '→', '?', 'Échap']],
     ['carte', ['F11', 'Échap', '?', 'Échap']],
-    ['sujets', ['?', 'Échap']],
+    ['sujets', ['J', '↓', 'K', '↑', 'G G', '⇧ G', 'Entrée', '?', 'Échap']],
   ])('lists on %s only the keys that tab answers', (reading, keys) => {
     const review = mount(TwoPresses, { props: { ...props, reading }, attachTo: document.body });
 

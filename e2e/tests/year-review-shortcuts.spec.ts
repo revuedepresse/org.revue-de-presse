@@ -56,6 +56,39 @@ test.describe('the keyboard shortcuts of the review', () => {
     await expect(sheet).toBeHidden();
   });
 
+  test('walk the keywords, keeping the one reached in view, and open it', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a touch screen has no keyboard to answer');
+    await page.goto('/revue-de-l-annee-2026/sujets');
+    await expect(page.locator('[data-test="subject-row"]').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+
+    const names = page.locator('[data-test="subject-name"]');
+    await page.keyboard.press('j');
+    await expect(names.first()).toBeFocused();
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press(step % 2 === 0 ? 'ArrowDown' : 'j');
+      await expect(names.nth(step + 1)).toBeFocused();
+      await expect(names.nth(step + 1)).toBeInViewport({ ratio: 1 });
+    }
+    await page.keyboard.press('k');
+    await expect(names.nth(11)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(names.nth(11)).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('j');
+    await expect(names.nth(12)).toBeFocused();
+
+    await page.keyboard.press('Shift+G');
+    await expect(names.last()).toBeFocused();
+    await page.keyboard.press('g');
+    await page.keyboard.press('g');
+    await expect(names.first()).toBeFocused();
+    await expect(names.first()).toBeInViewport({ ratio: 1 });
+  });
+
   test('offer nothing to a touch screen', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'only where there is no keyboard');
     await page.goto('/revue-de-l-annee-2026');

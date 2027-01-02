@@ -4,6 +4,7 @@ import MetricsBar from './MetricsBar.vue';
 import BlueskyPostCard, { type BlueskyPost } from './BlueskyPostCard.vue';
 import ChoiceBar from './ChoiceBar.vue';
 import { t } from '../utils/i18n';
+import { FIELDS, TYPED, isIn } from '../utils/shortcut-keys';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 type Article = {
@@ -184,8 +185,8 @@ const shortcuts = computed(() => {
   const everywhere = {
     title: t('year-review.shortcuts.everywhere'),
     rows: [
-      { does: t('year-review.shortcuts.show'), key: '?' },
-      { does: t('year-review.shortcuts.escape'), key: escape },
+      { does: t('year-review.shortcuts.show'), keys: ['?'] },
+      { does: t('year-review.shortcuts.escape'), keys: [escape] },
     ],
   };
   if (opened.value === 'chronologie') {
@@ -193,8 +194,8 @@ const shortcuts = computed(() => {
       {
         title: t('year-review.timeline'),
         rows: [
-          { does: t('year-review.shortcuts.previous'), key: '←' },
-          { does: t('year-review.shortcuts.next'), key: '→' },
+          { does: t('year-review.shortcuts.previous'), keys: ['←'] },
+          { does: t('year-review.shortcuts.next'), keys: ['→'] },
         ],
       },
       everywhere,
@@ -205,14 +206,29 @@ const shortcuts = computed(() => {
       {
         title: t('year-review.map'),
         rows: [
-          { does: t('year-review.shortcuts.spread'), key: 'F11' },
-          { does: t('year-review.shortcuts.narrow'), key: escape },
+          { does: t('year-review.shortcuts.spread'), keys: ['F11'] },
+          { does: t('year-review.shortcuts.narrow'), keys: [escape] },
         ],
       },
       everywhere,
     ];
   }
-  return [everywhere];
+  return [
+    {
+      title: t('year-review.topics'),
+      rows: [
+        { does: t('year-review.shortcuts.next-keyword'), keys: ['J', '↓'] },
+        { does: t('year-review.shortcuts.previous-keyword'), keys: ['K', '↑'] },
+        { does: t('year-review.shortcuts.first-keyword'), keys: ['G G'] },
+        { does: t('year-review.shortcuts.last-keyword'), keys: ['⇧ G'] },
+        {
+          does: t('year-review.shortcuts.open-keyword'),
+          keys: [t('year-review.shortcuts.enter-key')],
+        },
+      ],
+    },
+    everywhere,
+  ];
 });
 
 // Safari has no closedby: there, a press on the backdrop reaches the dialog
@@ -228,12 +244,6 @@ const dismiss = (event: MouseEvent): void => {
     event.clientY <= box.bottom;
   if (!inside) shortcutsShown.value = false;
 };
-
-const FIELDS = 'input, select, textarea, [contenteditable]';
-const TYPED = 'input:not([type="range"], [type="radio"], [type="checkbox"]), textarea, [contenteditable]';
-
-const isIn = (event: KeyboardEvent, selector: string): boolean =>
-  event.target instanceof Element && event.target.closest(selector) !== null;
 
 const onKey = (event: KeyboardEvent): void => {
   if (event.defaultPrevented) return;
@@ -486,7 +496,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
           <dl class="rdp-presses__shortcuts-list">
             <div v-for="row in group.rows" :key="row.does" class="rdp-presses__shortcuts-row">
               <dt>{{ row.does }}</dt>
-              <dd><kbd>{{ row.key }}</kbd></dd>
+              <dd>
+                <template v-for="(key, index) in row.keys" :key="key">
+                  <template v-if="index > 0">{{ ` ${t('year-review.shortcuts.or')} ` }}</template>
+                  <kbd>{{ key }}</kbd>
+                </template>
+              </dd>
             </div>
           </dl>
         </section>

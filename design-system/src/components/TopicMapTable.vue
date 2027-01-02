@@ -1,5 +1,5 @@
 <template>
-  <div class="rdp-topic-map rdp-topic-map--table">
+  <div ref="reading" class="rdp-topic-map rdp-topic-map--table">
     <div class="rdp-topic-map__search">
       <label class="rdp-topic-map__search-label" :for="`${figureId}-search`">{{
         t('topic-map.search.label')
@@ -155,7 +155,7 @@
                   >
                     {{ row.label }}
                   </button>
-                  <span v-else data-test="subject-name">{{ row.label }}</span>
+                  <span v-else data-test="subject-name" tabindex="-1">{{ row.label }}</span>
                   <span
                     v-if="row.outlets.length > 0"
                     data-test="row-outlets"
@@ -355,6 +355,7 @@ import { computed, nextTick, onMounted, ref, watch, onBeforeUnmount } from 'vue'
 import { facesLost } from '../utils/faces';
 import { t, type Locale, getLocale } from '../utils/i18n';
 import { noticedWait } from '../utils/noticed-wait';
+import { FIELDS, isIn } from '../utils/shortcut-keys';
 import { plain, wordsOfLabel } from '../utils/publications-by-words';
 import { sortedBy, type SortKey } from '../utils/table-sorting';
 import { formatCount, formatExactCount, formatSigned } from '../utils/intl';
@@ -807,6 +808,83 @@ watch(
   () => props.publications?.key,
   (key) => goToSubjectOpened(key),
 );
+
+// The keywords walked from the keyboard, as they stand on screen: sorted,
+// searched, and with a folded family standing for what it holds.
+const reading = ref<HTMLElement | null>(null);
+
+const STOPS = '[data-test="subject-name"], [data-test="fold-family"]';
+
+const stops = (): HTMLElement[] => [
+  ...(reading.value?.querySelectorAll<HTMLElement>(STOPS) ?? []),
+];
+
+// The keyword the focus is on or under: in its row, or in the publications
+// opened below it.
+const stopHeld = (all: HTMLElement[]): number => {
+  const focused = document.activeElement;
+  if (!focused || !scroller.value?.contains(focused)) return -1;
+  const row = focused.closest('[data-test="subject-row"], [data-test="family-row"]');
+  if (row) return all.findIndex((stop) => row.contains(stop));
+  const list = focused.closest('.rdp-topic-map__publications-row');
+  const above = list?.previousElementSibling;
+  return above ? all.findIndex((stop) => above.contains(stop)) : -1;
+};
+
+const stopInView = (all: HTMLElement[]): number =>
+  Math.max(
+    0,
+    all.findIndex((stop) => stop.getBoundingClientRect().top >= 0),
+  );
+
+let firstG = Number.NEGATIVE_INFINITY;
+
+const stopAsked = (event: KeyboardEvent, all: HTMLElement[]): number | undefined => {
+  const held = stopHeld(all);
+  const was = firstG;
+  firstG = Number.NEGATIVE_INFINITY;
+
+  switch (event.key) {
+    case 'j':
+    case 'ArrowDown':
+      return held < 0 ? stopInView(all) : held + 1;
+    case 'k':
+    case 'ArrowUp':
+      return held < 0 ? stopInView(all) : held - 1;
+    case 'G':
+      return all.length - 1;
+    case 'g':
+      if (event.timeStamp - was < 1000) return 0;
+      if (!event.repeat) firstG = event.timeStamp;
+      return undefined;
+    default:
+      return undefined;
+  }
+};
+
+const walk = (event: KeyboardEvent): void => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.shiftKey && event.key !== 'G') return;
+  if (!reading.value || reading.value.closest('[hidden]')) return;
+  if (document.querySelector('dialog[open]')) return;
+
+  // Down leaves the search for its first match; any other key is the field's.
+  const searchingNow = isIn(event, '[data-test="subject-search"]');
+  if (searchingNow ? event.key !== 'ArrowDown' : isIn(event, FIELDS)) return;
+
+  const all = stops();
+  const asked = searchingNow ? 0 : stopAsked(event, all);
+  const stop = asked === undefined ? undefined : all[asked];
+  // Past either end there is no keyword, and the arrows scroll the page again.
+  if (!stop) return;
+
+  event.preventDefault();
+  stop.focus({ preventScroll: true });
+  stop.closest('tr')?.scrollIntoView({ block: 'nearest' });
+};
+
+onMounted(() => document.addEventListener('keydown', walk));
+onBeforeUnmount(() => document.removeEventListener('keydown', walk));
 
 onMounted(() => {
   goToSubjectInAddress();
