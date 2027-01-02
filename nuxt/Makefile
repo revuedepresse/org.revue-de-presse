@@ -36,6 +36,7 @@ PUBLISH_DIR := dist
 build: ## Build the Nuxt app for production (and copy /.well-known assets)
 	@$(MAKE) discover-publisher-lists
 	@NITRO_PRESET=netlify pnpm build
+	@NITRO_PRESET=netlify pnpm verify:server
 	@$(MAKE) publish-asset-links publish-atproto-did
 
 # --strict exactly when a secret is present: a build that was given credentials
