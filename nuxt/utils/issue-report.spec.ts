@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetOf, isAmongReporting, issueFrom, ISSUE_TEXT_LIMIT, patternOf, readerIssue, worthSaying, type Issue } from './issue-report';
+import { budgetOf, isAmongReporting, issueFrom, ISSUE_TEXT_LIMIT, pageToName, patternOf, readerIssue, worthSaying, type Issue } from './issue-report';
 
 const seen = {
   at: '2026-12-26T10:00:00.000Z',
@@ -204,5 +204,15 @@ describe('a budget', () => {
     const { take, isSpent } = budget();
     ['a', 'b', 'c'].forEach((pattern) => take(pattern, 0));
     expect([isSpent(999), isSpent(1_000), take('a', 1_001)]).toEqual([true, false, 'kept']);
+  });
+});
+
+describe('the page a report names', () => {
+  it.each([
+    ['https://example.org/studio/k3y?problem=busy', 'https://example.org/studio/-?problem=busy'],
+    ['https://example.org/studio/k3y/more#x', 'https://example.org/studio/-#x'],
+    ['https://example.org/fr-FR/2026-12-31', 'https://example.org/fr-FR/2026-12-31'],
+  ])('names %s as %s', (href, named) => {
+    expect(pageToName(href)).toBe(named);
   });
 });

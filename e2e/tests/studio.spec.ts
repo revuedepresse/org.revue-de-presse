@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
-const PAGE = '/studio/tiktok';
+const PAGE = '/studio/e2e-address';
 
 async function enter(context: BrowserContext, page: Page, baseURL: string | undefined, how = ''): Promise<void> {
   await context.addCookies([
@@ -48,6 +48,7 @@ test.describe('the open studio', () => {
     await expect(page.locator('nav, .rdp-app')).toHaveCount(0);
     await page.goto('/');
     await expect(page.locator('a[href*="/studio"]')).toHaveCount(0);
+    for (const path of ['/studio', '/studio/tiktok']) expect((await page.goto(path))?.status(), path).toBe(404);
   });
 
   test('says what went wrong on the way back from a sign-in, once', async ({ page }) => {

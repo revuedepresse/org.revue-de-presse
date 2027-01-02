@@ -124,6 +124,9 @@ export default defineNuxtConfig({
     // Signs the studio sessions we open (NUXT_STUDIO_SITE_KEY), and is the API's
     // STUDIO_SITE_KEY.
     studioSiteKey: '',
+    // The last part of the studio's address (NUXT_STUDIO_PATH). Unset, the
+    // studio has no page.
+    studioPath: '',
     // Where the page reports its own faults (NUXT_ISSUE_LOG): a file the
     // collector tails. Unset, nothing is written and the route 404s.
     issueLog: process.env.NUXT_ISSUE_LOG ?? '',

@@ -49,7 +49,7 @@ beforeEach(() => {
   studioSiteKey = 'site-key';
   api = vi.fn(() => ({ status: 200, body: { ok: true } }));
   serverGlobals.useRuntimeConfig = () => ({
-    apiBaseUrl: 'https://api.example', apiClientSecret: 'secret', tiktokClientKey: 'key', studioSiteKey, public: { siteOrigin: SITE },
+    apiBaseUrl: 'https://api.example', apiClientSecret: 'secret', tiktokClientKey: 'key', studioSiteKey, studioPath: 'door', public: { siteOrigin: SITE },
   });
   serverGlobals.$fetch = Object.assign(
     vi.fn(async () => ({ access_token: 'bearer', token_type: 'Bearer', expires_in: 900 })),
@@ -146,12 +146,12 @@ describe('signing in with Bluesky', () => {
 
   it('opens a session in a cookie no script can read', async () => {
     api.mockReturnValue({ status: 201, body: { token: 'opaque', seconds: 86_400 } });
-    const started = await ask('POST', 'bluesky/start', { body: { handle: 'me.example' } });
+    const started = await ask('POST', 'bluesky/start', { body: { key: 'door', handle: 'me.example' } });
     expect(await started.json()).toEqual({ url: 'https://bsky.social/oauth' });
     expect(sent(started)).not.toContain('state-1');
 
     const back = await ask('GET', 'bluesky/callback?code=c&state=state-1', { cookie: sent(started), headers: { 'sec-fetch-site': 'cross-site' } });
-    expect([back.status, back.headers.get('location')]).toEqual([303, '/studio/tiktok']);
+    expect([back.status, back.headers.get('location')]).toEqual([303, '/studio/door']);
     expect(api.mock.calls[0]).toMatchObject(['https://api.example/api/studio/sessions', { body: { did: 'did:plc:me', handle: 'me.example' } }]);
 
     // The form the API checks, spelled out rather than taken from our own code.
@@ -165,9 +165,17 @@ describe('signing in with Bluesky', () => {
     expect(cookiesOf(back)).toContainEqual(expect.stringMatching(/^studio_bluesky=;/));
   });
 
+  it.each([{}, { key: 'tiktok' }, { key: '' }])('starts nothing for a page opened elsewhere: %j', async (body) => {
+    identity.startSignIn.mockClear();
+    const answer = await ask('POST', 'bluesky/start', { body: { handle: 'me.example', ...body } });
+
+    expect(answer.status).toBe(404);
+    expect(identity.startSignIn).not.toHaveBeenCalled();
+  });
+
   it('opens nothing without the key that signs for it', async () => {
     studioSiteKey = '';
-    const started = await ask('POST', 'bluesky/start', { body: {} });
+    const started = await ask('POST', 'bluesky/start', { body: { key: 'door' } });
     const back = await ask('GET', 'bluesky/callback?code=c&state=state-1', { cookie: sent(started) });
 
     expect(problemOf(back)).toBe('busy');
@@ -175,7 +183,7 @@ describe('signing in with Bluesky', () => {
   });
 
   it('refuses a return that this browser did not start, or started too long ago', async () => {
-    const mine = sent(await ask('POST', 'bluesky/start', { body: {} }));
+    const mine = sent(await ask('POST', 'bluesky/start', { body: { key: 'door' } }));
     const late = Date.now() + 601_000;
 
     expect(problemOf(await ask('GET', 'bluesky/callback?code=c&state=state-1'))).toBe('sign-in-expired');
@@ -188,7 +196,7 @@ describe('signing in with Bluesky', () => {
   });
 
   it('opens nothing when Bluesky or the API says no', async () => {
-    const cookie = sent(await ask('POST', 'bluesky/start', { body: {} }));
+    const cookie = sent(await ask('POST', 'bluesky/start', { body: { key: 'door' } }));
     identity.finishSignIn.mockRejectedValueOnce(new Error('denied'));
     expect(problemOf(await ask('GET', 'bluesky/callback?error=access_denied&state=state-1', { cookie }))).toBe('bluesky-sign-in');
 
@@ -210,7 +218,7 @@ describe('connecting TikTok', () => {
 
     api.mockReturnValue({ status: 204 });
     const back = await ask('GET', `tiktok/callback?code=c&state=${query.get('state')}`, { cookie: `studio_session=mine; ${sent(started)}` });
-    expect(back.headers.get('location')).toBe('/studio/tiktok');
+    expect(back.headers.get('location')).toBe('/studio/door');
     expect(api.mock.calls[0]).toMatchObject([
       'https://api.example/api/studio/tiktok/connection',
       { body: { code: 'c', verifier: expect.stringMatching(/^[\w-]{64}$/), redirectUri: `${SITE}/api/studio/tiktok/callback` }, headers: { 'x-studio-session': 'mine' } },

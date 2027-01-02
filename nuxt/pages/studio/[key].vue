@@ -9,6 +9,8 @@ import { languageFrom, type StudioLanguage } from '~/utils/studio-messages';
 
 definePageMeta({ layout: false });
 
+const key = String(useRoute().params.key);
+
 const cookie = useCookie<StudioLanguage | null>('studio_language', { path: '/studio', sameSite: 'lax', maxAge: 31_536_000 });
 const accepted = useRequestHeaders(['accept-language'])['accept-language'];
 useState<StudioLanguage>('studio-language', () => (cookie.value === 'fr' || cookie.value === 'en' ? cookie.value : languageFrom(accepted)));
@@ -94,7 +96,7 @@ async function signIn(): Promise<void> {
   busy.value = true;
   failure.value = null;
   try {
-    const { url } = await ask<{ url: string }>('bluesky/start', { method: 'POST', body: { handle: handle.value } });
+    const { url } = await ask<{ url: string }>('bluesky/start', { method: 'POST', body: { handle: handle.value, key } });
     window.location.assign(url);
   } catch (error) {
     fail(error);
@@ -104,7 +106,7 @@ async function signIn(): Promise<void> {
 
 async function signOut(): Promise<void> {
   await ask('session', { method: 'DELETE' }).catch(() => undefined);
-  window.location.assign('/studio/tiktok');
+  window.location.assign(`/studio/${key}`);
 }
 
 function made(next: Render): void {

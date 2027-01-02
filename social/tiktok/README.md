@@ -6,7 +6,7 @@ Two things run here:
   caption, which a person posts by hand on
   [`@revue_2_presse`](https://www.tiktok.com/@revue_2_presse);
 - the **studio worker**, which makes the videos people ask for on the site's
-  page `/studio/tiktok`, from their own Bluesky posts.
+  studio page, from their own Bluesky posts.
 
 Neither calls TikTok. What people post from the studio is sent by the API, on
 their own authorisation.

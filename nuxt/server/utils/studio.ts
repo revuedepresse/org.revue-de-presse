@@ -14,6 +14,7 @@ import {
 import { getApiToken, refreshApiToken } from './apiToken';
 import { askedFromOurPages } from './same-origin';
 import { logger } from './logger';
+import { studioPath } from './studio-door';
 
 const SESSION = 'studio_session';
 const SIGN_IN_SECONDS = 600;
@@ -131,5 +132,8 @@ export const studioAddress = (path: string): string =>
   new URL(path, String(useRuntimeConfig().public.siteOrigin)).toString();
 
 /** Back to the page, which says what went wrong. */
-export const backToStudio = (problem?: string): string =>
-  problem === undefined ? '/studio/tiktok' : `/studio/tiktok?problem=${encodeURIComponent(problem)}`;
+export const backToStudio = (problem?: string): string => {
+  const page = studioPath() ?? '/';
+
+  return problem === undefined ? page : `${page}?problem=${encodeURIComponent(problem)}`;
+};

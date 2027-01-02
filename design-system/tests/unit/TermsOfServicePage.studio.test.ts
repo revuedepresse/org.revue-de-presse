@@ -19,5 +19,6 @@ describe('Article 3 — the studio anyone may use', () => {
     expect(text).toContain(report);
     expect(text).not.toContain(former);
     expect(text).not.toContain('terms.accounts.');
+    expect(text).not.toContain('/studio');
   });
 });

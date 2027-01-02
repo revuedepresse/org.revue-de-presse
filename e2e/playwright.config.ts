@@ -108,6 +108,7 @@ export default defineConfig({
       env: {
         NUXT_API_BASE_URL: UPSTREAM_URL,
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_STUDIO_PATH: 'e2e-address',
         NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL: `${UPSTREAM_URL}/pictures`,
         NUXT_PUBLIC_OFFLINE_MODE: 'true',
       },
@@ -125,6 +126,7 @@ export default defineConfig({
       env: {
         NUXT_API_BASE_URL: UPSTREAM_URL,
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_STUDIO_PATH: 'e2e-address',
         NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL: `${UPSTREAM_URL}/pictures`,
         NUXT_PUBLIC_US_EDITION_ENABLED: 'true',
       },
@@ -147,6 +149,7 @@ export default defineConfig({
       env: {
         NUXT_API_BASE_URL: UPSTREAM_URL,
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
+        NUXT_STUDIO_PATH: 'e2e-address',
         NUXT_PUBLIC_ILLUSTRATIONS_BASE_URL: `${UPSTREAM_URL}/pictures`,
       },
     },
