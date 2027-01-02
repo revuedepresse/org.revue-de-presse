@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listFromUid } from '@revue-de-presse/addresses/publisher-lists';
+import { answerStudio } from './studioUpstream';
 import { getFixture } from '../fixtures/highlights';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,11 @@ export function startMockUpstream(): Promise<Server> {
           token_type: 'Bearer',
           expires_in: 3600,
         }));
+        return;
+      }
+
+      if (url.pathname.startsWith('/api/studio/')) {
+        void answerStudio(req, res, url);
         return;
       }
 

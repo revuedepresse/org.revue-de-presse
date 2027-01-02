@@ -19,6 +19,7 @@ export const REPORT_ONLY_CSP = [
   "script-src 'self' 'report-sample'",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: ${PICTURE_ORIGINS.join(' ')}`,
+  "media-src 'self' https://api.revue-de-presse.org",
   "font-src 'self'",
   "connect-src 'self' https://api.revue-de-presse.org",
   "manifest-src 'self'",

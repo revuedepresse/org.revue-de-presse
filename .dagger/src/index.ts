@@ -85,7 +85,6 @@ const NOT_FOR_THE_BROWSER = [
   'Makefile',
   'skills-lock.json',
   'social/**',
-  '!social/tiktok/src/tiktok/rewriteEnvLine.ts',
 ];
 
 // A workspace, the test script it answers to — nuxt and addresses run vitest

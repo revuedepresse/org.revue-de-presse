@@ -1,0 +1,14 @@
+{
+  "client_id": "https://revue-de-presse.org/studio-client-metadata.json",
+  "client_name": "Revue de presse — studio",
+  "client_uri": "https://revue-de-presse.org/studio/tiktok",
+  "tos_uri": "https://revue-de-presse.org/fr-FR/conditions-utilisation",
+  "policy_uri": "https://revue-de-presse.org/fr-FR/mentions-legales",
+  "redirect_uris": ["https://revue-de-presse.org/api/studio/bluesky/callback"],
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "scope": "atproto",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true,
+  "token_endpoint_auth_method": "none"
+}

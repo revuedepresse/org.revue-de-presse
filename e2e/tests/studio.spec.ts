@@ -1,0 +1,125 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+
+const PAGE = '/studio/tiktok';
+
+async function enter(context: BrowserContext, page: Page, baseURL: string | undefined, how = ''): Promise<void> {
+  await context.addCookies([
+    { name: 'studio_session', value: `e2e-${how}-${crypto.randomUUID()}`, domain: new URL(baseURL ?? '').hostname, path: '/api/studio', httpOnly: true, secure: true, sameSite: 'Lax' },
+  ]);
+  await page.goto(PAGE);
+}
+
+async function makeVideo(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Add the day before' }).click();
+  await expect(page.locator('.studio-posts input')).toHaveCount(6);
+  for (const box of await page.locator('.studio-posts input').all()) await box.check();
+  await page.getByRole('button', { name: 'Make the video' }).click();
+  await expect(page.getByLabel('Preview of your video')).toBeVisible({ timeout: 15_000 });
+}
+
+const wrong = async (page: Page): Promise<unknown[]> =>
+  (await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]);
+
+test.use({ locale: 'en-GB', timezoneId: 'Europe/Paris' });
+
+test.describe('the open studio', () => {
+  test('opens to anyone, and says what it is, whose it is and what its rules are', async ({ page, request }) => {
+    const answer = await page.goto(PAGE);
+    expect(answer?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'Video studio for TikTok' })).toBeVisible();
+    await expect(page.getByText('You can only post your own work')).toBeVisible();
+    await expect(page.getByText('published by Thierry Marianne')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in with Bluesky' })).toBeEnabled();
+    expect(await wrong(page)).toEqual([]);
+
+    await page.getByRole('button', { name: 'Français' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    for (const name of ['Conditions d’utilisation', 'Mentions légales et données personnelles']) {
+      const address = await page.getByRole('link', { name }).getAttribute('href');
+      expect((await request.get(address ?? '')).status(), name).toBe(200);
+    }
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Studio vidéo pour TikTok' })).toBeVisible();
+  });
+
+  test('stands apart from the rest of the site', async ({ page }) => {
+    await page.goto(PAGE);
+    await expect(page.locator('nav, .rdp-app')).toHaveCount(0);
+    await page.goto('/');
+    await expect(page.locator('a[href*="/studio"]')).toHaveCount(0);
+  });
+
+  test('says what went wrong on the way back from a sign-in, once', async ({ page }) => {
+    await page.goto(`${PAGE}?problem=sign-in-expired`);
+    await expect(page.getByRole('alert')).toContainText('Signing in took too long');
+    expect(new URL(page.url()).search).toBe('');
+  });
+
+  test('puts posts in the order their author sets, and asks for six', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL);
+    await expect(page.locator('.studio-posts input')).toHaveCount(3);
+    await expect(page.locator('.studio-posts input:checked')).toHaveCount(0);
+    for (const box of await page.locator('.studio-posts input').all()) await box.check();
+    await expect(page.getByText('Posts still needed: 3.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Make the video' })).toBeDisabled();
+    await expect(page.getByLabel(/Include the pictures/)).not.toBeChecked();
+
+    await page.getByRole('button', { name: 'Move up: Mes mots 3' }).click();
+    await expect(page.locator('.studio-order li').nth(1)).toContainText('Mes mots 3');
+    await expect(page.getByRole('button', { name: 'Move up: Mes mots 3' })).toBeFocused();
+    expect(await wrong(page)).toEqual([]);
+  });
+
+  test('chooses nothing for the person, and posts only what was chosen', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL, 'connected');
+    await makeVideo(page);
+
+    await expect(page.getByText('@camille', { exact: true })).toBeVisible();
+    for (const box of await page.locator('form input[type=checkbox], input[name=studio-privacy]').all()) await expect(box).not.toBeChecked();
+    await expect(page.getByLabel(/^Duet/)).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Music Usage Confirmation' })).toBeVisible();
+    const post = page.getByRole('button', { name: 'Post to TikTok' });
+    await expect(post).toBeDisabled();
+
+    await page.getByLabel('Only me').check();
+    await page.getByLabel(/promotes a brand/).check();
+    await expect(post).toBeDisabled();
+    await expect(page.getByLabel(/^Branded content/)).toBeDisabled();
+    await page.getByLabel('Everyone').check();
+    await page.getByLabel(/^Branded content/).check();
+    await expect(page.getByLabel(/^Only me/)).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Branded Content Policy' })).toBeVisible();
+    await page.getByLabel(/^Description/).fill('My words #news');
+    expect(await wrong(page)).toEqual([]);
+
+    const asked = page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/publications'));
+    await post.click();
+    expect((await asked).postDataJSON()).toMatchObject({
+      description: 'My words #news', privacyLevel: 'PUBLIC_TO_EVERYONE', allowsComments: false, allowsDuets: false, allowsStitches: false,
+      commercial: true, ownBrand: false, brandedContent: true, at: null, zone: 'Europe/Paris',
+    });
+    await expect(page.getByText('TikTok is processing the video')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See it on TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@camille/video/75', { timeout: 15_000 });
+  });
+
+  test('schedules at an hour of the person’s own clock, and cancels', async ({ context, page, baseURL }) => {
+    await enter(context, page, baseURL, 'connected');
+    await makeVideo(page);
+    await page.getByLabel('Only me').check();
+    await page.getByLabel('Later').check();
+    await expect(page.getByText('Time zone: Europe/Paris')).toBeVisible();
+    const button = page.getByRole('button', { name: 'Schedule the post' });
+    await expect(button).toBeDisabled();
+
+    const ahead = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    await page.getByLabel('Date').fill(ahead);
+    await page.getByLabel('Time', { exact: true }).fill('18:30');
+    await expect(page.getByText(/To @camille, on .* 18:30, visible to: Only me/)).toBeVisible();
+    await button.click();
+
+    await expect(page.getByText('Scheduled', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel the post' }).click();
+    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+  });
+});

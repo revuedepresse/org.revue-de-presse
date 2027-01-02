@@ -1,582 +1,255 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { yesterdayYmd } from '~/utils/dates';
-import {
-  brandedContentBlockedReason,
-  canPublish,
-  publishBlockedReason,
-  postUrlFor,
-  statusLabelFor,
-  type CreatorInfo,
-  type PrivacyLevel,
-} from '~/utils/tiktok';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import StudioPosts from '~/components/studio/StudioPosts.vue';
+import StudioPublications from '~/components/studio/StudioPublications.vue';
+import StudioPublish from '~/components/studio/StudioPublish.vue';
+import { problemIn } from '~/composables/useStudio';
+import { isSettling, type StudioAccount, type Publication, type Render } from '~/utils/studio';
+import { languageFrom, type StudioLanguage } from '~/utils/studio-messages';
 
 definePageMeta({ layout: false });
 
+const cookie = useCookie<StudioLanguage | null>('studio_language', { path: '/studio', sameSite: 'lax', maxAge: 31_536_000 });
+const accepted = useRequestHeaders(['accept-language'])['accept-language'];
+useState<StudioLanguage>('studio-language', () => (cookie.value === 'fr' || cookie.value === 'en' ? cookie.value : languageFrom(accepted)));
+const { language, w, ask, problem, date } = useStudio();
+const approved = useRuntimeConfig().public.studioApproved;
+
 useHead({
-  title: 'Publier sur TikTok — Revue de presse',
-  meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+  title: () => `${w('title')} — Revue de presse`,
+  htmlAttrs: { lang: language },
+  meta: [
+    { name: 'robots', content: 'noindex' },
+    { name: 'description', content: () => w('lead') },
+  ],
 });
 
-const CAPTION_LIMIT = 2200;
-
-const date = ref(yesterdayYmd());
-const caption = ref('');
-const privacyLevel = ref<PrivacyLevel | null>(null);
-const disableComment = ref(false);
-const disableDuet = ref(false);
-const disableStitch = ref(false);
-const commercialContent = ref(false);
-const yourBrand = ref(false);
-const brandedContent = ref(false);
-
-const publishing = ref(false);
-const publishId = ref<string | null>(null);
-const publishStatus = ref<string | null>(null);
+const account = ref<StudioAccount | null>(null);
+const known = ref(false);
+const handle = ref('');
+const render = ref<Render | null>(null);
+const publications = ref<Publication[]>([]);
+const username = ref<string | null>(null);
+const busy = ref(false);
 const failure = ref<string | null>(null);
-const statusNote = ref<string | null>(null);
-const publishMode = ref<'direct' | 'inbox' | null>(null);
-const postIds = ref<string[]>([]);
+const again = ref(false);
 
-const {
-  data: creator,
-  pending: creatorPending,
-  error: creatorError,
-} = await useFetch<CreatorInfo>('/api/tiktok/creator-info', { lazy: true, server: false });
+const edition = computed(() => (language.value === 'fr'
+  ? { terms: '/fr-FR/conditions-utilisation', privacy: '/fr-FR/mentions-legales' }
+  : { terms: '/en-US/terms-of-use', privacy: '/en-US/legal-notice' }));
+const beingMade = computed(() => render.value !== null && ['queued', 'rendering'].includes(render.value.state));
+const choosing = computed(() => again.value || render.value === null || ['failed', 'gone'].includes(render.value.state));
 
-const videoUrl = computed(() => `/api/tiktok/render?date=${date.value}`);
-
-const creatorErrorMessage = computed(() => {
-  const error = creatorError.value as
-    | { data?: { statusMessage?: string }; statusMessage?: string; message?: string }
-    | null;
-
-  return (
-    error?.data?.statusMessage ||
-    error?.statusMessage ||
-    error?.message ||
-    'raison inconnue'
-  );
-});
-
-const { data: renders } = await useFetch<{ dates: string[] }>('/api/tiktok/renders', {
-  lazy: true,
-  server: false,
-});
-
-const availableDates = computed(() => renders.value?.dates ?? []);
-
-watch(renders, (listing) => {
-  const [latest] = listing?.dates ?? [];
-  if (latest && !availableDates.value.includes(date.value)) {
-    date.value = latest;
-  }
-});
-
-watch(date, () => {
-  publishId.value = null;
-  publishStatus.value = null;
-  publishMode.value = null;
-  postIds.value = [];
-  failure.value = null;
-  statusNote.value = null;
-});
-
-const videoMissing = computed(
-  () => availableDates.value.length > 0 && !availableDates.value.includes(date.value),
-);
-
-watch(creator, (info) => {
-  if (info && privacyLevel.value && !info.privacyLevelOptions.includes(privacyLevel.value)) {
-    privacyLevel.value = null;
-  }
-});
-
-watch(privacyLevel, (level) => {
-  if (brandedContentBlockedReason(level) !== null) {
-    brandedContent.value = false;
-  }
-});
-
-const choices = computed(() => ({
-  privacyLevel: privacyLevel.value,
-  commercialContent: commercialContent.value,
-  yourBrand: yourBrand.value,
-  brandedContent: brandedContent.value,
-}));
-
-const blockedReason = computed(() => {
-  if (publishing.value) {
-    return null;
-  }
-  if (publishId.value !== null) {
-    return 'Cette journée a déjà été publiée. Choisissez-en une autre pour republier.';
-  }
-  if (videoMissing.value) {
-    return 'Aucune vidéo rendue pour cette journée : choisissez-en une autre.';
-  }
-
-  return publishBlockedReason(choices.value);
-});
-
-const ready = computed(
-  () =>
-    canPublish(choices.value) &&
-    !publishing.value &&
-    !videoMissing.value &&
-    publishId.value === null,
-);
-
-const declaration = computed(() => {
-  if (!commercialContent.value) {
-    return null;
-  }
-  if (brandedContent.value) {
-    return 'En publiant, vous acceptez les Règles sur le contenu sponsorisé de TikTok.';
-  }
-
-  return 'En publiant, vous acceptez les conditions d’utilisation de la musique de TikTok.';
-});
-
-const statusLabel = computed(() =>
-  publishStatus.value === null ? null : statusLabelFor(publishStatus.value),
-);
-
-const publishLabel = computed(() => {
-  if (publishId.value !== null) {
-    return publishMode.value === 'inbox' ? 'Brouillon envoyé à TikTok' : 'Publication envoyée';
-  }
-
-  return publishing.value ? 'Envoi en cours…' : 'Publier sur TikTok';
-});
-
-const publishedLinks = computed(() =>
-  postIds.value.map((id) => ({ id, url: postUrlFor(creator.value?.username ?? null, id) })),
-);
-
-const dateChoices = computed(() =>
-  availableDates.value.map((value) => ({
-    value,
-    label: new Date(`${value}T12:00:00`).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }),
-  })),
-);
-
-async function poll(): Promise<void> {
-  if (!publishId.value) {
-    return;
-  }
-
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    try {
-      const result = await $fetch<{ status: string; failReason?: string; postIds?: string[] }>(
-        '/api/tiktok/status',
-        { query: { publishId: publishId.value } },
-      );
-      statusNote.value = null;
-      publishStatus.value = result.status;
-      if (result.postIds) {
-        postIds.value = result.postIds;
-      }
-      if (result.status === 'PUBLISH_COMPLETE' || result.status === 'FAILED') {
-        if (result.failReason) {
-          failure.value = result.failReason;
-        }
-        return;
-      }
-    } catch {
-      statusNote.value = 'Statut momentanément indisponible ; TikTok est toujours en train de traiter.';
-    }
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-  }
-
-  statusNote.value = 'TikTok met plus de temps que prévu. Vérifiez le compte avant de republier.';
+function speak(next: StudioLanguage): void {
+  language.value = next;
+  cookie.value = next;
 }
 
-async function publish(): Promise<void> {
-  failure.value = null;
-  postIds.value = [];
-  publishStatus.value = null;
-  publishMode.value = null;
-  publishing.value = true;
+function fail(error: unknown): void {
+  const code = problemIn(error);
+  if (code === 'signed-out') {
+    account.value = null;
+    render.value = null;
+    publications.value = [];
+  }
+  failure.value = code;
+}
 
+async function readPublications(): Promise<void> {
+  const answer = await ask<{ publications: Publication[] }>('publications');
+  publications.value = answer.publications;
+}
+
+async function open(): Promise<void> {
   try {
-    const result = await $fetch<{ publishId: string; mode: 'direct' | 'inbox' }>('/api/tiktok/publish', {
-      method: 'POST',
-      body: {
-        date: date.value,
-        caption: caption.value,
-        privacyLevel: privacyLevel.value,
-        disableComment: disableComment.value,
-        disableDuet: disableDuet.value,
-        disableStitch: disableStitch.value,
-        commercialContent: commercialContent.value,
-        yourBrand: yourBrand.value,
-        brandedContent: brandedContent.value,
-      },
-    });
-    publishId.value = result.publishId;
-    publishMode.value = result.mode;
-    publishStatus.value = 'PROCESSING_UPLOAD';
-    await poll();
-  } catch (error: unknown) {
-    const message = error as { statusMessage?: string; data?: { statusMessage?: string } };
-    failure.value =
-      message.data?.statusMessage ?? message.statusMessage ?? 'La publication a échoué.';
+    account.value = await ask<StudioAccount>('account');
+    const [latest] = await Promise.all([ask<{ render: Render | null }>('renders/latest'), readPublications()]);
+    render.value = latest.render;
+  } catch (error) {
+    if (problemIn(error) !== 'signed-out') fail(error);
   } finally {
-    publishing.value = false;
+    known.value = true;
   }
 }
+
+async function signIn(): Promise<void> {
+  busy.value = true;
+  failure.value = null;
+  try {
+    const { url } = await ask<{ url: string }>('bluesky/start', { method: 'POST', body: { handle: handle.value } });
+    window.location.assign(url);
+  } catch (error) {
+    fail(error);
+    busy.value = false;
+  }
+}
+
+async function signOut(): Promise<void> {
+  await ask('session', { method: 'DELETE' }).catch(() => undefined);
+  window.location.assign('/studio/tiktok');
+}
+
+function made(next: Render): void {
+  render.value = next;
+  again.value = false;
+}
+
+function sent(publication: Publication, as: string | null): void {
+  username.value = as;
+  publications.value = [publication, ...publications.value];
+  if (['refused', 'failed'].includes(publication.state)) return;
+  render.value = null;
+}
+
+async function follow(): Promise<void> {
+  if (account.value === null || document.hidden) return;
+  if (beingMade.value && render.value) render.value = await ask<Render>(`renders/${render.value.id}`);
+  for (const publication of publications.value.filter(isSettling)) {
+    const next = await ask<Publication>(`publications/${publication.id}`);
+    publications.value = publications.value.map((one) => (one.id === next.id ? next : one));
+  }
+  if (publications.value.some(({ state, dueAt }) => state === 'scheduled' && dueAt * 1_000 <= Date.now())) await readPublications();
+}
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+let left = false;
+const keepFollowing = (): void => {
+  timer = setTimeout(async () => {
+    await follow().catch((error: unknown) => {
+      if (problemIn(error) === 'signed-out') fail(error);
+    });
+    if (!left) keepFollowing();
+  }, 5_000);
+};
+
+onMounted(async () => {
+  const address = new URL(window.location.href);
+  failure.value = address.searchParams.get('problem');
+  address.searchParams.delete('problem');
+  window.history.replaceState(window.history.state, '', address);
+  await open();
+  keepFollowing();
+});
+onBeforeUnmount(() => {
+  left = true;
+  clearTimeout(timer);
+});
 </script>
 
 <template>
   <div class="studio">
-    <header class="studio__header">
-      <p class="studio__eyebrow">Revue de presse</p>
-      <h1 class="studio__title">Publier sur TikTok</h1>
+    <header>
+      <div class="studio-row studio-language" role="group" :aria-label="w('language')">
+        <button type="button" class="studio-quiet" lang="fr" :aria-pressed="language === 'fr'" @click="speak('fr')">Français</button>
+        <button type="button" class="studio-quiet" lang="en" :aria-pressed="language === 'en'" @click="speak('en')">English</button>
+      </div>
+      <h1>{{ w('title') }}</h1>
+      <p class="studio-lead">{{ w('lead') }}</p>
     </header>
 
-    <div class="studio__body">
-      <section class="studio__preview" aria-label="Aperçu de la vidéo">
-        <div class="phone">
-          <video
-            v-if="!videoMissing"
-            :key="videoUrl"
-            class="phone__video"
-            :src="videoUrl"
-            controls
-            playsinline
-            preload="auto"
-          />
-          <p v-else class="phone__empty">
-            Aucune vidéo rendue pour le {{ date }}.
-          </p>
-        </div>
-        <label class="field field--inline">
-          <span class="field__label">Journée</span>
-          <select v-model="date" class="field__input">
-            <option v-for="choice in dateChoices" :key="choice.value" :value="choice.value">
-              {{ choice.label }}
-            </option>
-          </select>
-          <span v-if="dateChoices.length === 0" class="field__count">
-            Aucune journée rendue pour l'instant.
-          </span>
-        </label>
-      </section>
+    <main>
+      <p class="studio-rule"><strong>{{ w('ownWork') }}</strong></p>
+      <p v-if="!approved" class="studio-rule">{{ w('unapproved') }}</p>
+      <p v-if="failure" class="studio-problem" role="alert">{{ problem(failure) }}</p>
 
-      <section class="studio__form">
-        <p v-if="creatorPending || (!creator && !creatorError)" class="notice">
-          Chargement du compte TikTok…
-        </p>
-        <p v-else-if="creatorError" class="notice notice--error">
-          Compte TikTok indisponible&nbsp;: {{ creatorErrorMessage.replace(/`/g, '') }}
-        </p>
-
-        <template v-else-if="creator">
-          <TikTokCreatorCard
-            :nickname="creator.nickname"
-            :avatar-url="creator.avatarUrl"
-            :username="creator.username"
-          />
-
-          <label class="field">
-            <span class="field__label">Légende</span>
-            <textarea
-              v-model="caption"
-              class="field__input field__input--area"
-              rows="3"
-              :maxlength="CAPTION_LIMIT"
-              placeholder="Les titres de la journée…"
-            />
-            <span class="field__count">{{ caption.length }} / {{ CAPTION_LIMIT }}</span>
+      <section v-if="!account" class="studio-card" aria-labelledby="studio-sign-in">
+        <h2 id="studio-sign-in">{{ w('stepSignIn') }}</h2>
+        <p>{{ w('open') }}</p>
+        <form @submit.prevent="signIn">
+          <label class="studio-field">
+            {{ w('handle') }}
+            <input v-model="handle" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="studio-handle" />
+            <span id="studio-handle" class="studio-hint">{{ w('handleHint') }}</span>
           </label>
-
-          <TikTokPrivacySelector
-            v-model="privacyLevel"
-            :options="creator.privacyLevelOptions"
-          />
-
-          <fieldset class="interactions">
-            <legend class="interactions__legend">Interactions</legend>
-            <label class="interactions__row">
-              <input
-                v-model="disableComment"
-                type="checkbox"
-                :disabled="creator.commentDisabled"
-              />
-              <span>Désactiver les commentaires</span>
-              <em v-if="creator.commentDisabled" class="interactions__note">
-                désactivés sur ce compte
-              </em>
-            </label>
-            <label class="interactions__row">
-              <input v-model="disableDuet" type="checkbox" :disabled="creator.duetDisabled" />
-              <span>Désactiver les duos</span>
-              <em v-if="creator.duetDisabled" class="interactions__note">
-                indisponibles sur ce compte
-              </em>
-            </label>
-            <label class="interactions__row">
-              <input v-model="disableStitch" type="checkbox" :disabled="creator.stitchDisabled" />
-              <span>Désactiver les coupes</span>
-              <em v-if="creator.stitchDisabled" class="interactions__note">
-                indisponibles sur ce compte
-              </em>
-            </label>
-          </fieldset>
-
-          <TikTokCommercialDisclosure
-            v-model:enabled="commercialContent"
-            v-model:your-brand="yourBrand"
-            v-model:branded-content="brandedContent"
-            :privacy-level="privacyLevel"
-          />
-
-          <button type="button" class="publish" :disabled="!ready" @click="publish">
-            {{ publishLabel }}
-          </button>
-
-          <p v-if="blockedReason" class="studio__gate">{{ blockedReason }}</p>
-
-          <p v-if="publishStatus" class="notice">{{ statusLabel }}</p>
-          <p v-if="publishMode === 'inbox'" class="notice notice--inbox">
-            TikTok n'autorise pas encore la publication directe pour cette application&nbsp;:
-            la vidéo a été déposée comme brouillon dans l'application TikTok. Ouvrez-la pour
-            finaliser la publication — la visibilité et les interactions choisies ici sont à
-            confirmer sur place.
-          </p>
-          <p v-if="statusNote" class="notice">{{ statusNote }}</p>
-          <p v-if="failure" class="notice notice--error">{{ failure }}</p>
-          <p v-if="publishedLinks.length" class="notice notice--done">
-            En ligne sur TikTok&nbsp;:
-            <template v-for="(post, index) in publishedLinks" :key="post.id">
-              <span v-if="index > 0">, </span>
-              <a v-if="post.url" :href="post.url" target="_blank" rel="noopener noreferrer">
-                voir la publication
-              </a>
-              <span v-else>{{ post.id }}</span>
-            </template>
-          </p>
-        </template>
+          <button type="submit" class="studio-go" :disabled="busy || !known">{{ busy ? w('working') : w('signIn') }}</button>
+          <p class="studio-hint">{{ w('signInNote') }}</p>
+        </form>
       </section>
-    </div>
+
+      <template v-else>
+        <div class="studio-row">
+          <p>{{ w('signedInAs') }} <strong>&#64;{{ account.handle }}</strong></p>
+          <button type="button" class="studio-quiet" @click="signOut">{{ w('signOut') }}</button>
+        </div>
+
+        <StudioPosts v-if="choosing && !beingMade" @made="made" @signed-out="account = null" />
+
+        <section v-if="render" class="studio-card" aria-labelledby="studio-preview">
+          <h2 id="studio-preview">{{ w('stepPreview') }}</h2>
+          <p v-if="render.state !== 'ready'" role="status">{{ w(`render-${render.state}`, { n: render.place }) }}</p>
+          <template v-else>
+            <video v-if="render.video" :key="render.video" :src="render.video" :aria-label="w('preview')" controls playsinline preload="metadata" />
+            <p v-if="render.endsAt" class="studio-hint">{{ w('keptUntil', { date: date(render.endsAt) }) }}</p>
+            <button v-if="!again" type="button" class="studio-quiet" @click="again = true">{{ w('another') }}</button>
+          </template>
+        </section>
+
+        <StudioPublish
+          v-if="render?.state === 'ready'"
+          :key="render.id"
+          :render="render"
+          :connected="account.tiktok"
+          @sent="sent"
+          @disconnected="account.tiktok = false; void open()"
+          @signed-out="account = null"
+        />
+        <StudioPublications :publications="publications" :username="username" @changed="readPublications().catch(fail)" />
+      </template>
+    </main>
+
+    <footer>
+      <p>{{ w('runBy') }}</p>
+      <ul>
+        <li><a :href="edition.terms">{{ w('terms') }}</a></li>
+        <li><a :href="edition.privacy">{{ w('privacy') }}</a></li>
+        <li><a href="mailto:contact@revue-de-presse.org">{{ w('report') }}</a></li>
+      </ul>
+    </footer>
   </div>
 </template>
 
-<style scoped>
-.studio {
-  min-height: 100vh;
-  padding: 2rem 1.5rem 4rem;
-  background: var(--color-taupe-grey);
-  font-family: Roboto, 'Roboto Fallback', sans-serif;
-  color: var(--color-content-text);
-}
-
-.studio__header {
-  max-width: 62rem;
-  margin: 0 auto 1.75rem;
-}
-
-.studio__eyebrow {
-  margin: 0;
-  font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-brand);
-}
-
-.studio__title {
-  margin: 0.25rem 0 0;
-  font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size: 1.75rem;
-  font-weight: 600;
-}
-
-.studio__body {
-  display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  gap: 2rem;
-  max-width: 62rem;
-  margin: 0 auto;
-  align-items: start;
-}
-
-@media (max-width: 52rem) {
-  .studio__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.phone {
-  background: var(--color-content-background);
-  border-radius: 18px;
-  padding: 0.5rem;
-  box-shadow: 0 10px 30px rgb(47 57 77 / 18%);
-}
-
-.phone__video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  border-radius: 12px;
-  background: var(--color-black);
-}
-
-.phone__empty {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 9 / 16;
-  margin: 0;
-  padding: 1rem;
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--color-content-font);
-  background: var(--color-black);
-  border-radius: 12px;
-}
-
-.studio__form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.field--inline {
-  margin-top: 1rem;
-}
-
-.field__label {
-  font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size: 0.9375rem;
-}
-
-.field__input {
-  font: inherit;
-  padding: 0.5rem 0.625rem;
-  color: var(--color-content-text);
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-}
-
-.field__input:focus-visible {
-  outline: 2px solid var(--color-brand-active);
-  outline-offset: 1px;
-}
-
-.field__input--area {
-  resize: vertical;
-}
-
-.field__count {
-  align-self: flex-end;
-  font-size: 0.75rem;
-  color: var(--color-light-grey);
-}
-
-.interactions {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.interactions__legend {
-  padding: 0;
-  margin-bottom: 0.5rem;
-  font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size: 0.9375rem;
-}
-
-.interactions__row {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.375rem 0;
-  font-size: 0.9375rem;
-}
-
-.interactions__row input {
-  accent-color: var(--color-brand);
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-}
-
-.interactions__note {
-  font-size: 0.8125rem;
-  font-style: normal;
-  color: var(--color-light-grey);
-}
-
-.publish {
-  font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size: 1rem;
-  padding: 0.75rem 1rem;
-  color: var(--color-white);
-  background: var(--color-brand);
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-
-.publish:hover:not(:disabled) {
-  background: var(--color-brand-active);
-}
-
-.publish:disabled {
-  background: var(--color-light-grey);
-  cursor: not-allowed;
-}
-
-.studio__declaration,
-.studio__gate {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--color-light-grey);
-}
-
-.notice {
-  margin: 0;
-  padding: 0.625rem 0.75rem;
-  font-size: 0.875rem;
-  background: var(--color-taupe-grey);
-  border-radius: 10px;
-}
-
-.notice--error {
-  color: var(--color-content-text);
-  background: color-mix(in srgb, var(--color-error) 22%, var(--color-white));
-}
-
-.notice--done {
-  background: var(--color-vanity-metric-retweet-bg);
-  color: var(--color-vanity-metric-retweet);
-}
-
-.notice--inbox {
-  background: color-mix(in srgb, var(--color-brand-active) 18%, var(--color-white));
-  color: var(--color-content-text);
-}
-
-.notice--done a {
-  color: inherit;
-  font-weight: 600;
-}
+<style>
+.studio { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; color: var(--color-content-text); font: 1rem/1.5 Roboto, 'Roboto Fallback', sans-serif; }
+.studio h1, .studio h2, .studio h3 { font-family: Signika, 'Signika Fallback', sans-serif; line-height: 1.25; margin: 0 0 0.75rem; }
+.studio h1 { font-size: 1.75rem; margin-top: 1rem; }
+.studio h2 { font-size: 1.25rem; }
+.studio h3 { font-size: 1rem; margin-top: 1.25rem; }
+.studio p { margin: 0 0 0.75rem; }
+.studio a { color: var(--color-brand); }
+.studio ul, .studio ol { margin: 0 0 1rem; padding: 0; list-style: none; }
+.studio-lead { font-size: 1.125rem; }
+.studio-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 14px; padding: 1.25rem; margin: 1.25rem 0; }
+.studio-rule { border-left: 4px solid var(--color-brand); padding: 0.25rem 0 0.25rem 0.75rem; }
+.studio-problem { background: color-mix(in srgb, var(--color-error) 22%, var(--color-white)); border-radius: 10px; padding: 0.625rem 0.75rem; }
+.studio-hint { display: block; font-size: 0.875rem; color: var(--color-light-grey); }
+.studio-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.studio-row p { margin: 0; }
+.studio-language { justify-content: flex-end; }
+.studio input:not([type='checkbox'], [type='radio']), .studio select, .studio textarea { display: block; font: inherit; color: inherit; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 10px; padding: 0.5rem 0.625rem; min-height: 2.75rem; max-width: 100%; }
+.studio-field, .studio textarea { display: block; width: 100%; }
+.studio-field input { width: 100%; }
+.studio fieldset { border: 0; margin: 1.25rem 0; padding: 0; min-width: 0; }
+.studio legend { padding: 0; font-weight: 600; margin-bottom: 0.25rem; }
+.studio-tick, .studio-posts label { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.5rem 0; }
+.studio input[type='checkbox'], .studio input[type='radio'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem 0 0; accent-color: var(--color-brand); }
+.studio-nested { margin-left: 2rem; }
+.studio button { font: inherit; border-radius: 999px; padding: 0.5rem 1rem; min-height: 2.75rem; cursor: pointer; }
+.studio-go { color: var(--color-white); background: var(--color-brand); border: 1px solid var(--color-brand); }
+.studio-go:hover:not(:disabled) { background: var(--color-brand-hover); }
+.studio-quiet { color: var(--color-brand); background: var(--color-white); border: 1px solid var(--color-border); }
+.studio-quiet[aria-pressed='true'] { border: 2px solid var(--color-brand); font-weight: 600; }
+.studio button:disabled, .studio button[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+.studio :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+.studio-posts li, .studio-stories li, .studio-publications > li { border-top: 1px solid var(--color-taupe-grey); padding: 0.5rem 0; }
+.studio-stories a { display: block; }
+.studio-words { white-space: pre-line; overflow-wrap: anywhere; }
+.studio-order { counter-reset: place; }
+.studio-order li { display: flex; gap: 0.5rem; align-items: center; padding: 0.25rem 0; counter-increment: place; }
+.studio-order li::before { content: counter(place) '.'; }
+.studio-order li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.studio-creator { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.studio-creator p { margin: 0; flex: 1; }
+.studio-creator img { border-radius: 50%; }
+.studio video { display: block; width: min(100%, 20rem); aspect-ratio: 9 / 16; margin: 0 auto 0.75rem; background: var(--color-black); border-radius: 14px; }
+.studio-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
