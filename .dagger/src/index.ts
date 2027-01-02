@@ -87,6 +87,11 @@ const NOT_FOR_THE_BROWSER = [
   'social/**',
 ];
 
+// How many of the browser suite's tests each part takes, in the order the
+// runner lists them. Uneven so that the parts last as long as each other; the
+// shares only set the balance, and every test is in one part whatever they say.
+const BROWSER_SHARES = [332, 197, 237, 122];
+
 // A workspace, the test script it answers to — nuxt and addresses run vitest
 // once, the other two already do — and the siblings whose dependencies it
 // needs installed. nuxt types the design system's own sources through an
@@ -274,9 +279,24 @@ export class Ci {
    * are not in this suite — they are under the perf projects, pinned to one
    * runner class — because a container shares the host's cores and cannot
    * make a figure read the same on two machines.
+   *
+   * The whole suite, or with a part (from 1) only that share of it.
    */
   @func()
-  async browserSuite(@argument({ ignore: NOT_FOR_THE_BROWSER }) source: Directory): Promise<string> {
+  async browserSuite(
+    @argument({ ignore: NOT_FOR_THE_BROWSER }) source: Directory,
+    part = 0,
+  ): Promise<string> {
+    if (!Number.isInteger(part) || part < 0 || part > BROWSER_SHARES.length) {
+      throw new Error(`no part ${part}: the browser suite has ${BROWSER_SHARES.length}`);
+    }
+
+    const shares = `PWTEST_SHARD_WEIGHTS=${BROWSER_SHARES.join(':')} `;
+    const first =
+      part === 0
+        ? 'pnpm test:functional --retries=1'
+        : `${shares}pnpm test:functional --shard=${part}/${BROWSER_SHARES.length} --retries=1`;
+
     return (
       dag
         .container()
@@ -319,7 +339,7 @@ export class Ci {
         .withExec([
           'sh',
           '-c',
-          'pnpm test:functional --retries=1 || '
+          `${first} || `
             + 'pnpm test:functional --last-failed --retries=1',
         ])
         .stdout()
