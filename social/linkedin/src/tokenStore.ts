@@ -1,4 +1,5 @@
 import { readFile, writeFile, rename, chmod, unlink } from 'node:fs/promises';
+import { linkTarget } from '@revue-de-presse/social-shared/linkTarget';
 import type { TokenFile } from './types.ts';
 
 export class TokenFileError extends Error {
@@ -32,7 +33,7 @@ let writeSeq = 0;
 // separates the processes, the counter separates calls within one. Which write
 // lands last is the lock's business, not this function's.
 export async function writeTokenFile(path: string, token: TokenFile): Promise<void> {
-  await writeSecretFile(path, JSON.stringify(token, null, 2));
+  await writeSecretFile(await linkTarget(path), JSON.stringify(token, null, 2));
 }
 
 /** Puts a secret in place in one move, readable by its owner alone. */
